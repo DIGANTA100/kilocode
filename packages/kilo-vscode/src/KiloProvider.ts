@@ -1458,39 +1458,12 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         case "requestSessionModelUsage":
           void this.fetchAndSendSessionModelUsage(message.sessionID, message.requestID)
           break
-        case "login": {
-          const attempt = ++this.loginAttempt
-          await handleLogin(this.authCtx, attempt, () => this.loginAttempt)
-          break
-        }
+        case "login":
         case "cancelLogin":
-          this.loginAttempt++
-          this.postMessage({ type: "deviceAuthCancelled" })
-          break
         case "logout":
-          await handleLogout(this.authCtx)
           break
-        case "setOrganization": {
-          const requestID =
-            typeof message.requestID === "string" && message.requestID.length > 0
-              ? message.requestID
-              : crypto.randomUUID()
-          if (typeof message.organizationId === "string" || message.organizationId === null) {
-            await handleSetOrganization(this.authCtx, message.organizationId, requestID)
-            break
-          }
-          // A malformed id cannot be dispatched, but the caller still waits for its
-          // correlated outcome, so answer it rather than leaving the attempt pending.
-          // No message is attached, so the webview shows its localized failure copy.
-          this.postMessage({
-            type: "organizationSwitchResult",
-            requestID,
-            organizationId: null,
-            ok: false,
-            data: null,
-          })
+        case "setOrganization":
           break
-        }
         case "openSettingsPanel":
           vscode.commands.executeCommand("cannonbolt.agent.settingsButtonClicked", message.tab, message.projectId)
           break
@@ -1704,7 +1677,6 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           )
           break
         case "requestCloudSessions":
-          await handleRequestCloudSessions(this.cloudSessionCtx, message)
           break
         case "requestGitRemoteUrl":
           void this.getGitRemoteUrl().then((url) => {
@@ -1712,7 +1684,6 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           })
           break
         case "requestCloudSessionData":
-          void handleRequestCloudSessionData(this.cloudSessionCtx, message.sessionId)
           break
         case "importAndSend": {
           const files = parseMessageFiles(message.files)

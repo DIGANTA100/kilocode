@@ -6,13 +6,8 @@
 
 import { Component, Show, createEffect, createSignal, onCleanup, type Accessor, type JSX } from "solid-js"
 import { Button } from "@kilocode/kilo-ui/button"
-import { useDialog } from "@kilocode/kilo-ui/context/dialog"
 import { useLanguage } from "../../context/language"
-import { useSession } from "../../context/session"
-import { useLocalTabs } from "../../context/local-tabs"
-import { CloudImportDialog } from "../chat/CloudImportDialog"
 import SessionList from "./SessionList"
-import CloudSessionList from "./CloudSessionList"
 import type { SessionInfo } from "../../types/messages"
 
 interface HistoryViewProps {
@@ -31,9 +26,6 @@ const EMPTY_SESSION_IDS = new Set<string>()
 
 const HistoryView: Component<HistoryViewProps> = (props) => {
   const language = useLanguage()
-  const dialog = useDialog()
-  const session = useSession()
-  const tabs = useLocalTabs()
   const worktreeIds = () => props.worktreeSessionIds?.()
   const [tab, setTab] = createSignal<Source>(worktreeIds() ? "worktree" : "local")
   let local: HTMLButtonElement | undefined
@@ -61,21 +53,6 @@ const HistoryView: Component<HistoryViewProps> = (props) => {
     onCleanup(() => cancelAnimationFrame(frame))
   })
 
-  function openImport() {
-    dialog.show(() => (
-      <CloudImportDialog
-        onImport={(id) => {
-          selectCloudSession(id)
-        }}
-      />
-    ))
-  }
-
-  function selectCloudSession(id: string) {
-    tabs?.previewCloud(id)
-    session.selectCloudSession(id)
-    props.onBack?.()
-  }
 
   function move(event: KeyboardEvent, current: Source) {
     const sources: Source[] = worktreeIds() ? ["local", "cloud", "worktree"] : ["local", "cloud"]
@@ -120,6 +97,7 @@ const HistoryView: Component<HistoryViewProps> = (props) => {
           </button>
           <button
             ref={cloud}
+            style={{ display: "none" }}
             id="history-tab-cloud"
             class="history-tab-btn"
             classList={{ "history-tab-btn--active": tab() === "cloud" }}
@@ -151,9 +129,6 @@ const HistoryView: Component<HistoryViewProps> = (props) => {
             </button>
           </Show>
         </div>
-        <Button variant="secondary" size="small" onClick={openImport} class="history-import-btn">
-          {language.t("session.cloud.import")}
-        </Button>
       </div>
 
       <div
@@ -180,7 +155,6 @@ const HistoryView: Component<HistoryViewProps> = (props) => {
         aria-labelledby="history-tab-cloud"
         hidden={tab() !== "cloud"}
       >
-        {tab() === "cloud" && <CloudSessionList onSelectSession={selectCloudSession} />}
       </div>
       <Show when={worktreeIds()}>
         <div

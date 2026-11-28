@@ -556,7 +556,7 @@ export async function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(subAgentViewerProvider)
 
   // Register serializers so standalone panels restore on restart
-  const settingsViews = ["settingsPanel", "profilePanel"] as const
+  const settingsViews = ["settingsPanel"] as const
   for (const suffix of settingsViews) {
     context.subscriptions.push(
       vscode.window.registerWebviewPanelSerializer(`cannonbolt.agent.${suffix}`, {
@@ -641,9 +641,7 @@ export async function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand("cannonbolt.agent.sidebarTitle.marketplaceButtonClicked", () => {
       track("marketplace", "cannonbolt.agent.marketplaceButtonClicked")
     }),
-    vscode.commands.registerCommand("cannonbolt.agent.sidebarTitle.profileButtonClicked", () => {
-      track("profile", "cannonbolt.agent.profileButtonClicked")
-    }),
+    vscode.commands.registerCommand("cannonbolt.agent.sidebarTitle.profileButtonClicked", () => {}),
     vscode.commands.registerCommand("cannonbolt.agent.sidebarTitle.settingsButtonClicked", () => {
       track("settings", "cannonbolt.agent.settingsButtonClicked")
     }),
@@ -681,15 +679,7 @@ export async function activate(context: vscode.ExtensionContext) {
       else provider.postMessage({ type: "action", action: "cyclePreviousAgentMode" })
       agentManagerProvider.postMessage({ type: "action", action: "cyclePreviousAgentMode" })
     }),
-    vscode.commands.registerCommand("cannonbolt.agent.profileButtonClicked", (opts?: { login?: boolean }) => {
-      settingsEditorProvider.openPanel(
-        "profile",
-        undefined,
-        undefined,
-        undefined,
-        opts?.login === true ? "login" : undefined,
-      )
-    }),
+    vscode.commands.registerCommand("cannonbolt.agent.profileButtonClicked", () => {}),
     vscode.commands.registerCommand("cannonbolt.agent.settingsButtonClicked", (tab?: string, projectId?: string) => {
       settingsEditorProvider.openPanel("settings", tab, projectId)
     }),

@@ -146,6 +146,7 @@
       {
         "command": "cannonbolt.agent.profileButtonClicked",
         "title": "Profile",
+        "enablement": "false",
         "category": "CannonBolt AI",
         "icon": "$(account)"
       },
@@ -184,6 +185,7 @@
       {
         "command": "cannonbolt.agent.sidebarTitle.profileButtonClicked",
         "title": "Profile",
+        "enablement": "false",
         "icon": "$(account)"
       },
       {
@@ -556,7 +558,7 @@
         {
           "command": "cannonbolt.agent.sidebarTitle.profileButtonClicked",
           "group": "navigation@4",
-          "when": "view == cannonbolt-agent.SidebarProvider && !cannonbolt.agent.isCursor"
+          "when": "false"
         },
         {
           "command": "cannonbolt.agent.sidebarTitle.settingsButtonClicked",
@@ -597,7 +599,7 @@
         {
           "command": "cannonbolt.agent.profileButtonClicked",
           "group": "navigation@2",
-          "when": "activeWebviewPanelId == cannonbolt.agent.TabPanel && !cannonbolt.agent.isCursor"
+          "when": "false"
         },
         {
           "command": "cannonbolt.agent.settingsButtonClicked",
