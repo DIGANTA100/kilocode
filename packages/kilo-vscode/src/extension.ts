@@ -71,8 +71,6 @@ export async function activate(context: vscode.ExtensionContext) {
   // editor/title menu contributions — see isCursorHost() for why.
   void vscode.commands.executeCommand("setContext", "cannonbolt.agent.isCursor", isCursorHost())
 
-  const telemetry = TelemetryProxy.getInstance()
-
   await migrateIntegratedBrowserUseSystemChrome().catch((error: unknown) =>
     console.warn("[Kilo New] Integrated Browser Chrome preference migration failed:", error),
   )
@@ -129,7 +127,6 @@ export async function activate(context: vscode.ExtensionContext) {
         .reregisterIfEnabled()
         .catch((error) => console.warn("[Kilo New] Playwright MCP re-registration failed:", error))
       const config = connectionService.getServerConfig()
-      if (config) telemetry.configure(config.baseUrl, config.password)
       try {
         remoteService.setClient(connectionService.getClient())
         console.log("[Kilo New] CLI connected, calling remoteService.refresh()")
@@ -143,8 +140,6 @@ export async function activate(context: vscode.ExtensionContext) {
       remoteService.setClient(null)
     }
   })
-
-  context.subscriptions.push(vscode.env.onDidChangeTelemetryEnabled((enabled) => telemetry.setHostEnabled(enabled)))
 
   for (const folder of vscode.workspace.workspaceFolders ?? []) {
     void markWorkspace(folder.uri.fsPath, (msg) => console.warn(`[Kilo New] ${msg}`))

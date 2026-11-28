@@ -1,7 +1,6 @@
 import { Component, createSignal, onCleanup } from "solid-js"
 import { Button } from "@kilocode/kilo-ui/button"
 import { Icon } from "@kilocode/kilo-ui/icon"
-import { Switch } from "@kilocode/kilo-ui/switch"
 import { showToast } from "@kilocode/kilo-ui/toast"
 import { useLanguage } from "../../context/language"
 import { useVSCode } from "../../context/vscode"
@@ -22,9 +21,6 @@ const AboutKiloCodeTab: Component<AboutKiloCodeTabProps> = (props) => {
   const { updateConfig, updateGlobalConfig, globalConfig } = useConfig()
   const [importing, setImporting] = createSignal(false)
   const [exporting, setExporting] = createSignal(false)
-  const [telemetry, setTelemetry] = createSignal<boolean | null>(null)
-  const [telemetrySaving, setTelemetrySaving] = createSignal(false)
-  const telemetryEnabled = () => telemetry() ?? globalConfig().experimental?.openTelemetry !== false
   let epoch = 0
 
   const importConfig = (config: Config) => {
@@ -62,30 +58,7 @@ const AboutKiloCodeTab: Component<AboutKiloCodeTabProps> = (props) => {
   }
   window.addEventListener("message", handler)
 
-  const telemetryHandler = (event: MessageEvent) => {
-    const msg = event.data as ExtensionMessage
-    if (msg.type !== "telemetryLevelResult") return
-    setTelemetrySaving(false)
-    if (msg.ok && typeof msg.enabled === "boolean") {
-      setTelemetry(msg.enabled)
-      return
-    }
-    showToast({
-      variant: "error",
-      title: language.t("settings.aboutKiloCode.telemetry.saveFailed"),
-    })
-  }
-  window.addEventListener("message", telemetryHandler)
-  onCleanup(() => {
-    window.removeEventListener("message", handler)
-    window.removeEventListener("message", telemetryHandler)
-  })
-
-  const setTelemetryLevel = (enabled: boolean) => {
-    if (telemetrySaving()) return
-    setTelemetrySaving(true)
-    vscode.postMessage({ type: "setTelemetryLevel", enabled })
-  }
+  onCleanup(() => window.removeEventListener("message", handler))
 
   // ----- Export -----
   const handleExport = () => {
@@ -218,29 +191,6 @@ const AboutKiloCodeTab: Component<AboutKiloCodeTabProps> = (props) => {
           <span style={labelStyle}>{language.t("settings.aboutKiloCode.version.label")}</span>
           <span style={valueStyle}>{props.extensionVersion ?? "—"}</span>
         </div>
-      </div>
-
-      {/* Telemetry */}
-      <div style={sectionStyle}>
-        <h4 style={headingStyle}>{language.t("settings.aboutKiloCode.telemetry.title")}</h4>
-        <p
-          style={{
-            "font-size": "var(--kilo-font-size-12)",
-            color: "var(--vscode-descriptionForeground)",
-            margin: "0 0 12px 0",
-            "line-height": "1.5",
-          }}
-        >
-          {language.t("settings.aboutKiloCode.telemetry.description")}
-        </p>
-        <Switch
-          checked={telemetryEnabled()}
-          onChange={setTelemetryLevel}
-          disabled={telemetrySaving() || props.connectionState !== "connected"}
-          hideLabel
-        >
-          {language.t("settings.aboutKiloCode.telemetry.toggle")}
-        </Switch>
       </div>
 
       {/* CLI Server */}
