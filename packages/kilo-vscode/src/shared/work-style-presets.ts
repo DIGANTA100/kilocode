@@ -1,4 +1,4 @@
-import { envGuards } from "@opencode-ai/core/kilocode/shell-env-files"
+import { envGuards } from "@opencode-ai/core/cannonbolt/shell-env-files"
 
 type PermissionLevel = "allow" | "ask" | "deny"
 type PermissionRule = PermissionLevel | null | Record<string, PermissionLevel | null>

@@ -1,9 +1,9 @@
 import { describe, it, expect } from "bun:test"
 import { seedSessionStatuses, seedSessionWakeups } from "../../src/session-status"
-import type { SessionStatus } from "@kilocode/sdk/v2/client"
+import type { SessionStatus } from "@cannonbolt/sdk/v2/client"
 
 /**
- * Minimal fake client that satisfies the KiloClient.session.status() call.
+ * Minimal fake client that satisfies the CannonBoltClient.session.status() call.
  * Returns controlled data or throws to simulate server errors.
  */
 function createClient(response: { data: Record<string, SessionStatus> | null } | Error) {
@@ -220,7 +220,7 @@ type WakeupResult = { data: Array<{ sessionID: string; pending: number }> | null
 
 function createWakeupClient(byDirectory: Record<string, WakeupResult>) {
   return {
-    kilocode: {
+    cannonbolt: {
       wakeups: async (params: { directory: string }) => {
         const result = byDirectory[params.directory]
         if (result === undefined) return { data: [] }

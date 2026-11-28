@@ -188,10 +188,10 @@ describe("parseImport", () => {
   })
 
   it("preserves the memory model setting", () => {
-    const json = JSON.stringify({ memory_model: "kilo/kilo-auto/small" })
+    const json = JSON.stringify({ memory_model: "kilo/auto-max/small" })
     const result = parseImport(json)
     expect(result.ok).toBe(true)
-    if (result.ok) expect(result.config.memory_model).toBe("kilo/kilo-auto/small")
+    if (result.ok) expect(result.config.memory_model).toBe("kilo/auto-max/small")
   })
 
   it("strips _meta before returning config", () => {
@@ -309,10 +309,10 @@ describe("round-trip", () => {
   })
 
   it("export then import preserves the memory model setting", () => {
-    const original: Config = { memory_model: "kilo/kilo-auto/small" }
+    const original: Config = { memory_model: "kilo/auto-max/small" }
     const result = parseImport(JSON.stringify(buildExport(original)))
     expect(result.ok).toBe(true)
-    if (result.ok) expect(result.config.memory_model).toBe("kilo/kilo-auto/small")
+    if (result.ok) expect(result.config.memory_model).toBe("kilo/auto-max/small")
   })
 })
 

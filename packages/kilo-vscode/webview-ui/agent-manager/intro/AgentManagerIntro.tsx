@@ -1,11 +1,11 @@
 import { Show, createSignal, type JSX } from "solid-js"
-import { Button } from "@kilocode/kilo-ui/button"
-import { Popover } from "@kilocode/kilo-ui/popover"
+import { Button } from "@cannonbolt/kilo-ui/button"
+import { Popover } from "@cannonbolt/kilo-ui/popover"
 import { useLanguage } from "../../src/context/language"
 import { useVSCode } from "../../src/context/vscode"
 import { useConfig } from "../../src/context/config"
 import type { SessionInfo } from "../../src/types/messages"
-import { KiloLogo } from "../../src/components/chat/WelcomeEmptyState"
+import { CannonBoltLogo } from "../../src/components/chat/WelcomeEmptyState"
 import { createSplashIntro } from "../splash"
 import { Reopen } from "../splash/Splash"
 import { IntroGraph } from "./IntroGraph"
@@ -127,7 +127,7 @@ function Introduction(props: IntroProps) {
     <section class="am-intro">
       <header class="am-intro-heading">
         <div class="am-intro-logo" aria-hidden="true">
-          <KiloLogo />
+          <CannonBoltLogo />
         </div>
         <h2 class="am-intro-title">{t("agentManager.intro.title")}</h2>
       </header>

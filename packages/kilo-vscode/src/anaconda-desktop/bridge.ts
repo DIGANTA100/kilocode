@@ -1,4 +1,4 @@
-import type { KiloClient } from "@kilocode/sdk/v2"
+import type { CannonBoltClient } from "@cannonbolt/sdk/v2"
 import type {
   AnacondaDesktopAction,
   AnacondaDesktopExtensionMessage,
@@ -6,7 +6,7 @@ import type {
 } from "../shared/anaconda-desktop-messages"
 
 interface Context {
-  client?: KiloClient | null
+  client?: CannonBoltClient | null
   directory: string
   post: (message: AnacondaDesktopExtensionMessage) => void
   refresh: () => Promise<void>

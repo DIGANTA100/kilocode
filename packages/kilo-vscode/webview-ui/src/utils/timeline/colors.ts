@@ -68,7 +68,7 @@ export function color(part: Part): TimelineColor {
 // ── Label for tooltip ────────────────────────────────────────────────
 
 function auto(msg?: Message) {
-  return msg?.providerID === "kilo" && msg.modelID?.startsWith("kilo-auto/")
+  return msg?.providerID === "kilo" && msg.modelID?.startsWith("auto-max/")
 }
 
 export function label(part: Part, msg?: Message): string {

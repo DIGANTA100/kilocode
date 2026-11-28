@@ -1,8 +1,8 @@
-import { Button } from "@kilocode/kilo-ui/button"
+import { Button } from "@cannonbolt/kilo-ui/button"
 import { useVSCode } from "../../context/vscode"
 import { useLanguage } from "../../context/language"
 
-const REPO_URL = "https://github.com/Kilo-Org/kilo-marketplace"
+const REPO_URL = "https://github.com/CannonBolt-Org/kilo-marketplace"
 
 export const MarketplaceContribute = () => {
   const vscode = useVSCode()

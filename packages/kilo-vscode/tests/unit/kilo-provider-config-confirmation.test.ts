@@ -5,7 +5,7 @@ import { join } from "node:path"
 
 // The shared preload installs the `vscode` module mock, so the provider's module graph loads
 // through a dynamic import after it instead of being hoisted above the preload.
-const { KiloProvider } = await import("../../src/KiloProvider")
+const { CannonBoltProvider } = await import("../../src/CannonBoltProvider")
 
 const directories: string[] = []
 /** Every provider this file builds registers process-wide state and listeners, so each is disposed. */
@@ -21,7 +21,7 @@ afterAll(() => {
 
 const target = {
   scope: "project" as const,
-  path: "/repo/.kilo/kilo.jsonc",
+  path: "/repo/.kilo/cannonbolt.jsonc",
   revision: "revision",
   exists: false,
   writable: true,
@@ -70,7 +70,7 @@ function makeProvider(overlayUpdate: () => Promise<unknown> = answer) {
     },
   }
   const sent: Message[] = []
-  const provider = new KiloProvider(
+  const provider = new CannonBoltProvider(
     {} as never,
     // `getClient` and `drainPendingPrompts` drive the write; the rest is what `attachToWebview`
     // and `dispose()` call, so a case can dispatch a message and dispose the provider.
@@ -119,7 +119,7 @@ function attachProvider(overlayUpdate?: () => Promise<unknown>) {
 
 const posted = (sent: Message[], type: string) => sent.filter((message) => message.type === type)
 
-describe("KiloProvider config write confirmation", () => {
+describe("CannonBoltProvider config write confirmation", () => {
   it("echoes the request id on the configUpdated that answers the write", async () => {
     const { internal, projectBinding, sent } = makeProvider()
 

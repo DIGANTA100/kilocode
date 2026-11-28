@@ -1,13 +1,13 @@
 export const dict = {
-  "kilocode:attention.done": "Kilo hat die Aufgabe abgeschlossen.",
-  "kilocode:attention.question": "Kilo benötigt deine Eingabe.",
-  "kilocode:attention.permission": "Kilo benötigt eine Berechtigung.",
-  "kilocode:attention.error": "Kilo hat die Aufgabe wegen eines Fehlers gestoppt.",
-  "kilocode:attention.show": "Anzeigen",
-  "kilocode:attention.workspace": "Arbeitsbereich",
-  "kilocode:attention.session": "Sitzung",
-  "kilocode:attention.test": "Dies ist eine Testbenachrichtigung von Kilo Code.",
-  "kilocode:attention.unsupported": "Betriebssystem-Benachrichtigungen werden auf dieser Plattform nicht unterstützt.",
-  "kilocode:attention.identity":
+  "cannonbolt:attention.done": "CannonBolt hat die Aufgabe abgeschlossen.",
+  "cannonbolt:attention.question": "CannonBolt benötigt deine Eingabe.",
+  "cannonbolt:attention.permission": "CannonBolt benötigt eine Berechtigung.",
+  "cannonbolt:attention.error": "CannonBolt hat die Aufgabe wegen eines Fehlers gestoppt.",
+  "cannonbolt:attention.show": "Anzeigen",
+  "cannonbolt:attention.workspace": "Arbeitsbereich",
+  "cannonbolt:attention.session": "Sitzung",
+  "cannonbolt:attention.test": "Dies ist eine Testbenachrichtigung von CannonBolt AI.",
+  "cannonbolt:attention.unsupported": "Betriebssystem-Benachrichtigungen werden auf dieser Plattform nicht unterstützt.",
+  "cannonbolt:attention.identity":
     "Die Benachrichtigungsidentität dieses Editors konnte nicht ermittelt werden, daher sind native Benachrichtigungen nicht verfügbar. VS Code-Benachrichtigungen funktionieren weiterhin.",
 }

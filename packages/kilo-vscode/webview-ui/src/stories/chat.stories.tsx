@@ -8,11 +8,11 @@
  */
 
 import type { Meta, StoryObj } from "storybook-solidjs-vite"
-import type { AssistantMessage } from "@kilocode/sdk/v2"
+import type { AssistantMessage } from "@cannonbolt/sdk/v2"
 import { batch, createEffect, createSignal, onCleanup, onMount } from "solid-js"
 import { StoryProviders, defaultMockData, mockSessionValue } from "./StoryProviders"
-import { Button } from "@kilocode/kilo-ui/button"
-import { Icon } from "@kilocode/kilo-ui/icon"
+import { Button } from "@cannonbolt/kilo-ui/button"
+import { Icon } from "@cannonbolt/kilo-ui/icon"
 import { ChatView } from "../components/chat/ChatView"
 import { SessionDock } from "../components/chat/SessionDock"
 import { ErrorDisplay } from "../components/chat/ErrorDisplay"
@@ -400,7 +400,7 @@ export const UserMessageReviewComments: Story = {
     const comments: ReviewComment[] = [
       {
         id: "review-1",
-        file: "src/components/chat/KiloBackendChatManager.kt",
+        file: "src/components/chat/CannonBoltBackendChatManager.kt",
         side: "additions",
         line: 114,
         comment: "Keep this state synchronized when the active session changes.",
@@ -408,7 +408,7 @@ export const UserMessageReviewComments: Story = {
       },
       {
         id: "review-2",
-        file: "resources/messages/KiloBundle_bs.properties",
+        file: "resources/messages/CannonBoltBundle_bs.properties",
         side: "deletions",
         line: 235,
         comment:
@@ -442,7 +442,7 @@ export const UserMessageMixedReviewComments: Story = {
           {
             id: "pr-kilo",
             origin: "pr",
-            author: "kilo-code-bot",
+            author: "cannonbolt-agent-bot",
             file: "src/review.ts",
             line: 12,
             side: "additions",
@@ -521,7 +521,7 @@ export const UserMessageBrowserFeedback: Story = {
 }
 
 /**
- * Builds the user message a prompt Kilo composed produces. `title` marks the
+ * Builds the user message a prompt CannonBolt composed produces. `title` marks the
  * part through `metadata.kilo.injected`; without a title the body itself is
  * inspected, which is how the pull request fix instruction is recognised.
  */
@@ -556,7 +556,7 @@ function InjectedStory(props: { text: string; title?: string }) {
 }
 
 const REVIEW_TEMPLATE_BODY = [
-  "You are Kilo Code, an expert code reviewer focused on high-confidence security, performance, business logic, deploy safety, duplication, and dead-code findings.",
+  "You are CannonBolt AI, an expert code reviewer focused on high-confidence security, performance, business logic, deploy safety, duplication, and dead-code findings.",
   "",
   "During the initial review phase, your role is advisory: provide clear, actionable feedback but DO NOT modify any files.",
   "",
@@ -788,7 +788,7 @@ const spacingParts = {
       state: {
         status: "completed",
         input: { command: "pwd", description: "Print current directory" },
-        output: "/Users/marius/Documents/git/kilocode/.kilo/worktrees/zest-kettledrum",
+        output: "/Users/marius/Documents/git/cannonbolt/.kilo/worktrees/zest-kettledrum",
         title: "pwd",
         metadata: {},
         time: { start: toolNow - 7000, end: toolNow - 6500 },
@@ -1631,7 +1631,7 @@ const usageData = {
 const usageProviders = {
   kilo: {
     id: "kilo",
-    name: "Kilo Gateway",
+    name: "CannonBolt Gateway",
     models: {
       "qwen/qwen3.7-plus": { id: "qwen/qwen3.7-plus", name: "Qwen: Qwen3.7 Plus (20% off)" },
     },
@@ -1692,13 +1692,13 @@ export const TaskUsageExpanded200: Story = {
 }
 
 // ---------------------------------------------------------------------------
-// Welcome screen with AccountSwitcher + KiloNotifications
+// Welcome screen with AccountSwitcher + CannonBoltNotifications
 // ---------------------------------------------------------------------------
 
 const MOCK_NOTIFICATION = {
   id: "notif-1",
-  title: "Try BYOK for Kilo Gateway",
-  message: "Bring your own API key for even more flexibility with Kilo Gateway models.",
+  title: "Try BYOK for CannonBolt Gateway",
+  message: "Bring your own API key for even more flexibility with CannonBolt Gateway models.",
   action: { actionText: "Learn more", actionURL: "https://kilo.ai/docs" },
 }
 
@@ -1714,7 +1714,7 @@ const mockServer = {
     profile: {
       email: "dev@kilo.dev",
       name: "Dev User",
-      organizations: [{ id: "org-1", name: "Kilo Org", role: "member" }],
+      organizations: [{ id: "org-1", name: "CannonBolt Org", role: "member" }],
     },
     balance: { balance: 5.0 },
     currentOrgId: "org-1",

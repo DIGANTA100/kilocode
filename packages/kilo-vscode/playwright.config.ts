@@ -3,7 +3,7 @@ import { defineConfig, devices } from "@playwright/test"
 export default defineConfig({
   testDir: "./tests",
   testMatch: "**/*.spec.ts",
-  snapshotPathTemplate: "../kilo-docs/public/img/screenshot-tests/kilo-vscode/{arg}{ext}",
+  snapshotPathTemplate: "../kilo-docs/public/img/screenshot-tests/cannonbolt-vscode/{arg}{ext}",
   fullyParallel: true,
   forbidOnly: !!process.env["CI"],
   retries: process.env["CI"] ? 1 : 0,

@@ -1,10 +1,10 @@
 /** @jsxImportSource solid-js */
 import { For, Match, Show, Switch, createMemo } from "solid-js"
-import { Button } from "@kilocode/kilo-ui/button"
-import { Icon } from "@kilocode/kilo-ui/icon"
-import { IconButton } from "@kilocode/kilo-ui/icon-button"
+import { Button } from "@cannonbolt/kilo-ui/button"
+import { Icon } from "@cannonbolt/kilo-ui/icon"
+import { IconButton } from "@cannonbolt/kilo-ui/icon-button"
 import { PRCommentBody } from "./PRCommentBody"
-import { Tooltip } from "@kilocode/kilo-ui/tooltip"
+import { Tooltip } from "@cannonbolt/kilo-ui/tooltip"
 import { useLanguage } from "../../src/context/language"
 import { useVSCode } from "../../src/context/vscode"
 import { CopyButton } from "./CopyButton"
@@ -132,7 +132,7 @@ function PRConversationCard(props: CardProps) {
           <Button variant="primary" size="small" disabled={props.sent} onClick={props.onSend}>
             {props.sent
               ? t("agentManager.pr.comment.sent")
-              : t(props.activeTerminalId ? "agentManager.pr.comment.sendToTerminal" : "agentManager.pr.fixWithKilo")}
+              : t(props.activeTerminalId ? "agentManager.pr.comment.sendToTerminal" : "agentManager.pr.fixWithCannonBolt")}
           </Button>
           <Button variant="secondary" size="small" class="am-pr-comment-btn" onClick={props.onDismiss}>
             {props.dismissed ? t("agentManager.pr.conversation.restore") : t("agentManager.pr.conversation.dismiss")}

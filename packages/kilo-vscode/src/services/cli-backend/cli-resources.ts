@@ -39,7 +39,7 @@ export function kiloSandboxWorkerForBinary(file: string): string {
   return p.join(p.dirname(file), kiloSandboxWorker)
 }
 
-export function hasKiloSandboxWorker(file: string): boolean {
+export function hasCannonBoltSandboxWorker(file: string): boolean {
   return fs.existsSync(kiloSandboxWorkerForBinary(file))
 }
 
@@ -87,16 +87,16 @@ export async function copySandboxResources(source: string, target: string): Prom
   await fs.promises.cp(licenses, destination, { recursive: true })
 }
 
-export async function copyKiloSandboxWorker(source: string, target: string): Promise<void> {
+export async function copyCannonBoltSandboxWorker(source: string, target: string): Promise<void> {
   const from = kiloSandboxWorkerForBinary(source)
   const to = kiloSandboxWorkerForBinary(target)
-  if (!fs.existsSync(from)) throw new Error(`Kilo sandbox mutation worker not found at ${from}`)
+  if (!fs.existsSync(from)) throw new Error(`CannonBolt sandbox mutation worker not found at ${from}`)
   await fs.promises.copyFile(from, to)
 }
 
 function cacheRoot() {
   const root = process.env.XDG_CACHE_HOME ?? path.join(os.homedir(), ".cache")
-  return path.join(root, "kilo-vscode", "bwrap")
+  return path.join(root, "cannonbolt-vscode", "bwrap")
 }
 
 function bwrapLicenseDir(bin: string) {

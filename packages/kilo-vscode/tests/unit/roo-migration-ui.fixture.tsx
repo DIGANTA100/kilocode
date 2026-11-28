@@ -36,11 +36,11 @@ Object.assign(globalThis, {
 
 const { Show, createSignal } = await import("solid-js")
 const { render } = await import("solid-js/web")
-const { DialogProvider } = await import("@kilocode/kilo-ui/context/dialog")
+const { DialogProvider } = await import("@cannonbolt/kilo-ui/context/dialog")
 const { VSCodeProvider } = await import("../../webview-ui/src/context/vscode")
 const { LanguageProvider } = await import("../../webview-ui/src/context/language")
 const { ConfigProvider } = await import("../../webview-ui/src/context/config")
-const { default: AboutKiloCodeTab } = await import("../../webview-ui/src/components/settings/AboutKiloCodeTab")
+const { default: AboutCannonBoltCodeTab } = await import("../../webview-ui/src/components/settings/AboutCannonBoltCodeTab")
 const { default: MigrationWizard } = await import("../../webview-ui/src/components/migration/MigrationWizard")
 
 const root = document.createElement("div")
@@ -60,7 +60,7 @@ const dispose = render(
             <Show
               when={open()}
               fallback={
-                <AboutKiloCodeTab
+                <AboutCannonBoltCodeTab
                   port={null}
                   connectionState="disconnected"
                   onMigrationClick={(source) => {

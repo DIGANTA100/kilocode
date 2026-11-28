@@ -8,7 +8,7 @@ import {
 import { getProcessedSnippets } from "./getProcessedSnippets"
 import { codestralTemplate } from "../continuedev/core/autocomplete/templating/AutocompleteTemplate"
 import { generateFim } from "../fim"
-import type { KiloConnectionService } from "../../cli-backend"
+import type { CannonBoltConnectionService } from "../../cli-backend"
 
 export type { FimAutocompletePrompt, FimCompletionResult }
 
@@ -56,7 +56,7 @@ export class FimPromptBuilder {
    * Execute FIM-based completion using the model
    */
   async getFromFIM(
-    connection: KiloConnectionService,
+    connection: CannonBoltConnectionService,
     modelId: string,
     prompt: FimAutocompletePrompt,
     processSuggestion: (text: string) => FillInAtCursorSuggestion,

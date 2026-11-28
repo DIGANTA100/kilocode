@@ -1,5 +1,5 @@
-import { Icon } from "@kilocode/kilo-ui/icon"
-import { Spinner } from "@kilocode/kilo-ui/spinner"
+import { Icon } from "@cannonbolt/kilo-ui/icon"
+import { Spinner } from "@cannonbolt/kilo-ui/spinner"
 import { Match, Switch, type Component, type JSX } from "solid-js"
 import { running, type Activity } from "../../utils/session-activity"
 

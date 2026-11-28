@@ -1,10 +1,10 @@
 import { createSignal, createEffect, onCleanup, onMount, Show } from "solid-js"
-import { Card } from "@kilocode/kilo-ui/card"
-import { Button } from "@kilocode/kilo-ui/button"
+import { Card } from "@cannonbolt/kilo-ui/card"
+import { Button } from "@cannonbolt/kilo-ui/button"
 import { useVSCode } from "../../context/vscode"
 import { useServer } from "../../context/server"
 import { useLanguage } from "../../context/language"
-import { useDialog } from "@kilocode/kilo-ui/context/dialog"
+import { useDialog } from "@cannonbolt/kilo-ui/context/dialog"
 import type {
   MarketplaceItem,
   MarketplaceInstalledMetadata,

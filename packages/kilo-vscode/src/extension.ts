@@ -1,7 +1,7 @@
 import * as vscode from "vscode"
 import { basename } from "node:path"
 import { realpathSync } from "node:fs"
-import { KiloProvider } from "./KiloProvider"
+import { CannonBoltProvider } from "./CannonBoltProvider"
 import { AgentManagerProvider } from "./agent-manager/AgentManagerProvider"
 import { VscodeHost } from "./agent-manager/vscode-host"
 import { DiffViewerProvider } from "./diff/DiffViewerProvider"
@@ -15,7 +15,7 @@ import { SubAgentViewerProvider } from "./SubAgentViewerProvider"
 import { BrowserTabProvider } from "./browser-tab/BrowserTabProvider"
 import { formatBrowserFeedback } from "./shared/browser-feedback"
 import { EXTENSION_DISPLAY_NAME } from "./constants"
-import { KiloConnectionService } from "./services/cli-backend"
+import { CannonBoltConnectionService } from "./services/cli-backend"
 import { retention } from "./services/task-cleanup/retention"
 import { registerAutocompleteProvider } from "./services/autocomplete"
 import { ensureBackendForAutocomplete } from "./services/autocomplete/ensure-backend"
@@ -32,7 +32,7 @@ import {
 } from "./services/browser-automation/chrome-setting"
 import { TelemetryEventName, TelemetryProxy } from "./services/telemetry"
 import { registerCommitMessageService } from "./services/commit-message"
-import { registerCodeActions, registerTerminalActions, KiloCodeActionProvider } from "./services/code-actions"
+import { registerCodeActions, registerTerminalActions, CannonBoltCodeActionProvider } from "./services/code-actions"
 import { closeTaskTarget, SurfaceFocus } from "./commands/close-task-target"
 import { registerToggleAutoApprove } from "./commands/toggle-auto-approve"
 import { registerHeapSnapshot } from "./commands/heap-snapshot"
@@ -61,25 +61,25 @@ const panelTitleHandler = (panel: vscode.WebviewPanel) => (title: string) => {
 
 // Activated via "onStartupFinished" and "onUri" (package.json) so that commands, code actions,
 // keybindings, autocomplete, commit-message generation, and URI deep links all work immediately —
-// without requiring the user to open a Kilo sidebar or panel first. The CLI backend is NOT spawned here;
+// without requiring the user to open a CannonBolt sidebar or panel first. The CLI backend is NOT spawned here;
 // it starts lazily when a webview connects or when ensureBackendForAutocomplete() triggers it.
 export async function activate(context: vscode.ExtensionContext) {
-  console.log("Kilo Code extension is now active")
+  console.log("CannonBolt AI extension is now active")
   shuttingDown = false
 
-  // Drives the "!kilo-code.new.isCursor" guards on the native view/title and
+  // Drives the "!cannonbolt.agent.isCursor" guards on the native view/title and
   // editor/title menu contributions — see isCursorHost() for why.
-  void vscode.commands.executeCommand("setContext", "kilo-code.new.isCursor", isCursorHost())
+  void vscode.commands.executeCommand("setContext", "cannonbolt.agent.isCursor", isCursorHost())
 
   const telemetry = TelemetryProxy.getInstance()
 
   await migrateIntegratedBrowserUseSystemChrome().catch((error: unknown) =>
-    console.warn("[Kilo New] Integrated Browser Chrome preference migration failed:", error),
+    console.warn("[CannonBolt New] Integrated Browser Chrome preference migration failed:", error),
   )
 
   const browserBroker = new BrowserBroker({
-    log: (...args) => console.warn("[Kilo New] BrowserBroker:", ...args),
-    enabled: () => vscode.workspace.getConfiguration("kilo-code.new.experimental").get("browserAutomation", false),
+    log: (...args) => console.warn("[CannonBolt New] BrowserBroker:", ...args),
+    enabled: () => vscode.workspace.getConfiguration("cannonbolt.agent.experimental").get("browserAutomation", false),
     trusted: () => vscode.workspace.isTrusted,
     useSystemChrome: () => integratedBrowserUseSystemChrome(),
     fallback: () => process.platform === "linux" && integratedBrowserFallback(),
@@ -88,16 +88,16 @@ export async function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(vscode.window.onDidChangeActiveColorTheme(() => browserBroker.retheme()))
 
   // Create shared connection service (one server for all webviews)
-  const connectionService = new KiloConnectionService(
+  const connectionService = new CannonBoltConnectionService(
     context,
     () => browserBroker.env(),
     (dir): Promise<void> => browserAutomationService.ready(dir),
   )
 
-  // One MCP OAuth sign-in service for the whole extension (sidebar, Kilo tabs, Settings, Marketplace).
+  // One MCP OAuth sign-in service for the whole extension (sidebar, CannonBolt tabs, Settings, Marketplace).
   // Initialize it eagerly so its MCP OAuth URL subscriptions and `onUrl`
   // fallback are wired up exactly once, instead of racing whichever
-  // KiloProvider happens to construct first.
+  // CannonBoltProvider happens to construct first.
   mcpAuth(connectionService, { onUrl: showAuthUrl })
 
   // Manages the built-in Playwright MCP server for ordinary sessions. This is
@@ -127,13 +127,13 @@ export async function activate(context: vscode.ExtensionContext) {
     if (state === "connected") {
       void browserAutomationService
         .reregisterIfEnabled()
-        .catch((error) => console.warn("[Kilo New] Playwright MCP re-registration failed:", error))
+        .catch((error) => console.warn("[CannonBolt New] Playwright MCP re-registration failed:", error))
       const config = connectionService.getServerConfig()
       if (config) telemetry.configure(config.baseUrl, config.password)
       try {
         remoteService.setClient(connectionService.getClient())
-        console.log("[Kilo New] CLI connected, calling remoteService.refresh()")
-        remoteService.refresh().catch((err) => console.warn("[Kilo New] initial remote refresh failed:", err))
+        console.log("[CannonBolt New] CLI connected, calling remoteService.refresh()")
+        remoteService.refresh().catch((err) => console.warn("[CannonBolt New] initial remote refresh failed:", err))
       } catch {
         remoteService.setClient(null)
       }
@@ -147,14 +147,14 @@ export async function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(vscode.env.onDidChangeTelemetryEnabled((enabled) => telemetry.setHostEnabled(enabled)))
 
   for (const folder of vscode.workspace.workspaceFolders ?? []) {
-    void markWorkspace(folder.uri.fsPath, (msg) => console.warn(`[Kilo New] ${msg}`))
+    void markWorkspace(folder.uri.fsPath, (msg) => console.warn(`[CannonBolt New] ${msg}`))
   }
 
   // Track all open tab panel providers so toolbar button commands can target them.
   // NOTE: The editor/title toolbar for tab panels intentionally omits Agent Manager
   // and Marketplace buttons (unlike the sidebar). Too many icons causes VS Code to
   // collapse them into a "..." overflow menu, hiding important buttons like Settings.
-  const tabPanels = new Map<vscode.WebviewPanel, KiloProvider>()
+  const tabPanels = new Map<vscode.WebviewPanel, CannonBoltProvider>()
   const activeTabProvider = () => {
     for (const [panel, p] of tabPanels) {
       if (panel.active) return p
@@ -162,17 +162,17 @@ export async function activate(context: vscode.ExtensionContext) {
     return undefined
   }
 
-  // Tracks the Kilo surface the user last worked in, so commands invoked from
+  // Tracks the CannonBolt surface the user last worked in, so commands invoked from
   // the Command Palette still know where to act after it takes focus away.
   const focus = new SurfaceFocus()
 
   // Keep the concrete chat when focus moves to the editor to select code.
-  // SurfaceFocus alone cannot distinguish multiple Kilo editor tabs.
-  let chat: KiloProvider | AgentManagerProvider | undefined
+  // SurfaceFocus alone cannot distinguish multiple CannonBolt editor tabs.
+  let chat: CannonBoltProvider | AgentManagerProvider | undefined
 
   // Create the provider with shared service
-  const provider = new KiloProvider(context.extensionUri, connectionService, context, {
-    focusContext: "kilo-code.new.sidebarFocused",
+  const provider = new CannonBoltProvider(context.extensionUri, connectionService, context, {
+    focusContext: "cannonbolt.agent.sidebarFocused",
     onFocused: () => {
       focus.gained("sidebar")
       chat = provider
@@ -181,7 +181,7 @@ export async function activate(context: vscode.ExtensionContext) {
   })
   provider.setRemoteService(remoteService)
 
-  // Editor-tab Integrated Browser for sidebar and Kilo editor-tab sessions. It
+  // Editor-tab Integrated Browser for sidebar and CannonBolt editor-tab sessions. It
   // registers its route owner before the Agent Manager so sidebar sessions are
   // claimed here (no project id) while Agent Manager worktree requests, which
   // carry a project id, still resolve to Agent Manager.
@@ -216,11 +216,11 @@ export async function activate(context: vscode.ExtensionContext) {
     context.extensionUri,
     { browser: browserBroker, connectionPort: () => connectionService.getServerInfo()?.port },
     {
-      enabled: () => vscode.workspace.getConfiguration("kilo-code.new.experimental").get("browserAutomation", false),
+      enabled: () => vscode.workspace.getConfiguration("cannonbolt.agent.experimental").get("browserAutomation", false),
       trusted: () => vscode.workspace.isTrusted,
       resolve: (route) => {
         if (!vscode.workspace.isTrusted) return
-        if (!vscode.workspace.getConfiguration("kilo-code.new.experimental").get("browserAutomation", false)) return
+        if (!vscode.workspace.getConfiguration("cannonbolt.agent.experimental").get("browserAutomation", false)) return
         // The Agent Manager owns project-scoped browser entries and keeps them
         // alive across session switches. Defer while it holds one for this
         // session so a shared root session does not get two browser entries.
@@ -254,7 +254,7 @@ export async function activate(context: vscode.ExtensionContext) {
         if (!target) return
         target.postMessage({ type: "appendChatBoxMessage", text: formatBrowserFeedback([value]), browser: value })
       },
-      log: (...args) => console.warn("[Kilo New] BrowserTabProvider:", ...args),
+      log: (...args) => console.warn("[CannonBolt New] BrowserTabProvider:", ...args),
     },
   )
   context.subscriptions.push({ dispose: () => browserTabProvider.dispose() })
@@ -286,7 +286,7 @@ export async function activate(context: vscode.ExtensionContext) {
   // Register the webview view provider for the sidebar.
   // retainContextWhenHidden keeps the webview alive when switching to other sidebar panels.
   context.subscriptions.push(
-    vscode.window.registerWebviewViewProvider(KiloProvider.viewType, provider, {
+    vscode.window.registerWebviewViewProvider(CannonBoltProvider.viewType, provider, {
       webviewOptions: { retainContextWhenHidden: true },
     }),
   )
@@ -296,12 +296,12 @@ export async function activate(context: vscode.ExtensionContext) {
   // terminal.integrated.commandsToSkipShell, which only contains built-in
   // commands by default.
   const skip = [
-    "kilo-code.new.agentManagerOpen",
-    "kilo-code.new.agentManager.showTerminal",
-    "kilo-code.new.agentManager.previousTerminal",
-    "kilo-code.new.agentManager.nextTerminal",
+    "cannonbolt.agent.agentManagerOpen",
+    "cannonbolt.agent.agentManager.showTerminal",
+    "cannonbolt.agent.agentManager.previousTerminal",
+    "cannonbolt.agent.agentManager.nextTerminal",
   ]
-  if (process.platform === "darwin") skip.push("kilo-code.new.agentManager.runScript")
+  if (process.platform === "darwin") skip.push("cannonbolt.agent.agentManager.runScript")
   ensureCommandsSkipShell(skip)
 
   // Create Agent Manager provider for editor panel
@@ -318,7 +318,7 @@ export async function activate(context: vscode.ExtensionContext) {
     }
     if (state.enabled === prior.enabled) return
     void vscode.window.showInformationMessage(
-      state.enabled ? "Keep Awake enabled. Kilo will prevent system sleep while agents work." : "Keep Awake disabled.",
+      state.enabled ? "Keep Awake enabled. CannonBolt will prevent system sleep while agents work." : "Keep Awake disabled.",
     )
   })
   context.subscriptions.push({ dispose: unsubscribeCaffeination })
@@ -329,20 +329,20 @@ export async function activate(context: vscode.ExtensionContext) {
     }
     if (context.globalState.get<boolean>("caffeination.confirmed") === true) return true
     const detail = [
-      "Keep Awake prevents system sleep while Kilo sessions are in progress, including some waits for approval. It does not keep the display on or disable screen locking. It turns off when this VS Code window reloads.",
+      "Keep Awake prevents system sleep while CannonBolt sessions are in progress, including some waits for approval. It does not keep the display on or disable screen locking. It turns off when this VS Code window reloads.",
       "Agents may continue to access files, network services, and available credentials while the computer is locked. Enable only if your organization's device policy permits it.",
       ...(process.platform === "linux"
         ? ["On Linux, this can also block manual suspend. Turn Keep Awake off before suspending."]
         : []),
     ].join("\n\n")
     const answer = await vscode.window.showWarningMessage(
-      "Keep this computer awake while Kilo agents work?",
+      "Keep this computer awake while CannonBolt agents work?",
       { modal: true, detail },
       "Enable Keep Awake",
     )
     if (answer !== "Enable Keep Awake") return false
     await context.globalState.update("caffeination.confirmed", true).then(undefined, (error: unknown) => {
-      console.warn("[Kilo New] Could not save Keep Awake confirmation:", error)
+      console.warn("[CannonBolt New] Could not save Keep Awake confirmation:", error)
     })
     return true
   })
@@ -358,7 +358,7 @@ export async function activate(context: vscode.ExtensionContext) {
       if (!extension.isActive) await extension.activate()
       return extension.exports?.getAPI(1).git.path
     },
-    log: (message) => console.warn(`[Kilo New] ${message}`),
+    log: (message) => console.warn(`[CannonBolt New] ${message}`),
   })
   const binary = process.platform === "win32" ? await git() : git
   const agentManagerHost = new VscodeHost(context.extensionUri, connectionService, context, remoteService, controls)
@@ -379,7 +379,7 @@ export async function activate(context: vscode.ExtensionContext) {
   agentManager = agentManagerProvider
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration("kilo-code.new.experimental.browserAutomation")) {
+      if (event.affectsConfiguration("cannonbolt.agent.experimental.browserAutomation")) {
         agentManagerProvider.refreshBrowserAutomation()
       }
     }),
@@ -427,13 +427,13 @@ export async function activate(context: vscode.ExtensionContext) {
     },
     focused: () => vscode.window.state.focused,
     // Every surface already reports the session it displays, gated on its own
-    // visibility, so this covers the sidebar, Kilo editor tabs, and Agent
+    // visibility, so this covers the sidebar, CannonBolt editor tabs, and Agent
     // Manager without each one needing its own accessor.
     visible: (sessionID) => connectionService.isVisible(sessionID),
     os: showOSNotification,
     show: async (sessionID, directory) => {
       if (await agentManagerProvider.revealSession(sessionID)) return
-      await vscode.commands.executeCommand("kilo-code.SidebarProvider.focus")
+      await vscode.commands.executeCommand("cannonbolt-agent.SidebarProvider.focus")
       await provider.openSession(sessionID, directory)
     },
   })
@@ -466,7 +466,7 @@ export async function activate(context: vscode.ExtensionContext) {
   )
 
   const attach = (panel: vscode.WebviewPanel) => {
-    const tabProvider = new KiloProvider(context.extensionUri, connectionService, context, {
+    const tabProvider = new CannonBoltProvider(context.extensionUri, connectionService, context, {
       tabTitle: panelTitleHandler(panel),
       topBarSurface: "tab",
       onFocused: () => {
@@ -497,12 +497,12 @@ export async function activate(context: vscode.ExtensionContext) {
 
   // Register serializer so "Open in Tab" restores when VS Code restarts
   context.subscriptions.push(
-    vscode.window.registerWebviewPanelSerializer("kilo-code.new.TabPanel", {
+    vscode.window.registerWebviewPanelSerializer("cannonbolt.agent.TabPanel", {
       deserializeWebviewPanel(panel: vscode.WebviewPanel) {
         const tabProvider = attach(panel)
         panel.onDidDispose(
           () => {
-            console.log("[Kilo New] Tab panel restored from restart disposed")
+            console.log("[CannonBolt New] Tab panel restored from restart disposed")
             tabPanels.delete(panel)
             tabProvider.dispose()
           },
@@ -564,7 +564,7 @@ export async function activate(context: vscode.ExtensionContext) {
   const settingsViews = ["settingsPanel", "profilePanel"] as const
   for (const suffix of settingsViews) {
     context.subscriptions.push(
-      vscode.window.registerWebviewPanelSerializer(`kilo-code.new.${suffix}`, {
+      vscode.window.registerWebviewPanelSerializer(`cannonbolt.agent.${suffix}`, {
         deserializeWebviewPanel(panel: vscode.WebviewPanel) {
           settingsEditorProvider.deserializePanel(panel)
           return Promise.resolve()
@@ -601,7 +601,7 @@ export async function activate(context: vscode.ExtensionContext) {
   )
 
   context.subscriptions.push(
-    vscode.window.registerWebviewPanelSerializer("kilo-code.new.SubAgentViewerPanel", {
+    vscode.window.registerWebviewPanelSerializer("cannonbolt.agent.SubAgentViewerPanel", {
       deserializeWebviewPanel(panel: vscode.WebviewPanel) {
         // Sub-agent viewer requires a session ID that can't be recovered
         // after restart, so dispose the stale panel cleanly.
@@ -615,7 +615,7 @@ export async function activate(context: vscode.ExtensionContext) {
   // resolve their target from the last focused surface rather than from panel
   // activation alone.
   const taskTarget = () =>
-    closeTaskTarget<KiloProvider | AgentManagerProvider>({
+    closeTaskTarget<CannonBoltProvider | AgentManagerProvider>({
       focused: focus.current(),
       sidebar: provider,
       tab: activeTabProvider(),
@@ -634,59 +634,59 @@ export async function activate(context: vscode.ExtensionContext) {
 
   // Register toolbar button command handlers
   context.subscriptions.push(
-    vscode.commands.registerCommand("kilo-code.new.sidebarTitle.plusButtonClicked", () => {
-      track("new_task", "kilo-code.new.plusButtonClicked")
+    vscode.commands.registerCommand("cannonbolt.agent.sidebarTitle.plusButtonClicked", () => {
+      track("new_task", "cannonbolt.agent.plusButtonClicked")
     }),
-    vscode.commands.registerCommand("kilo-code.new.sidebarTitle.historyButtonClicked", () => {
-      track("history", "kilo-code.new.historyButtonClicked")
+    vscode.commands.registerCommand("cannonbolt.agent.sidebarTitle.historyButtonClicked", () => {
+      track("history", "cannonbolt.agent.historyButtonClicked")
     }),
-    vscode.commands.registerCommand("kilo-code.new.sidebarTitle.agentManagerOpen", () => {
-      track("agent_manager", "kilo-code.new.agentManagerOpen")
+    vscode.commands.registerCommand("cannonbolt.agent.sidebarTitle.agentManagerOpen", () => {
+      track("agent_manager", "cannonbolt.agent.agentManagerOpen")
     }),
-    vscode.commands.registerCommand("kilo-code.new.sidebarTitle.marketplaceButtonClicked", () => {
-      track("marketplace", "kilo-code.new.marketplaceButtonClicked")
+    vscode.commands.registerCommand("cannonbolt.agent.sidebarTitle.marketplaceButtonClicked", () => {
+      track("marketplace", "cannonbolt.agent.marketplaceButtonClicked")
     }),
-    vscode.commands.registerCommand("kilo-code.new.sidebarTitle.profileButtonClicked", () => {
-      track("profile", "kilo-code.new.profileButtonClicked")
+    vscode.commands.registerCommand("cannonbolt.agent.sidebarTitle.profileButtonClicked", () => {
+      track("profile", "cannonbolt.agent.profileButtonClicked")
     }),
-    vscode.commands.registerCommand("kilo-code.new.sidebarTitle.settingsButtonClicked", () => {
-      track("settings", "kilo-code.new.settingsButtonClicked")
+    vscode.commands.registerCommand("cannonbolt.agent.sidebarTitle.settingsButtonClicked", () => {
+      track("settings", "cannonbolt.agent.settingsButtonClicked")
     }),
-    vscode.commands.registerCommand("kilo-code.new.plusButtonClicked", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.plusButtonClicked", () => {
       const tab = activeTabProvider()
       if (tab) tab.postMessage({ type: "action", action: "plusButtonClicked" })
       else provider.postMessage({ type: "action", action: "plusButtonClicked" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.closeTask", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.closeTask", () => {
       taskTarget().postMessage({ type: "action", action: "closeTask" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.closeAllTasks", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.closeAllTasks", () => {
       taskTarget().postMessage({ type: "action", action: "closeAllTasks" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.agentManagerOpen", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManagerOpen", () => {
       agentManagerProvider.openPanel()
     }),
-    vscode.commands.registerCommand("kilo-code.new.marketplaceButtonClicked", (directory?: string | null) => {
+    vscode.commands.registerCommand("cannonbolt.agent.marketplaceButtonClicked", (directory?: string | null) => {
       marketplacePanelProvider.openPanel(directory)
     }),
-    vscode.commands.registerCommand("kilo-code.new.historyButtonClicked", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.historyButtonClicked", () => {
       const tab = activeTabProvider()
       if (tab) tab.postMessage({ type: "action", action: "historyButtonClicked" })
       else provider.postMessage({ type: "action", action: "historyButtonClicked" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.cycleAgentMode", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.cycleAgentMode", () => {
       const tab = activeTabProvider()
       if (tab) tab.postMessage({ type: "action", action: "cycleAgentMode" })
       else provider.postMessage({ type: "action", action: "cycleAgentMode" })
       agentManagerProvider.postMessage({ type: "action", action: "cycleAgentMode" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.cyclePreviousAgentMode", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.cyclePreviousAgentMode", () => {
       const tab = activeTabProvider()
       if (tab) tab.postMessage({ type: "action", action: "cyclePreviousAgentMode" })
       else provider.postMessage({ type: "action", action: "cyclePreviousAgentMode" })
       agentManagerProvider.postMessage({ type: "action", action: "cyclePreviousAgentMode" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.profileButtonClicked", (opts?: { login?: boolean }) => {
+    vscode.commands.registerCommand("cannonbolt.agent.profileButtonClicked", (opts?: { login?: boolean }) => {
       settingsEditorProvider.openPanel(
         "profile",
         undefined,
@@ -695,39 +695,39 @@ export async function activate(context: vscode.ExtensionContext) {
         opts?.login === true ? "login" : undefined,
       )
     }),
-    vscode.commands.registerCommand("kilo-code.new.settingsButtonClicked", (tab?: string, projectId?: string) => {
+    vscode.commands.registerCommand("cannonbolt.agent.settingsButtonClicked", (tab?: string, projectId?: string) => {
       settingsEditorProvider.openPanel("settings", tab, projectId)
     }),
-    vscode.commands.registerCommand("kilo-code.new.settingsSearch", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.settingsSearch", () => {
       settingsEditorProvider.focusSearch()
     }),
-    vscode.commands.registerCommand("kilo-code.new.openIndexingSettings", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.openIndexingSettings", () => {
       settingsEditorProvider.openPanel("settings", "indexing")
     }),
-    vscode.commands.registerCommand("kilo-code.new.openMcpSettings", (focus?: string) => {
+    vscode.commands.registerCommand("cannonbolt.agent.openMcpSettings", (focus?: string) => {
       settingsEditorProvider.openPanel("settings", "agentBehaviour", undefined, "mcpServers", focus)
     }),
-    vscode.commands.registerCommand("kilo-code.new.showMemory", async () => {
+    vscode.commands.registerCommand("cannonbolt.agent.showMemory", async () => {
       if (agentManagerProvider.isActive()) {
         await agentManagerProvider.showMemory()
         return
       }
       const target = activeTabProvider() ?? provider
-      if (target === provider) await vscode.commands.executeCommand("kilo-code.SidebarProvider.focus")
+      if (target === provider) await vscode.commands.executeCommand("cannonbolt-agent.SidebarProvider.focus")
       await target.waitForReady()
       await target.showMemory()
     }),
-    vscode.commands.registerCommand("kilo-code.new.toggleMemory", async () => {
+    vscode.commands.registerCommand("cannonbolt.agent.toggleMemory", async () => {
       if (agentManagerProvider.isActive()) {
         await agentManagerProvider.toggleMemory()
         return
       }
       const target = activeTabProvider() ?? provider
-      if (target === provider) await vscode.commands.executeCommand("kilo-code.SidebarProvider.focus")
+      if (target === provider) await vscode.commands.executeCommand("cannonbolt-agent.SidebarProvider.focus")
       await target.waitForReady()
       await target.toggleMemory()
     }),
-    vscode.commands.registerCommand("kilo-code.new.toggleCaffeination", (enabled?: boolean) => {
+    vscode.commands.registerCommand("cannonbolt.agent.toggleCaffeination", (enabled?: boolean) => {
       const state = awake.getState()
       const next = typeof enabled === "boolean" ? enabled : !(state.enabled || state.active)
       if (next && !state.available) {
@@ -735,13 +735,13 @@ export async function activate(context: vscode.ExtensionContext) {
       }
       return toggle(next)
     }),
-    vscode.commands.registerCommand("kilo-code.new.generateTerminalCommand", async () => {
+    vscode.commands.registerCommand("cannonbolt.agent.generateTerminalCommand", async () => {
       const input = await vscode.window.showInputBox({
         prompt: "Describe the terminal command you want to generate",
         placeHolder: "e.g., find all .ts files modified in the last 24 hours",
       })
       if (!input) return
-      await vscode.commands.executeCommand("kilo-code.SidebarProvider.focus")
+      await vscode.commands.executeCommand("cannonbolt-agent.SidebarProvider.focus")
       await provider.waitForReady()
       provider.postMessage({
         type: "triggerTask",
@@ -749,140 +749,140 @@ export async function activate(context: vscode.ExtensionContext) {
         injectedTitle: "Generate terminal command",
       })
     }),
-    vscode.commands.registerCommand("kilo-code.new.toggleRemote", () => {
-      remoteService.toggle().catch((err) => console.error("[Kilo New] toggleRemote command failed:", err))
+    vscode.commands.registerCommand("cannonbolt.agent.toggleRemote", () => {
+      remoteService.toggle().catch((err) => console.error("[CannonBolt New] toggleRemote command failed:", err))
     }),
-    vscode.commands.registerCommand("kilo-code.new.openInTab", () => {
-      return openKiloInNewTab(context, tabPanels, attach)
+    vscode.commands.registerCommand("cannonbolt.agent.openInTab", () => {
+      return openCannonBoltInNewTab(context, tabPanels, attach)
     }),
-    vscode.commands.registerCommand("kilo-code.new.openBrowser", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.openBrowser", () => {
       openBrowserTab()
     }),
     vscode.commands.registerCommand(
-      "kilo-code.new.showChanges",
+      "cannonbolt.agent.showChanges",
       (arg?: Parameters<DiffViewerProvider["openFromCommand"]>[0]) => {
         diffViewerProvider.openFromCommand(arg)
       },
     ),
     vscode.commands.registerCommand(
-      "kilo-code.new.openSubAgentViewer",
+      "cannonbolt.agent.openSubAgentViewer",
       (sessionID: string, title?: string, directory?: string) => {
         subAgentViewerProvider.openPanel(sessionID, title, directory)
       },
     ),
-    // One shortcut pair serves the sidebar, Kilo editor tabs, and Agent Manager.
+    // One shortcut pair serves the sidebar, CannonBolt editor tabs, and Agent Manager.
     // Every surface receives the action and acts only while it has focus, matching
     // cycleAgentMode, so one binding never depends on a shared focus context key.
-    vscode.commands.registerCommand("kilo-code.new.agentManager.previousSession", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.previousSession", () => {
       agentManagerProvider.postMessage({ type: "action", action: "sessionPrevious" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.agentManager.nextSession", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.nextSession", () => {
       agentManagerProvider.postMessage({ type: "action", action: "sessionNext" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.agentManager.previousTab", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.previousTab", () => {
       const tab = activeTabProvider()
       if (tab) tab.postMessage({ type: "action", action: "tabPrevious" })
       provider.postMessage({ type: "action", action: "tabPrevious" })
       agentManagerProvider.postMessage({ type: "action", action: "tabPrevious" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.agentManager.nextTab", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.nextTab", () => {
       const tab = activeTabProvider()
       if (tab) tab.postMessage({ type: "action", action: "tabNext" })
       provider.postMessage({ type: "action", action: "tabNext" })
       agentManagerProvider.postMessage({ type: "action", action: "tabNext" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.agentManager.previousTerminal", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.previousTerminal", () => {
       agentManagerProvider.postMessage({ type: "action", action: "terminalPrevious" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.agentManager.nextTerminal", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.nextTerminal", () => {
       agentManagerProvider.postMessage({ type: "action", action: "terminalNext" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.agentManager.diagnostics", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.diagnostics", () => {
       // diagnose() spawns git/gh probes and writes to the output channel; a rejection (disposed
       // channel, disposed context mid-probe) would otherwise be an invisible unhandled rejection.
       void agentManagerProvider.diagnose().catch((err: unknown) => {
-        console.error("[Kilo New] Agent Manager diagnostics failed:", err)
+        console.error("[CannonBolt New] Agent Manager diagnostics failed:", err)
       })
     }),
-    vscode.commands.registerCommand("kilo-code.new.agentManager.search", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.search", () => {
       agentManagerProvider.postMessage({ type: "action", action: "search" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.agentManager.showTerminal", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.showTerminal", () => {
       // Route through the webview so it can reach into the active session
       // state and open the VS Code integrated terminal for it.
       agentManagerProvider.postMessage({ type: "action", action: "showTerminal" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.agentManager.runScript", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.runScript", () => {
       agentManagerProvider.postMessage({ type: "action", action: "runScript" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.agentManager.toggleDiff", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.toggleDiff", () => {
       agentManagerProvider.postMessage({ type: "action", action: "toggleDiff" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.agentManager.showShortcuts", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.showShortcuts", () => {
       agentManagerProvider.postMessage({ type: "action", action: "showShortcuts" })
     }),
 
-    vscode.commands.registerCommand("kilo-code.new.agentManager.newTab", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.newTab", () => {
       agentManagerProvider.postMessage({ type: "action", action: "newTab" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.agentManager.newTerminalTab", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.newTerminalTab", () => {
       agentManagerProvider.postMessage({ type: "action", action: "newTerminalTab" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.agentManager.newSideTerminal", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.newSideTerminal", () => {
       agentManagerProvider.postMessage({ type: "action", action: "newSideTerminal" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.agentManager.closeTab", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.closeTab", () => {
       agentManagerProvider.postMessage({ type: "action", action: "closeTab" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.agentManager.newWorktree", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.newWorktree", () => {
       agentManagerProvider.postMessage({ type: "action", action: "newWorktree" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.agentManager.quickWorktree", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.quickWorktree", () => {
       agentManagerProvider.postMessage({ type: "action", action: "quickWorktree" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.agentManager.openWorktree", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.openWorktree", () => {
       agentManagerProvider.postMessage({ type: "action", action: "openWorktree" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.agentManager.updateFromBase", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.updateFromBase", () => {
       agentManagerProvider.postMessage({ type: "action", action: "updateFromBase" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.agentManager.openPR", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.openPR", () => {
       agentManagerProvider.postMessage({ type: "action", action: "openPR" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.agentManager.closeWorktree", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.closeWorktree", () => {
       agentManagerProvider.postMessage({ type: "action", action: "closeWorktree" })
     }),
-    vscode.commands.registerCommand("kilo-code.new.agentManager.advancedWorktree", () =>
+    vscode.commands.registerCommand("cannonbolt.agent.agentManager.advancedWorktree", () =>
       agentManagerProvider.openAdvancedWorktree(),
     ),
     ...Array.from({ length: 9 }, (_, i) =>
-      vscode.commands.registerCommand(`kilo-code.new.agentManager.jumpTo${i + 1}`, () => {
+      vscode.commands.registerCommand(`cannonbolt.agent.agentManager.jumpTo${i + 1}`, () => {
         agentManagerProvider.postMessage({ type: "action", action: `jumpTo${i + 1}` })
       }),
     ),
   )
 
-  // Register URI handler for extension deep links (vscode://kilocode.kilo-code/kilocode/...)
+  // Register URI handler for extension deep links (vscode://cannonbolt.cannonbolt-agent/cannonbolt/...)
   context.subscriptions.push(
     vscode.window.registerUriHandler({
       async handleUri(uri: vscode.Uri) {
-        const sessionMatch = uri.path.match(/^\/kilocode\/s\/([a-zA-Z0-9_-]+)$/)
+        const sessionMatch = uri.path.match(/^\/cannonbolt\/s\/([a-zA-Z0-9_-]+)$/)
         const sessionId = sessionMatch?.[1]
         if (sessionId) {
-          console.log("[Kilo New] URI handler: opening cloud session:", sessionId)
-          await vscode.commands.executeCommand(`${KiloProvider.viewType}.focus`)
+          console.log("[CannonBolt New] URI handler: opening cloud session:", sessionId)
+          await vscode.commands.executeCommand(`${CannonBoltProvider.viewType}.focus`)
           provider.openCloudSession(sessionId)
           return
         }
 
-        if (uri.path !== "/kilocode/switch" && uri.path !== "/kilocode/model") return
+        if (uri.path !== "/cannonbolt/switch" && uri.path !== "/cannonbolt/model") return
         const params = new URLSearchParams(uri.query)
         const modelID = params.get("model") || undefined
         const agent = params.get("agent") || undefined
         if (!modelID && !agent) return
-        console.log("[Kilo New] URI handler: applying linked Kilo selection:", { modelID, agent })
-        await vscode.commands.executeCommand(`${KiloProvider.viewType}.focus`)
-        provider.selectKiloModel(modelID, agent)
+        console.log("[CannonBolt New] URI handler: applying linked CannonBolt selection:", { modelID, agent })
+        await vscode.commands.executeCommand(`${CannonBoltProvider.viewType}.focus`)
+        provider.selectCannonBoltModel(modelID, agent)
       },
     }),
   )
@@ -896,8 +896,8 @@ export async function activate(context: vscode.ExtensionContext) {
   registerHeapSnapshot(context, connectionService)
 
   context.subscriptions.push(
-    vscode.commands.registerCommand("kilo-code.new.reload", () => {
-      provider.reload().catch((e) => console.error("[Kilo New] reload command failed:", e))
+    vscode.commands.registerCommand("cannonbolt.agent.reload", () => {
+      provider.reload().catch((e) => console.error("[CannonBolt New] reload command failed:", e))
     }),
   )
 
@@ -909,8 +909,8 @@ export async function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(
     vscode.languages.registerCodeActionsProvider(
       { scheme: "file" },
-      new KiloCodeActionProvider(),
-      KiloCodeActionProvider.metadata,
+      new CannonBoltCodeActionProvider(),
+      CannonBoltCodeActionProvider.metadata,
     ),
   )
 
@@ -919,7 +919,7 @@ export async function activate(context: vscode.ExtensionContext) {
     dispose: () => {
       shuttingDown = true
       void caffeination?.dispose().catch((error: unknown) => {
-        console.warn("[Kilo New] Keep-awake cleanup failed:", error)
+        console.warn("[CannonBolt New] Keep-awake cleanup failed:", error)
       })
       unsubscribeStateChange()
       attention.dispose()
@@ -936,7 +936,7 @@ export async function deactivate() {
   shuttingDown = true
   const results = await Promise.allSettled([caffeination?.dispose(), agentManager?.shutdown()])
   for (const result of results) {
-    if (result.status === "rejected") console.warn("[Kilo New] Extension shutdown failed:", result.reason)
+    if (result.status === "rejected") console.warn("[CannonBolt New] Extension shutdown failed:", result.reason)
   }
   TelemetryProxy.getInstance().shutdown()
 }
@@ -947,13 +947,13 @@ function browserTheme(): "dark" | "light" {
   return kind === vscode.ColorThemeKind.Light || kind === vscode.ColorThemeKind.HighContrastLight ? "light" : "dark"
 }
 
-function openKiloInNewTab(
+function openCannonBoltInNewTab(
   context: vscode.ExtensionContext,
-  tabPanels: Map<vscode.WebviewPanel, KiloProvider>,
-  attach: (panel: vscode.WebviewPanel) => KiloProvider,
+  tabPanels: Map<vscode.WebviewPanel, CannonBoltProvider>,
+  attach: (panel: vscode.WebviewPanel) => CannonBoltProvider,
 ) {
   const panel = vscode.window.createWebviewPanel(
-    "kilo-code.new.TabPanel",
+    "cannonbolt.agent.TabPanel",
     EXTENSION_DISPLAY_NAME,
     vscode.ViewColumn.Active,
     {
@@ -964,15 +964,15 @@ function openKiloInNewTab(
   )
 
   panel.iconPath = {
-    light: vscode.Uri.joinPath(context.extensionUri, "assets", "icons", "kilo-light.svg"),
-    dark: vscode.Uri.joinPath(context.extensionUri, "assets", "icons", "kilo-dark.svg"),
+    light: vscode.Uri.joinPath(context.extensionUri, "assets", "icons", "cannonbolt-light.svg"),
+    dark: vscode.Uri.joinPath(context.extensionUri, "assets", "icons", "cannonbolt-dark.svg"),
   }
 
   const tabProvider = attach(panel)
 
   panel.onDidDispose(
     () => {
-      console.log("[Kilo New] Tab panel disposed")
+      console.log("[CannonBolt New] Tab panel disposed")
       tabPanels.delete(panel)
       tabProvider.dispose()
     },

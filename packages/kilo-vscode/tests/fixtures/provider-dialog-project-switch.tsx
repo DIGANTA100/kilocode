@@ -50,7 +50,7 @@ Object.assign(globalThis, {
 // globals assigned above at module scope, so it must not be evaluated before them.
 const { render } = await import("solid-js/web")
 const { onMount } = await import("solid-js")
-const { DialogProvider, useDialog } = await import("@kilocode/kilo-ui/context/dialog")
+const { DialogProvider, useDialog } = await import("@cannonbolt/kilo-ui/context/dialog")
 const { VSCodeProvider } = await import("../../webview-ui/src/context/vscode")
 const { ProviderProvider } = await import("../../webview-ui/src/context/provider")
 const { ConfigProvider } = await import("../../webview-ui/src/context/config")

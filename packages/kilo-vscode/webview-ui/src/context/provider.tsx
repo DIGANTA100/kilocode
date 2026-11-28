@@ -8,8 +8,8 @@ import { batch, createContext, useContext, createSignal, createMemo, onCleanup }
 import type { ParentComponent, Accessor } from "solid-js"
 import { useVSCode } from "./vscode"
 import type { Provider, ProviderModel, ModelSelection, ExtensionMessage, ProviderAuthState } from "../types/messages"
-import type { ProviderAuthMethod, ProviderFailure } from "@kilocode/sdk/v2/client"
-import { useDialog } from "@kilocode/kilo-ui/context/dialog"
+import type { ProviderAuthMethod, ProviderFailure } from "@cannonbolt/sdk/v2/client"
+import { useDialog } from "@cannonbolt/kilo-ui/context/dialog"
 import { flattenModels, findModel as _findModel, isModelValid as isValid } from "./provider-utils"
 import { KILO_AUTO } from "../../../src/shared/provider-model"
 
@@ -27,7 +27,7 @@ interface ProviderContextValue {
   authMethods: Accessor<Record<string, ProviderAuthMethod[]>>
   authStates: Accessor<Record<string, ProviderAuthState>>
   isModelValid: (selection: ModelSelection | null) => boolean
-  /** The organization's Kilo catalog failed to load; the host retries until it recovers. */
+  /** The organization's CannonBolt catalog failed to load; the host retries until it recovers. */
   kiloUnavailable: Accessor<boolean>
   /** Typed reasons providers failed to load, so the UI can explain why instead of hiding them. */
   failures: Accessor<ProviderFailure[]>
@@ -51,7 +51,7 @@ export const ProviderProvider: ParentComponent = (props) => {
   const [defaultSelection, setDefaultSelection] = createSignal<ModelSelection>(KILO_AUTO)
   const [authMethods, setAuthMethods] = createSignal<Record<string, ProviderAuthMethod[]>>({})
   const [authStates, setAuthStates] = createSignal<Record<string, ProviderAuthState>>({})
-  const [kiloUnavailable, setKiloUnavailable] = createSignal(false)
+  const [kiloUnavailable, setCannonBoltUnavailable] = createSignal(false)
   const [failures, setFailures] = createSignal<ProviderFailure[]>([])
   const [loadFailed, setLoadFailed] = createSignal(false)
   // Provider dialogs that belong to one project's provider state, so a switch closes them
@@ -92,7 +92,7 @@ export const ProviderProvider: ParentComponent = (props) => {
         setAuthMethods({})
         setAuthStates({})
         setFailures([])
-        setKiloUnavailable(false)
+        setCannonBoltUnavailable(false)
         setDefaultSelection(KILO_AUTO)
         setLoadFailed(false)
         // A provider dialog belongs to one project, so it closes with that project's state;
@@ -132,7 +132,7 @@ export const ProviderProvider: ParentComponent = (props) => {
       setDefaultSelection(message.defaultSelection)
       setAuthMethods(message.authMethods)
       setAuthStates(message.authStates)
-      setKiloUnavailable(message.kiloUnavailable ?? false)
+      setCannonBoltUnavailable(message.kiloUnavailable ?? false)
       setFailures(message.failures ?? [])
       setLoadFailed(message.loadFailed === true)
     })

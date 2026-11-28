@@ -1,10 +1,10 @@
 import { homedir } from "node:os"
-import type { Config, KiloClient } from "@kilocode/sdk/v2/client"
+import type { Config, CannonBoltClient } from "@cannonbolt/sdk/v2/client"
 import { configFeatures, serverFeatures } from "../features"
 import { retry } from "../services/cli-backend/retry"
 import type { ConfigTarget } from "./config-bindings"
 
-type Client = Pick<KiloClient, "config" | "global" | "experimental">
+type Client = Pick<CannonBoltClient, "config" | "global" | "experimental">
 type Settings = {
   maxCost: number
   languageCommitMessage: string

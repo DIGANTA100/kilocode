@@ -1,7 +1,7 @@
 import { createMemo, createSignal, Show, type Component } from "solid-js"
-import { UserMessageDisplay } from "@kilocode/kilo-ui/message-part"
-import { IconButton } from "@kilocode/kilo-ui/icon-button"
-import { Tooltip } from "@kilocode/kilo-ui/tooltip"
+import { UserMessageDisplay } from "@cannonbolt/kilo-ui/message-part"
+import { IconButton } from "@cannonbolt/kilo-ui/icon-button"
+import { Tooltip } from "@cannonbolt/kilo-ui/tooltip"
 import { partFeedback } from "../../../../src/shared/browser-feedback"
 import { injectedView } from "../../../../src/shared/injected-prompt"
 import { imageMime } from "../../../../src/shared/image-data-url"
@@ -50,7 +50,7 @@ export const VscodeUserMessage: Component<VscodeUserMessageProps> = (props) => {
   const view = createMemo(() => {
     const value = full()
     if (value == null) return undefined
-    if (attribution()) return { label: "Sent by Kilo from another session" }
+    if (attribution()) return { label: "Sent by CannonBolt from another session" }
     return injectedView(text()?.metadata, value)
   })
   const [open, setOpen] = createSignal(false)

@@ -55,12 +55,12 @@ const usage: ProviderUsageData = {
       sourceKind: "kilo_managed",
       providerLabel: "MiniMax",
       planLabel: "Token Plan Plus",
-      sourceLabel: "via Kilo",
+      sourceLabel: "via CannonBolt",
       fetchState: "ready",
       planState: "active",
       routingState: "active",
       fetchedAt: "2026-06-19T12:00:00.000Z",
-      managementUrl: "https://app.kilo.ai/subscriptions/coding-plans/plan",
+      managementUrl: "http://127.0.0.1:20128/v1/subscriptions/coding-plans/plan",
       windows: [
         {
           id: "general-interval",

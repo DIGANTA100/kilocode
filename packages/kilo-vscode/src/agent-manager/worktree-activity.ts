@@ -1,5 +1,5 @@
 import { samePath } from "./project/paths"
-import type { KiloConnectionService } from "../services/cli-backend"
+import type { CannonBoltConnectionService } from "../services/cli-backend"
 
 type Snapshot = {
   statuses: Record<string, { type: string }>
@@ -38,7 +38,7 @@ type Options = {
 }
 
 type FactoryOptions = {
-  connection: KiloConnectionService
+  connection: CannonBoltConnectionService
   paths: () => string[]
   post: (active: string[]) => void
   status: (event: unknown) => void

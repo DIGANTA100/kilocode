@@ -1,11 +1,11 @@
 import { describe, expect, it } from "bun:test"
 import { ConfigBindings, type ConfigBinding, type ConfigProject } from "../../src/kilo-provider/config-bindings"
 
-const { KiloProvider } = await import("../../src/KiloProvider")
+const { CannonBoltProvider } = await import("../../src/CannonBoltProvider")
 
 const target = {
   scope: "project" as const,
-  path: "/repo/.kilo/kilo.jsonc",
+  path: "/repo/.kilo/cannonbolt.jsonc",
   revision: "revision",
   exists: false,
   writable: true,
@@ -42,7 +42,7 @@ describe("ConfigBindings", () => {
   })
 
   it("expires retained-panel bindings when the selected project changes", () => {
-    const provider = new KiloProvider({} as never, {} as never, undefined, { projectDirectory: "/repo/a" })
+    const provider = new CannonBoltProvider({} as never, {} as never, undefined, { projectDirectory: "/repo/a" })
     const internal = provider as unknown as { configBindings: ConfigBindings; connectionGeneration: number }
     const binding = internal.configBindings.create({
       connection: internal.connectionGeneration,
@@ -73,7 +73,7 @@ describe("ConfigBindings", () => {
         },
       },
     }
-    const provider = new KiloProvider(
+    const provider = new CannonBoltProvider(
       {} as never,
       { getClient: () => client, drainPendingPrompts: async () => {} } as never,
       undefined,

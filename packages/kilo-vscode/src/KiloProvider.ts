@@ -2,9 +2,9 @@ import * as path from "path"
 import { homedir } from "node:os"
 import { existsSync, readFileSync } from "fs"
 import * as vscode from "vscode"
-import { TRANSIENT as MEMORY_TRANSIENT } from "@kilocode/kilo-memory/schema"
+import { TRANSIENT as MEMORY_TRANSIENT } from "@cannonbolt/kilo-memory/schema"
 import type {
-  KiloClient,
+  CannonBoltClient,
   ProviderUsage,
   Session,
   SessionStatus,
@@ -12,9 +12,9 @@ import type {
   TextPartInput,
   FilePartInput,
   Config,
-} from "@kilocode/sdk/v2/client"
-import { MaxCostNudge, type MaxCostChoice } from "@opencode-ai/core/kilocode/cost/max-cost-nudge"
-import { type KiloConnectionService, ServerStartupError } from "./services/cli-backend"
+} from "@cannonbolt/sdk/v2/client"
+import { MaxCostNudge, type MaxCostChoice } from "@opencode-ai/core/cannonbolt/cost/max-cost-nudge"
+import { type CannonBoltConnectionService, ServerStartupError } from "./services/cli-backend"
 import { previewSound, testOSNotification } from "./services/attention"
 import type { EditorContext, IndexingStatus } from "./services/cli-backend/types"
 import { FileIgnoreController } from "./services/autocomplete/shims/FileIgnoreController"
@@ -149,7 +149,7 @@ import type { PRReviewCommentData, ReviewMessageData } from "./shared/review-com
 import { feedbackMetadata, parseFeedback, type BrowserFeedbackData } from "./shared/browser-feedback"
 import { mergeInjected } from "./shared/injected-prompt"
 import { completesWithoutStatus, goalControl } from "./kilo-provider/command-completion"
-import { KiloProviderMemory } from "./kilo-provider/memory"
+import { CannonBoltProviderMemory } from "./kilo-provider/memory"
 
 import {
   buildActionContext,
@@ -168,15 +168,15 @@ import type { StoredProviderKey } from "./provider-actions"
 import { createCatalogRetry } from "./kilo-provider/catalog-retry"
 import { AnacondaDesktopBridge } from "./anaconda-desktop/bridge"
 import { fetchOpenAIModels, FetchModelsError } from "./shared/fetch-models"
-import type { Agent } from "@kilocode/sdk/v2/client"
+import type { Agent } from "@cannonbolt/sdk/v2/client"
 import { configFeatures, serverFeatures } from "./features"
 import { fetchSnapshot } from "./kilo-provider/config-snapshot"
 import { createAutoApproveBridge } from "./kilo-provider/auto-approve"
-import type { KiloProviderOptions } from "./kilo-provider/options"
+import type { CannonBoltProviderOptions } from "./kilo-provider/options"
 import { watchRestore } from "./kilo-provider/prompt-focus"
 import type { ProjectRef, SessionRef, WorktreeRef } from "./agent-manager/project/route"
 import { indexingConsentStore, registeredProjects } from "./indexing-consent"
-import { fetchKiloEmbeddingModelCatalog } from "@kilocode/kilo-gateway"
+import { fetchCannonBoltEmbeddingModelCatalog } from "@cannonbolt/kilo-gateway"
 import { fetchImageModels } from "./image-generation/models"
 import { fetchSpeechToTextModels } from "./speech-to-text/catalog"
 import { SPEECH_TO_TEXT_MODELS } from "./speech-to-text/models"
@@ -232,7 +232,7 @@ type TypedWebviewMessage = {
 
 type WebviewMessage = Parameters<Parameters<vscode.Webview["onDidReceiveMessage"]>[0]>[0]
 
-/** Webview messages handled by `KiloProvider.handleMcpMessage`, routed ahead of the main message switch. */
+/** Webview messages handled by `CannonBoltProvider.handleMcpMessage`, routed ahead of the main message switch. */
 const MCP_MESSAGE_TYPES = new Set([
   "removeMcp",
   "requestMcpStatus",
@@ -303,7 +303,7 @@ function fromOverlay(data: {
   }
 }
 
-function sandboxClient(client: KiloClient | null) {
+function sandboxClient(client: CannonBoltClient | null) {
   const sandbox = client?.sandbox
   return sandbox as (typeof sandbox & SandboxSupportClient) | undefined
 }
@@ -443,8 +443,8 @@ function withGlobalSpeechToTextMessage(message: unknown): unknown {
   return { ...msg, config: withGlobalSpeechToText(msg.config as SpeechToTextConfig, global) }
 }
 
-export class KiloProvider implements vscode.WebviewViewProvider, TelemetryPropertiesProvider {
-  public static readonly viewType = "kilo-code.SidebarProvider"
+export class CannonBoltProvider implements vscode.WebviewViewProvider, TelemetryPropertiesProvider {
+  public static readonly viewType = "cannonbolt-agent.SidebarProvider"
   private readonly instanceId = crypto.randomUUID()
 
   private webview: vscode.Webview | null = null
@@ -456,7 +456,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   private loginAttempt = 0
   private isWebviewReady = false
   private readonly extensionVersion =
-    vscode.extensions.getExtension("kilocode.kilo-code")?.packageJSON?.version ?? "unknown"
+    vscode.extensions.getExtension("cannonbolt.cannonbolt-agent")?.packageJSON?.version ?? "unknown"
   private cachedProvidersMessage: unknown = null
   /** Directory the cached provider payload was loaded for, so recovery is keyed to the active project. */
   private cachedProvidersDirectory: string | null = null
@@ -472,7 +472,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   private providersQueued = false
   private providersRetry = false
   private providersGeneration = 0
-  /** Re-fetch providers while an organization's Kilo catalog is unavailable. */
+  /** Re-fetch providers while an organization's CannonBolt catalog is unavailable. */
   private readonly catalogRetry = createCatalogRetry({ refresh: () => void this.fetchAndSendProviders() })
   private sandboxRevision = 0
   private cachedAgentsMessage: unknown = null
@@ -488,8 +488,8 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   private cachedGlobalConfig: Config | null = null
   /** Cached indexingStatusLoaded payload so requestIndexingStatus can be served before client is ready */
   private cachedIndexingStatusMessage: unknown = null
-  /** Cached kiloEmbeddingModelsLoaded payload so requestKiloEmbeddingModels is resilient offline. */
-  private cachedKiloEmbeddingModelsMessage: unknown = null
+  /** Cached kiloEmbeddingModelsLoaded payload so requestCannonBoltEmbeddingModels is resilient offline. */
+  private cachedCannonBoltEmbeddingModelsMessage: unknown = null
   /** Cached imageModelsLoaded payload so requestImageModels is resilient offline. */
   private cachedImageModelsMessage: unknown = null
   /** Cached mcpStatusLoaded payload so requestMcpStatus can be served before client is ready */
@@ -504,7 +504,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   /** Cached provider usage payload for profile view remounts and temporary disconnects. */
   private cachedProviderUsageMessage: { type: "providerUsageLoaded"; data: ProviderUsage } | null = null
   private providerUsageGeneration = 0
-  private pendingKiloModel: { modelID?: string; agent?: string } | null = null
+  private pendingCannonBoltModel: { modelID?: string; agent?: string } | null = null
   private pendingReviewComments: { comments: unknown[]; autoSend: boolean; sessionID?: string }[] = []
   private reviewCommentsHandler: ReviewCommentsHandler | undefined
   private readyResolvers: (() => void)[] = []
@@ -548,7 +548,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   private readonly confirmations = new MessageConfirmation()
   private readonly costs = new MaxCostNudge()
   private readonly activeAlerts = new Map<string, number>() // sid -> limit currently shown in UI
-  private readonly memory = new KiloProviderMemory({
+  private readonly memory = new CannonBoltProviderMemory({
     client: () => this.client ?? undefined,
     session: () => this.currentSession ?? undefined,
     // Honor disabled project scope (null in a multi-root panel): no workspace fallback,
@@ -633,9 +633,9 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
 
   constructor(
     private readonly extensionUri: vscode.Uri,
-    private readonly connectionService: KiloConnectionService,
+    private readonly connectionService: CannonBoltConnectionService,
     private readonly extensionContext?: vscode.ExtensionContext,
-    private readonly opts: KiloProviderOptions = {},
+    private readonly opts: CannonBoltProviderOptions = {},
   ) {
     this.projectDirectory = opts.projectDirectory
     this.slimEditMetadata = opts.slimEditMetadata ?? true
@@ -708,7 +708,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     }
     this.checkpoints.set(sid, pending)
     void pending.then(cleanup, (error) => {
-      console.error("[Kilo New] checkpoint mutation failed:", error)
+      console.error("[CannonBolt New] checkpoint mutation failed:", error)
       cleanup()
     })
   }
@@ -793,7 +793,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
 
   getTelemetryProperties(): Record<string, unknown> {
     return {
-      appName: "kilo-code",
+      appName: "cannonbolt-agent",
       appVersion: this.extensionVersion,
       platform: "vscode",
       editorName: vscode.env.appName,
@@ -803,10 +803,10 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   }
 
   /**
-   * Convenience getter that returns the shared SDK KiloClient or null if not yet connected.
+   * Convenience getter that returns the shared SDK CannonBoltClient or null if not yet connected.
    * Preserves the existing null-check pattern used throughout handler methods.
    */
-  private get client(): KiloClient | null {
+  private get client(): CannonBoltClient | null {
     try {
       return this.connectionService.getClient()
     } catch {
@@ -826,10 +826,10 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
 
   private openMarketplacePanel(directory: unknown): void {
     if (typeof directory === "string" && directory) {
-      vscode.commands.executeCommand("kilo-code.new.marketplaceButtonClicked", directory)
+      vscode.commands.executeCommand("cannonbolt.agent.marketplaceButtonClicked", directory)
       return
     }
-    vscode.commands.executeCommand("kilo-code.new.marketplaceButtonClicked", this.projectDirectory)
+    vscode.commands.executeCommand("cannonbolt.agent.marketplaceButtonClicked", this.projectDirectory)
   }
 
   // Strip metadata unused by the webview to keep session switches fast.
@@ -897,7 +897,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
 
   private async syncWebviewState(reason: string): Promise<void> {
     const serverInfo = this.connectionService.getServerInfo()
-    console.log("[Kilo New] KiloProvider: 🔄 syncWebviewState()", {
+    console.log("[CannonBolt New] CannonBoltProvider: 🔄 syncWebviewState()", {
       reason,
       isWebviewReady: this.isWebviewReady,
       connectionState: this.connectionState,
@@ -906,7 +906,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     })
 
     if (!this.isWebviewReady) {
-      console.log("[Kilo New] KiloProvider: ⏭️ syncWebviewState skipped (webview not ready)")
+      console.log("[CannonBolt New] CannonBoltProvider: ⏭️ syncWebviewState skipped (webview not ready)")
       return
     }
 
@@ -915,7 +915,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
 
     // Re-send ready so the webview can recover after refresh.
     if (serverInfo) {
-      const langConfig = vscode.workspace.getConfiguration("kilo-code.new")
+      const langConfig = vscode.workspace.getConfiguration("cannonbolt.agent")
       this.postMessage({
         type: "ready",
         serverInfo,
@@ -929,9 +929,9 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     void this.syncTelemetryState()
 
     // Always attempt to fetch+push profile when connected.
-    // Profile returns 401 when user isn't logged into Kilo Gateway — that's expected.
+    // Profile returns 401 when user isn't logged into CannonBolt Gateway — that's expected.
     if (this.connectionState === "connected" && this.client) {
-      console.log("[Kilo New] KiloProvider: 👤 syncWebviewState fetching profile...")
+      console.log("[CannonBolt New] CannonBoltProvider: 👤 syncWebviewState fetching profile...")
       const client = this.client
       await sendProfile(
         client,
@@ -984,14 +984,14 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   private setSidebarVisible(visible: boolean): void {
     this.setStatsVisible(visible)
     this.setStreamVisibility(visible)
-    vscode.commands.executeCommand("setContext", "kilo-code.new.sidebarVisible", visible)
+    vscode.commands.executeCommand("setContext", "cannonbolt.agent.sidebarVisible", visible)
     if (!visible) this.opts.onHidden?.()
     if (!visible && this.opts.focusContext) {
       void vscode.commands.executeCommand("setContext", this.opts.focusContext, false)
     }
   }
 
-  /** Resolve a WebviewPanel for displaying Kilo in an editor tab. */
+  /** Resolve a WebviewPanel for displaying CannonBolt in an editor tab. */
   public resolveWebviewPanel(panel: vscode.WebviewPanel): void {
     // WebviewPanel can be restored/reloaded; ensure we don't treat it as ready prematurely.
     this.isWebviewReady = false
@@ -1131,7 +1131,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     return retry(() => client.session.get({ sessionID: sessionId, directory }, { throwOnError: true }))
       .then((result) => result.data)
       .catch((error: unknown) => {
-        console.warn("[Kilo New] KiloProvider: Failed to resolve managed session:", error)
+        console.warn("[CannonBolt New] CannonBoltProvider: Failed to resolve managed session:", error)
         return undefined
       })
   }
@@ -1234,10 +1234,10 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     this.postMessage({ type: "openSession", sessionID })
   }
 
-  public selectKiloModel(modelID?: string, agent?: string): void {
+  public selectCannonBoltModel(modelID?: string, agent?: string): void {
     if (!modelID && !agent) return
-    this.pendingKiloModel = { ...(modelID && { modelID }), ...(agent && { agent }) }
-    this.flushPendingKiloModel()
+    this.pendingCannonBoltModel = { ...(modelID && { modelID }), ...(agent && { agent }) }
+    this.flushPendingCannonBoltModel()
   }
 
   public setContinueInWorktreeHandler(
@@ -1333,7 +1333,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           board: (msg) => this.handleBoardMessage(msg),
           cancelBackgroundJob: (jobID, sessionID, requestID) => this.cancelBackgroundJob(jobID, sessionID, requestID),
           promoteBackgroundJob: (jobID, sessionID) => this.promoteBackgroundJob(jobID, sessionID),
-          caffeination: () => void vscode.commands.executeCommand("kilo-code.new.toggleCaffeination"),
+          caffeination: () => void vscode.commands.executeCommand("cannonbolt.agent.toggleCaffeination"),
         })
       ) {
         return
@@ -1354,11 +1354,11 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       if (
         await handleSidebarWorktreeMessage(message, {
           post: (msg) => this.postMessage(msg),
-          openAgentManager: () => vscode.commands.executeCommand("kilo-code.new.agentManagerOpen"),
-          openAdvancedWorktree: () => vscode.commands.executeCommand("kilo-code.new.agentManager.advancedWorktree"),
+          openAgentManager: () => vscode.commands.executeCommand("cannonbolt.agent.agentManagerOpen"),
+          openAdvancedWorktree: () => vscode.commands.executeCommand("cannonbolt.agent.agentManager.advancedWorktree"),
           openChanges: (sessionId?: string, turnId?: string) => this.openChanges(sessionId, turnId),
           openProfile: (login) =>
-            vscode.commands.executeCommand("kilo-code.new.profileButtonClicked", login ? { login: true } : undefined),
+            vscode.commands.executeCommand("cannonbolt.agent.profileButtonClicked", login ? { login: true } : undefined),
           currentSessionId: this.currentSession?.id,
           createWorktree: async (baseBranch, branchName) => {
             await this.createWorktreeHandler?.(baseBranch, branchName)
@@ -1382,14 +1382,14 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           this.sendWorkspaceScope()
           break
         case "webviewReady":
-          console.log("[Kilo New] KiloProvider: ✅ webviewReady received")
+          console.log("[CannonBolt New] CannonBoltProvider: ✅ webviewReady received")
           this.isWebviewReady = true
           for (const event of this.connectionService.getPendingCompletions()) {
             this.postMessage(mapSSEEventToWebviewMessage(event, event.properties.sessionID))
           }
           this.postMessage({ type: "webviewActiveChanged", active: this.active })
           this.visibleTaskStreams.clear()
-          this.flushPendingKiloModel()
+          this.flushPendingCannonBoltModel()
           await this.syncWebviewState("webviewReady")
           this.flushPendingReviewComments()
           this.recoverPendingPrompts()
@@ -1467,7 +1467,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           break
         case "loadSessions":
           this.handleLoadSessions(message.more === true).catch((e) =>
-            console.error("[Kilo New] handleLoadSessions failed:", e),
+            console.error("[CannonBolt New] handleLoadSessions failed:", e),
           )
           break
         case "requestSessionModelUsage":
@@ -1507,7 +1507,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           break
         }
         case "openSettingsPanel":
-          vscode.commands.executeCommand("kilo-code.new.settingsButtonClicked", message.tab, message.projectId)
+          vscode.commands.executeCommand("cannonbolt.agent.settingsButtonClicked", message.tab, message.projectId)
           break
         case "openConfigFile":
           await openConfig(message.scope, message.labels, this.getProjectDirectory(this.currentSession?.id))
@@ -1517,21 +1517,21 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           break
         case "forkSession":
           handleForkSession(this.forkCtx, message.sessionId, message.messageId).catch((e) =>
-            console.error("[Kilo New] handleForkSession failed:", e),
+            console.error("[CannonBolt New] handleForkSession failed:", e),
           )
           break
         case "retryConnection":
-          console.log("[Kilo New] KiloProvider: 🔄 Retrying connection...")
+          console.log("[CannonBolt New] CannonBoltProvider: 🔄 Retrying connection...")
           this.initializeConnection().catch((e) =>
-            console.error("[Kilo New] KiloProvider: ❌ Retry connection failed:", e),
+            console.error("[CannonBolt New] CannonBoltProvider: ❌ Retry connection failed:", e),
           )
           break
         case "reload":
-          this.handleReload().catch((e) => console.error("[Kilo New] KiloProvider: Reload failed:", e))
+          this.handleReload().catch((e) => console.error("[CannonBolt New] CannonBoltProvider: Reload failed:", e))
           break
         case "openSubAgentViewer":
           vscode.commands.executeCommand(
-            "kilo-code.new.openSubAgentViewer",
+            "cannonbolt.agent.openSubAgentViewer",
             message.sessionID,
             message.title,
             this.getWorkspaceDirectory(message.parentSessionID),
@@ -1540,7 +1540,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         case "saveImage":
           return saveImage(this.getWorkspaceDirectory(this.currentSession?.id), message)
         case "requestProviders":
-          this.fetchAndSendProviders().catch((e) => console.error("[Kilo New] fetchAndSendProviders failed:", e))
+          this.fetchAndSendProviders().catch((e) => console.error("[CannonBolt New] fetchAndSendProviders failed:", e))
           break
         case "connectProvider":
         case "authorizeProviderOAuth":
@@ -1563,28 +1563,28 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           break
         case "fetchCustomProviderModels":
           this.handleFetchCustomProviderModels(message).catch((e) =>
-            console.error("[Kilo New] fetchCustomProviderModels failed:", e),
+            console.error("[CannonBolt New] fetchCustomProviderModels failed:", e),
           )
           break
         case "compact":
           await this.handleCompact(message.sessionID, message.providerID, message.modelID)
           break
         case "requestAgents":
-          this.fetchAndSendAgents().catch((e) => console.error("[Kilo New] fetchAndSendAgents failed:", e))
+          this.fetchAndSendAgents().catch((e) => console.error("[CannonBolt New] fetchAndSendAgents failed:", e))
           break
         case "requestSkills":
-          this.fetchAndSendSkills().catch((e) => console.error("[Kilo New] fetchAndSendSkills failed:", e))
+          this.fetchAndSendSkills().catch((e) => console.error("[CannonBolt New] fetchAndSendSkills failed:", e))
           break
         case "requestCommands":
-          this.fetchAndSendCommands().catch((e) => console.error("[Kilo New] fetchAndSendCommands failed:", e))
+          this.fetchAndSendCommands().catch((e) => console.error("[CannonBolt New] fetchAndSendCommands failed:", e))
           break
         case "removeSkill":
           this.removeSkillViaCli(message.location).catch((e: unknown) =>
-            console.error("[Kilo New] removeSkill failed:", e),
+            console.error("[CannonBolt New] removeSkill failed:", e),
           )
           break
         case "removeAgent":
-          this.handleRemoveAgent(message.name).catch((e) => console.error("[Kilo New] handleRemoveAgent failed:", e))
+          this.handleRemoveAgent(message.name).catch((e) => console.error("[CannonBolt New] handleRemoveAgent failed:", e))
           break
         case "questionReply":
           this.noteFollowup(message.answers, message.sessionID)
@@ -1622,14 +1622,14 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           break
         }
         case "requestConfig":
-          this.fetchAndSendConfig().catch((e) => console.error("[Kilo New] fetchAndSendConfig failed:", e))
+          this.fetchAndSendConfig().catch((e) => console.error("[CannonBolt New] fetchAndSendConfig failed:", e))
           break
         case "requestGlobalConfig":
-          this.fetchAndSendGlobalConfig().catch((e) => console.error("[Kilo New] fetchAndSendGlobalConfig failed:", e))
+          this.fetchAndSendGlobalConfig().catch((e) => console.error("[CannonBolt New] fetchAndSendGlobalConfig failed:", e))
           break
         case "requestIndexingStatus":
           this.fetchAndSendIndexingStatus().catch((e) =>
-            console.error("[Kilo New] fetchAndSendIndexingStatus failed:", e),
+            console.error("[CannonBolt New] fetchAndSendIndexingStatus failed:", e),
           )
           break
         case "requestIndexingSettings": {
@@ -1640,13 +1640,13 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         case "setIndexingConsent":
           await this.setIndexingConsent(message.projectId, message.enabled)
           break
-        case "requestKiloEmbeddingModels":
-          this.fetchAndSendKiloEmbeddingModels().catch((e) =>
-            console.error("[Kilo New] fetchAndSendKiloEmbeddingModels failed:", e),
+        case "requestCannonBoltEmbeddingModels":
+          this.fetchAndSendCannonBoltEmbeddingModels().catch((e) =>
+            console.error("[CannonBolt New] fetchAndSendCannonBoltEmbeddingModels failed:", e),
           )
           break
         case "requestImageModels":
-          this.fetchAndSendImageModels().catch((e) => console.error("[Kilo New] fetchAndSendImageModels failed:", e))
+          this.fetchAndSendImageModels().catch((e) => console.error("[CannonBolt New] fetchAndSendImageModels failed:", e))
           break
         case "updateConfig":
           await this.handleUpdateConfig(
@@ -1661,14 +1661,14 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           break
         case "openSettingsTab":
           if (message.tab === "indexing") {
-            await vscode.commands.executeCommand("kilo-code.new.openIndexingSettings")
+            await vscode.commands.executeCommand("cannonbolt.agent.openIndexingSettings")
           } else if (message.tab === "agentBehaviour" && message.subtab === "mcpServers") {
-            await vscode.commands.executeCommand("kilo-code.new.openMcpSettings", message.focus)
+            await vscode.commands.executeCommand("cannonbolt.agent.openMcpSettings", message.focus)
           }
           break
         case "setLanguage":
           await vscode.workspace
-            .getConfiguration("kilo-code.new")
+            .getConfiguration("cannonbolt.agent")
             .update("language", message.locale || undefined, vscode.ConfigurationTarget.Global)
           this.connectionService.notifyLanguageChanged(message.locale as string)
           break
@@ -1702,7 +1702,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
             .then((s) => {
               if (s) this.sendRemoteStatus()
             })
-            .catch((err) => console.error("[Kilo New] remote message failed:", err))
+            .catch((err) => console.error("[CannonBolt New] remote message failed:", err))
           break
         case "deleteSession":
           await this.handleDeleteSession(message.sessionID)
@@ -1714,7 +1714,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           // The handler answers every write itself, so this only logs a failure it could not
           // report; posting here too would answer a write twice.
           this.handleUpdateSetting(message.key, message.value, message.writeId).catch((e) =>
-            console.error("[Kilo New] handleUpdateSetting failed:", e),
+            console.error("[CannonBolt New] handleUpdateSetting failed:", e),
           )
           break
         case "requestClaudeCompatSetting":
@@ -1725,7 +1725,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           break
         case "requestNotifications":
           this.fetchAndSendNotifications().catch((e) =>
-            console.error("[Kilo New] fetchAndSendNotifications failed:", e),
+            console.error("[CannonBolt New] fetchAndSendNotifications failed:", e),
           )
           break
         case "requestCloudSessions":
@@ -1818,7 +1818,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
             .catch((err: unknown) => {
               const raw = getErrorMessage(err) || "Failed to enhance prompt"
               const msg = normalizeEnhancePromptErrorMessage(raw)
-              console.error("[Kilo New] KiloProvider: Failed to enhance prompt:", err)
+              console.error("[CannonBolt New] CannonBoltProvider: Failed to enhance prompt:", err)
               vscode.window.showErrorMessage(`Enhance prompt failed: ${msg}`)
               this.postMessage({
                 type: "enhancePromptError",
@@ -1918,7 +1918,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       if (message.scope === "inspector") this.inspectorSessionIds.add(message.sessionID)
       const parent = typeof message.parentSessionID === "string" ? message.parentSessionID : undefined
       this.handleSyncSession(message.sessionID, parent).catch((e) =>
-        console.error("[Kilo New] handleSyncSession failed:", e),
+        console.error("[CannonBolt New] handleSyncSession failed:", e),
       )
       return true
     }
@@ -1964,7 +1964,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       this.diffViewerProvider.openFromCommand(args)
       return
     }
-    await vscode.commands.executeCommand("kilo-code.new.showChanges", args)
+    await vscode.commands.executeCommand("cannonbolt.agent.showChanges", args)
   }
 
   private handleEditorOpenMessage(message: Parameters<typeof handleEditorAction>[0]): boolean {
@@ -2064,7 +2064,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
 
   /**
    * Initialize connection to the CLI backend server.
-   * Subscribes to the shared KiloConnectionService.
+   * Subscribes to the shared CannonBoltConnectionService.
    */
   private initializeConnection(): Promise<void> {
     if (this.initConnectionPromise) {
@@ -2077,7 +2077,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   }
 
   private async doInitializeConnection(): Promise<void> {
-    console.log("[Kilo New] KiloProvider: 🔧 Starting initializeConnection...")
+    console.log("[CannonBolt New] CannonBoltProvider: 🔧 Starting initializeConnection...")
 
     this.connectionState = "connecting"
     this.connectionGeneration++
@@ -2100,7 +2100,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
 
       // Connect the shared service (no-op if already connected)
       await this.connectionService.connect(workspaceDir)
-      this.flushPendingKiloModel()
+      this.flushPendingCannonBoltModel()
 
       // Subscribe to SSE events for this webview (filtered by tracked sessions)
       this.unsubscribeEvent = this.connectionService.onEventFiltered(
@@ -2134,7 +2134,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           }
 
           // session.status must always pass through — even for sessions not tracked by this
-          // KiloProvider instance. The Settings panel is a separate provider with no tracked
+          // CannonBoltProvider instance. The Settings panel is a separate provider with no tracked
           // sessions, but it needs session.status to populate sessionStatusMap and allStatusMap
           // for the busy-session warning on Save.
           if (event.type === "session.status") return true
@@ -2174,7 +2174,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         if (state === "connected") {
           const target = this.indexingScope
           this.fetchAndSendIndexingStatus(target.directory, target.projectId)
-          this.flushPendingKiloModel()
+          this.flushPendingCannonBoltModel()
           // A fetch that ran without a usable client set this flag. Fetch again
           // so the model picker does not stay on "No providers".
           if (this.providersRetry) void this.fetchAndSendProviders()
@@ -2189,7 +2189,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
             await this.flushPendingSessionRefresh("sse-connected")
             this.recoverPendingPrompts()
           } catch (error) {
-            console.error("[Kilo New] KiloProvider: ❌ Failed during connected state handling:", error)
+            console.error("[CannonBolt New] CannonBoltProvider: ❌ Failed during connected state handling:", error)
             this.postMessage({
               type: "error",
               message: getErrorMessage(error) || "Failed to sync after connecting",
@@ -2198,27 +2198,27 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         }
       })
 
-      // Subscribe to notification dismiss broadcast from other KiloProvider instances
+      // Subscribe to notification dismiss broadcast from other CannonBoltProvider instances
       this.unsubscribeNotificationDismiss = this.connectionService.onNotificationDismissed(() => {
         this.fetchAndSendNotifications()
       })
 
-      // Subscribe to language change broadcast from other KiloProvider instances
+      // Subscribe to language change broadcast from other CannonBoltProvider instances
       this.unsubscribeLanguageChange = this.connectionService.onLanguageChanged((locale) => {
         this.postMessage({ type: "languageChanged", locale })
       })
 
-      // Subscribe to profile change broadcast from other KiloProvider instances
+      // Subscribe to profile change broadcast from other CannonBoltProvider instances
       this.unsubscribeProfileChange = this.connectionService.onProfileChanged((msg) => {
         this.postMessage(msg)
       })
 
-      // Subscribe to favorites change broadcast from other KiloProvider instances
+      // Subscribe to favorites change broadcast from other CannonBoltProvider instances
       this.unsubscribeFavoritesChange = this.connectionService.onFavoritesChanged((favorites) => {
         this.postMessage({ type: "favoritesLoaded", favorites })
       })
 
-      // Subscribe to model-selector expand/collapse broadcast from other KiloProvider instances
+      // Subscribe to model-selector expand/collapse broadcast from other CannonBoltProvider instances
       this.unsubscribeModelSelectorExpanded = this.connectionService.onModelSelectorExpandedChanged((value) => {
         this.postMessage({ type: "modelSelectorExpandedLoaded", value })
       })
@@ -2238,7 +2238,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       this.connectionState = this.connectionService.getConnectionState()
 
       if (serverInfo) {
-        const langConfig = vscode.workspace.getConfiguration("kilo-code.new")
+        const langConfig = vscode.workspace.getConfiguration("cannonbolt.agent")
         this.postMessage({
           type: "ready",
           serverInfo,
@@ -2282,9 +2282,9 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       this.postMessage(buildShortcutContextMessage(this.extensionContext))
       this.postMessage({ type: "extensionDataReady" })
 
-      console.log("[Kilo New] KiloProvider: ✅ initializeConnection completed successfully")
+      console.log("[CannonBolt New] CannonBoltProvider: ✅ initializeConnection completed successfully")
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: ❌ Failed to initialize connection:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: ❌ Failed to initialize connection:", error)
       this.connectionState = "error"
       this.postMessage({
         type: "connectionState",
@@ -2335,7 +2335,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         session: this.sessionToWebview(session),
       })
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to create session:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to create session:", error)
       this.postMessage({
         type: "error",
         message: getErrorMessage(error) || "Failed to create session",
@@ -2372,7 +2372,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         return r.data
       })
       .catch((e: unknown) => {
-        console.warn("[Kilo New] KiloProvider: getSession failed (non-critical):", e)
+        console.warn("[CannonBolt New] CannonBoltProvider: getSession failed (non-critical):", e)
         return undefined
       })
     this.postMessage({ type: "workspaceDirectoryChanged", directory: this.getWorkspaceDirectory(sessionID) })
@@ -2402,20 +2402,20 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           if (this.accept(sid, status, dir, epoch)) this.publish(sid, status)
         }
       })
-      .catch((error: unknown) => console.error("[Kilo New] KiloProvider: Failed to fetch session statuses:", error))
+      .catch((error: unknown) => console.error("[CannonBolt New] CannonBoltProvider: Failed to fetch session statuses:", error))
   }
 
   private fetchAndSendSessionModelUsage(sessionID: string, requestID: string): Promise<void> {
     const directory = this.getWorkspaceDirectory(sessionID)
     return this.connectionService
       .getClientAsync(directory)
-      .then((client) => client.kilocode.sessionModelUsage({ sessionID, directory }, { throwOnError: true }))
+      .then((client) => client.cannonbolt.sessionModelUsage({ sessionID, directory }, { throwOnError: true }))
       .then((response) => {
         this.modelUsageSessionIds = new Set(response.data.sessionIDs)
         this.postMessage({ type: "sessionModelUsageLoaded", sessionID, requestID, data: response.data })
       })
       .catch((error: unknown) => {
-        console.warn("[Kilo New] KiloProvider: Failed to load session model usage:", error)
+        console.warn("[CannonBolt New] CannonBoltProvider: Failed to load session model usage:", error)
         this.postMessage({ type: "sessionModelUsageLoaded", sessionID, requestID })
       })
   }
@@ -2513,7 +2513,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       this.recoverPendingPrompts()
     } catch (error) {
       if (abort?.signal.aborted) return
-      console.error("[Kilo New] KiloProvider: Failed to load messages:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to load messages:", error)
       this.postMessage({ type: "error", message: getErrorMessage(error) || "Failed to load messages", sessionID })
     }
   }
@@ -2580,7 +2580,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       this.recoverPendingPrompts()
     } catch (err) {
       this.syncedChildSessions.delete(sessionID)
-      console.error("[Kilo New] KiloProvider: Failed to sync child session:", err)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to sync child session:", err)
     }
   }
 
@@ -2636,7 +2636,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
    */
   private async flushPendingSessionRefresh(reason: string): Promise<void> {
     if (!this.pendingSessionRefresh) return
-    console.log("[Kilo New] KiloProvider: 🔄 Flushing deferred sessions refresh", { reason })
+    console.log("[CannonBolt New] CannonBoltProvider: 🔄 Flushing deferred sessions refresh", { reason })
     const revision = ++this.sessionRefreshRevision
     const scope = this.opts.projectQualifier?.()?.projectId
     if (scope !== undefined) this.projectID = undefined
@@ -2645,7 +2645,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       const resolved = await flushPendingSessionRefreshUtil(ctx)
       if (resolved && scope === this.opts.projectQualifier?.()?.projectId) this.projectID = resolved
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to flush session refresh:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to flush session refresh:", error)
     }
     this.pendingSessionRefresh = ctx.pendingSessionRefresh
   }
@@ -2666,7 +2666,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         if (resolved && scope === this.opts.projectQualifier?.()?.projectId) this.projectID = resolved
       }
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to load sessions:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to load sessions:", error)
       if (!more) {
         this.postMessage({
           type: "error",
@@ -2723,7 +2723,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         truncated: output.truncated,
       })
     } catch (error) {
-      console.error("[Kilo New] Failed to capture terminal context:", error)
+      console.error("[CannonBolt New] Failed to capture terminal context:", error)
       this.postMessage({
         type: "terminalContextError",
         requestId,
@@ -2809,7 +2809,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       }
       this.postMessage({ type: "sessionDeleted", sessionID })
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to delete session:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to delete session:", error)
       this.postMessage({
         type: "error",
         message: getErrorMessage(error) || "Failed to delete session",
@@ -2844,7 +2844,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       )
       this.postMessage({ ...result, success: response.data === true })
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to delete message:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to delete message:", error)
       this.postMessage({
         type: "error",
         message: getErrorMessage(error) || "Failed to delete message",
@@ -2878,7 +2878,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       if (this.currentSession?.id === sessionID) this.setCurrentSession(updated)
       this.postMessage({ type: "sessionUpdated", session: this.sessionToWebview(updated) })
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to rename session:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to rename session:", error)
       this.postMessage({ type: "error", message: getErrorMessage(error) || "Failed to rename session" })
     }
   }
@@ -2899,7 +2899,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       })
       if (saved) void vscode.window.showInformationMessage("Session transcript exported as Markdown.")
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to export session transcript:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to export session transcript:", error)
       this.postMessage({
         type: "error",
         message: getErrorMessage(error) || "Failed to export session transcript",
@@ -2913,10 +2913,10 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     const result = await this.connectionService
       .getClientAsync(directory)
       .then((client) =>
-        force ? client.kilocode.providerUsage.refresh({ directory }) : client.kilocode.providerUsage.get({ directory }),
+        force ? client.cannonbolt.providerUsage.refresh({ directory }) : client.cannonbolt.providerUsage.get({ directory }),
       )
       .catch((error) => {
-        console.error("[Kilo New] KiloProvider: Failed to fetch provider usage:", error)
+        console.error("[CannonBolt New] CannonBoltProvider: Failed to fetch provider usage:", error)
         return undefined
       })
     if (generation !== this.providerUsageGeneration) return
@@ -2989,7 +2989,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
             continue
           }
           this.storedProviderKeys = storedKeys
-          const settings = vscode.workspace.getConfiguration("kilo-code.new.model")
+          const settings = vscode.workspace.getConfiguration("cannonbolt.agent.model")
           const message = {
             type: "providersLoaded",
             providers: indexProvidersById(response.all),
@@ -3035,10 +3035,10 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
               loadFailed: true,
             })
           }
-          // Keep backing off while the last loaded Kilo catalog was unavailable.
+          // Keep backing off while the last loaded CannonBolt catalog was unavailable.
           const last = this.cachedProvidersMessage as { kiloUnavailable?: boolean } | null
           this.catalogRetry.update(last?.kiloUnavailable === true)
-          console.error("[Kilo New] KiloProvider: Failed to fetch providers:", error)
+          console.error("[CannonBolt New] CannonBoltProvider: Failed to fetch providers:", error)
         }
         if (!this.providersQueued) return
         generation = this.providersGeneration
@@ -3145,7 +3145,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       this.cachedAgentsMessage = message
       this.postMessage(message)
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to fetch agents:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to fetch agents:", error)
     }
   }
 
@@ -3170,7 +3170,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       this.cachedSkillsMessage = message
       this.postMessage(message)
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to fetch skills:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to fetch skills:", error)
     }
   }
 
@@ -3194,7 +3194,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       this.cachedCommandsMessage = message
       this.postMessage(message)
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to fetch commands:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to fetch commands:", error)
     }
   }
 
@@ -3207,16 +3207,16 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     if (!this.client) return false
     try {
       const dir = this.getWorkspaceDirectory()
-      const result = await this.client.kilocode.removeSkill({ location, directory: dir })
+      const result = await this.client.cannonbolt.removeSkill({ location, directory: dir })
       if (result.error) {
-        console.error("[Kilo New] removeSkill returned error:", result.error)
+        console.error("[CannonBolt New] removeSkill returned error:", result.error)
         this.cachedSkillsMessage = null
         this.clearCommandsCache()
         await Promise.all([this.fetchAndSendSkills(), this.fetchAndSendCommands()])
         return false
       }
     } catch (error) {
-      console.error("[Kilo New] Failed to remove skill:", error)
+      console.error("[CannonBolt New] Failed to remove skill:", error)
       this.cachedSkillsMessage = null
       this.cachedCommandsMessage = null
       await Promise.all([this.fetchAndSendSkills(), this.fetchAndSendCommands()])
@@ -3236,7 +3236,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       name,
     })
     if (!result.success) {
-      console.error("[Kilo New] Failed to remove agent:", result.error)
+      console.error("[CannonBolt New] Failed to remove agent:", result.error)
       void vscode.window.showErrorMessage(result.error ?? `Failed to remove agent "${name}".`)
     }
     this.cachedAgentsMessage = null
@@ -3249,7 +3249,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     bus.emit({ directory, name, phase: "removing" })
     const removed = await removeMcp(this.removeConfigItemCtx, name)
     if (!removed) {
-      console.error("[Kilo New] KiloProvider: Failed to remove MCP server:", name)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to remove MCP server:", name)
     } else {
       bus.emit({ directory, name, phase: "removed" })
       // Clears the removed server's stale "needs sign-in" state via the same
@@ -3280,7 +3280,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         this.postMessage(message)
       }
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to fetch MCP status:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to fetch MCP status:", error)
     }
   }
 
@@ -3297,7 +3297,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   }
 
   private async routeMcpMessage(type: string, name: string | undefined, message: { notify?: unknown }): Promise<void> {
-    const fail = (e: unknown) => console.error("[Kilo New] handleMcpMessage failed:", type, e)
+    const fail = (e: unknown) => console.error("[CannonBolt New] handleMcpMessage failed:", type, e)
     if (type === "requestMcpStatus") return this.fetchAndSendMcpStatus().catch(fail)
     if (type === "requestMcpAuthState") return this.refreshMcpAuthConsumers().catch(fail)
     if (type === "requestMcpBundles") return this.fetchAndSendMcpBundles().catch(fail)
@@ -3383,7 +3383,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       this.cachedMcpBundlesMessage = message
       this.postMessage(message)
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to fetch MCP bundles:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to fetch MCP bundles:", error)
     }
   }
 
@@ -3411,7 +3411,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     try {
       await this.refreshConfig("configLoaded")
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to fetch config:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to fetch config:", error)
     }
   }
 
@@ -3423,7 +3423,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       this.cachedGlobalConfig = config ?? null
       this.postMessage({ type: "globalConfigLoaded", config })
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to fetch global config:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to fetch global config:", error)
     }
   }
 
@@ -3466,14 +3466,14 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       this.cachedIndexingStatusMessage = message
       this.postMessage(message)
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to fetch indexing status:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to fetch indexing status:", error)
     }
   }
 
-  private async fetchAndSendKiloEmbeddingModels(): Promise<void> {
-    const catalog = await fetchKiloEmbeddingModelCatalog()
+  private async fetchAndSendCannonBoltEmbeddingModels(): Promise<void> {
+    const catalog = await fetchCannonBoltEmbeddingModelCatalog()
     const message = { type: "kiloEmbeddingModelsLoaded", catalog }
-    this.cachedKiloEmbeddingModelsMessage = message
+    this.cachedCannonBoltEmbeddingModelsMessage = message
     this.postMessage(message)
   }
 
@@ -3552,13 +3552,13 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       return
     }
     try {
-      const { data } = await client.kilocode.backgroundJobs(
+      const { data } = await client.cannonbolt.backgroundJobs(
         { directory: this.getWorkspaceDirectory(sessionID), sessionID },
         { throwOnError: true },
       )
       this.postMessage({ type: "backgroundJobsLoaded", sessionID, requestID, jobs: data })
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to fetch background jobs:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to fetch background jobs:", error)
       this.postMessage({
         type: "backgroundJobsLoaded",
         sessionID,
@@ -3576,13 +3576,13 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       return
     }
     try {
-      await client.kilocode.backgroundJob.cancel(
+      await client.cannonbolt.backgroundJob.cancel(
         { jobID, directory: this.getWorkspaceDirectory(sessionID) },
         { throwOnError: true },
       )
       await this.fetchAndSendBackgroundJobs(sessionID, requestID)
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to cancel background job:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to cancel background job:", error)
       this.postMessage({
         type: "backgroundJobsLoaded",
         sessionID,
@@ -3597,12 +3597,12 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     const client = this.client
     if (!client || this.connectionState !== "connected") return
     try {
-      await client.kilocode.backgroundJob.promote(
+      await client.cannonbolt.backgroundJob.promote(
         { jobID, directory: this.getWorkspaceDirectory(sessionID) },
         { throwOnError: true },
       )
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to promote background job:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to promote background job:", error)
     }
   }
 
@@ -3731,7 +3731,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         this.wakeupSessions = new Set([...this.wakeupSessions, ...seen])
       }
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to seed session wakeups:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to seed session wakeups:", error)
     } finally {
       this.wakeupSeeding = false
     }
@@ -3746,7 +3746,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     try {
       await this.refreshConfig("configUpdated")
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to fetch config after update:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to fetch config after update:", error)
     }
   }
 
@@ -3757,25 +3757,25 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
    */
   private async checkConfigWarnings(from: string): Promise<void> {
     if (this.configWarningsShown) {
-      console.log("[Kilo New] KiloProvider: config warnings already shown", { from })
+      console.log("[CannonBolt New] CannonBoltProvider: config warnings already shown", { from })
       return
     }
     if (!this.client) {
-      console.log("[Kilo New] KiloProvider: config warnings skipped (no client)", { from })
+      console.log("[CannonBolt New] CannonBoltProvider: config warnings skipped (no client)", { from })
       return
     }
     try {
       const dir = this.getWorkspaceDirectory()
-      console.log("[Kilo New] KiloProvider: checking config warnings", { from, dir })
+      console.log("[CannonBolt New] CannonBoltProvider: checking config warnings", { from, dir })
       const result = await this.client.config.warnings({ directory: dir })
       const list = result?.data ?? []
-      console.log("[Kilo New] KiloProvider: config warnings fetched", { from, count: list.length })
+      console.log("[CannonBolt New] CannonBoltProvider: config warnings fetched", { from, count: list.length })
       if (list.length === 0) return
       this.configWarningsShown = true
 
       const first = list[0]!
       const summary = list.length === 1 ? first.message : `${first.message} (and ${list.length - 1} more)`
-      console.warn("[Kilo New] KiloProvider: showing config warnings", { from, count: list.length, path: first.path })
+      console.warn("[CannonBolt New] CannonBoltProvider: showing config warnings", { from, count: list.length, path: first.path })
 
       const action = await vscode.window.showWarningMessage(`Config: ${summary}`, "Show Details")
       if (action === "Show Details") {
@@ -3783,13 +3783,13 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           const base = `${w.path}\n  ${w.message}`
           return w.detail ? `${base}\n  ${w.detail}` : base
         })
-        const channel = vscode.window.createOutputChannel("Kilo Config Warnings")
+        const channel = vscode.window.createOutputChannel("CannonBolt Config Warnings")
         channel.clear()
         channel.appendLine(lines.join("\n\n"))
         channel.show()
       }
     } catch (err) {
-      console.warn("[Kilo New] KiloProvider: checkConfigWarnings failed:", { from, err })
+      console.warn("[CannonBolt New] CannonBoltProvider: checkConfigWarnings failed:", { from, err })
     }
   }
 
@@ -3818,7 +3818,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
 
   /** Read attention settings from VS Code config and push to webview. */
   private sendNotificationSettings(): void {
-    const attention = vscode.workspace.getConfiguration("kilo-code.new.attention")
+    const attention = vscode.workspace.getConfiguration("cannonbolt.agent.attention")
     this.postMessage({
       type: "notificationSettingsLoaded",
       settings: {
@@ -3852,7 +3852,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         (status) => ({ status, error: undefined }),
         (error: unknown) => {
           const diagnostic = failure(error)
-          console.warn("[Kilo New] Session cleanup status request failed:", {
+          console.warn("[CannonBolt New] Session cleanup status request failed:", {
             ...diagnostic,
             connection: this.connectionState,
           })
@@ -4103,7 +4103,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         .set(data.enabled)
         .then(() => true)
         .catch((error) => {
-          console.error("[Kilo New] Failed to persist sandbox default:", error)
+          console.error("[CannonBolt New] Failed to persist sandbox default:", error)
           return false
         })
       this.postMessage({
@@ -4286,7 +4286,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         refreshProviders ? this.fetchAndSendProviders() : Promise.resolve(),
         refreshAgents ? this.fetchAndSendAgents() : Promise.resolve(),
         refreshSpeech ? this.fetchAndSendSpeechToTextModels() : Promise.resolve(),
-      ]).catch((error) => console.error("[Kilo New] KiloProvider: Post-config refresh failed:", error))
+      ]).catch((error) => console.error("[CannonBolt New] CannonBoltProvider: Post-config refresh failed:", error))
     } catch (error) {
       this.postConfigFailure(error, completed, snapshot, dir, requestId)
     } finally {
@@ -4346,7 +4346,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     directory?: string,
     requestId?: string,
   ): void {
-    console.error("[Kilo New] KiloProvider: Failed to update config:", error)
+    console.error("[CannonBolt New] CannonBoltProvider: Failed to update config:", error)
     const bindings = snapshot && directory ? this.bindingsFor(directory, snapshot.targets) : undefined
     this.postMessage({
       type: "configUpdateFailed",
@@ -4494,7 +4494,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         }
 
         const delay = backoff(attempt, result.response?.headers)
-        console.log(`[Kilo New] KiloProvider: Retry on ${status}, attempt ${attempt}/${MAX_RETRIES}, delay ${delay}ms`)
+        console.log(`[CannonBolt New] CannonBoltProvider: Retry on ${status}, attempt ${attempt}/${MAX_RETRIES}, delay ${delay}ms`)
 
         this.postMessage({
           type: "sessionStatus",
@@ -4532,23 +4532,23 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   }
 
   private maxCostSetting(): number {
-    return this.setMaxCost(vscode.workspace.getConfiguration("kilo-code.new").get<number>("maxCost", 0))
+    return this.setMaxCost(vscode.workspace.getConfiguration("cannonbolt.agent").get<number>("maxCost", 0))
   }
 
   private commitMessageLanguageSetting(): string {
-    return vscode.workspace.getConfiguration("kilo-code.new").get<string>("languageCommitMessage", "sync")
+    return vscode.workspace.getConfiguration("cannonbolt.agent").get<string>("languageCommitMessage", "sync")
   }
 
   private claudeMigrationSetting(): boolean {
-    return vscode.workspace.getConfiguration("kilo-code.new.experimental").get<boolean>("claudeMigration", false)
+    return vscode.workspace.getConfiguration("cannonbolt.agent.experimental").get<boolean>("claudeMigration", false)
   }
   private conversationPromptHistorySetting(): boolean {
     return vscode.workspace
-      .getConfiguration("kilo-code.new.experimental")
+      .getConfiguration("cannonbolt.agent.experimental")
       .get<boolean>("conversationPromptHistory", false)
   }
   private browserAutomationSetting(): boolean {
-    return vscode.workspace.getConfiguration("kilo-code.new.experimental").get<boolean>("browserAutomation", false)
+    return vscode.workspace.getConfiguration("cannonbolt.agent.experimental").get<boolean>("browserAutomation", false)
   }
 
   private async sendIndexingSettings(projectId?: string) {
@@ -4624,7 +4624,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   }
 
   private configSettings() {
-    const naming = vscode.workspace.getConfiguration("kilo-code.new.agentManager")
+    const naming = vscode.workspace.getConfiguration("cannonbolt.agent.agentManager")
     return {
       maxCost: this.maxCostSetting(),
       languageCommitMessage: this.commitMessageLanguageSetting(),
@@ -4921,7 +4921,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       // Kept outside withRetry so retryable prompt errors keep their backoff.
       // The Integrated Browser does not use Playwright and is not affected.
       await this.connectionService.prepareTools(dir)
-      await runWithMessageConfirmation(this.confirmations, messageID, "KiloProvider: Message request", () =>
+      await runWithMessageConfirmation(this.confirmations, messageID, "CannonBoltProvider: Message request", () =>
         this.withRetry(
           () =>
             this.client!.session.promptAsync({
@@ -4940,7 +4940,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         ),
       )
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to send message:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to send message:", error)
       this.postMessage({
         type: "sendMessageFailed",
         error: getErrorMessage(error) || "Failed to send message",
@@ -5024,7 +5024,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           parts,
           snapshotInitialization: this.opts.snapshotInitialization,
         })
-      await runWithMessageConfirmation(this.confirmations, messageID, "KiloProvider: Command request", async () => {
+      await runWithMessageConfirmation(this.confirmations, messageID, "CannonBoltProvider: Command request", async () => {
         if (command !== "goal") return this.withRetry(send, sid, messageID)
         const result = await send()
         if (result.error) throw result.error
@@ -5039,7 +5039,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         this.postMessage({ type: "sessionCommandCompleted", messageID })
       }
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to send command:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to send command:", error)
       this.postMessage({
         type: "sendMessageFailed",
         error: getErrorMessage(error) || "Failed to send command",
@@ -5084,7 +5084,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     this.cancelRetry(sid)
     if (this.isAmbiguousSession(sid)) {
       // Local retry state must still settle; only the backend call is refused.
-      console.warn("[Kilo New] KiloProvider: not aborting a session with no single owning directory:", sid)
+      console.warn("[CannonBolt New] CannonBoltProvider: not aborting a session with no single owning directory:", sid)
       return Promise.resolve(false)
     }
     const client = this.client
@@ -5105,13 +5105,13 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       if (!this.client) throw new Error("Not connected to CLI backend")
       const directory = this.getWorkspaceDirectory(sessionID)
       await this.checkpoints.get(sessionID)
-      await this.client.kilocode.resumeSession(
+      await this.client.cannonbolt.resumeSession(
         { sessionID, messageID, directory, snapshotInitialization: this.opts.snapshotInitialization },
         { throwOnError: true },
       )
       this.postMessage({ type: "sessionResumeResult", sessionID, requestID })
     } catch (error) {
-      console.error("[Kilo New] Failed to resume session:", error)
+      console.error("[CannonBolt New] Failed to resume session:", error)
       this.postMessage({
         type: "sessionResumeResult",
         sessionID,
@@ -5144,7 +5144,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     const dir = this.getWorkspaceDirectory(sessionID)
     const { data, error } = await this.client.session.revert({ sessionID, messageID, partID, directory: dir })
     if (error) {
-      console.error("[Kilo New] KiloProvider: Failed to revert session:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to revert session:", error)
       this.postMessage({
         type: "error",
         message: getErrorMessage(error),
@@ -5168,7 +5168,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     const dir = this.getWorkspaceDirectory(sessionID)
     const { data, error } = await this.client.session.unrevert({ sessionID, directory: dir })
     if (error) {
-      console.error("[Kilo New] KiloProvider: Failed to unrevert session:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to unrevert session:", error)
       this.postMessage({
         type: "error",
         message: getErrorMessage(error),
@@ -5197,12 +5197,12 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
 
     const target = sessionID || this.currentSession?.id
     if (!target) {
-      console.error("[Kilo New] KiloProvider: No sessionID for compact")
+      console.error("[CannonBolt New] CannonBoltProvider: No sessionID for compact")
       return
     }
 
     if (!providerID || !modelID) {
-      console.error("[Kilo New] KiloProvider: No model selected for compact")
+      console.error("[CannonBolt New] CannonBoltProvider: No model selected for compact")
       this.postMessage({
         type: "error",
         message: "No model selected. Connect a provider to compact this session.",
@@ -5222,7 +5222,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         { throwOnError: true },
       )
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to compact session:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to compact session:", error)
       this.postMessage({
         type: "error",
         message: getErrorMessage(error) || "Failed to compact session",
@@ -5324,7 +5324,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
 
     await this.client.global
       .dispose()
-      .catch((e: unknown) => console.warn("[Kilo New] KiloProvider: global.dispose() after org switch failed:", e))
+      .catch((e: unknown) => console.warn("[CannonBolt New] CannonBoltProvider: global.dispose() after org switch failed:", e))
 
     // Org switch succeeded — refresh profile and providers independently (best-effort)
     // Broadcast to all webviews (sidebar, profile tab, agent manager, etc.)
@@ -5332,7 +5332,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     try {
       await this.fetchAndSendProviders()
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to refresh providers after org switch:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to refresh providers after org switch:", error)
     }
   }
 
@@ -5348,7 +5348,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     const echo = writeId == null ? {} : { writeId }
     try {
       if (key === "maxCost") {
-        const config = vscode.workspace.getConfiguration("kilo-code.new")
+        const config = vscode.workspace.getConfiguration("cannonbolt.agent")
         // The runtime limit takes effect before the write so in-flight sessions
         // see the new limit immediately. When the write does not commit, the limit is
         // re-read from the stored setting, so a concurrent write that did commit is not
@@ -5389,7 +5389,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         })
         return
       }
-      const config = vscode.workspace.getConfiguration(`kilo-code.new${section ? `.${section}` : ""}`)
+      const config = vscode.workspace.getConfiguration(`cannonbolt.agent${section ? `.${section}` : ""}`)
       // Normalize a webview-side clear to `undefined` so VS Code removes the
       // key from settings.json rather than persisting a literal `null`. This
       // lets the runtime fall back to the resolved default.
@@ -5408,22 +5408,22 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   }
 
   /**
-   * Reset all "kilo-code.new.*" extension settings to their defaults by reading
+   * Reset all "cannonbolt.agent.*" extension settings to their defaults by reading
    * contributes.configuration from the extension's package.json at runtime.
-   * Only resets settings under the "kilo-code.new." namespace to avoid touching
+   * Only resets settings under the "cannonbolt.agent." namespace to avoid touching
    * settings from the previous version of the extension which shares the same
-   * extension ID and "kilo-code.*" namespace.
+   * extension ID and "cannonbolt-agent.*" namespace.
    */
   private async handleResetAllSettings(): Promise<void> {
     const confirmed = await vscode.window.showWarningMessage(
-      "Reset all Kilo Code extension settings to defaults?",
+      "Reset all CannonBolt AI extension settings to defaults?",
       { modal: true },
       "Reset",
     )
     if (confirmed !== "Reset") return
 
-    const prefix = "kilo-code.new."
-    const ext = vscode.extensions.getExtension("kilocode.kilo-code")
+    const prefix = "cannonbolt.agent."
+    const ext = vscode.extensions.getExtension("cannonbolt.cannonbolt-agent")
     const properties = ext?.packageJSON?.contributes?.configuration?.properties as Record<string, unknown> | undefined
     if (!properties) return
 
@@ -5465,14 +5465,14 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     // Re-fetch notifications to reflect cleared dismissed IDs
     await this.fetchAndSendNotifications()
 
-    vscode.window.showInformationMessage("Kilo Code settings have been reset to defaults.")
+    vscode.window.showInformationMessage("CannonBolt AI settings have been reset to defaults.")
   }
 
   /**
    * Read the current browser automation settings and push them to the webview.
    */
   private sendBrowserSettings(): void {
-    const config = vscode.workspace.getConfiguration("kilo-code.new.browserAutomation")
+    const config = vscode.workspace.getConfiguration("cannonbolt.agent.browserAutomation")
     this.postMessage({
       type: "browserSettingsLoaded",
       settings: {
@@ -5487,7 +5487,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
    * Read the current Claude Code compatibility setting and push it to the webview.
    */
   private sendClaudeCompatSetting(): void {
-    const enabled = vscode.workspace.getConfiguration("kilo-code.new").get<boolean>("claudeCodeCompat", false)
+    const enabled = vscode.workspace.getConfiguration("cannonbolt.agent").get<boolean>("claudeCodeCompat", false)
     this.postMessage({
       type: "claudeCompatSettingLoaded",
       enabled: enabled ?? false,
@@ -5515,7 +5515,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   /** Reload config, skills, agents, and commands from disk by rebooting the project's instances. */
   private async handleReload(): Promise<void> {
     if (!this.client) {
-      console.warn("[Kilo New] handleReload: no client connection")
+      console.warn("[CannonBolt New] handleReload: no client connection")
       return
     }
     const dir = this.getWorkspaceDirectory(this.currentSession?.id)
@@ -5532,7 +5532,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         )
         return
       }
-      console.error("[Kilo New] handleReload: reload endpoint failed:", err)
+      console.error("[CannonBolt New] handleReload: reload endpoint failed:", err)
       const detail = err instanceof Error && err.message ? err.message : "See extension logs for details."
       vscode.window.showErrorMessage(`Reload failed. ${detail}`)
       return
@@ -5752,7 +5752,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     }
 
     // session.status events pass the onEventFiltered pre-filter for all providers (see line 842),
-    // so this runs on every KiloProvider instance — including the Settings panel which has no
+    // so this runs on every CannonBoltProvider instance — including the Settings panel which has no
     // tracked sessions. Update sessionStatusMap and forward to webview before the
     // trackedSessionIds guard so the Settings panel's allStatusMap stays current for the
     // busy-session warning on Save.
@@ -5897,7 +5897,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       }
       const childId = childID(part)
       if (childId && !this.trackedSessionIds.has(childId)) {
-        console.log("[Kilo New] KiloProvider: 🔗 Auto-adopting child session from task tool", { childId })
+        console.log("[CannonBolt New] CannonBoltProvider: 🔗 Auto-adopting child session from task tool", { childId })
         void this.handleSyncSession(childId, part.sessionID ?? sessionID)
       }
     }
@@ -5974,28 +5974,28 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         typeof (payload as { type?: unknown }).type === "string"
           ? (payload as { type: string }).type
           : "<unknown>"
-      console.warn("[Kilo New] KiloProvider: ⚠️ postMessage dropped (no webview)", { type })
+      console.warn("[CannonBolt New] CannonBoltProvider: ⚠️ postMessage dropped (no webview)", { type })
       return
     }
 
     void this.webview.postMessage(payload).then(undefined, (error) => {
-      console.error("[Kilo New] KiloProvider: ❌ postMessage failed", error)
+      console.error("[CannonBolt New] CannonBoltProvider: ❌ postMessage failed", error)
     })
   }
 
-  private flushPendingKiloModel(): void {
-    if (!this.webview || !this.isWebviewReady || !this.client || !this.pendingKiloModel) return
+  private flushPendingCannonBoltModel(): void {
+    if (!this.webview || !this.isWebviewReady || !this.client || !this.pendingCannonBoltModel) return
 
-    const pending = this.pendingKiloModel
-    this.pendingKiloModel = null
-    this.postMessage({ type: "selectKiloModel", ...pending })
+    const pending = this.pendingCannonBoltModel
+    this.pendingCannonBoltModel = null
+    this.postMessage({ type: "selectCannonBoltModel", ...pending })
   }
 
   public async appendReviewComments(comments: unknown[], autoSend = false, sessionID?: string): Promise<void> {
     this.pendingReviewComments.push({ comments, autoSend, ...(sessionID ? { sessionID } : {}) })
 
     if (!this.webview) {
-      await vscode.commands.executeCommand(`${KiloProvider.viewType}.focus`)
+      await vscode.commands.executeCommand(`${CannonBoltProvider.viewType}.focus`)
     }
 
     this.flushPendingReviewComments()
@@ -6012,7 +6012,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         void vscode.window.showInformationMessage(`Project memory ${operation === "enable" ? "enabled" : "disabled"}.`)
       }
     } catch (error) {
-      console.error("[Kilo New] KiloProvider: Failed to toggle memory:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to toggle memory:", error)
       void vscode.window.showErrorMessage(getErrorMessage(error) || "Failed to toggle memory")
     }
   }
@@ -6043,7 +6043,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       const remote = repo.state?.remotes?.find((r: { name: string }) => r.name === "origin")
       return remote?.fetchUrl ?? remote?.pushUrl
     } catch (error) {
-      console.warn("[Kilo New] KiloProvider: Failed to get git remote URL:", error)
+      console.warn("[CannonBolt New] CannonBoltProvider: Failed to get git remote URL:", error)
       return undefined
     }
   }
@@ -6053,7 +6053,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
    */
   /**
    * Return the set of relative paths for all open text-editor tabs within the
-   * given directory, filtered through .kilocodeignore.
+   * given directory, filtered through .cannonboltignore.
    */
   private async getOpenTabPaths(dir: string): Promise<Set<string>> {
     const controller = await this.getIgnoreController(dir)
@@ -6092,7 +6092,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   /**
    * Narrow a directory's files to those its own ignore rules permit.
    *
-   * File search applies editor exclusions separately; this adds .kilocodeignore.
+   * File search applies editor exclusions separately; this adds .cannonboltignore.
    * A controller that cannot be built lets the files through rather than
    * hiding everything, since this is a relevance filter and not a permission
    * boundary.
@@ -6100,7 +6100,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   private async filterIgnored(dir: string, files: string[]): Promise<string[]> {
     if (!dir || !files.length) return files
     const controller = await this.getIgnoreController(dir).catch((err) => {
-      console.warn("[Kilo New] Failed to read ignore rules for", dir, err)
+      console.warn("[CannonBolt New] Failed to read ignore rules for", dir, err)
       return undefined
     })
     if (!controller) return files
@@ -6112,12 +6112,12 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
    *
    * Keyed by directory rather than holding a single controller: multi-root file
    * search asks about several roots per keystroke, and a one-entry cache would
-   * re-read .kilocodeignore from disk on every alternating lookup. Bounded by
+   * re-read .cannonboltignore from disk on every alternating lookup. Bounded by
    * insertion order because session directories, not just workspace folders,
    * reach this cache.
    *
    * A failed init is evicted rather than cached. `initialize()` lets permission
-   * errors from reading .kilocodeignore propagate, and caching that rejection
+   * errors from reading .cannonboltignore propagate, and caching that rejection
    * would keep failing every later lookup for the same directory.
    */
   private async getIgnoreController(workspaceDir: string): Promise<FileIgnoreController> {
@@ -6132,7 +6132,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       if (this.ignoreControllers.get(workspaceDir) === pending) this.ignoreControllers.delete(workspaceDir)
     })
     this.ignoreControllers.set(workspaceDir, pending)
-    while (this.ignoreControllers.size > KiloProvider.IGNORE_CONTROLLER_LIMIT) {
+    while (this.ignoreControllers.size > CannonBoltProvider.IGNORE_CONTROLLER_LIMIT) {
       const oldest = this.ignoreControllers.keys().next().value
       if (oldest === undefined || oldest === workspaceDir) break
       this.ignoreControllers.delete(oldest)
@@ -6155,7 +6155,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       return relative
     }
 
-    // Visible files (capped to avoid bloating context, filtered through .kilocodeignore)
+    // Visible files (capped to avoid bloating context, filtered through .cannonboltignore)
     const visibleFiles = [
       ...new Set(
         [
@@ -6173,7 +6173,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     // Open tabs — text and notebook files only; exclude diffs and custom editors
     const openTabs = [...(await this.getOpenTabPaths(workspaceDir))].slice(0, 20)
 
-    // Active file (also filtered through .kilocodeignore)
+    // Active file (also filtered through .cannonboltignore)
     const activeEditor = vscode.window.activeTextEditor
     const activeUri = activeEditor
       ? notebookUri(activeEditor.document.uri)
@@ -6211,7 +6211,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     // Ambiguous ids degrade to the legacy resolution instead of throwing: this
     // runs eagerly per webview message, where a throw would drop the message.
     if (routed === null)
-      console.warn(`[Kilo New] KiloProvider: session ${sessionId} is ambiguous across projects, using workspace root`)
+      console.warn(`[CannonBolt New] CannonBoltProvider: session ${sessionId} is ambiguous across projects, using workspace root`)
     if (routed) return routed
     return resolveWorkspaceDirectory({
       sessionID: sessionId,
@@ -6224,7 +6224,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     const routed = this.routeSessionDirectory(sessionId)
     if (routed === null)
       console.warn(
-        `[Kilo New] KiloProvider: session ${sessionId} is ambiguous across projects, using tracked directory`,
+        `[CannonBolt New] CannonBoltProvider: session ${sessionId} is ambiguous across projects, using tracked directory`,
       )
     if (routed) return routed
     return this.sessionDirectories.get(sessionId) ?? session?.directory ?? this.getRootDirectory()
@@ -6351,7 +6351,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     const history = await retry(() =>
       this.client!.session.messages({ sessionID, directory, limit: 0 }, { throwOnError: true }),
     ).catch((error: unknown) => {
-      console.warn("[Kilo New] KiloProvider: Failed to recover session Git directory:", error)
+      console.warn("[CannonBolt New] CannonBoltProvider: Failed to recover session Git directory:", error)
       return undefined
     })
     if (!history) {
@@ -6497,7 +6497,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       styleUri: webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, "dist", `${bundle}.css`)),
       iconsBaseUri: webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, "assets", "icons")),
       workerUri: webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, "dist", "shiki-worker.js")),
-      title: "Kilo Code",
+      title: "CannonBolt AI",
       port: this.connectionService.getServerInfo()?.port,
       extraStyles: `.container { height: 100vh; }`,
       // Dedicated single-purpose panels (Settings, Profile, Sub-Agent Viewer)
@@ -6628,7 +6628,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     for (const pending of this.ignoreControllers.values()) {
       void pending.then(
         (controller) => controller.dispose(),
-        (err) => console.warn("[Kilo New] Failed to dispose ignore controller:", err),
+        (err) => console.warn("[CannonBolt New] Failed to dispose ignore controller:", err),
       )
     }
     this.ignoreControllers.clear()

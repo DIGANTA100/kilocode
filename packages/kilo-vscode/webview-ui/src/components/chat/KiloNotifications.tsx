@@ -8,7 +8,7 @@ import { KILO_PROVIDER_ID } from "../../../../src/shared/provider-model"
 import { TelemetryEventName } from "../../../../src/services/telemetry/types"
 import { stripSubProviderPrefix } from "../shared/model-selector-utils"
 
-export const KiloNotifications: Component<{ sessionID?: Accessor<string | undefined> }> = (props) => {
+export const CannonBoltNotifications: Component<{ sessionID?: Accessor<string | undefined> }> = (props) => {
   const { filteredNotifications, dismiss } = useNotifications()
   const vscode = useVSCode()
   const session = useSession()

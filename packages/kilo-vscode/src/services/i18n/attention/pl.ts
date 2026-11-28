@@ -1,13 +1,13 @@
 export const dict = {
-  "kilocode:attention.done": "Kilo ukończył zadanie.",
-  "kilocode:attention.question": "Kilo potrzebuje twojej odpowiedzi.",
-  "kilocode:attention.permission": "Kilo potrzebuje uprawnienia.",
-  "kilocode:attention.error": "Kilo zatrzymał zadanie z powodu błędu.",
-  "kilocode:attention.show": "Pokaż",
-  "kilocode:attention.workspace": "Obszar roboczy",
-  "kilocode:attention.session": "Sesja",
-  "kilocode:attention.test": "To jest powiadomienie testowe z Kilo Code.",
-  "kilocode:attention.unsupported": "Powiadomienia systemu operacyjnego nie są obsługiwane na tej platformie.",
-  "kilocode:attention.identity":
+  "cannonbolt:attention.done": "CannonBolt ukończył zadanie.",
+  "cannonbolt:attention.question": "CannonBolt potrzebuje twojej odpowiedzi.",
+  "cannonbolt:attention.permission": "CannonBolt potrzebuje uprawnienia.",
+  "cannonbolt:attention.error": "CannonBolt zatrzymał zadanie z powodu błędu.",
+  "cannonbolt:attention.show": "Pokaż",
+  "cannonbolt:attention.workspace": "Obszar roboczy",
+  "cannonbolt:attention.session": "Sesja",
+  "cannonbolt:attention.test": "To jest powiadomienie testowe z CannonBolt AI.",
+  "cannonbolt:attention.unsupported": "Powiadomienia systemu operacyjnego nie są obsługiwane na tej platformie.",
+  "cannonbolt:attention.identity":
     "Nie udało się ustalić tożsamości powiadomień tego edytora, więc powiadomienia natywne są niedostępne. Powiadomienia VS Code nadal działają.",
 }

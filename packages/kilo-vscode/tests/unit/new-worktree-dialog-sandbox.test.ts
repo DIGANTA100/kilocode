@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
 const path = join(__dirname, "..", "..", "webview-ui", "agent-manager", "NewWorktreeDialog.tsx")
-const providerPath = join(__dirname, "..", "..", "src", "KiloProvider.ts")
+const providerPath = join(__dirname, "..", "..", "src", "CannonBoltProvider.ts")
 const src = readFileSync(path, "utf8")
 const provider = readFileSync(providerPath, "utf8")
 
@@ -82,7 +82,7 @@ function check(code: string) {
     const x = { providerID: "kilo", modelID: "x" }
     const y = { providerID: "kilo", modelID: "y" }
     const z = { providerID: "kilo", modelID: "z" }
-    const free = { providerID: "kilo", modelID: "kilo-auto/free" }
+    const free = { providerID: "kilo", modelID: "auto-max" }
     const external = { providerID: "external", modelID: "custom" }
     const catalog = (...models) => Object.fromEntries(
       [...new Set(models.map((model) => model.providerID))].map((id) => [id, {
@@ -454,7 +454,7 @@ describe("NewWorktreeDialog models", () => {
     `)
   })
 
-  it("keeps external-only comparisons usable while a Kilo catalog refresh blocks mixed comparisons", () => {
+  it("keeps external-only comparisons usable while a CannonBolt catalog refresh blocks mixed comparisons", () => {
     check(`
       const { state, refresh } = scene(x, {
         providers: catalog(x, external, y), fallback: y, ready: true, connected: ["external"],

@@ -594,7 +594,7 @@ export class BrowserStream {
   }
 
   private report(message: string): void {
-    this.log(`[Kilo New] Browser stream ${message}`)
+    this.log(`[CannonBolt New] Browser stream ${message}`)
   }
 
   private reset(): void {

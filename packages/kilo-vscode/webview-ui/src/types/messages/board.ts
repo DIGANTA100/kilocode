@@ -1,6 +1,6 @@
-import type { SessionBoard } from "@kilocode/sdk/v2/client"
+import type { SessionBoard } from "@cannonbolt/sdk/v2/client"
 
-export type { SessionBoard } from "@kilocode/sdk/v2/client"
+export type { SessionBoard } from "@cannonbolt/sdk/v2/client"
 
 export interface RequestSessionBoardMessage {
   type: "requestSessionBoard"

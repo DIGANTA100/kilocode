@@ -1,6 +1,6 @@
 import { type Component } from "solid-js"
-import { Button } from "@kilocode/kilo-ui/button"
-import { Icon } from "@kilocode/kilo-ui/icon"
+import { Button } from "@cannonbolt/kilo-ui/button"
+import { Icon } from "@cannonbolt/kilo-ui/icon"
 import { useLanguage } from "../../../context/language"
 
 export const GoalHeader: Component<{ onCancel: () => void }> = (props) => {

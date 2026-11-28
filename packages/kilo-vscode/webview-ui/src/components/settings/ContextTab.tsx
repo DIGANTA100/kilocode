@@ -1,8 +1,8 @@
 import { Component, Show } from "solid-js"
-import { Switch } from "@kilocode/kilo-ui/switch"
-import { TextField } from "@kilocode/kilo-ui/text-field"
-import { Card } from "@kilocode/kilo-ui/card"
-import { Button } from "@kilocode/kilo-ui/button"
+import { Switch } from "@cannonbolt/kilo-ui/switch"
+import { TextField } from "@cannonbolt/kilo-ui/text-field"
+import { Card } from "@cannonbolt/kilo-ui/card"
+import { Button } from "@cannonbolt/kilo-ui/button"
 
 import { useConfig } from "../../context/config"
 import { useLanguage } from "../../context/language"

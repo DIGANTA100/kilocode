@@ -8,7 +8,7 @@ import {
   toErrorMessage,
 } from "../../src/services/cli-backend/server-manager"
 import {
-  copyKiloSandboxWorker,
+  copyCannonBoltSandboxWorker,
   copySandboxResources,
   copyTreeSitterResources,
   resolveTreeSitterEnv,
@@ -111,7 +111,7 @@ describe("scanServerPort", () => {
 
 describe("cli tree-sitter resources", () => {
   it("resolves resources next to the VS Code bundled CLI", () => {
-    const root = "/Users/test/.vscode/extensions/kilocode.kilo-code-7.2.50-darwin-arm64"
+    const root = "/Users/test/.vscode/extensions/cannonbolt.cannonbolt-agent-7.2.50-darwin-arm64"
     const bin = `${root}/bin/kilo`
 
     expect(treeSitterDirForBinary(bin)).toBe(`${root}/bin/tree-sitter`)
@@ -121,7 +121,7 @@ describe("cli tree-sitter resources", () => {
   })
 
   it("resolves resources next to a Windows packaged CLI", () => {
-    const root = String.raw`C:\Users\test\.vscode\extensions\kilocode.kilo-code-7.2.50-win32-x64`
+    const root = String.raw`C:\Users\test\.vscode\extensions\cannonbolt.cannonbolt-agent-7.2.50-win32-x64`
     const bin = String.raw`${root}\bin\kilo.exe`
 
     expect(treeSitterDirForBinary(bin)).toBe(String.raw`${root}\bin\tree-sitter`)
@@ -132,16 +132,16 @@ describe("cli tree-sitter resources", () => {
     })
   })
 
-  it("copies the Kilo sandbox worker with the packaged CLI binary", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "kilo-vscode-sandbox-worker-"))
+  it("copies the CannonBolt sandbox worker with the packaged CLI binary", async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "cannonbolt-vscode-sandbox-worker-"))
     try {
-      const source = path.join(root, "dist", "@kilocode", "cli-darwin-arm64", "bin", "kilo")
+      const source = path.join(root, "dist", "@cannonbolt", "cli-darwin-arm64", "bin", "kilo")
       const target = path.join(root, "extension", "bin", "kilo")
       await fs.mkdir(path.dirname(source), { recursive: true })
       await fs.mkdir(path.dirname(target), { recursive: true })
       await fs.writeFile(kiloSandboxWorkerForBinary(source), "worker")
 
-      await copyKiloSandboxWorker(source, target)
+      await copyCannonBoltSandboxWorker(source, target)
 
       expect(await fs.readFile(kiloSandboxWorkerForBinary(target), "utf8")).toBe("worker")
     } finally {
@@ -150,9 +150,9 @@ describe("cli tree-sitter resources", () => {
   })
 
   it("copies runtime and language WASMs with the packaged CLI binary", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "kilo-vscode-tree-sitter-"))
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "cannonbolt-vscode-tree-sitter-"))
     try {
-      const source = path.join(root, "dist", "@kilocode", "cli-darwin-arm64", "bin", "kilo")
+      const source = path.join(root, "dist", "@cannonbolt", "cli-darwin-arm64", "bin", "kilo")
       const target = path.join(root, "extension", "bin", "kilo")
       const dir = treeSitterDirForBinary(source)
 
@@ -175,7 +175,7 @@ describe("cli tree-sitter resources", () => {
   })
 
   it("copies the Linux sandbox helper and license resources", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "kilo-vscode-sandbox-"))
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "cannonbolt-vscode-sandbox-"))
     try {
       const source = path.join(root, "dist", "bin", "kilo")
       const target = path.join(root, "extension", "bin", "kilo")
@@ -222,7 +222,7 @@ describe("cli tree-sitter resources", () => {
   })
 
   it("copies seccomp licensing when bundled Bubblewrap is omitted", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "kilo-vscode-seccomp-license-"))
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "cannonbolt-vscode-seccomp-license-"))
     try {
       const source = path.join(root, "dist", "bin", "kilo")
       const target = path.join(root, "extension", "bin", "kilo")
@@ -251,7 +251,7 @@ describe("cli tree-sitter resources", () => {
   })
 
   it("removes stale sandbox resources when the source has none", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "kilo-vscode-sandbox-stale-"))
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "cannonbolt-vscode-sandbox-stale-"))
     try {
       const source = path.join(root, "dist", "bin", "kilo")
       const target = path.join(root, "extension", "bin", "kilo")

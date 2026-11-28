@@ -1,12 +1,12 @@
-import type { KiloClient } from "@kilocode/sdk/v2/client"
+import type { CannonBoltClient } from "@cannonbolt/sdk/v2/client"
 
 export async function stopSessionProcesses(
-  client: KiloClient | null,
+  client: CannonBoltClient | null,
   sessionID: string,
   directory: string,
 ): Promise<void> {
   if (!client) return
   await client.backgroundProcess
     .stopSession({ sessionID, directory })
-    .catch((err: unknown) => console.warn("[Kilo New] KiloProvider: Failed to stop background processes:", err))
+    .catch((err: unknown) => console.warn("[CannonBolt New] CannonBoltProvider: Failed to stop background processes:", err))
 }

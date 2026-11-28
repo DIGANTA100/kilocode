@@ -10,7 +10,7 @@ import { ModelSelectorBase } from "../components/shared/ModelSelector"
 import { SessionContext } from "../context/session"
 import type { EnrichedModel } from "../context/provider"
 import type { ModelSelection } from "../types/messages"
-import { Markdown } from "@kilocode/kilo-ui/markdown"
+import { Markdown } from "@cannonbolt/kilo-ui/markdown"
 
 const meta: Meta = {
   title: "Shared",
@@ -50,7 +50,7 @@ export const ModelSelectorNoProviders: Story = {
     <StoryProviders>
       <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
         <ModelSelectorBase
-          value={{ providerID: "kilo", modelID: "kilo-auto/frontier" }}
+          value={{ providerID: "kilo", modelID: "auto-max/frontier" }}
           onSelect={() => {}}
           placement="bottom-start"
         />
@@ -61,10 +61,10 @@ export const ModelSelectorNoProviders: Story = {
 
 const ACCESSIBLE_MODELS: EnrichedModel[] = [
   {
-    id: "kilo-auto/efficient",
-    name: "Kilo Auto Efficient",
+    id: "auto-max/efficient",
+    name: "CannonBolt Auto Efficient",
     providerID: "kilo",
-    providerName: "Kilo",
+    providerName: "CannonBolt",
     recommendedIndex: 0,
     options: {
       description:
@@ -73,10 +73,10 @@ const ACCESSIBLE_MODELS: EnrichedModel[] = [
     autoRouting: { models: ["google/gemini-2.5-flash", "anthropic/claude-sonnet-4.6"] },
   },
   {
-    id: "kilo-auto/frontier",
-    name: "Kilo Auto Frontier",
+    id: "auto-max/frontier",
+    name: "CannonBolt Auto Frontier",
     providerID: "kilo",
-    providerName: "Kilo",
+    providerName: "CannonBolt",
     recommendedIndex: 1,
     options: {
       description: "Routes each request to the strongest available models.",
@@ -84,17 +84,17 @@ const ACCESSIBLE_MODELS: EnrichedModel[] = [
     autoRouting: { models: ["openai/gpt-5.5", "anthropic/claude-opus-4.6"] },
   },
   {
-    id: "kilo-auto/legacy",
-    name: "Kilo Auto Legacy",
+    id: "auto-max/legacy",
+    name: "CannonBolt Auto Legacy",
     providerID: "kilo",
-    providerName: "Kilo",
+    providerName: "CannonBolt",
   },
   { id: "omega", name: "Omega", providerID: "openai", providerName: "OpenAI", recommendedIndex: 2 },
-  { id: "alpha", name: "Alpha", providerID: "kilo", providerName: "Kilo" },
-  { id: "bravo", name: "Bravo", providerID: "kilo", providerName: "Kilo" },
-  { id: "charlie", name: "Charlie", providerID: "kilo", providerName: "Kilo" },
-  { id: "delta", name: "Delta", providerID: "kilo", providerName: "Kilo" },
-  { id: "echo", name: "Echo", providerID: "kilo", providerName: "Kilo" },
+  { id: "alpha", name: "Alpha", providerID: "kilo", providerName: "CannonBolt" },
+  { id: "bravo", name: "Bravo", providerID: "kilo", providerName: "CannonBolt" },
+  { id: "charlie", name: "Charlie", providerID: "kilo", providerName: "CannonBolt" },
+  { id: "delta", name: "Delta", providerID: "kilo", providerName: "CannonBolt" },
+  { id: "echo", name: "Echo", providerID: "kilo", providerName: "CannonBolt" },
   { id: "nova", name: "Nova", providerID: "nvidia", providerName: "NVIDIA" },
   { id: "nemotron", name: "Nemotron", providerID: "nvidia", providerName: "NVIDIA" },
 ]

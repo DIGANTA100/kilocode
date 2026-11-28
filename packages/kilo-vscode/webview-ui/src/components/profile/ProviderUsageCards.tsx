@@ -1,31 +1,31 @@
 import { Component, For, Show } from "solid-js"
-import type { KiloPassState, ProviderUsageData } from "../../types/messages"
-import type { ProviderUsageSnapshot } from "@kilocode/sdk/v2/client"
-import { Button } from "@kilocode/kilo-ui/button"
-import { Card, CardActions, CardDescription, CardHeader, CardTitle } from "@kilocode/kilo-ui/card"
-import { KiloPassMeter } from "@kilocode/kilo-ui/kilo-pass-meter"
-import { Progress } from "@kilocode/kilo-ui/progress"
-import { Spinner } from "@kilocode/kilo-ui/spinner"
-import { Tag } from "@kilocode/kilo-ui/tag"
+import type { CannonBoltPassState, ProviderUsageData } from "../../types/messages"
+import type { ProviderUsageSnapshot } from "@cannonbolt/sdk/v2/client"
+import { Button } from "@cannonbolt/kilo-ui/button"
+import { Card, CardActions, CardDescription, CardHeader, CardTitle } from "@cannonbolt/kilo-ui/card"
+import { CannonBoltPassMeter } from "@cannonbolt/kilo-ui/kilo-pass-meter"
+import { Progress } from "@cannonbolt/kilo-ui/progress"
+import { Spinner } from "@cannonbolt/kilo-ui/spinner"
+import { Tag } from "@cannonbolt/kilo-ui/tag"
 import { useLanguage } from "../../context/language"
 import { localeToBcp47 } from "../../context/language-utils"
-import { formatWindow, windowLabel, windowProgress } from "@kilocode/kilo-gateway/provider-usage"
+import { formatWindow, windowLabel, windowProgress } from "@cannonbolt/kilo-gateway/provider-usage"
 
 export interface ProviderUsageCardsProps {
   data: ProviderUsageData | undefined
   loading: boolean
   error?: string
-  kiloPass?: KiloPassState | null
-  showKiloPass: boolean
+  kiloPass?: CannonBoltPassState | null
+  showCannonBoltPass: boolean
   onRefresh: () => void
   onOpen: (url: string) => void
-  onGetKiloPass: () => void
+  onGetCannonBoltPass: () => void
 }
 
 type Language = ReturnType<typeof useLanguage>
 
 const source = (item: ProviderUsageSnapshot, language: Language) => {
-  if (item.sourceKind === "kilo_managed") return "Kilo Gateway"
+  if (item.sourceKind === "kilo_managed") return "CannonBolt Gateway"
   return language.t("profile.usage.source.direct")
 }
 
@@ -182,8 +182,8 @@ const UsageCard: Component<{
 
 const money = (value: number) => `$${value.toFixed(2)}`
 
-const KiloPassCard: Component<{
-  pass?: KiloPassState | null
+const CannonBoltPassCard: Component<{
+  pass?: CannonBoltPassState | null
   onGet: () => void
   language: Language
 }> = (props) => {
@@ -203,11 +203,11 @@ const KiloPassCard: Component<{
       <CardHeader>
         <div>
           <CardTitle icon={false} role="heading" aria-level={4}>
-            Kilo
+            CannonBolt
           </CardTitle>
-          <CardDescription>Kilo Pass</CardDescription>
+          <CardDescription>CannonBolt Pass</CardDescription>
         </div>
-        <Tag>Kilo Gateway</Tag>
+        <Tag>CannonBolt Gateway</Tag>
       </CardHeader>
       <Show
         when={props.pass}
@@ -221,7 +221,7 @@ const KiloPassCard: Component<{
       >
         {(pass) => (
           <div class="provider-usage-resources">
-            <KiloPassMeter
+            <CannonBoltPassMeter
               used={pass().currentPeriodUsageUsd}
               paid={pass().currentPeriodBaseCreditsUsd}
               bonus={pass().currentPeriodBonusCreditsUsd}
@@ -272,8 +272,8 @@ export const ProviderUsageCards: Component<ProviderUsageCardsProps> = (props) =>
             {props.error}
           </p>
         </Show>
-        <Show when={props.showKiloPass}>
-          <KiloPassCard pass={props.kiloPass} onGet={props.onGetKiloPass} language={language} />
+        <Show when={props.showCannonBoltPass}>
+          <CannonBoltPassCard pass={props.kiloPass} onGet={props.onGetCannonBoltPass} language={language} />
         </Show>
         <Show
           when={props.data}
@@ -299,7 +299,7 @@ export const ProviderUsageCards: Component<ProviderUsageCardsProps> = (props) =>
               <Show
                 when={data().items.length > 0}
                 fallback={
-                  <Show when={!props.showKiloPass}>
+                  <Show when={!props.showCannonBoltPass}>
                     <Card>
                       <CardDescription>{language.t("profile.usage.empty")}</CardDescription>
                     </Card>

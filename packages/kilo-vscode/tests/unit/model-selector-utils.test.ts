@@ -65,8 +65,8 @@ describe("stripSubProviderPrefix", () => {
     expect(stripSubProviderPrefix("claude-3-5-sonnet")).toBe("claude-3-5-sonnet")
   })
 
-  it("does not strip 'Kilo: ' prefix", () => {
-    expect(stripSubProviderPrefix("Kilo: Auto")).toBe("Kilo: Auto")
+  it("does not strip 'CannonBolt: ' prefix", () => {
+    expect(stripSubProviderPrefix("CannonBolt: Auto")).toBe("CannonBolt: Auto")
     expect(stripSubProviderPrefix("kilo: Auto")).toBe("kilo: Auto")
   })
 })
@@ -81,8 +81,8 @@ describe("sanitizeName", () => {
     expect(sanitizeName("Model (FREE)")).toBe("Model")
   })
 
-  it("preserves bare trailing Free in names like 'Kilo Auto Free'", () => {
-    expect(sanitizeName("Kilo Auto Free")).toBe("Kilo Auto Free")
+  it("preserves bare trailing Free in names like 'CannonBolt Auto Free'", () => {
+    expect(sanitizeName("CannonBolt Auto Free")).toBe("CannonBolt Auto Free")
     expect(sanitizeName("Mixtral free")).toBe("Mixtral free")
     expect(sanitizeName("Mistral:free")).toBe("Mistral:free")
     expect(sanitizeName("Gemma-free")).toBe("Gemma-free")
@@ -119,10 +119,10 @@ describe("isFree", () => {
 })
 
 describe("isAuto", () => {
-  it("matches only Kilo Auto model ids", () => {
-    expect(isAuto({ providerID: KILO_GATEWAY_ID, id: "kilo-auto/efficient" })).toBe(true)
+  it("matches only CannonBolt Auto model ids", () => {
+    expect(isAuto({ providerID: KILO_GATEWAY_ID, id: "auto-max/efficient" })).toBe(true)
     expect(isAuto({ providerID: KILO_GATEWAY_ID, id: "auto-small" })).toBe(true)
-    expect(isAuto({ providerID: "anthropic", id: "kilo-auto/efficient" })).toBe(false)
+    expect(isAuto({ providerID: "anthropic", id: "auto-max/efficient" })).toBe(false)
     expect(isAuto({ providerID: KILO_GATEWAY_ID, id: "anthropic/claude-sonnet" })).toBe(false)
   })
 })
@@ -133,7 +133,7 @@ describe("autoChoices", () => {
       autoChoices(
         {
           providerID: KILO_GATEWAY_ID,
-          id: "kilo-auto/efficient",
+          id: "auto-max/efficient",
           autoRouting: { models: ["provider/model", "missing/model"] },
         },
         [{ id: "provider/model", name: "Provider: Model" }],
@@ -149,7 +149,7 @@ describe("autoChoices", () => {
       autoChoices(
         {
           providerID: KILO_GATEWAY_ID,
-          id: "kilo-auto/frontier",
+          id: "auto-max/frontier",
           autoRouting: { models: ["provider/model"] },
         },
         [{ id: "provider/model", name: "Provider: Model" }],
@@ -158,14 +158,14 @@ describe("autoChoices", () => {
     expect(
       autoChoices({
         providerID: KILO_GATEWAY_ID,
-        id: "kilo-auto/free",
+        id: "auto-max",
         autoRouting: { models: ["provider/model"] },
       }),
     ).toEqual([{ id: "provider/model", name: "provider/model" }])
   })
 
   it("ignores missing routes and non-Auto models", () => {
-    expect(autoChoices({ providerID: KILO_GATEWAY_ID, id: "kilo-auto/efficient" })).toEqual([])
+    expect(autoChoices({ providerID: KILO_GATEWAY_ID, id: "auto-max/efficient" })).toEqual([])
     expect(
       autoChoices({
         providerID: KILO_GATEWAY_ID,
@@ -195,9 +195,9 @@ describe("autoSummary", () => {
 const SEARCH_MODELS: EnrichedModel[] = [
   { id: "solar-pro", name: "Solar Pro", providerID: "nvidia", providerName: "NVIDIA" },
   { id: "gpt-5.6-sol", name: "GPT-5.6 Sol", providerID: "openai", providerName: "OpenAI" },
-  { id: "gpt-5.6-sol", name: "GPT-5.6 Sol", providerID: "kilo", providerName: "Kilo" },
+  { id: "gpt-5.6-sol", name: "GPT-5.6 Sol", providerID: "kilo", providerName: "CannonBolt" },
   { id: "gpt-5.6", name: "GPT-5.6", providerID: "anthropic", providerName: "Anthropic" },
-  { id: "xai/grok-4.20", name: "SpaceXAI: Grok 4.20", providerID: "kilo", providerName: "Kilo Gateway" },
+  { id: "xai/grok-4.20", name: "SpaceXAI: Grok 4.20", providerID: "kilo", providerName: "CannonBolt Gateway" },
 ]
 
 describe("rankModelSearch", () => {
@@ -284,8 +284,8 @@ describe("buildTriggerLabel", () => {
   })
 
   it("returns modelID for kilo gateway raw selection", () => {
-    const raw = { providerID: "kilo", modelID: "kilo-auto/frontier" }
-    expect(buildTriggerLabel(undefined, undefined, raw, false, "", true, labels)).toBe("kilo-auto/frontier")
+    const raw = { providerID: "kilo", modelID: "auto-max/frontier" }
+    expect(buildTriggerLabel(undefined, undefined, raw, false, "", true, labels)).toBe("auto-max/frontier")
   })
 
   it("returns providerID / modelID for non-kilo raw selection", () => {

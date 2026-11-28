@@ -4,10 +4,10 @@ import { createHash } from "node:crypto"
 import { join, relative, dirname, basename } from "node:path"
 import { chmodSync, statSync, rmSync, readdirSync, existsSync } from "node:fs"
 import {
-  copyKiloSandboxWorker,
+  copyCannonBoltSandboxWorker,
   copySandboxResources,
   copyTreeSitterResources,
-  hasKiloSandboxWorker,
+  hasCannonBoltSandboxWorker,
   hasTreeSitterResources,
   kiloSandboxWorkerForBinary,
   sanitizeSandboxResources,
@@ -19,15 +19,15 @@ const forceRebuild = process.argv.includes("--force")
 const compiledOnly = process.argv.includes("--compiled")
 
 /**
- * Ensures the VS Code extension has a CLI binary at `packages/kilo-vscode/bin/kilo`.
+ * Ensures the VS Code extension has a CLI binary at `packages/cannonbolt-vscode/bin/kilo`.
  *
  * Strategy:
  * 1) If `bin/kilo` already exists -> ok.
  * 2) Else try to locate a prebuilt binary produced by `packages/opencode` build.
  * 3) Else try to build it via `bun run build --single` in `packages/opencode`.
- * 4) Copy the resulting binary into `packages/kilo-vscode/bin/kilo` and chmod +x.
+ * 4) Copy the resulting binary into `packages/cannonbolt-vscode/bin/kilo` and chmod +x.
  *
- * This script is intended to be run from `packages/kilo-vscode` as part of build/package.
+ * This script is intended to be run from `packages/cannonbolt-vscode` as part of build/package.
  */
 
 const kiloVscodeDir = join(import.meta.dir, "..")
@@ -98,10 +98,10 @@ async function cliInputs() {
     "bun.lock",
     "patches",
     ...[...dirs].sort(),
-    "packages/kilo-vscode/script/bwrap-helper.ts",
-    "packages/kilo-vscode/script/ffmpeg-helper.ts",
-    "packages/kilo-vscode/script/local-bin.ts",
-    "packages/kilo-vscode/src/services/cli-backend/cli-resources.ts",
+    "packages/cannonbolt-vscode/script/bwrap-helper.ts",
+    "packages/cannonbolt-vscode/script/ffmpeg-helper.ts",
+    "packages/cannonbolt-vscode/script/local-bin.ts",
+    "packages/cannonbolt-vscode/src/services/cli-backend/cli-resources.ts",
   ]
 }
 
@@ -187,7 +187,7 @@ function platformTag(): string {
   return `cli-${os}-${process.arch}`
 }
 
-async function findKiloBinaryInOpencodeDist(): Promise<string | null> {
+async function findCannonBoltBinaryInOpencodeDist(): Promise<string | null> {
   const distDir = join(opencodeDir, "dist")
 
   try {
@@ -198,10 +198,10 @@ async function findKiloBinaryInOpencodeDist(): Promise<string | null> {
 
   // Prefer the binary matching the current platform (e.g. cli-darwin-arm64)
   const tag = platformTag()
-  const preferred = join(distDir, `@kilocode`, tag, "bin", binName)
+  const preferred = join(distDir, `@cannonbolt`, tag, "bin", binName)
   try {
     statSync(preferred)
-    if (!hasTreeSitterResources(preferred) || !hasKiloSandboxWorker(preferred)) return null
+    if (!hasTreeSitterResources(preferred) || !hasCannonBoltSandboxWorker(preferred)) return null
     return preferred
   } catch {
     // fall through to generic search
@@ -229,7 +229,7 @@ async function findKiloBinaryInOpencodeDist(): Promise<string | null> {
         continue
       }
       if (e.isFile() && (e.name === "kilo" || e.name === "kilo.exe") && basename(dirname(p)) === "bin") {
-        if (!hasTreeSitterResources(p) || !hasKiloSandboxWorker(p)) continue
+        if (!hasTreeSitterResources(p) || !hasCannonBoltSandboxWorker(p)) continue
         return p
       }
     }
@@ -238,7 +238,7 @@ async function findKiloBinaryInOpencodeDist(): Promise<string | null> {
 }
 
 async function ensureBuiltBinary(): Promise<string> {
-  const found = await findKiloBinaryInOpencodeDist()
+  const found = await findCannonBoltBinaryInOpencodeDist()
   if (found) return found
 
   log(
@@ -262,7 +262,7 @@ async function ensureBuiltBinary(): Promise<string> {
     await $`bun run script/build.ts --single --skip-install`.cwd(opencodeDir)
   }
 
-  const built = await findKiloBinaryInOpencodeDist()
+  const built = await findCannonBoltBinaryInOpencodeDist()
   if (!built) {
     throw new Error(
       `CLI build completed but no binary was found in ${join(opencodeDir, "dist")} (expected dist/**/bin/kilo).`,
@@ -271,14 +271,14 @@ async function ensureBuiltBinary(): Promise<string> {
   return built
 }
 
-async function bundleKiloSandboxWorker() {
+async function bundleCannonBoltSandboxWorker() {
   const result = await Bun.build({
     entrypoints: [join(sandboxDir, "src", "kilo-sandbox-mutation-worker.ts")],
     target: "bun",
     format: "esm",
     minify: true,
   })
-  if (!result.success || result.outputs.length !== 1) throw new Error("Could not bundle Kilo sandbox mutation worker")
+  if (!result.success || result.outputs.length !== 1) throw new Error("Could not bundle CannonBolt sandbox mutation worker")
   await Bun.write(kiloSandboxWorkerForBinary(targetBinPath), result.outputs[0])
 }
 
@@ -307,7 +307,7 @@ async function writeSourceWrapper() {
     ].join("\n"),
   )
   chmodSync(targetBinPath, 0o755)
-  await bundleKiloSandboxWorker()
+  await bundleCannonBoltSandboxWorker()
   await ensureLocalHelpers()
 
   await writeVersion("wrapper")
@@ -322,7 +322,7 @@ async function main() {
   }
   const targetFile = Bun.file(targetBinPath)
   const exists = await targetFile.exists()
-  const ready = exists && hasTreeSitterResources(targetBinPath) && hasKiloSandboxWorker(targetBinPath)
+  const ready = exists && hasTreeSitterResources(targetBinPath) && hasCannonBoltSandboxWorker(targetBinPath)
 
   const stale = ready && !forceRebuild && (await isStale())
   const rebuild = forceRebuild || stale || !ready
@@ -364,7 +364,7 @@ async function main() {
   await $`cp ${sourceBinPath} ${targetBinPath}`
   await copyTreeSitterResources(sourceBinPath, targetBinPath)
   await copySandboxResources(sourceBinPath, targetBinPath)
-  await copyKiloSandboxWorker(sourceBinPath, targetBinPath)
+  await copyCannonBoltSandboxWorker(sourceBinPath, targetBinPath)
   chmodSync(targetBinPath, 0o755)
   await ensureLocalHelpers()
 

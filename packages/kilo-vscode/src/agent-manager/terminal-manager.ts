@@ -13,7 +13,7 @@
  * architecture test happy and makes the manager easy to unit test.
  */
 
-import type { KiloClient } from "@kilocode/sdk/v2/client"
+import type { CannonBoltClient } from "@cannonbolt/sdk/v2/client"
 import path from "node:path"
 import { block } from "./pty-cleanup"
 
@@ -33,7 +33,7 @@ function key(directory: string) {
  */
 export interface TerminalManagerDeps {
   /** Obtain the shared SDK client. Throws when the CLI is not connected. */
-  getClient(): KiloClient
+  getClient(): CannonBoltClient
   /** Build the WebSocket URL (including auth + directory query params). */
   buildWsUrl(ptyID: string, cwd: string): string
   /** Short logger, routed to the Agent Manager output channel. */
@@ -136,7 +136,7 @@ export class TerminalManager {
       cwd: params.cwd,
       title: params.title,
       // xterm's DOM renderer cannot draw the Unicode sextant glyphs used by
-      // Kilo's modern wordmark, so use the compatible logo in embedded tabs.
+      // CannonBolt's modern wordmark, so use the compatible logo in embedded tabs.
       env,
       size: initial,
     })
@@ -296,7 +296,7 @@ export class TerminalManager {
     if (this.entries.get(entry.terminalId) === entry) this.entries.delete(entry.terminalId)
   }
 
-  private async remove(client: KiloClient, entry: Entry, id: string): Promise<boolean> {
+  private async remove(client: CannonBoltClient, entry: Entry, id: string): Promise<boolean> {
     if (!entry.ptys.has(id)) return true
     try {
       const { error } = await client.pty.remove({ directory: entry.cwd, ptyID: id })

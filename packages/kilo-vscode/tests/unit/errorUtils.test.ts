@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test"
-import type { AssistantMessage } from "@kilocode/sdk/v2"
+import type { AssistantMessage } from "@cannonbolt/sdk/v2"
 import {
   unwrapError,
   parseAssistantError,
@@ -168,7 +168,7 @@ describe("isUnauthorizedPromotionLimitError", () => {
 })
 
 describe("isSignedOutError", () => {
-  // The body the Kilo Gateway answers a rejected credential with.
+  // The body the CannonBolt Gateway answers a rejected credential with.
   const body = JSON.stringify({
     error: { code: "INVALID_TOKEN", message: "Your authentication token is invalid. Please sign in again." },
     error_type: "authentication_required",

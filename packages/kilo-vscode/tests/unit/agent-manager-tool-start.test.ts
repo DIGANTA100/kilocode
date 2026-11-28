@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, mock } from "bun:test"
 import { parseToolRequest, startFromTool, type ToolDeps, type ToolRequest } from "../../src/agent-manager/tool-start"
 import type { CreateWorktreeResult } from "../../src/agent-manager/WorktreeManager"
-import type { Session } from "@kilocode/sdk/v2/client"
+import type { Session } from "@cannonbolt/sdk/v2/client"
 import { handleToolEvent } from "../../src/agent-manager/tool-project"
 import { normalize } from "../../src/services/cli-backend/sdk-sse-adapter"
 
@@ -47,7 +47,7 @@ function deps(overrides: Partial<ToolDeps> = {}): ToolDeps {
     hasScript: () => true,
     setup: mock(async () => calls.push("setup")),
     createSessionInWorktree: mock(async () => session("s-wt")),
-    sessionMetadata: mock(async () => ({ "kilocode.sandbox": { enabled: true, version: 0 } })),
+    sessionMetadata: mock(async () => ({ "cannonbolt.sandbox": { enabled: true, version: 0 } })),
     registerWorktreeSession: mock(() => calls.push("registerWorktreeSession")),
     notifyReady: mock(() => calls.push("notifyReady")),
     push: mock(() => calls.push("push")),
@@ -145,7 +145,7 @@ describe("agent manager tool start", () => {
       const owner = { id: "project" }
       handleToolEvent(
         normalize({
-          type: "kilocode.agent_manager.start",
+          type: "cannonbolt.agent_manager.start",
           properties: {
             requestID: `am-routed-${mode}`,
             sessionID: "ses_caller",
@@ -349,7 +349,7 @@ describe("agent manager tool start", () => {
       {
         directory: "/repo",
         platform: "agent-manager",
-        metadata: { "kilocode.sandbox": { enabled: true, version: 0 } },
+        metadata: { "cannonbolt.sandbox": { enabled: true, version: 0 } },
       },
       { throwOnError: true },
     )

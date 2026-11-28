@@ -28,7 +28,7 @@ const inputs = [
   "packages/sdk/js/package.json",
   "packages/sdk/js/tsconfig.json",
   "packages/sdk/js/script",
-  "packages/kilo-vscode/script/prepare-sdk.ts",
+  "packages/cannonbolt-vscode/script/prepare-sdk.ts",
 ]
 const outputs = ["packages/sdk/js/src"]
 

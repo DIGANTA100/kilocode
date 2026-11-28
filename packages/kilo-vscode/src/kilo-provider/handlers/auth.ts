@@ -1,16 +1,16 @@
 /**
- * Authentication handlers — extracted from KiloProvider.
+ * Authentication handlers — extracted from CannonBoltProvider.
  *
  * Manages login (device auth flow), logout, organization switching,
  * and profile refresh. No vscode dependency.
  */
 
-import type { KiloClient } from "@kilocode/sdk/v2/client"
+import type { CannonBoltClient } from "@cannonbolt/sdk/v2/client"
 import { getErrorMessage } from "../../kilo-provider-utils"
 import type { ProfileData } from "../../../webview-ui/src/types/messages/profile"
 
 export interface AuthContext {
-  readonly client: KiloClient | null
+  readonly client: CannonBoltClient | null
   postMessage(msg: unknown): void
   getWorkspaceDirectory(): string
   disposeGlobal(): Promise<void>
@@ -31,7 +31,7 @@ export interface AuthContext {
 export async function handleLogin(ctx: AuthContext, attempt: number, getAttempt: () => number): Promise<void> {
   if (!ctx.client) return
 
-  console.log("[Kilo New] KiloProvider: 🔐 Starting login flow...")
+  console.log("[CannonBolt New] CannonBoltProvider: 🔐 Starting login flow...")
 
   try {
     const dir = ctx.getWorkspaceDirectory()
@@ -41,7 +41,7 @@ export async function handleLogin(ctx: AuthContext, attempt: number, getAttempt:
       { providerID: "kilo", method: 0, directory: dir },
       { throwOnError: true },
     )
-    console.log("[Kilo New] KiloProvider: 🔐 Got auth URL:", auth.url)
+    console.log("[CannonBolt New] CannonBoltProvider: 🔐 Got auth URL:", auth.url)
 
     // Parse code from instructions (format: "Open URL and enter code: ABCD-1234")
     const match = auth.instructions?.match(/code:\s*(\S+)/i)
@@ -52,7 +52,7 @@ export async function handleLogin(ctx: AuthContext, attempt: number, getAttempt:
       type: "deviceAuthStarted",
       code,
       verificationUrl: auth.url,
-      expiresIn: 600, // the Kilo backend expires device codes after 10 minutes
+      expiresIn: 600, // the CannonBolt backend expires device codes after 10 minutes
     })
 
     // Step 2: Wait for callback (blocks until polling completes)
@@ -61,7 +61,7 @@ export async function handleLogin(ctx: AuthContext, attempt: number, getAttempt:
     // Check if this attempt was cancelled
     if (attempt !== getAttempt()) return
 
-    console.log("[Kilo New] KiloProvider: 🔐 Login successful")
+    console.log("[CannonBolt New] CannonBoltProvider: 🔐 Login successful")
 
     ctx.invalidateProviderUsage()
     ctx.invalidateProviders()
@@ -85,9 +85,9 @@ export async function handleLogout(ctx: AuthContext): Promise<void> {
   if (!ctx.client) return
 
   try {
-    console.log("[Kilo New] KiloProvider: 🚪 Logging out...")
+    console.log("[CannonBolt New] CannonBoltProvider: 🚪 Logging out...")
     await ctx.client.auth.remove({ providerID: "kilo" }, { throwOnError: true })
-    console.log("[Kilo New] KiloProvider: 🚪 Logged out successfully")
+    console.log("[CannonBolt New] CannonBoltProvider: 🚪 Logged out successfully")
     ctx.postMessage({ type: "profileData", data: null })
 
     ctx.invalidateProviderUsage()
@@ -96,7 +96,7 @@ export async function handleLogout(ctx: AuthContext): Promise<void> {
 
     await ctx.fetchAndSendProviders()
   } catch (error) {
-    console.error("[Kilo New] KiloProvider: ❌ Logout failed:", error)
+    console.error("[CannonBolt New] CannonBoltProvider: ❌ Logout failed:", error)
     ctx.postMessage({
       type: "error",
       message: getErrorMessage(error) || "Failed to logout",
@@ -168,14 +168,14 @@ export async function handleSetOrganization(
     return
   }
 
-  console.log("[Kilo New] KiloProvider: Switching organization:", organizationId ?? "personal")
+  console.log("[CannonBolt New] CannonBoltProvider: Switching organization:", organizationId ?? "personal")
 
   let failed = false
   let failure: string | undefined
   try {
     await ctx.client.kilo.organization.set({ organizationId }, { throwOnError: true })
   } catch (error) {
-    console.error("[Kilo New] KiloProvider: Failed to switch organization:", error)
+    console.error("[CannonBolt New] CannonBoltProvider: Failed to switch organization:", error)
     failed = true
     failure = backendText(error)
   }
@@ -184,7 +184,7 @@ export async function handleSetOrganization(
     ctx.invalidateProviderUsage()
     ctx.invalidateProviders()
     await ctx.disposeGlobal().catch((error) => {
-      console.error("[Kilo New] KiloProvider: Failed to dispose global state after org switch:", error)
+      console.error("[CannonBolt New] CannonBoltProvider: Failed to dispose global state after org switch:", error)
     })
   }
 
@@ -198,7 +198,7 @@ export async function handleSetOrganization(
     profile = result.data ?? null
     ctx.postMessage({ type: "profileData", data: profile })
   } catch (error) {
-    console.error("[Kilo New] KiloProvider: Failed to refresh profile after org switch:", error)
+    console.error("[CannonBolt New] CannonBoltProvider: Failed to refresh profile after org switch:", error)
     readFailed = true
     profileError = backendText(error)
   }
@@ -221,17 +221,17 @@ export async function handleSetOrganization(
   try {
     await ctx.fetchAndSendProviders()
   } catch (error) {
-    console.error("[Kilo New] KiloProvider: Failed to refresh providers after org switch:", error)
+    console.error("[CannonBolt New] CannonBoltProvider: Failed to refresh providers after org switch:", error)
   }
   try {
     await ctx.fetchAndSendAgents()
   } catch (error) {
-    console.error("[Kilo New] KiloProvider: Failed to refresh agents after org switch:", error)
+    console.error("[CannonBolt New] CannonBoltProvider: Failed to refresh agents after org switch:", error)
   }
   try {
     await ctx.fetchAndSendSpeechToTextModels()
   } catch (error) {
-    console.error("[Kilo New] KiloProvider: Failed to refresh speech-to-text models after org switch:", error)
+    console.error("[CannonBolt New] CannonBoltProvider: Failed to refresh speech-to-text models after org switch:", error)
   }
 }
 
@@ -239,23 +239,23 @@ export async function handleSetOrganization(
 export async function handleRefreshProfile(ctx: AuthContext): Promise<void> {
   if (!ctx.client) return
 
-  console.log("[Kilo New] KiloProvider: 🔄 Refreshing profile...")
+  console.log("[CannonBolt New] CannonBoltProvider: 🔄 Refreshing profile...")
   await sendProfile(ctx.client, (msg) => ctx.postMessage(msg))
 }
 
 /**
  * Read the profile and post what the read means. The backend answers 401 when
- * nobody is signed in or Kilo rejected the stored login, and 400 when the read
+ * nobody is signed in or CannonBolt rejected the stored login, and 400 when the read
  * could not complete. A stored OAuth login turns a 401 into "expired"; a read
  * that could not complete posts "unavailable" and leaves the shown account alone.
  */
 export async function sendProfile(
-  client: KiloClient,
+  client: CannonBoltClient,
   post: (msg: unknown) => void,
   read = () => client.kilo.profile(),
 ): Promise<void> {
   const result = await read().catch((error: unknown) => {
-    console.error("[Kilo New] KiloProvider: Profile read failed:", error)
+    console.error("[CannonBolt New] CannonBoltProvider: Profile read failed:", error)
     return undefined
   })
   if (result?.data) {

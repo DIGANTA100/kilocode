@@ -1,7 +1,7 @@
 /**
- * Localization lint: unused translation keys (all Kilo-owned pools)
+ * Localization lint: unused translation keys (all CannonBolt-owned pools)
  *
- * Ensures every key in every Kilo-owned english dictionary is either
+ * Ensures every key in every CannonBolt-owned english dictionary is either
  * referenced from repository source or explicitly protected as a runtime
  * protocol key. Keys that lose their last usage during refactors tend to
  * linger in all 20 locale files forever; this test fails for review instead.
@@ -27,7 +27,7 @@
  *   - a quoted string literal equal to the key appears in scanned code
  *     (covers t("key") calls, ternaries producing key strings, key strings
  *     embedded in the CLI backend that travel to the webview as data, e.g.
- *     provider metadata noteKeys in opencode/src/kilocode/provider), or
+ *     provider metadata noteKeys in opencode/src/cannonbolt/provider), or
  *   - a template literal with a static dotted head ending right before ${}
  *     covers the key by prefix (e.g. t(`agentManager.setup.error.${code}`),
  *     t(`workStyle.choice.${choice}.title`), const k = `a.b.${x}`).
@@ -48,7 +48,7 @@ import { dict as cliEn } from "../../src/services/cli-backend/i18n/en"
 import { dict as hostEn } from "../../src/services/i18n/en"
 
 const REPO = path.resolve(import.meta.dir, "../../../..")
-const VSCODE = path.join(REPO, "packages/kilo-vscode")
+const VSCODE = path.join(REPO, "packages/cannonbolt-vscode")
 
 // Webview key strings are consumed not only in the webview itself but also
 // embedded as data in the CLI backend / extension host (provider metadata,

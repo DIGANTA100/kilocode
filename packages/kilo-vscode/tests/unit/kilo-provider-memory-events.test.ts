@@ -1,8 +1,8 @@
 import { describe, expect, it } from "bun:test"
-import type { KiloClient } from "@kilocode/sdk/v2/client"
+import type { CannonBoltClient } from "@cannonbolt/sdk/v2/client"
 
 // vscode mock is provided by the shared preload (tests/setup/vscode-mock.ts)
-const { KiloProvider } = await import("../../src/KiloProvider")
+const { CannonBoltProvider } = await import("../../src/CannonBoltProvider")
 
 type Internals = {
   currentSession: { id: string } | null
@@ -28,7 +28,7 @@ function status(root: string) {
   }
 }
 
-describe("KiloProvider memory events", () => {
+describe("CannonBoltProvider memory events", () => {
   it("routes tracked background memory events to their session directory", async () => {
     const calls: string[] = []
     const posts: unknown[] = []
@@ -39,8 +39,8 @@ describe("KiloProvider memory events", () => {
           return { data: status(input.directory) }
         },
       },
-    } as unknown as KiloClient
-    const provider = new KiloProvider(
+    } as unknown as CannonBoltClient
+    const provider = new CannonBoltProvider(
       {} as never,
       {
         getClient: () => client,
@@ -85,8 +85,8 @@ describe("KiloProvider memory events", () => {
           return { data: status(input.directory) }
         },
       },
-    } as unknown as KiloClient
-    const provider = new KiloProvider(
+    } as unknown as CannonBoltClient
+    const provider = new CannonBoltProvider(
       {} as never,
       {
         getClient: () => client,
@@ -137,8 +137,8 @@ describe("KiloProvider memory events", () => {
           return { data: status(input.directory) }
         },
       },
-    } as unknown as KiloClient
-    const provider = new KiloProvider(
+    } as unknown as CannonBoltClient
+    const provider = new CannonBoltProvider(
       {} as never,
       {
         getClient: () => client,
@@ -177,9 +177,9 @@ describe("KiloProvider memory events", () => {
           return { data: { root: `${input.directory}/.kilo/memory`, state: status(input.directory).state } }
         },
       },
-    } as unknown as KiloClient
+    } as unknown as CannonBoltClient
     const posts: unknown[] = []
-    const provider = new KiloProvider(
+    const provider = new CannonBoltProvider(
       {} as never,
       {
         getClient: () => client,

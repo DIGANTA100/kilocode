@@ -1,7 +1,7 @@
 import * as vscode from "vscode"
-import type { TuiAttentionSoundName } from "@kilocode/plugin/tui"
+import type { TuiAttentionSoundName } from "@cannonbolt/plugin/tui"
 import type { SSEPayload } from "../cli-backend/sdk-sse-adapter"
-import type { KiloConnectionService } from "../cli-backend/connection-service"
+import type { CannonBoltConnectionService } from "../cli-backend/connection-service"
 import { playSound, resolveSoundID } from "./sound"
 import { t } from "../i18n"
 import { lines } from "./notice"
@@ -47,7 +47,7 @@ export class AttentionService implements vscode.Disposable {
   private readonly unsubscribeState: () => void
 
   constructor(
-    connection: KiloConnectionService,
+    connection: CannonBoltConnectionService,
     private readonly opts: Options = {},
   ) {
     this.unsubscribeEvent = connection.onEvent((event, directory) => this.handle(event, directory))
@@ -164,7 +164,7 @@ export class AttentionService implements vscode.Disposable {
   }
 
   private sound(sound: TuiAttentionSoundName) {
-    const config = vscode.workspace.getConfiguration("kilo-code.new.attention")
+    const config = vscode.workspace.getConfiguration("cannonbolt.agent.attention")
     if (!config.get<boolean>("enabled", false)) return
     void playSound(sound, resolveSoundID(config.get<string>("sound", "default")))
   }
@@ -203,7 +203,7 @@ export class AttentionService implements vscode.Disposable {
 
   /** Picks which delivery channels should fire; independently, both, one, or neither. */
   private channels(sessionID: string) {
-    const config = vscode.workspace.getConfiguration("kilo-code.new.attention")
+    const config = vscode.workspace.getConfiguration("cannonbolt.agent.attention")
     const focused = this.opts.focused?.() ?? vscode.window.state.focused
     // `os` is only wired up on hosts that can deliver a native notification, so other platforms fall through.
     const os = Boolean(this.opts.os) && config.get<boolean>("OSNotifications", false) && !focused
@@ -216,19 +216,19 @@ export class AttentionService implements vscode.Disposable {
   private text(sound: TuiAttentionSoundName) {
     const key =
       sound === "done"
-        ? "kilocode:attention.done"
+        ? "cannonbolt:attention.done"
         : sound === "question"
-          ? "kilocode:attention.question"
+          ? "cannonbolt:attention.question"
           : sound === "permission"
-            ? "kilocode:attention.permission"
+            ? "cannonbolt:attention.permission"
             : sound === "error"
-              ? "kilocode:attention.error"
+              ? "cannonbolt:attention.error"
               : undefined
     return key ? t(key) : undefined
   }
 
   private message(sound: TuiAttentionSoundName, notice: AttentionNotice, sessionID: string, directory?: string) {
-    const show = t("kilocode:attention.show")
+    const show = t("cannonbolt:attention.show")
     // Same fields as the native toast; a workbench notification is plaintext,
     // so they are joined inline instead of on their own rows.
     const [head, ...rest] = lines(notice)

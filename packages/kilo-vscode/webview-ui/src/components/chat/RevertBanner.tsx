@@ -5,9 +5,9 @@
  */
 
 import { Component, For, Show } from "solid-js"
-import { Button } from "@kilocode/kilo-ui/button"
-import { Icon } from "@kilocode/kilo-ui/icon"
-import { DiffChanges } from "@kilocode/kilo-ui/diff-changes"
+import { Button } from "@cannonbolt/kilo-ui/button"
+import { Icon } from "@cannonbolt/kilo-ui/icon"
+import { DiffChanges } from "@cannonbolt/kilo-ui/diff-changes"
 import { useSession } from "../../context/session"
 import { useLanguage } from "../../context/language"
 import { useVSCode } from "../../context/vscode"

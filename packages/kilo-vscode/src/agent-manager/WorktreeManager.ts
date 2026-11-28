@@ -1,7 +1,7 @@
 /**
  * WorktreeManager - Manages git worktrees for agent sessions.
  *
- * Ported from kilocode/src/core/kilocode/agent-manager/WorktreeManager.ts.
+ * Ported from cannonbolt/src/core/cannonbolt/agent-manager/WorktreeManager.ts.
  * Handles creation, discovery, and cleanup of worktrees stored in
  * {projectRoot}/.kilo/worktrees/
  */
@@ -11,7 +11,7 @@ import * as fs from "fs"
 import { createHash, randomUUID } from "crypto"
 import { simpleGit, type SimpleGit } from "simple-git"
 import { generateBranchName, sanitizeBranchName } from "./branch-name"
-import { type GitOps, isKiloOwnedSshCommand, nonInteractiveEnv } from "./GitOps"
+import { type GitOps, isCannonBoltOwnedSshCommand, nonInteractiveEnv } from "./GitOps"
 import { execWithShellEnv } from "./shell-env"
 import { execGhRead } from "./gh"
 import { markNoIndex } from "../util/spotlight"
@@ -180,7 +180,7 @@ export class WorktreeManager {
     })
   }
 
-  /** Run once before first read/write to migrate Agent Manager data from .kilocode → .kilo. */
+  /** Run once before first read/write to migrate Agent Manager data from .cannonbolt → .kilo. */
   private async ensureMigrated(): Promise<void> {
     if (this.migrated) return
     this.migrated = true
@@ -948,7 +948,7 @@ export class WorktreeManager {
     const current = await this.readCurrentMetadata(worktreePath)
     if (current) return current
 
-    // Check .kilo/ first, then legacy .kilocode/
+    // Check .kilo/ first, then legacy .cannonbolt/
     for (const dirName of [KILO_DIR, LEGACY_DIR]) {
       const result = await this.readMetadataFrom(worktreePath, dirName)
       if (result) return result
@@ -1045,20 +1045,20 @@ export class WorktreeManager {
   async ensureGitExclude(): Promise<void> {
     const target = await this.excludeTarget()
     const items = [
-      [".kilo/worktrees/", "Kilo Code agent worktrees"],
-      [".kilo/agent-manager.json", "Kilo Agent Manager state"],
-      [".kilo/setup-script", "Kilo Code worktree setup script"],
-      [".kilo/setup-script.sh", "Kilo Code worktree setup script"],
-      [".kilo/setup-script.ps1", "Kilo Code worktree setup script"],
-      [".kilo/setup-script.cmd", "Kilo Code worktree setup script"],
-      [".kilo/setup-script.bat", "Kilo Code worktree setup script"],
-      [".kilocode/worktrees/", "Kilo Code legacy agent worktrees"],
-      [".kilocode/agent-manager.json", "Kilo Agent Manager legacy state"],
-      [".kilocode/setup-script", "Kilo Code legacy worktree setup script"],
-      [".kilocode/setup-script.sh", "Kilo Code legacy worktree setup script"],
-      [".kilocode/setup-script.ps1", "Kilo Code legacy worktree setup script"],
-      [".kilocode/setup-script.cmd", "Kilo Code legacy worktree setup script"],
-      [".kilocode/setup-script.bat", "Kilo Code legacy worktree setup script"],
+      [".kilo/worktrees/", "CannonBolt AI agent worktrees"],
+      [".kilo/agent-manager.json", "CannonBolt Agent Manager state"],
+      [".kilo/setup-script", "CannonBolt AI worktree setup script"],
+      [".kilo/setup-script.sh", "CannonBolt AI worktree setup script"],
+      [".kilo/setup-script.ps1", "CannonBolt AI worktree setup script"],
+      [".kilo/setup-script.cmd", "CannonBolt AI worktree setup script"],
+      [".kilo/setup-script.bat", "CannonBolt AI worktree setup script"],
+      [".cannonbolt/worktrees/", "CannonBolt AI legacy agent worktrees"],
+      [".cannonbolt/agent-manager.json", "CannonBolt Agent Manager legacy state"],
+      [".cannonbolt/setup-script", "CannonBolt AI legacy worktree setup script"],
+      [".cannonbolt/setup-script.sh", "CannonBolt AI legacy worktree setup script"],
+      [".cannonbolt/setup-script.ps1", "CannonBolt AI legacy worktree setup script"],
+      [".cannonbolt/setup-script.cmd", "CannonBolt AI legacy worktree setup script"],
+      [".cannonbolt/setup-script.bat", "CannonBolt AI legacy worktree setup script"],
     ] as const
 
     for (const [entry, comment] of items) {
@@ -1294,13 +1294,13 @@ export class WorktreeManager {
     const cached = WorktreeManager.fetchCache.get(key)
     if (cached && Date.now() - cached < WorktreeManager.FETCH_CACHE_TTL) return
 
-    // Only fetch with the fixed SSH command Kilo injects. An inherited one
+    // Only fetch with the fixed SSH command CannonBolt injects. An inherited one
     // could be attacker-controlled, and dropping it would let ssh prompt.
     const env = nonInteractiveEnv()
-    if (!isKiloOwnedSshCommand(env)) throw new Error("Refusing to fetch with an inherited GIT_SSH_COMMAND")
+    if (!isCannonBoltOwnedSshCommand(env)) throw new Error("Refusing to fetch with an inherited GIT_SSH_COMMAND")
     // simple-git rejects guarded variables (any GIT_* key, EDITOR, VISUAL, ...)
     // passed through .env() unless they are listed in allowEnvironment. Allow
-    // only the keys Kilo sets and drop any other inherited GIT_* key, matching
+    // only the keys CannonBolt sets and drop any other inherited GIT_* key, matching
     // how simple-git strips them for every other call.
     const allow = ["GIT_TERMINAL_PROMPT", "GIT_SSH_COMMAND"]
     for (const key of Object.keys(env)) {

@@ -33,11 +33,11 @@ vi.mock("vscode", () => {
 
 import * as vscode from "vscode"
 import { registerCommitMessageService } from "../index"
-import type { KiloConnectionService } from "../../cli-backend/connection-service"
+import type { CannonBoltConnectionService } from "../../cli-backend/connection-service"
 
 describe("commit-message service", () => {
   let mockContext: vscode.ExtensionContext
-  let mockConnectionService: KiloConnectionService
+  let mockConnectionService: CannonBoltConnectionService
   let mockClient: { commitMessage: { generate: Mock } }
 
   beforeEach(() => {
@@ -66,11 +66,11 @@ describe("commit-message service", () => {
       expect(disposables.length).toBeGreaterThan(0)
     })
 
-    it("registers the kilo-code.new.generateCommitMessage command", () => {
+    it("registers the cannonbolt.agent.generateCommitMessage command", () => {
       registerCommitMessageService(mockContext, mockConnectionService)
 
       expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
-        "kilo-code.new.generateCommitMessage",
+        "cannonbolt.agent.generateCommitMessage",
         expect.any(Function),
       )
     })
@@ -130,7 +130,7 @@ describe("commit-message service", () => {
       await commandCallback()
 
       expect(vscode.window.showErrorMessage).toHaveBeenCalledWith(
-        "Failed to connect to Kilo backend. Please try again.",
+        "Failed to connect to CannonBolt backend. Please try again.",
       )
     })
 

@@ -6,11 +6,11 @@ import { AutocompleteStatusBar } from "./AutocompleteStatusBar"
 import { AutocompleteCodeActionProvider } from "./AutocompleteCodeActionProvider"
 import { AutocompleteInlineCompletionProvider } from "./classic-auto-complete/AutocompleteInlineCompletionProvider"
 import { AutocompleteTelemetry } from "./classic-auto-complete/AutocompleteTelemetry"
-import type { KiloConnectionService } from "../cli-backend"
+import type { CannonBoltConnectionService } from "../cli-backend"
 import { hasValidCredentials } from "./fim"
 import { DEFAULT_AUTOCOMPLETE_MODEL, getAutocompleteModel } from "../../shared/autocomplete-models"
 
-const CONFIG_SECTION = "kilo-code.new.autocomplete"
+const CONFIG_SECTION = "cannonbolt.agent.autocomplete"
 
 export function selector(): vscode.DocumentSelector {
   return [{ scheme: "file" }, { scheme: "vscode-notebook-cell" }]
@@ -48,7 +48,7 @@ async function writeSettings(patch: Partial<AutocompleteServiceSettings>): Promi
 export class AutocompleteServiceManager {
   private static _instance: AutocompleteServiceManager | null = null
 
-  private readonly connectionService: KiloConnectionService
+  private readonly connectionService: CannonBoltConnectionService
   private readonly context: vscode.ExtensionContext
   private settings: AutocompleteServiceSettings | null = null
 
@@ -70,7 +70,7 @@ export class AutocompleteServiceManager {
   private unsubscribeEvent: (() => void) | null = null
   private readonly config: vscode.Disposable
 
-  constructor(context: vscode.ExtensionContext, connectionService: KiloConnectionService) {
+  constructor(context: vscode.ExtensionContext, connectionService: CannonBoltConnectionService) {
     if (AutocompleteServiceManager._instance) {
       throw new Error(
         "AutocompleteServiceManager is a singleton. Use AutocompleteServiceManager.getInstance() instead.",
@@ -114,7 +114,7 @@ export class AutocompleteServiceManager {
     )
 
     this.config = vscode.workspace.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration("kilo-code.new.language")) {
+      if (event.affectsConfiguration("cannonbolt.agent.language")) {
         this.updateStatusBar()
       }
     })
@@ -276,7 +276,7 @@ export class AutocompleteServiceManager {
   private async updateGlobalContext() {
     await vscode.commands.executeCommand(
       "setContext",
-      "kilocode.autocomplete.enableSmartInlineTaskKeybinding",
+      "cannonbolt.autocomplete.enableSmartInlineTaskKeybinding",
       this.settings?.enableSmartInlineTaskKeybinding || false,
     )
   }
@@ -313,13 +313,13 @@ export class AutocompleteServiceManager {
   private handleFatalAutocompleteError(status: number | null): void {
     const msg =
       status === 402
-        ? t("kilocode:autocomplete.creditsExhausted.message")
-        : t("kilocode:autocomplete.authError.message")
+        ? t("cannonbolt:autocomplete.creditsExhausted.message")
+        : t("cannonbolt:autocomplete.authError.message")
 
     if (status === 402) {
-      vscode.window.showWarningMessage(msg, t("kilocode:autocomplete.creditsExhausted.addCredits")).then((choice) => {
-        if (choice === t("kilocode:autocomplete.creditsExhausted.addCredits")) {
-          vscode.env.openExternal(vscode.Uri.parse("https://app.kilo.ai/credits"))
+      vscode.window.showWarningMessage(msg, t("cannonbolt:autocomplete.creditsExhausted.addCredits")).then((choice) => {
+        if (choice === t("cannonbolt:autocomplete.creditsExhausted.addCredits")) {
+          vscode.env.openExternal(vscode.Uri.parse("http://127.0.0.1:20128/v1/credits"))
         }
       })
     } else {
@@ -351,15 +351,15 @@ export class AutocompleteServiceManager {
   }
 
   public async showIncompatibilityExtensionPopup() {
-    const message = t("kilocode:autocomplete.incompatibilityExtensionPopup.message")
-    const disableCopilot = t("kilocode:autocomplete.incompatibilityExtensionPopup.disableCopilot")
-    const disableInlineAssist = t("kilocode:autocomplete.incompatibilityExtensionPopup.disableInlineAssist")
+    const message = t("cannonbolt:autocomplete.incompatibilityExtensionPopup.message")
+    const disableCopilot = t("cannonbolt:autocomplete.incompatibilityExtensionPopup.disableCopilot")
+    const disableInlineAssist = t("cannonbolt:autocomplete.incompatibilityExtensionPopup.disableInlineAssist")
     const response = await vscode.window.showErrorMessage(message, disableCopilot, disableInlineAssist)
 
     if (response === disableCopilot) {
       await vscode.commands.executeCommand("github.copilot.completions.disable")
     } else if (response === disableInlineAssist) {
-      await vscode.commands.executeCommand("kilo-code.new.autocomplete.disable")
+      await vscode.commands.executeCommand("cannonbolt.agent.autocomplete.disable")
     }
   }
 

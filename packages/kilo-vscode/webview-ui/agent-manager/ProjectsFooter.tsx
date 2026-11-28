@@ -1,9 +1,9 @@
 /** @jsxImportSource solid-js */
 
 import type { Component } from "solid-js"
-import { Button } from "@kilocode/kilo-ui/button"
-import { DropdownMenu } from "@kilocode/kilo-ui/dropdown-menu"
-import { Icon } from "@kilocode/kilo-ui/icon"
+import { Button } from "@cannonbolt/kilo-ui/button"
+import { DropdownMenu } from "@cannonbolt/kilo-ui/dropdown-menu"
+import { Icon } from "@cannonbolt/kilo-ui/icon"
 import type { LanguageContextValue } from "../src/context/language"
 
 interface ProjectsFooterProps {

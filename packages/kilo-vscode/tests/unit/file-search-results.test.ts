@@ -165,10 +165,10 @@ describe("mergeFileSearchResults", () => {
       query: "amprov",
       backend: [
         "packages/kilo-docs/pages/contributing/architecture/onboarding-improvements.md",
-        "packages/kilo-vscode/src/agent-manager/AgentManagerProvider.ts",
+        "packages/cannonbolt-vscode/src/agent-manager/AgentManagerProvider.ts",
       ],
       open: new Set(),
     })
-    expect(result[0]).toBe("packages/kilo-vscode/src/agent-manager/AgentManagerProvider.ts")
+    expect(result[0]).toBe("packages/cannonbolt-vscode/src/agent-manager/AgentManagerProvider.ts")
   })
 })

@@ -13,9 +13,9 @@ import { displayText } from "../../webview-ui/src/components/chat/permission-doc
 type Interval = [start: number, end: number]
 
 const VSCODE = "../../webview-ui/src/components/chat/permission-dock-utils.ts"
-const CLI = "../../../opencode/src/kilocode/skills/display.ts"
+const CLI = "../../../opencode/src/cannonbolt/skills/display.ts"
 const JETBRAINS =
-  "../../../kilo-jetbrains/frontend/src/main/kotlin/ai/kilocode/client/session/views/permission/PermissionView.kt"
+  "../../../kilo-jetbrains/frontend/src/main/kotlin/ai/cannonbolt/client/session/views/permission/PermissionView.kt"
 
 function source(rel: string): string {
   return readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8")

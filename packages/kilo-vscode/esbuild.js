@@ -22,7 +22,7 @@ const watch = process.argv.includes("--watch")
  * unchanged file costs one stat instead of a read and a hash. See the notes
  * on the index below.
  */
-const solidCacheDir = path.join(os.tmpdir(), `kilo-vscode-esbuild-solid-${process.getuid?.() ?? "user"}`)
+const solidCacheDir = path.join(os.tmpdir(), `cannonbolt-vscode-esbuild-solid-${process.getuid?.() ?? "user"}`)
 const solidMemCache = new Map()
 
 // Cache entries are read by the bundler, so they are only used when the
@@ -265,7 +265,7 @@ const cachedSolidPlugin = {
 const solidDedupePlugin = {
   name: "solid-dedupe",
   setup(build) {
-    // Resolve these bare specifiers to the kilo-vscode-local copy
+    // Resolve these bare specifiers to the cannonbolt-vscode-local copy
     const solidRoot = path.dirname(require.resolve("solid-js/package.json"))
     const aliases = {
       "solid-js": path.join(solidRoot, "dist", "solid.js"),
@@ -306,10 +306,10 @@ const esbuildProblemMatcherPlugin = {
 
 /**
  * Route the shared `@opencode-ai/ui/pierre/worker` module (and its relative
- * variants) to the Kilo implementation in `webview-ui/pierre-worker.ts`.
+ * variants) to the CannonBolt implementation in `webview-ui/pierre-worker.ts`.
  *
  * The upstream module loads Pierre's Shiki worker via a Vite-only
- * `?worker&url` import that esbuild can't resolve. The Kilo replacement loads
+ * `?worker&url` import that esbuild can't resolve. The CannonBolt replacement loads
  * the worker from the bundled `dist/shiki-worker.js` asset instead, so syntax
  * highlighting runs off the main thread. `@pierre/diffs/worker` (used by that
  * replacement) is left alone.
@@ -512,7 +512,7 @@ function notices() {
 
 /**
  * The DotLottie player defaults to a CDN for its WASM renderer. Ship the copy from
- * `@lottiefiles/dotlottie-web` next to the webview bundles so the animated Kilo logo never
+ * `@lottiefiles/dotlottie-web` next to the webview bundles so the animated CannonBolt logo never
  * reaches the network (the webview CSP blocks it anyway).
  */
 function wasm() {

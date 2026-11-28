@@ -1,6 +1,6 @@
 import * as fs from "fs"
 import * as path from "path"
-import type { TuiAttentionSoundName } from "@kilocode/plugin/tui"
+import type { TuiAttentionSoundName } from "@cannonbolt/plugin/tui"
 import { exec } from "../../util/process"
 
 export const CustomSoundIDs = [
@@ -79,7 +79,7 @@ async function run(commands: Array<{ cmd: string; args: string[]; env?: NodeJS.P
     const ok = await exec(command.cmd, command.args, command.env ? { env: command.env } : {}).then(
       () => true,
       (error) => {
-        console.debug("[Kilo New] notification sound command failed", { cmd: command.cmd, error })
+        console.debug("[CannonBolt New] notification sound command failed", { cmd: command.cmd, error })
         return false
       },
     )
@@ -144,11 +144,11 @@ async function perform(name: TuiAttentionSoundName, selected: AttentionSoundID, 
   const file = path.resolve(dir, `${id}.wav`)
   if (!file.startsWith(`${path.resolve(dir)}${path.sep}`)) return false
   if (!fs.existsSync(file)) {
-    console.warn("[Kilo New] notification sound is missing", { file })
+    console.warn("[CannonBolt New] notification sound is missing", { file })
     return false
   }
   const ok = await run(fileCommands(file))
-  if (ok) console.debug("[Kilo New] notification sound played", { name, selected })
+  if (ok) console.debug("[CannonBolt New] notification sound played", { name, selected })
   return ok
 }
 

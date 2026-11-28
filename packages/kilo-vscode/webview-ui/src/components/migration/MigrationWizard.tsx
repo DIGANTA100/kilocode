@@ -1,8 +1,8 @@
 import { Show, createSignal, onMount, onCleanup } from "solid-js"
 import type { Component, JSX } from "solid-js"
-import { useDialog } from "@kilocode/kilo-ui/context/dialog"
-import { showToast } from "@kilocode/kilo-ui/toast"
-import { Spinner } from "@kilocode/kilo-ui/spinner"
+import { useDialog } from "@cannonbolt/kilo-ui/context/dialog"
+import { showToast } from "@cannonbolt/kilo-ui/toast"
+import { Spinner } from "@cannonbolt/kilo-ui/spinner"
 import { useVSCode } from "../../context/vscode"
 import { useLanguage } from "../../context/language"
 import SessionMigrationProgress, { type SessionMigrationProgressState } from "./SessionMigrationProgress"
@@ -27,14 +27,14 @@ import type {
 } from "../../types/messages"
 import "./migration.css"
 
-const KiloLogo = (): JSX.Element => {
+const CannonBoltLogo = (): JSX.Element => {
   const iconsBaseUri = (window as { ICONS_BASE_URI?: string }).ICONS_BASE_URI || ""
   const isLight =
     document.body.classList.contains("vscode-light") || document.body.classList.contains("vscode-high-contrast-light")
-  const icon = isLight ? "kilo-light.svg" : "kilo-dark.svg"
+  const icon = isLight ? "cannonbolt-light.svg" : "cannonbolt-dark.svg"
   return (
     <div class="migration-wizard__logo">
-      <img src={`${iconsBaseUri}/${icon}`} alt="Kilo Code" />
+      <img src={`${iconsBaseUri}/${icon}`} alt="CannonBolt AI" />
     </div>
   )
 }
@@ -253,9 +253,9 @@ const MigrationWizard: Component<MigrationWizardProps> = (props) => {
       <div class="migration-wizard__container">
         <div class="migration-wizard__screen--active">
           <div class="migration-wizard__header">
-            <KiloLogo />
-            <h1>{language.t("settings.aboutKiloCode.rooImport.button")}</h1>
-            <p>{language.t("settings.aboutKiloCode.rooImport.description")}</p>
+            <CannonBoltLogo />
+            <h1>{language.t("settings.aboutCannonBoltCode.rooImport.button")}</h1>
+            <p>{language.t("settings.aboutCannonBoltCode.rooImport.description")}</p>
           </div>
 
           <Show when={sessions().length === 0}>

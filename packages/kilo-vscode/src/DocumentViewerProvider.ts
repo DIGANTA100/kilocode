@@ -4,7 +4,7 @@ import { readDocument } from "./documents/document-reader"
 import { openRelativeFile } from "./review-utils"
 import { resolveInside } from "./diff/shared/path"
 import { buildWebviewHtml } from "./utils"
-import type { KiloConnectionService } from "./services/cli-backend"
+import type { CannonBoltConnectionService } from "./services/cli-backend"
 
 interface Context {
   sessionId?: string
@@ -18,7 +18,7 @@ export interface DocumentViewerOptions {
 }
 
 export class DocumentViewerProvider implements vscode.Disposable {
-  public static readonly viewType = "kilo-code.new.DocumentsPanel"
+  public static readonly viewType = "cannonbolt.agent.DocumentsPanel"
   private panel: vscode.WebviewPanel | undefined
   private pending: { file: string; sessionId?: string; directory?: string; line?: number; column?: number } | undefined
   private readonly contexts = new Map<string, Context>()
@@ -27,7 +27,7 @@ export class DocumentViewerProvider implements vscode.Disposable {
 
   constructor(
     private readonly extensionUri: vscode.Uri,
-    private readonly connection: KiloConnectionService,
+    private readonly connection: CannonBoltConnectionService,
     private readonly options: DocumentViewerOptions,
   ) {}
 
@@ -74,8 +74,8 @@ export class DocumentViewerProvider implements vscode.Disposable {
       },
     )
     panel.iconPath = {
-      light: vscode.Uri.joinPath(this.extensionUri, "assets", "icons", "kilo-light.svg"),
-      dark: vscode.Uri.joinPath(this.extensionUri, "assets", "icons", "kilo-dark.svg"),
+      light: vscode.Uri.joinPath(this.extensionUri, "assets", "icons", "cannonbolt-light.svg"),
+      dark: vscode.Uri.joinPath(this.extensionUri, "assets", "icons", "cannonbolt-dark.svg"),
     }
     panel.webview.html = this.html(panel.webview)
     this.panel = panel
@@ -114,7 +114,7 @@ export class DocumentViewerProvider implements vscode.Disposable {
       if (resolved)
         vscode.env.clipboard
           .writeText(resolved)
-          .then(undefined, (err) => console.error("[Kilo New] DocumentViewerProvider: Failed to copy path:", err))
+          .then(undefined, (err) => console.error("[CannonBolt New] DocumentViewerProvider: Failed to copy path:", err))
       return
     }
     if (message.type === "document.close") this.panel?.dispose()

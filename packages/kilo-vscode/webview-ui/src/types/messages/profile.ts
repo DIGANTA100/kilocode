@@ -1,24 +1,24 @@
-// Kilo notification types (mirrored from kilo-gateway)
-export interface KilocodeNotificationAction {
+// CannonBolt notification types (mirrored from kilo-gateway)
+export interface CannonBoltcodeNotificationAction {
   actionText: string
   actionURL: string
 }
 
-export interface KilocodeNotification {
+export interface CannonBoltcodeNotification {
   id: string
   title: string
   message: string
-  action?: KilocodeNotificationAction
+  action?: CannonBoltcodeNotificationAction
   showIn?: string[]
   suggestModelId?: string
 }
 
 // Profile types from kilo-gateway
-export interface KilocodeBalance {
+export interface CannonBoltcodeBalance {
   balance: number
 }
 
-export interface KiloPassState {
+export interface CannonBoltPassState {
   currentPeriodBaseCreditsUsd: number
   currentPeriodUsageUsd: number
   currentPeriodBonusCreditsUsd: number
@@ -33,7 +33,7 @@ export interface ProfileData {
     selectedOrganizationId?: string
     hasPersonalAccount?: boolean
   }
-  balance: KilocodeBalance | null
-  kiloPass: KiloPassState | null
+  balance: CannonBoltcodeBalance | null
+  kiloPass: CannonBoltPassState | null
   currentOrgId: string | null
 }

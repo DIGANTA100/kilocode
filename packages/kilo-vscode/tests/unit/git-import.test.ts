@@ -17,9 +17,9 @@ import {
 
 describe("parsePRUrl", () => {
   it("parses a standard GitHub PR URL", () => {
-    expect(parsePRUrl("https://github.com/Kilo-Org/kilocode/pull/6164")).toEqual({
-      owner: "Kilo-Org",
-      repo: "kilocode",
+    expect(parsePRUrl("https://github.com/CannonBolt-Org/cannonbolt/pull/6164")).toEqual({
+      owner: "CannonBolt-Org",
+      repo: "cannonbolt",
       number: 6164,
     })
   })

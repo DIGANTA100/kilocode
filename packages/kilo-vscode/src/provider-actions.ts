@@ -1,8 +1,8 @@
 /**
- * Provider action handlers extracted from KiloProvider to stay under max-lines.
+ * Provider action handlers extracted from CannonBoltProvider to stay under max-lines.
  * These are pure async functions that operate on the SDK client — no vscode dependency.
  */
-import type { Config, KiloClient } from "@kilocode/sdk/v2"
+import type { Config, CannonBoltClient } from "@cannonbolt/sdk/v2"
 import { validateProviderID as validateProviderIDShared } from "./shared/custom-provider"
 import {
   resolveCustomProviderAuth,
@@ -51,7 +51,7 @@ function same(a: unknown, b: unknown): boolean {
 }
 
 /** Fetch provider availability and authentication state without exposing stored credentials. */
-export async function fetchProviderData(client: KiloClient, dir: string) {
+export async function fetchProviderData(client: CannonBoltClient, dir: string) {
   const authRequest =
     typeof client.provider.auth === "function"
       ? client.provider
@@ -116,7 +116,7 @@ export async function fetchProviderData(client: KiloClient, dir: string) {
   }
 }
 
-/** An organization's Kilo catalog failed to load, so Kilo has no models to pick. */
+/** An organization's CannonBolt catalog failed to load, so CannonBolt has no models to pick. */
 function catalogUnavailable(
   failed: string[] | undefined,
   all: ReadonlyArray<{ id: string; models: Record<string, unknown> }>,
@@ -145,7 +145,7 @@ export function resolveStoredKey(
 }
 
 export function buildActionContext(
-  client: KiloClient,
+  client: CannonBoltClient,
   post: (msg: unknown) => void,
   errFn: (err: unknown) => string,
   dir: string,
@@ -161,7 +161,7 @@ export function buildActionContext(
       // Shared State.dispose() now has a hard per-disposer timeout, so this
       // wait is bounded without needing a client-side timeout here.
       await client.global.dispose().catch((error: unknown) => {
-        console.warn(`[Kilo New] KiloProvider: global.dispose() after ${reason} failed:`, error)
+        console.warn(`[CannonBolt New] CannonBoltProvider: global.dispose() after ${reason} failed:`, error)
       })
     },
     fetchAndSendProviders: refresh,
@@ -221,7 +221,7 @@ type SetCachedConfig = (msg: unknown) => void
 type AuthMetadata = Record<string, string>
 
 interface ActionContext {
-  client: KiloClient
+  client: CannonBoltClient
   postMessage: PostMessage
   getErrorMessage: GetErrorMessage
   workspaceDir: string
@@ -291,7 +291,7 @@ async function removeAuth(ctx: ActionContext, id: string, configured: boolean) {
     await ctx.client.auth.remove({ providerID: id }, { throwOnError: true })
   } catch (err) {
     if (!configured) throw err
-    console.warn(`[Kilo New] auth.remove failed for configured provider ${id} (non-fatal):`, err)
+    console.warn(`[CannonBolt New] auth.remove failed for configured provider ${id} (non-fatal):`, err)
   }
 }
 

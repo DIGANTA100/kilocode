@@ -63,7 +63,7 @@ describe("Agent Manager settings navigation", () => {
 describe("Agent Manager application settings", () => {
   it("does not register a multi-project opt-in setting", async () => {
     const manifest = await Bun.file(join(ROOT, "package.json")).json()
-    expect(manifest.contributes.configuration.properties).not.toHaveProperty("kilo-code.new.experimental.multiProject")
+    expect(manifest.contributes.configuration.properties).not.toHaveProperty("cannonbolt.agent.experimental.multiProject")
   })
 
   it.each([
@@ -72,7 +72,7 @@ describe("Agent Manager application settings", () => {
     [true, "", true, ""],
   ] as const)("loads and saves naming preferences (%s, %s)", async (enabled, prefix, expected, text) => {
     const vscode = await import("vscode")
-    const { KiloProvider } = await import("../../src/KiloProvider")
+    const { CannonBoltProvider } = await import("../../src/CannonBoltProvider")
     const original = vscode.workspace.getConfiguration
     const values = new Map<string, unknown>()
     if (enabled !== undefined) values.set("autoBranchNaming", enabled)
@@ -80,14 +80,14 @@ describe("Agent Manager application settings", () => {
     const writes: unknown[] = []
     vscode.workspace.getConfiguration = ((section?: string) => ({
       get: (key: string, fallback: unknown) =>
-        section === "kilo-code.new.agentManager" && values.has(key) ? values.get(key) : fallback,
+        section === "cannonbolt.agent.agentManager" && values.has(key) ? values.get(key) : fallback,
       update: async (key: string, value: unknown, target: unknown) => {
         writes.push({ section, key, value, target })
         values.set(key, value)
       },
     })) as typeof original
     try {
-      const provider = new KiloProvider({} as never, {} as never) as unknown as {
+      const provider = new CannonBoltProvider({} as never, {} as never) as unknown as {
         configSettings(): Record<string, unknown>
         handleUpdateSetting(key: string, value: unknown): Promise<void>
       }
@@ -99,13 +99,13 @@ describe("Agent Manager application settings", () => {
       await provider.handleUpdateSetting("agentManager.branchPrefix", "")
       expect(writes).toEqual([
         {
-          section: "kilo-code.new.agentManager",
+          section: "cannonbolt.agent.agentManager",
           key: "autoBranchNaming",
           value: !expected,
           target: vscode.ConfigurationTarget.Global,
         },
         {
-          section: "kilo-code.new.agentManager",
+          section: "cannonbolt.agent.agentManager",
           key: "branchPrefix",
           value: "",
           target: vscode.ConfigurationTarget.Global,
@@ -121,7 +121,7 @@ describe("Agent Manager application settings", () => {
 
 describe("Claude migration application setting", () => {
   it("declares an opt-in application setting", () => {
-    expect(PACKAGE.contributes.configuration.properties["kilo-code.new.experimental.claudeMigration"]).toEqual({
+    expect(PACKAGE.contributes.configuration.properties["cannonbolt.agent.experimental.claudeMigration"]).toEqual({
       type: "boolean",
       default: false,
       scope: "application",
@@ -131,20 +131,20 @@ describe("Claude migration application setting", () => {
 
   it("loads and saves the migration setting globally", async () => {
     const vscode = await import("vscode")
-    const { KiloProvider } = await import("../../src/KiloProvider")
+    const { CannonBoltProvider } = await import("../../src/CannonBoltProvider")
     const original = vscode.workspace.getConfiguration
     const values = new Map<string, unknown>()
     const writes: unknown[] = []
     vscode.workspace.getConfiguration = ((section?: string) => ({
       get: (key: string, fallback: unknown) =>
-        section === "kilo-code.new.experimental" && values.has(key) ? values.get(key) : fallback,
+        section === "cannonbolt.agent.experimental" && values.has(key) ? values.get(key) : fallback,
       update: async (key: string, value: unknown, target: unknown) => {
         writes.push({ section, key, value, target })
         values.set(key, value)
       },
     })) as typeof original
     try {
-      const provider = new KiloProvider({} as never, {} as never) as unknown as {
+      const provider = new CannonBoltProvider({} as never, {} as never) as unknown as {
         configSettings(): Record<string, unknown>
         handleUpdateSetting(key: string, value: unknown): Promise<void>
       }
@@ -152,7 +152,7 @@ describe("Claude migration application setting", () => {
       await provider.handleUpdateSetting("experimental.claudeMigration", true)
       expect(writes).toEqual([
         {
-          section: "kilo-code.new.experimental",
+          section: "cannonbolt.agent.experimental",
           key: "claudeMigration",
           value: true,
           target: vscode.ConfigurationTarget.Global,

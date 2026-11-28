@@ -2,11 +2,11 @@ import * as vscode from "vscode"
 import { AutocompleteServiceManager } from "./AutocompleteServiceManager"
 import { ensureBackendForAutocomplete } from "./ensure-backend"
 import { migrateDefaultAutocompleteSettings } from "./migrate-default"
-import type { KiloConnectionService } from "../cli-backend"
+import type { CannonBoltConnectionService } from "../cli-backend"
 
 export const registerAutocompleteProvider = async (
   context: vscode.ExtensionContext,
-  connectionService: KiloConnectionService,
+  connectionService: CannonBoltConnectionService,
 ) => {
   // Run before constructing the manager so its initial readSettings() sees
   // the cleared state and behaves as "Not set." Awaited because the manager's
@@ -19,33 +19,33 @@ export const registerAutocompleteProvider = async (
 
   // Register AutocompleteServiceManager Commands
   context.subscriptions.push(
-    vscode.commands.registerCommand("kilo-code.new.autocomplete.reload", async () => {
+    vscode.commands.registerCommand("cannonbolt.agent.autocomplete.reload", async () => {
       await autocompleteManager.load()
     }),
   )
   context.subscriptions.push(
-    vscode.commands.registerCommand("kilo-code.new.autocomplete.codeActionQuickFix", async () => {
+    vscode.commands.registerCommand("cannonbolt.agent.autocomplete.codeActionQuickFix", async () => {
       return
     }),
   )
   context.subscriptions.push(
-    vscode.commands.registerCommand("kilo-code.new.autocomplete.cancelSuggestions", () => {
+    vscode.commands.registerCommand("cannonbolt.agent.autocomplete.cancelSuggestions", () => {
       vscode.commands.executeCommand("editor.action.inlineSuggest.hide")
-      vscode.commands.executeCommand("setContext", "kilo-code.new.autocomplete.hasSuggestions", false)
+      vscode.commands.executeCommand("setContext", "cannonbolt.agent.autocomplete.hasSuggestions", false)
     }),
   )
   context.subscriptions.push(
-    vscode.commands.registerCommand("kilo-code.new.autocomplete.generateSuggestions", async () => {
+    vscode.commands.registerCommand("cannonbolt.agent.autocomplete.generateSuggestions", async () => {
       autocompleteManager.codeSuggestion()
     }),
   )
   context.subscriptions.push(
-    vscode.commands.registerCommand("kilo-code.new.autocomplete.showIncompatibilityExtensionPopup", async () => {
+    vscode.commands.registerCommand("cannonbolt.agent.autocomplete.showIncompatibilityExtensionPopup", async () => {
       await autocompleteManager.showIncompatibilityExtensionPopup()
     }),
   )
   context.subscriptions.push(
-    vscode.commands.registerCommand("kilo-code.new.autocomplete.disable", async () => {
+    vscode.commands.registerCommand("cannonbolt.agent.autocomplete.disable", async () => {
       await autocompleteManager.disable()
     }),
   )
@@ -61,7 +61,7 @@ export const registerAutocompleteProvider = async (
   // Also ensure the CLI backend is running when autocomplete gets enabled.
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration("kilo-code.new.autocomplete")) {
+      if (e.affectsConfiguration("cannonbolt.agent.autocomplete")) {
         ensureBackendForAutocomplete(connectionService)
         void autocompleteManager.load()
       }

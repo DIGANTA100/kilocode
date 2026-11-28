@@ -1,9 +1,9 @@
 import { describe, expect, it } from "bun:test"
-import type { Config } from "@kilocode/sdk/v2/client"
+import type { Config } from "@cannonbolt/sdk/v2/client"
 import type { AuthContext } from "../../src/kilo-provider/handlers/auth"
 import { createCatalogRetry } from "../../src/kilo-provider/catalog-retry"
 
-const { KiloProvider } = await import("../../src/KiloProvider")
+const { CannonBoltProvider } = await import("../../src/CannonBoltProvider")
 
 const external = { id: "external", name: "External", models: { model: { id: "model" } } }
 const catalog = (org: string) => ({
@@ -11,7 +11,7 @@ const catalog = (org: string) => ({
     all: [
       {
         id: "kilo",
-        name: "Kilo Gateway",
+        name: "CannonBolt Gateway",
         models: { [`${org}/first`]: { id: `${org}/first` }, [`${org}/model`]: { id: `${org}/model` } },
       },
       external,
@@ -45,7 +45,7 @@ function setup(list: () => Promise<ReturnType<typeof catalog>>, org: () => strin
     global: { config: { get: async () => ({ data: {} }) } },
     experimental: { capabilities: { get: async () => ({ data: {} }) } },
   }
-  const provider = new KiloProvider(
+  const provider = new CannonBoltProvider(
     {} as never,
     { getClient: () => client, resolveEventSessionId: () => undefined } as never,
   )
@@ -70,8 +70,8 @@ function setup(list: () => Promise<ReturnType<typeof catalog>>, org: () => strin
   return { internal, messages, client, reloads }
 }
 
-describe("KiloProvider catalog refresh", () => {
-  it("invalidates cached Kilo data before another account refresh", async () => {
+describe("CannonBoltProvider catalog refresh", () => {
+  it("invalidates cached CannonBolt data before another account refresh", async () => {
     const { internal, messages } = setup(
       async () => catalog("org"),
       () => "org",
@@ -268,7 +268,7 @@ describe("KiloProvider catalog refresh", () => {
     expect(internal.cachedProvidersMessage).toBeNull()
   })
 
-  it("flags an organization's failed Kilo catalog and refetches until it recovers", async () => {
+  it("flags an organization's failed CannonBolt catalog and refetches until it recovers", async () => {
     let failed = true
     const { internal, messages } = setup(
       async () =>
@@ -302,7 +302,7 @@ describe("KiloProvider catalog refresh", () => {
     expect(scheduled).toHaveLength(1)
   })
 
-  it("keeps retrying after a failed refetch while the Kilo catalog stays unavailable", async () => {
+  it("keeps retrying after a failed refetch while the CannonBolt catalog stays unavailable", async () => {
     const steps = ["failed", "reject", "recovered"]
     const { internal, messages } = setup(
       async () => {
@@ -338,7 +338,7 @@ describe("KiloProvider catalog refresh", () => {
     expect(scheduled).toHaveLength(2)
   })
 
-  it("does not flag a failed Kilo catalog outside an organization", async () => {
+  it("does not flag a failed CannonBolt catalog outside an organization", async () => {
     const { internal, messages } = setup(
       async () => ({
         data: { all: [external], connected: ["external"], default: { external: "model" }, failed: ["kilo"] },

@@ -1,24 +1,24 @@
 import { Component, JSX } from "solid-js"
-import { Dialog } from "@kilocode/kilo-ui/dialog"
-import { Button } from "@kilocode/kilo-ui/button"
-import { Icon } from "@kilocode/kilo-ui/icon"
-import { useDialog } from "@kilocode/kilo-ui/context/dialog"
+import { Dialog } from "@cannonbolt/kilo-ui/dialog"
+import { Button } from "@cannonbolt/kilo-ui/button"
+import { Icon } from "@cannonbolt/kilo-ui/icon"
+import { useDialog } from "@cannonbolt/kilo-ui/context/dialog"
 import { useVSCode } from "../../context/vscode"
 import { useLanguage } from "../../context/language"
 
-const GITHUB_ISSUES_URL = "https://github.com/Kilo-Org/kilocode/issues/new/choose"
+const GITHUB_ISSUES_URL = "https://github.com/CannonBolt-Org/cannonbolt/issues/new/choose"
 const DISCORD_URL = "https://kilo.ai/discord"
 const SUPPORT_URL = "https://kilo.ai/support"
 
-const KiloLogo = (): JSX.Element => {
+const CannonBoltLogo = (): JSX.Element => {
   const iconsBaseUri = (window as { ICONS_BASE_URI?: string }).ICONS_BASE_URI || ""
   const isLight =
     document.body.classList.contains("vscode-light") || document.body.classList.contains("vscode-high-contrast-light")
-  const iconFile = isLight ? "kilo-light.svg" : "kilo-dark.svg"
+  const iconFile = isLight ? "cannonbolt-light.svg" : "cannonbolt-dark.svg"
 
   return (
     <div class="feedback-dialog-logo">
-      <img src={`${iconsBaseUri}/${iconFile}`} alt="Kilo Code" />
+      <img src={`${iconsBaseUri}/${iconFile}`} alt="CannonBolt AI" />
     </div>
   )
 }
@@ -36,7 +36,7 @@ export const FeedbackDialog: Component = () => {
   return (
     <Dialog title="" fit>
       <div class="feedback-dialog">
-        <KiloLogo />
+        <CannonBoltLogo />
         <p class="feedback-dialog-message">{language.t("feedback.dialog.message")}</p>
         <div class="feedback-dialog-actions">
           <Button variant="primary" size="large" data-full-width="true" onClick={() => open(GITHUB_ISSUES_URL)}>

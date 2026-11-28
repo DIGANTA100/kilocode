@@ -118,7 +118,7 @@ export class BrowserTabProvider {
       return
     }
     const panel = vscode.window.createWebviewPanel(
-      "kilo-code.new.browser",
+      "cannonbolt.agent.browser",
       "Integrated Browser",
       vscode.ViewColumn.Active,
       {
@@ -129,8 +129,8 @@ export class BrowserTabProvider {
       },
     )
     panel.iconPath = {
-      light: vscode.Uri.joinPath(this.extensionUri, "assets", "icons", "kilo-light.svg"),
-      dark: vscode.Uri.joinPath(this.extensionUri, "assets", "icons", "kilo-dark.svg"),
+      light: vscode.Uri.joinPath(this.extensionUri, "assets", "icons", "cannonbolt-light.svg"),
+      dark: vscode.Uri.joinPath(this.extensionUri, "assets", "icons", "cannonbolt-dark.svg"),
     }
     panel.webview.html = this.html(panel.webview)
     const entry: Panel = { panel, sessionId, ready: false }
@@ -289,7 +289,7 @@ export class BrowserTabProvider {
       return
     }
     if (message.type === "browserTab.openSettings") {
-      void vscode.commands.executeCommand("kilo-code.new.settingsButtonClicked", "experimental")
+      void vscode.commands.executeCommand("cannonbolt.agent.settingsButtonClicked", "experimental")
       return
     }
     if (message.type === "browserTab.openExternal") {
@@ -313,7 +313,7 @@ export class BrowserTabProvider {
       controlBrowserFailure(
         control,
         this.surface(entry),
-        "Browser automation is disabled. Enable it in Kilo Settings > Experimental.",
+        "Browser automation is disabled. Enable it in CannonBolt Settings > Experimental.",
       )
       return
     }

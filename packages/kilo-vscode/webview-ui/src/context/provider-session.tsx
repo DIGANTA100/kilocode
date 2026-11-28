@@ -1,6 +1,6 @@
 import type { ParentComponent } from "solid-js"
 import { IndexingProvider } from "./indexing"
-import { KiloEmbeddingModelsProvider } from "./kilo-embedding-models"
+import { CannonBoltEmbeddingModelsProvider } from "./kilo-embedding-models"
 import { ImageModelsProvider } from "./image-models"
 import { SpeechToTextModelsProvider } from "./speech-to-text-models"
 import { NotificationsProvider } from "./notifications"
@@ -8,7 +8,7 @@ import { SessionProvider } from "./session"
 
 export const Session: ParentComponent = (props) => (
   <IndexingProvider>
-    <KiloEmbeddingModelsProvider>
+    <CannonBoltEmbeddingModelsProvider>
       <ImageModelsProvider>
         <SpeechToTextModelsProvider>
           <NotificationsProvider>
@@ -16,6 +16,6 @@ export const Session: ParentComponent = (props) => (
           </NotificationsProvider>
         </SpeechToTextModelsProvider>
       </ImageModelsProvider>
-    </KiloEmbeddingModelsProvider>
+    </CannonBoltEmbeddingModelsProvider>
   </IndexingProvider>
 )

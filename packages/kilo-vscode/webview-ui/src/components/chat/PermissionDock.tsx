@@ -10,11 +10,11 @@
  */
 
 import { Component, For, Show, createEffect, createMemo, createSignal, onCleanup } from "solid-js"
-import { Button } from "@kilocode/kilo-ui/button"
-import { DockPrompt } from "@kilocode/kilo-ui/dock-prompt"
-import { Icon } from "@kilocode/kilo-ui/icon"
-import { IconButton } from "@kilocode/kilo-ui/icon-button"
-import { Tooltip } from "@kilocode/kilo-ui/tooltip"
+import { Button } from "@cannonbolt/kilo-ui/button"
+import { DockPrompt } from "@cannonbolt/kilo-ui/dock-prompt"
+import { Icon } from "@cannonbolt/kilo-ui/icon"
+import { IconButton } from "@cannonbolt/kilo-ui/icon-button"
+import { Tooltip } from "@cannonbolt/kilo-ui/tooltip"
 import { useSession } from "../../context/session"
 import { useLanguage } from "../../context/language"
 import { useConfig } from "../../context/config"
@@ -30,7 +30,7 @@ import {
 import { PermissionCommand } from "./PermissionCommand"
 import { PermissionDiff } from "./PermissionDiff"
 import { permissionDiffs } from "./permission-diff-utils"
-import { normalizeUrls } from "../../../../../opencode/src/kilocode/util/url"
+import { normalizeUrls } from "../../../../../opencode/src/cannonbolt/util/url"
 import type { PermissionRequest } from "../../types/messages"
 import { isEnterKeyCommitNotIme } from "../../utils/ime-enter"
 

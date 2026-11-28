@@ -10,10 +10,10 @@ function makeProvider(id: string, models: string[]): Provider {
   return result
 }
 
-const KILO_AUTO: ModelSelection = { providerID: "kilo", modelID: "kilo-auto/free" }
+const KILO_AUTO: ModelSelection = { providerID: "kilo", modelID: "auto-max" }
 
 const providers: Record<string, Provider> = {
-  kilo: makeProvider("kilo", ["kilo-auto/free", "z-first", "z-recommended"]),
+  kilo: makeProvider("kilo", ["auto-max", "z-first", "z-recommended"]),
   anthropic: makeProvider("anthropic", ["claude-sonnet-4"]),
   openai: makeProvider("openai", ["gpt-4.1"]),
 }

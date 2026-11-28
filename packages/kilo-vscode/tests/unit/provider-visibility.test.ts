@@ -3,7 +3,7 @@ import { describe, expect, it } from "bun:test"
 import {
   canChangeProviderKey,
   disabledProviderOptions,
-  providersWithKiloFallback,
+  providersWithCannonBoltFallback,
   visibleConnectedIds,
 } from "../../webview-ui/src/components/settings/provider-visibility"
 
@@ -61,19 +61,19 @@ describe("canChangeProviderKey", () => {
 })
 
 describe("visibleConnectedIds", () => {
-  it("hides Kilo from the connected list when auth is missing", () => {
+  it("hides CannonBolt from the connected list when auth is missing", () => {
     const ids = visibleConnectedIds(["kilo", "openrouter"], { openrouter: "api" })
 
     expect(ids).toEqual(["openrouter"])
   })
 
-  it("keeps Kilo in the connected list when auth exists", () => {
+  it("keeps CannonBolt in the connected list when auth exists", () => {
     const ids = visibleConnectedIds(["kilo", "openrouter"], { kilo: "oauth", openrouter: "api" })
 
     expect(ids).toEqual(["kilo", "openrouter"])
   })
 
-  it("leaves non-Kilo providers untouched", () => {
+  it("leaves non-CannonBolt providers untouched", () => {
     const ids = visibleConnectedIds(["anthropic"], {})
 
     expect(ids).toEqual(["anthropic"])
@@ -81,10 +81,10 @@ describe("visibleConnectedIds", () => {
 })
 
 describe("disabledProviderOptions", () => {
-  it("includes Kilo and excludes already disabled providers", () => {
+  it("includes CannonBolt and excludes already disabled providers", () => {
     const options = disabledProviderOptions(
       {
-        kilo: { id: "kilo", name: "Kilo Gateway", env: [], models: {} },
+        kilo: { id: "kilo", name: "CannonBolt Gateway", env: [], models: {} },
         openai: { id: "openai", name: "OpenAI", env: [], models: {} },
         anthropic: { id: "anthropic", name: "Anthropic", env: [], models: {} },
       },
@@ -93,7 +93,7 @@ describe("disabledProviderOptions", () => {
 
     expect(options).toEqual([
       { value: "anthropic", label: "Anthropic" },
-      { value: "kilo", label: "Kilo Gateway" },
+      { value: "kilo", label: "CannonBolt Gateway" },
     ])
   })
 
@@ -113,21 +113,21 @@ describe("disabledProviderOptions", () => {
   })
 })
 
-describe("providersWithKiloFallback", () => {
-  it("adds Kilo when backend providers omit it", () => {
-    const providers = providersWithKiloFallback({
+describe("providersWithCannonBoltFallback", () => {
+  it("adds CannonBolt when backend providers omit it", () => {
+    const providers = providersWithCannonBoltFallback({
       anthropic: { id: "anthropic", name: "Anthropic", env: [], models: {} },
     })
 
-    expect(providers.kilo?.name).toBe("Kilo Gateway")
+    expect(providers.kilo?.name).toBe("CannonBolt Gateway")
     expect(providers.anthropic?.name).toBe("Anthropic")
   })
 
-  it("keeps the backend Kilo provider when present", () => {
-    const providers = providersWithKiloFallback({
-      kilo: { id: "kilo", name: "Custom Kilo Name", env: [], models: {} },
+  it("keeps the backend CannonBolt provider when present", () => {
+    const providers = providersWithCannonBoltFallback({
+      kilo: { id: "kilo", name: "Custom CannonBolt Name", env: [], models: {} },
     })
 
-    expect(providers.kilo?.name).toBe("Custom Kilo Name")
+    expect(providers.kilo?.name).toBe("Custom CannonBolt Name")
   })
 })

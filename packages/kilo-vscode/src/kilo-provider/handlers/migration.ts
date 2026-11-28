@@ -1,4 +1,4 @@
-import type { KiloClient } from "@kilocode/sdk/v2/client"
+import type { CannonBoltClient } from "@cannonbolt/sdk/v2/client"
 import type {
   MigrationSelections,
   MigrationSessionProgress,
@@ -28,7 +28,7 @@ export function getMigrationCache(cache: MigrationCache, source: MigrationSource
 }
 
 export interface MigrationContext {
-  readonly client: KiloClient | null
+  readonly client: CannonBoltClient | null
   readonly extensionContext: MigrationExtensionContext | undefined
   postMessage(msg: unknown): void
   refreshSessions(): void
@@ -98,7 +98,7 @@ async function startRooMigration(
       migrateSession(
         selection,
         ctx.extensionContext as Parameters<typeof migrateSession>[1],
-        ctx.client as KiloClient,
+        ctx.client as CannonBoltClient,
         progress,
         resolved,
       ),

@@ -12,14 +12,14 @@ export const anacondaDesktopDict = {
   "provider.anaconda.status.unavailable": "No disponible",
   "provider.anaconda.state.unsupported": "Anaconda Desktop no es compatible con {{platform}}.",
   "provider.anaconda.state.notInstalled":
-    "Instala Anaconda Desktop en este equipo y luego vuelve aquí. Kilo no ejecuta el instalador por ti.",
+    "Instala Anaconda Desktop en este equipo y luego vuelve aquí. CannonBolt no ejecuta el instalador por ti.",
   "provider.anaconda.state.notRunning":
     "Abre Anaconda Desktop, completa la configuración e inicia sesión, luego elige Comprobar de nuevo.",
   "provider.anaconda.state.invalidConfig":
     "La configuración de Anaconda Desktop está incompleta. Abre Desktop, completa la configuración y reinícialo si es necesario.",
-  "provider.anaconda.state.signedOut": "Abre Anaconda Desktop e inicia sesión antes de conectar Kilo.",
+  "provider.anaconda.state.signedOut": "Abre Anaconda Desktop e inicia sesión antes de conectar CannonBolt.",
   "provider.anaconda.state.unauthorized":
-    "Kilo no pudo acceder a Anaconda Desktop. Abre Desktop, inicia sesión de nuevo y reinícialo si es necesario.",
+    "CannonBolt no pudo acceder a Anaconda Desktop. Abre Desktop, inicia sesión de nuevo y reinícialo si es necesario.",
   "provider.anaconda.state.unavailable":
     "Anaconda Desktop aún no responde. Ábrelo y espera a que la aplicación termine de iniciarse.",
   "provider.anaconda.state.noModel":
@@ -31,7 +31,7 @@ export const anacondaDesktopDict = {
   "provider.anaconda.state.unhealthy":
     "El servidor de inferencia activo aún no está en buen estado. Compruébalo en Anaconda Desktop y reinicia el servidor si es necesario.",
   "provider.anaconda.state.ready":
-    "Kilo encontró un servidor local de generación de texto en buen estado y puede importar su configuración de conexión actual.",
+    "CannonBolt encontró un servidor local de generación de texto en buen estado y puede importar su configuración de conexión actual.",
   "provider.anaconda.server": "Servidor de inferencia activo",
   "provider.anaconda.context": "Ventana de contexto",
   "provider.anaconda.contextValue": "{{count}} tokens",
@@ -48,7 +48,7 @@ export const anacondaDesktopDict = {
   "provider.anaconda.action.continue": "Continuar de todos modos",
   "provider.anaconda.action.manage": "Administrar / Actualizar",
   "provider.anaconda.toast.refreshed.title": "Anaconda Desktop actualizado",
-  "provider.anaconda.toast.refreshed.description": "El servidor local activo y los modelos están actualizados en Kilo.",
+  "provider.anaconda.toast.refreshed.description": "El servidor local activo y los modelos están actualizados en CannonBolt.",
   "settings.providers.note.anacondaDesktop": "Ejecuta un modelo servido localmente por Anaconda Desktop.",
   "settings.providers.tag.local": "Local",
 } as const
@@ -98,7 +98,7 @@ export const dict = {
   "revert.banner.workspace.enableSnapshots": "Activar instantáneas",
   "revert.disabled.agentBusy": "Espera a que el agente termine",
   "revert.error.body":
-    "Puede que el repositorio esté en uso. Inténtalo de nuevo o consulta los registros de Kilo para más detalles.",
+    "Puede que el repositorio esté en uso. Inténtalo de nuevo o consulta los registros de CannonBolt para más detalles.",
   "command.session.compact": "Compactar sesión",
   "command.session.export": "Exportar transcripción de la sesión",
 
@@ -123,7 +123,7 @@ export const dict = {
   "provider.connect.status.waiting": "Esperando autorización...",
   "provider.connect.status.failed": "Autorización fallida: {{error}}",
   "provider.connect.apiKey.description":
-    "Introduce tu clave API de {{provider}} para conectar tu cuenta y usar modelos de {{provider}} en Kilo.",
+    "Introduce tu clave API de {{provider}} para conectar tu cuenta y usar modelos de {{provider}} en CannonBolt.",
   "provider.connect.apiKey.description.local":
     "Connect to your local {{provider}} server. Leave the API key empty if the server does not require one (default for localhost).",
   "provider.connect.atomicChat.description":
@@ -147,14 +147,14 @@ export const dict = {
   "provider.connect.oauth.code.visit.prefix": "Visita ",
   "provider.connect.oauth.code.visit.link": "este enlace",
   "provider.connect.oauth.code.visit.suffix":
-    " para obtener tu código de autorización para conectar tu cuenta y usar modelos de {{provider}} en Kilo.",
+    " para obtener tu código de autorización para conectar tu cuenta y usar modelos de {{provider}} en CannonBolt.",
   "provider.connect.oauth.code.label": "Código de autorización {{method}}",
   "provider.connect.oauth.code.placeholder": "Código de autorización",
   "provider.connect.oauth.code.required": "El código de autorización es obligatorio",
   "provider.connect.oauth.auto.visit.prefix": "Visita ",
   "provider.connect.oauth.auto.visit.link": "este enlace",
   "provider.connect.oauth.auto.visit.suffix":
-    " e introduce el código a continuación para conectar tu cuenta y usar modelos de {{provider}} en Kilo.",
+    " e introduce el código a continuación para conectar tu cuenta y usar modelos de {{provider}} en CannonBolt.",
   "provider.connect.oauth.auto.confirmationCode": "Código de confirmación",
   "provider.connect.toast.connected.title": "{{provider}} conectado",
   "provider.connect.toast.connected.description": "Los modelos de {{provider}} ahora están disponibles para usar.",
@@ -237,9 +237,9 @@ export const dict = {
   "prompt.action.sandbox.enable": "Activar sandbox",
   "prompt.action.sandbox.disable": "Desactivar sandbox",
   "prompt.action.sandbox.enabled":
-    "Sandbox activado. Los comandos de shell del agente están limitados a los directorios del proyecto y de Kilo.",
+    "Sandbox activado. Los comandos de shell del agente están limitados a los directorios del proyecto y de CannonBolt.",
   "prompt.action.sandbox.disabled":
-    "Sandbox desactivado. Haz clic para limitar las escrituras de los comandos de shell del agente a los directorios del proyecto y de Kilo.",
+    "Sandbox desactivado. Haz clic para limitar las escrituras de los comandos de shell del agente a los directorios del proyecto y de CannonBolt.",
   "prompt.action.sandbox.status.enabled": "Sandbox activado",
   "prompt.action.sandbox.status.disabled": "Sandbox desactivado",
   "prompt.action.sandbox.filesystem": "Sistema de archivos",
@@ -248,7 +248,7 @@ export const dict = {
   "prompt.action.sandbox.network.blocked": "Bloqueada",
   "prompt.action.sandbox.network.allowed": "Permitida",
   "prompt.action.sandbox.unrestricted": "Sin restricciones",
-  "prompt.action.sandbox.description.enabled": "Las escrituras se limitan a los directorios del proyecto y de Kilo.",
+  "prompt.action.sandbox.description.enabled": "Las escrituras se limitan a los directorios del proyecto y de CannonBolt.",
   "prompt.action.sandbox.description.escalation":
     "Las reglas de permisos y la aprobación automática se aplican dentro de la sandbox. Los comandos que deben salir de ella siempre preguntan.",
   "prompt.action.sandbox.description.disabled":
@@ -264,7 +264,7 @@ export const dict = {
   "speechToText.tooltip.transcribing": "Transcribiendo... Haz clic para cancelar.",
   "speechToText.tooltip.error": "Falló la entrada de voz. Haz clic para borrar.",
   "speechToText.error.title": "Falló la entrada de voz",
-  "speechToText.error.loginRequired": "Inicia sesión en Kilo para usar la entrada de voz.",
+  "speechToText.error.loginRequired": "Inicia sesión en CannonBolt para usar la entrada de voz.",
   "speechToText.error.emptyTranscript": "No se detectó voz.",
 
   "prompt.toast.promptSendFailed.title": "Fallo al enviar prompt",
@@ -309,7 +309,7 @@ export const dict = {
     "Esto ejecuta todo el comando con las restricciones de sistema de archivos y de red eliminadas, solo para este comando. Git debe escribir en .git, que es de solo lectura en la sandbox y está fuera del árbol de trabajo en un worktree vinculado. Las reglas de permiso de Bash y la aprobación automática nunca aprueban esta solicitud automáticamente.",
   "ui.permission.manageAutoApprove": "Gestionar reglas de aprobación automática",
   "ui.permission.reject": "Rechazar",
-  "ui.permission.feedbackPlaceholder": "Dile a Kilo qué debe hacer de otra forma",
+  "ui.permission.feedbackPlaceholder": "Dile a CannonBolt qué debe hacer de otra forma",
   "ui.permission.feedbackHint": "Enter para rechazar, Esc para cancelar",
   "ui.permission.doomLoop.prompt": "Se detectó un posible bucle en la herramienta {{tool}}. ¿Continuar ejecutando?",
   "ui.permission.doomLoop.rule": "Continuar llamadas a {{tool}}",
@@ -357,7 +357,7 @@ export const dict = {
   "session.messages.loadEarlier": "Cargar mensajes anteriores",
   "session.messages.loading": "Cargando mensajes...",
 
-  "sidebar.topBar.label": "Navegación de Kilo Code",
+  "sidebar.topBar.label": "Navegación de CannonBolt AI",
   "sidebar.topBar.newTask": "Nueva Tarea",
   "sidebar.topBar.history": "Historial",
   "sidebar.topBar.agentManager": "Agent Manager",
@@ -460,10 +460,10 @@ export const dict = {
   "settings.indexing.provider.title": "Proveedor de embeddings",
   "settings.indexing.provider.description":
     "Elige el proveedor utilizado para generar embeddings para búsqueda semántica.",
-  "settings.indexing.kiloModel.title": "Preajuste de modelo de Kilo",
-  "settings.indexing.kiloModel.description": "Elige un modelo de embeddings alojado por Kilo compatible.",
-  "settings.indexing.kiloSignIn.title": "Se requiere iniciar sesión en Kilo",
-  "settings.indexing.kiloSignIn.description": "Inicia sesión en Kilo para usar embeddings alojados.",
+  "settings.indexing.kiloModel.title": "Preajuste de modelo de CannonBolt",
+  "settings.indexing.kiloModel.description": "Elige un modelo de embeddings alojado por CannonBolt compatible.",
+  "settings.indexing.kiloSignIn.title": "Se requiere iniciar sesión en CannonBolt",
+  "settings.indexing.kiloSignIn.description": "Inicia sesión en CannonBolt para usar embeddings alojados.",
   "settings.indexing.model.title": "Modelo de embeddings",
   "settings.indexing.model.description":
     "Anular el modelo de embeddings predeterminado para el proveedor seleccionado.",
@@ -510,7 +510,7 @@ export const dict = {
     "Modelo predeterminado y esfuerzo de razonamiento para los subagentes de task-tool. Déjelo sin configurar para heredar el modelo del agente invocador.",
   "settings.models.hidePromptTraining.title": "Ocultar modelos que entrenan con prompts",
   "settings.models.hidePromptTraining.description":
-    "Oculta los modelos de Kilo Gateway cuyos proveedores pueden usar tus prompts para entrenamiento.",
+    "Oculta los modelos de CannonBolt Gateway cuyos proveedores pueden usar tus prompts para entrenamiento.",
   "settings.providers.modeModels": "Modelo por modo",
   "settings.providers.modeModels.description":
     "Anula el modelo predeterminado para modos específicos. Si no se establece, se usa el modelo predeterminado global.",
@@ -580,22 +580,22 @@ export const dict = {
   "settings.config.status.loadedLegacy": "configuración heredada cargada",
   "settings.config.status.notLoaded": "no cargado",
   "settings.config.status.create": "no encontrado - crear este archivo",
-  "settings.config.title": "Abrir archivo de configuración Kilo {{scope}}",
+  "settings.config.title": "Abrir archivo de configuración CannonBolt {{scope}}",
   "settings.config.placeholder":
     "Los archivos de configuración se combinan en orden; los archivos marcados como cargados afectan actualmente a los ajustes.",
   "settings.config.noWorkspace":
-    "Abre una carpeta de espacio de trabajo para editar el archivo de configuración Kilo local.",
-  "settings.config.openFailed": "Error al abrir el archivo de configuración Kilo {{scope}}: {{message}}",
+    "Abre una carpeta de espacio de trabajo para editar el archivo de configuración CannonBolt local.",
+  "settings.config.openFailed": "Error al abrir el archivo de configuración CannonBolt {{scope}}: {{message}}",
   "settings.config.source.xdg": "Configuración global XDG",
-  "settings.config.source.homeKilo": "Configuración .kilo de Home",
-  "settings.config.source.homeKilocode": "Configuración .kilocode de Home",
+  "settings.config.source.homeCannonBolt": "Configuración .kilo de Home",
+  "settings.config.source.homeCannonBoltcode": "Configuración .cannonbolt de Home",
   "settings.config.source.homeOpencode": "Configuración .opencode de Home",
   "settings.config.source.envFile": "Archivo de entorno KILO_CONFIG",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Configuración de entorno en línea",
-  "settings.config.source.projectKilo": "Configuración .kilo del proyecto",
+  "settings.config.source.projectCannonBolt": "Configuración .kilo del proyecto",
   "settings.config.source.projectRoot": "Configuración raíz del proyecto",
-  "settings.config.source.projectKilocode": "Configuración heredada .kilocode",
+  "settings.config.source.projectCannonBoltcode": "Configuración heredada .cannonbolt",
   "settings.config.source.projectOpencode": "Configuración heredada .opencode",
   "settings.models.title": "Modelos",
 
@@ -648,7 +648,7 @@ export const dict = {
   "feedback.dialog.github": "Reportar un problema en GitHub",
   "feedback.dialog.discord": "Unirse a nuestra comunidad de Discord",
   "feedback.dialog.support": "Atención al cliente",
-  "workStyle.onboarding.welcome": "Te damos la bienvenida a Kilo",
+  "workStyle.onboarding.welcome": "Te damos la bienvenida a CannonBolt",
   "workStyle.onboarding.title": "Elige cómo quieres trabajar",
   "workStyle.onboarding.settingsNote": "Puedes cambiar estas opciones en cualquier momento en",
   "workStyle.onboarding.settings": "Configuración.",
@@ -658,7 +658,7 @@ export const dict = {
   "workStyle.choice.visibility": "Visibilidad",
   "workStyle.choice.human-in-the-loop.eyebrow": "Supervisión humana",
   "workStyle.choice.human-in-the-loop.title": "Revisar primero",
-  "workStyle.choice.human-in-the-loop.description": "Kilo se detiene y te muestra su plan mientras trabaja.",
+  "workStyle.choice.human-in-the-loop.description": "CannonBolt se detiene y te muestra su plan mientras trabaja.",
   "workStyle.choice.human-in-the-loop.permissions": "Pide permiso antes de editar archivos o ejecutar comandos.",
   "workStyle.choice.human-in-the-loop.bash": "Pide permiso para ejecutar todos los comandos del terminal.",
   "workStyle.choice.human-in-the-loop.visibility":
@@ -682,7 +682,7 @@ export const dict = {
   "deviceAuth.toast.codeCopied": "Código copiado al portapapeles",
   "deviceAuth.toast.errorCopied": "Error copiado al portapapeles",
   "deviceAuth.status.initiating": "Iniciando sesión...",
-  "deviceAuth.title": "Iniciar sesión en Kilo Code",
+  "deviceAuth.title": "Iniciar sesión en CannonBolt AI",
   "deviceAuth.step1": "Paso 1: Abre esta URL",
   "deviceAuth.action.copyUrl": "Copiar URL",
   "deviceAuth.action.openBrowser": "Abrir navegador",
@@ -706,10 +706,10 @@ export const dict = {
   "profile.title": "Perfil",
   "profile.notLoggedIn": "No conectado",
   "profile.expired":
-    "Tu inicio de sesión en Kilo ha caducado o se ha revocado. Vuelve a iniciar sesión para continuar.",
-  "profile.unavailable": "No se pudo cargar tu perfil de Kilo. Es posible que Kilo no esté disponible en este momento.",
+    "Tu inicio de sesión en CannonBolt ha caducado o se ha revocado. Vuelve a iniciar sesión para continuar.",
+  "profile.unavailable": "No se pudo cargar tu perfil de CannonBolt. Es posible que CannonBolt no esté disponible en este momento.",
   "profile.stale": "No se pudo actualizar tu perfil. Se muestran los últimos datos cargados.",
-  "profile.action.login": "Iniciar sesión con Kilo Code",
+  "profile.action.login": "Iniciar sesión con CannonBolt AI",
   "profile.balance.title": "Saldo",
   "profile.balance.refresh": "Actualizar saldo",
   "profile.usage.title": "Planes y uso",
@@ -725,7 +725,7 @@ export const dict = {
   "profile.usage.plan.unknown": "Plan: Estado desconocido",
   "profile.usage.action.manage": "Gestionar",
   "profile.usage.action.managePlan": "Gestionar {{plan}}",
-  "profile.usage.routing": "La facturación del plan está activa. El enrutamiento de Kilo Gateway está {{state}}.",
+  "profile.usage.routing": "La facturación del plan está activa. El enrutamiento de CannonBolt Gateway está {{state}}.",
   "profile.usage.routingState.disabled": "deshabilitado",
   "profile.usage.routingState.missing": "ausente",
   "profile.usage.routingState.replaced": "reemplazado",
@@ -751,11 +751,11 @@ export const dict = {
   "profile.usage.status.exhausted": "Agotado",
   "profile.action.dashboard": "Panel",
   "profile.action.topUp": "Recargar",
-  "profile.pass.subscribe": "Obtén Kilo Pass para añadir créditos y ganar bonificaciones",
+  "profile.pass.subscribe": "Obtén CannonBolt Pass para añadir créditos y ganar bonificaciones",
   "profile.pass.bonus": "Bonificación",
   "profile.pass.usage": "Uso de este mes",
   "profile.pass.paid": "Pagado",
-  "profile.pass.meter": "Uso mensual de Kilo Pass",
+  "profile.pass.meter": "Uso mensual de CannonBolt Pass",
   "profile.pass.renews": "Se renueva",
   "profile.action.logout": "Cerrar sesión",
 
@@ -777,12 +777,12 @@ export const dict = {
 
   "settings.experimental.title": "Experimental",
   "settings.language.title": "Idioma",
-  "settings.aboutKiloCode.title": "Acerca de Kilo Code",
+  "settings.aboutCannonBoltCode.title": "Acerca de CannonBolt AI",
 
   "session.messages.welcome":
-    "Kilo Code es un asistente de programación con IA. Pídele que cree funcionalidades, corrija errores o explique tu código.",
+    "CannonBolt AI es un asistente de programación con IA. Pídele que cree funcionalidades, corrija errores o explique tu código.",
   "session.workspaceScope.description":
-    "El chat de Kilo solo usa «{{folder}}», la primera carpeta de este espacio de trabajo.",
+    "El chat de CannonBolt solo usa «{{folder}}», la primera carpeta de este espacio de trabajo.",
   "session.workspaceScope.alternatives":
     "Para trabajar con otra carpeta, ábrela en su propia ventana o añádela como proyecto en Agent Manager.",
   "session.workspaceScope.dismiss": "Ocultar aviso sobre el alcance del espacio de trabajo",
@@ -828,7 +828,7 @@ export const dict = {
   "ui.sessionTurn.status.consideringNextSteps": "Considerando siguientes pasos...",
 
   "dialog.model.noProviders": "Sin proveedores",
-  "dialog.model.unavailable": "Modelos de Kilo no disponibles",
+  "dialog.model.unavailable": "Modelos de CannonBolt no disponibles",
   "dialog.model.loadFailed": "No se pudieron cargar los proveedores de este proyecto.",
 
   "prompt.placeholder.connecting": "Conectando al servidor...",
@@ -847,44 +847,44 @@ export const dict = {
   "time.thisMonth": "Este mes",
   "time.older": "Anterior",
 
-  "settings.aboutKiloCode.status.connected": "Conectado",
-  "settings.aboutKiloCode.status.connecting": "Conectando...",
-  "settings.aboutKiloCode.status.disconnected": "Desconectado",
-  "settings.aboutKiloCode.status.error": "Error",
-  "settings.aboutKiloCode.cliServer": "Servidor CLI",
-  "settings.aboutKiloCode.status.label": "Estado:",
-  "settings.aboutKiloCode.port.label": "Puerto:",
-  "settings.aboutKiloCode.versionInfo": "Información de versión",
-  "settings.aboutKiloCode.version.label": "Versión:",
-  "settings.aboutKiloCode.community": "Comunidad y soporte",
-  "settings.aboutKiloCode.feedback.prefix": "Si tienes preguntas o comentarios, abre un issue en",
-  "settings.aboutKiloCode.feedback.or": "o",
-  "settings.aboutKiloCode.support.prefix": "Para preguntas de facturación o cuenta, contacta al Soporte al Cliente en",
-  "settings.aboutKiloCode.resetSettings.title": "Restablecer configuración",
-  "settings.aboutKiloCode.resetSettings.description":
+  "settings.aboutCannonBoltCode.status.connected": "Conectado",
+  "settings.aboutCannonBoltCode.status.connecting": "Conectando...",
+  "settings.aboutCannonBoltCode.status.disconnected": "Desconectado",
+  "settings.aboutCannonBoltCode.status.error": "Error",
+  "settings.aboutCannonBoltCode.cliServer": "Servidor CLI",
+  "settings.aboutCannonBoltCode.status.label": "Estado:",
+  "settings.aboutCannonBoltCode.port.label": "Puerto:",
+  "settings.aboutCannonBoltCode.versionInfo": "Información de versión",
+  "settings.aboutCannonBoltCode.version.label": "Versión:",
+  "settings.aboutCannonBoltCode.community": "Comunidad y soporte",
+  "settings.aboutCannonBoltCode.feedback.prefix": "Si tienes preguntas o comentarios, abre un issue en",
+  "settings.aboutCannonBoltCode.feedback.or": "o",
+  "settings.aboutCannonBoltCode.support.prefix": "Para preguntas de facturación o cuenta, contacta al Soporte al Cliente en",
+  "settings.aboutCannonBoltCode.resetSettings.title": "Restablecer configuración",
+  "settings.aboutCannonBoltCode.resetSettings.description":
     "Esto restablece únicamente las configuraciones específicas de la extensión VS Code a sus valores predeterminados. Las configuraciones compartidas con el CLI, como los modos y las reglas de aprobación automática, se almacenan en la configuración del CLI y no serán restablecidas.",
-  "settings.aboutKiloCode.resetSettings.button": "Restablecer toda la configuración",
-  "settings.aboutKiloCode.resetSettings.notificationsButton": "Reset Read Notifications",
-  "settings.aboutKiloCode.settingsTransfer.title": "Transferencia de ajustes",
-  "settings.aboutKiloCode.settingsTransfer.description":
+  "settings.aboutCannonBoltCode.resetSettings.button": "Restablecer toda la configuración",
+  "settings.aboutCannonBoltCode.resetSettings.notificationsButton": "Reset Read Notifications",
+  "settings.aboutCannonBoltCode.settingsTransfer.title": "Transferencia de ajustes",
+  "settings.aboutCannonBoltCode.settingsTransfer.description":
     "Exporta o importa tus ajustes para transferirlos entre instancias de VS Code.",
-  "settings.aboutKiloCode.exportSettings": "Exportar",
-  "settings.aboutKiloCode.importSettings": "Importar",
-  "settings.aboutKiloCode.importSettings.invalidJson":
+  "settings.aboutCannonBoltCode.exportSettings": "Exportar",
+  "settings.aboutCannonBoltCode.importSettings": "Importar",
+  "settings.aboutCannonBoltCode.importSettings.invalidJson":
     "Archivo JSON no válido. Seleccione un archivo de ajustes válido.",
-  "settings.aboutKiloCode.importSettings.invalidConfig": "El archivo no contiene ajustes válidos de Kilo.",
-  "settings.aboutKiloCode.importSettings.tooLarge":
+  "settings.aboutCannonBoltCode.importSettings.invalidConfig": "El archivo no contiene ajustes válidos de CannonBolt.",
+  "settings.aboutCannonBoltCode.importSettings.tooLarge":
     "El archivo es demasiado grande. Los archivos de ajustes deben ser menores de 1 MB.",
-  "settings.aboutKiloCode.importSettings.newerVersion":
-    "Este archivo fue exportado desde una versión más reciente de Kilo. Algunos ajustes podrían ignorarse.",
-  "settings.aboutKiloCode.importSettings.success":
+  "settings.aboutCannonBoltCode.importSettings.newerVersion":
+    "Este archivo fue exportado desde una versión más reciente de CannonBolt. Algunos ajustes podrían ignorarse.",
+  "settings.aboutCannonBoltCode.importSettings.success":
     "Ajustes importados. Revise los cambios anteriores y luego haga clic en Guardar.",
 
-  "settings.aboutKiloCode.telemetry.title": "Telemetría",
-  "settings.aboutKiloCode.telemetry.description":
-    "Usa este interruptor para cambiar tu preferencia de telemetría en Kilo. La telemetría seguirá desactivada si VS Code o el entorno la desactivan.",
-  "settings.aboutKiloCode.telemetry.toggle": "Activar la telemetría",
-  "settings.aboutKiloCode.telemetry.saveFailed": "No se pudo actualizar la configuración de telemetría",
+  "settings.aboutCannonBoltCode.telemetry.title": "Telemetría",
+  "settings.aboutCannonBoltCode.telemetry.description":
+    "Usa este interruptor para cambiar tu preferencia de telemetría en CannonBolt. La telemetría seguirá desactivada si VS Code o el entorno la desactivan.",
+  "settings.aboutCannonBoltCode.telemetry.toggle": "Activar la telemetría",
+  "settings.aboutCannonBoltCode.telemetry.saveFailed": "No se pudo actualizar la configuración de telemetría",
 
   "settings.agentBehaviour.subtab.agents": "Agentes",
   "settings.agentBehaviour.subtab.mcpServers": "Servidores MCP",
@@ -893,7 +893,7 @@ export const dict = {
   "settings.agentBehaviour.subtab.skills": "Habilidades",
 
   "settings.browser.description":
-    "Configura la automatización de navegador integrada basada en Playwright. Kilo puede navegar, interactuar y capturar pantallas de páginas web en tus sesiones.",
+    "Configura la automatización de navegador integrada basada en Playwright. CannonBolt puede navegar, interactuar y capturar pantallas de páginas web en tus sesiones.",
   "settings.browser.enable.title": "Activar automatización del navegador",
   "settings.browser.enable.description":
     "Activar el navegador de Agent Manager específico de cada sesión para aplicaciones locales y páginas HTTPS públicas.",
@@ -904,7 +904,7 @@ export const dict = {
   "settings.browser.headless.description": "Ejecutar en modo headless (sin ventana de navegador visible).",
 
   "settings.language.description":
-    'Elige el idioma de la interfaz de Kilo Code. "Auto" utiliza el idioma de visualización de VS Code.',
+    'Elige el idioma de la interfaz de CannonBolt AI. "Auto" utiliza el idioma de visualización de VS Code.',
   "settings.language.auto": "Auto (idioma de VS Code)",
   "settings.language.current": "Actual:",
 
@@ -924,10 +924,10 @@ export const dict = {
     "Reproducir sonidos cuando las sesiones finalicen, se produzca un error o se requiera tu intervención",
   "settings.notifications.workbench.title": "Activar las notificaciones de VS Code",
   "settings.notifications.workbench.description":
-    "Mostrar notificaciones de VS Code cuando Kilo complete una tarea o requiera tu intervención",
+    "Mostrar notificaciones de VS Code cuando CannonBolt complete una tarea o requiera tu intervención",
   "settings.notifications.os.title": "Activar las notificaciones del sistema operativo",
   "settings.notifications.os.description":
-    "Mostrar alertas de notificación nativas del sistema operativo cuando Kilo complete una tarea o requiera tu intervención mientras VS Code no está activo.",
+    "Mostrar alertas de notificación nativas del sistema operativo cuando CannonBolt complete una tarea o requiera tu intervención mientras VS Code no está activo.",
   "settings.notifications.testSound": "Probar",
   "settings.notifications.testOS": "Probar",
   "settings.notifications.testOS.testing": "Enviando notificación de prueba…",
@@ -950,7 +950,7 @@ export const dict = {
   "settings.experimental.batch.description": "Habilitar procesamiento por lotes de llamadas a herramientas",
   "settings.experimental.imageGeneration.title": "Generación de imágenes",
   "settings.experimental.imageGeneration.description": "Habilitar generación de imágenes con IA",
-  "settings.agentBehaviour.sharedAgentBoard.title": "Kilo Swarm",
+  "settings.agentBehaviour.sharedAgentBoard.title": "CannonBolt Swarm",
   "settings.agentBehaviour.sharedAgentBoard.description":
     "Comparte un tablero entre una sesión principal y sus subagentes de tareas, incluidos los subagentes anidados. Úsalo para intentos de solución en paralelo o trabajos complementarios, no para todas las tareas.",
   "settings.experimental.imageGenerationModel.title": "Modelo de imagen",
@@ -962,19 +962,19 @@ export const dict = {
   "settings.models.speechToTextModel.customPlaceholder": "whisper-1",
   "settings.models.speechToTextBaseUrl.title": "URL base de voz a texto",
   "settings.models.speechToTextBaseUrl.description":
-    "Usa una API de transcripción compatible con OpenAI en lugar de Kilo Gateway. Los modelos se leen de /models y el audio se envía a /audio/transcriptions. Déjalo vacío para usar Kilo Gateway.",
+    "Usa una API de transcripción compatible con OpenAI en lugar de CannonBolt Gateway. Los modelos se leen de /models y el audio se envía a /audio/transcriptions. Déjalo vacío para usar CannonBolt Gateway.",
   "settings.models.speechToTextBaseUrl.placeholder": "https://api.openai.com/v1",
   "settings.models.speechToTextApiKey.title": "Clave de API de voz a texto",
   "settings.models.speechToTextApiKey.description":
-    "Token de portador que se envía a la URL base de transcripción propia. Se guarda en tu archivo de configuración de Kilo.",
+    "Token de portador que se envía a la URL base de transcripción propia. Se guarda en tu archivo de configuración de CannonBolt.",
   "settings.models.speechToTextApiKey.placeholder": "sk-...",
   "settings.models.speechToText.disabledDescription":
-    "Habilita e inicia sesión en el proveedor Kilo para usar Speech to Text, o define abajo una URL base de transcripción propia.",
+    "Habilita e inicia sesión en el proveedor CannonBolt para usar Speech to Text, o define abajo una URL base de transcripción propia.",
   "settings.models.speechToText.remoteDescription":
-    "La entrada de voz no está disponible en ventanas remotas. Abre Kilo en una ventana local para usar el micrófono.",
+    "La entrada de voz no está disponible en ventanas remotas. Abre CannonBolt en una ventana local para usar el micrófono.",
   "settings.models.speechToTextModel.title": "Modelo de voz a texto",
   "settings.models.speechToTextModel.description":
-    "Elige el modelo de transcripción de Kilo Gateway para la entrada de voz.",
+    "Elige el modelo de transcripción de CannonBolt Gateway para la entrada de voz.",
   "settings.experimental.nativeNotebookTools.title": "Herramientas nativas de notebook",
   "settings.experimental.nativeNotebookTools.description":
     "Habilitar herramientas experimentales para leer, editar y ejecutar notebooks de VS Code",
@@ -1007,7 +1007,7 @@ export const dict = {
   "settings.experimental.mcpTimeout.description": "Tiempo de espera para solicitudes del servidor MCP en milisegundos",
   "settings.experimental.remote.title": "Control Remote",
   "settings.experimental.remote.description":
-    "Habilite el control Remote de las sesiones a través de Kilo Cloud. Esto también afectará a las CLI de este equipo.",
+    "Habilite el control Remote de las sesiones a través de CannonBolt Cloud. Esto también afectará a las CLI de este equipo.",
   "settings.experimental.remote.current": "Estado actual:",
   "settings.experimental.remote.startup": "Activar automáticamente al inicio:",
   "settings.experimental.remote.active": "Activo",
@@ -1103,7 +1103,7 @@ export const dict = {
   "settings.agentBehaviour.editMcp.env.help": "Variables pasadas al proceso del servidor MCP.",
   "settings.agentBehaviour.editMcp.oauth": "OAuth",
   "settings.agentBehaviour.editMcp.oauth.help":
-    "Déjelo en Automático a menos que el servidor requiera un cliente preregistrado. Un secreto de cliente se almacena en su archivo de configuración de Kilo.",
+    "Déjelo en Automático a menos que el servidor requiera un cliente preregistrado. Un secreto de cliente se almacena en su archivo de configuración de CannonBolt.",
   "settings.agentBehaviour.editMcp.oauth.mode": "Modo",
   "settings.agentBehaviour.editMcp.oauth.mode.automatic": "Automático",
   "settings.agentBehaviour.editMcp.oauth.mode.disabled": "Desactivado",
@@ -1144,7 +1144,7 @@ export const dict = {
   "settings.agentBehaviour.claudeCompat.heading": "Compatibilidad con Claude Code",
   "settings.agentBehaviour.claudeCompat.title": "Cargar archivos de Claude Code",
   "settings.agentBehaviour.claudeCompat.description":
-    "Carga las instrucciones y habilidades de CLAUDE.md desde tu directorio de configuración de Claude Code en las sesiones. Activa esta opción si quieres que Kilo utilice tus instrucciones y habilidades de Claude Code. Requiere reiniciar.",
+    "Carga las instrucciones y habilidades de CLAUDE.md desde tu directorio de configuración de Claude Code en las sesiones. Activa esta opción si quieres que CannonBolt utilice tus instrucciones y habilidades de Claude Code. Requiere reiniciar.",
   "settings.agentBehaviour.mcpDetail.command": "Comando",
   "settings.agentBehaviour.mcpDetail.args": "Argumentos",
   "settings.agentBehaviour.mcpDetail.env": "Entorno",
@@ -1156,7 +1156,7 @@ export const dict = {
     '¿Borrar el inicio de sesión guardado para "{{name}}"? Deberás iniciar sesión de nuevo.',
   "settings.agentBehaviour.mcpBrowseMarketplace": "Explorar Marketplace",
   "settings.agentBehaviour.mcpEmpty":
-    "No hay servidores MCP configurados. Añada servidores MCP en kilo.jsonc o pida al agente que los añada.",
+    "No hay servidores MCP configurados. Añada servidores MCP en cannonbolt.jsonc o pida al agente que los añada.",
   "settings.agentBehaviour.workflows.description":
     "Los flujos de trabajo son comandos de barra personalizados definidos en su configuración. Escriba /command-name en el chat para invocarlos. Los comandos se configuran en opencode.json en la sección 'command'.",
   "settings.agentBehaviour.workflows.empty":
@@ -1171,7 +1171,7 @@ export const dict = {
     "Enruta las llamadas a herramientas MCP a través de un entorno de ejecución JavaScript confinado con descubrimiento de herramientas bajo demanda, en lugar de exponer cada herramienta MCP directamente. Ahorra contexto cuando hay muchas herramientas MCP conectadas.",
   "settings.sandboxing.enabled.title": "Sandbox",
   "settings.sandboxing.enabled.description":
-    "Ejecutar los comandos de shell del agente dentro de un sandbox a nivel de sistema operativo que restringe las escrituras a los directorios de estado del proyecto y de Kilo",
+    "Ejecutar los comandos de shell del agente dentro de un sandbox a nivel de sistema operativo que restringe las escrituras a los directorios de estado del proyecto y de CannonBolt",
 
   "settings.autoApprove.description":
     "Defina cómo se permite la ejecución de las herramientas. La mayoría de las herramientas tienen como valor predeterminado Permitir. doom_loop y external_directory tienen como valor predeterminado Preguntar.",
@@ -1219,7 +1219,7 @@ export const dict = {
   "settings.checkpoints.enable.description": "Crear puntos de control antes de editar archivos",
   "settings.autoCleanup.enable.title": "Habilitar limpieza automática de sesiones",
   "settings.autoCleanup.enable.description":
-    "Elimina automáticamente el historial de sesiones antiguo tras una cantidad fija de días, en todos los proyectos y en todos los clientes de Kilo de esta máquina, no solo en esta ventana. Las sesiones en ejecución y las sesiones con una bifurcación reciente nunca se eliminan. La eliminación es permanente.",
+    "Elimina automáticamente el historial de sesiones antiguo tras una cantidad fija de días, en todos los proyectos y en todos los clientes de CannonBolt de esta máquina, no solo en esta ventana. Las sesiones en ejecución y las sesiones con una bifurcación reciente nunca se eliminan. La eliminación es permanente.",
   "settings.autoCleanup.defaultRetention.title": "Mantener sesiones durante (días)",
   "settings.autoCleanup.defaultRetention.description":
     "Cuánto tiempo se conserva el historial de sesiones antes de que la limpieza automática lo elimine.",
@@ -1239,7 +1239,7 @@ export const dict = {
     "Eliminando sesiones: {{processed}}/{{total}} procesadas ({{deleted}} eliminadas, {{failed}} fallidas)",
   "settings.autoCleanup.runNow": "Ejecutar limpieza ahora",
   "settings.autoCleanup.runNow.confirm":
-    "¿Eliminar permanentemente las sesiones caducadas en todos los proyectos y en todos los clientes de Kilo de esta máquina?",
+    "¿Eliminar permanentemente las sesiones caducadas en todos los proyectos y en todos los clientes de CannonBolt de esta máquina?",
   "settings.autoCleanup.stop": "Detener limpieza",
   "settings.autoCleanup.progress.cancelling": "Deteniendo la limpieza de sesiones...",
   "settings.autoCleanup.lastRun.cancelled": "interrumpida",
@@ -1273,7 +1273,7 @@ export const dict = {
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "Inspeccionar",
   "chat.memory.project.disabled": "Memoria del proyecto desactivada",
-  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use Kilo.",
+  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
   "chat.memory.command.failed": "Error en el comando de memoria",
   "chat.memory.updated": "Memory updated",
   "chat.memory.rebuild": "Memory index rebuilt",
@@ -1310,7 +1310,7 @@ export const dict = {
   "settings.display.username.description": "Nombre de usuario personalizado en conversaciones",
   "settings.display.fontSize.title": "Tamaño de fuente",
   "settings.display.fontSize.description":
-    "Ajusta el tamaño de fuente de la webview UI de Kilo de forma independiente a VS Code.",
+    "Ajusta el tamaño de fuente de la webview UI de CannonBolt de forma independiente a VS Code.",
   "settings.display.reasoningDisplay.title": "Bloques de razonamiento",
   "settings.display.reasoningDisplay.description":
     "Elige cómo empiezan los bloques de razonamiento. Expandidos muestra el texto completo, Vista previa lo limita a una vista previa breve con desplazamiento, y Encabezado muestra solo el título y el indicador de streaming hasta que lo abras.",
@@ -1369,9 +1369,9 @@ export const dict = {
   "question.summary": "{{n}} de {{total}} preguntas",
   "common.review": "Revisar",
 
-  "settings.aboutKiloCode.rooImport.description":
+  "settings.aboutCannonBoltCode.rooImport.description":
     "Importa el historial de conversaciones de una instalación de Roo Code.",
-  "settings.aboutKiloCode.rooImport.button": "Importar sesiones desde Roo Code",
+  "settings.aboutCannonBoltCode.rooImport.button": "Importar sesiones desde Roo Code",
 
   "migration.roo.button": "Importar sesiones",
   "migration.roo.empty": "No se encontraron sesiones de Roo Code.",
@@ -1466,7 +1466,7 @@ export const dict = {
     "Archivos modificados en tu árbol de trabajo pero que aún no están en el área de preparación, más archivos no rastreados (nuevos).",
   "diffViewer.source.session.label": "Sesión",
   "diffViewer.source.session.tooltip":
-    "Archivos modificados por Kilo durante la sesión actual, basado en snapshots por turno. Se reinicia al empezar una nueva sesión.",
+    "Archivos modificados por CannonBolt durante la sesión actual, basado en snapshots por turno. Se reinicia al empezar una nueva sesión.",
   "diffViewer.group.session": "Sesión",
   "diffViewer.group.git": "Git",
   "diffViewer.comment.postToGithub": "Publicar en GitHub",
@@ -1476,7 +1476,7 @@ export const dict = {
   "diffViewer.comment.openPR": "Abrir pull request",
   "diffViewer.comment.localChanges": "Cambios locales",
   "diffViewer.comment.prChanges": "Cambios del PR",
-  "diffViewer.comment.sendToKilo": "Enviar a Kilo",
+  "diffViewer.comment.sendToCannonBolt": "Enviar a CannonBolt",
   "diffViewer.comment.sendToGithub": "Enviar a GitHub #{{number}}",
   "diffViewer.comment.chooseDestination": "Elegir destino",
   "diffViewer.notice.snapshotsDisabled":
@@ -1508,11 +1508,11 @@ export const dict = {
     "Usa el Google Chrome instalado para el Navegador integrado. Desactívalo solo si ya hay instalado un navegador Playwright Chromium compatible.",
   "settings.experimental.browserLinks.title": "Abrir enlaces en",
   "settings.experimental.browserLinks.description":
-    "Elige dónde se abren los enlaces web desde los chats de Kilo. Requiere el Navegador integrado.",
+    "Elige dónde se abren los enlaces web desde los chats de CannonBolt. Requiere el Navegador integrado.",
   "settings.experimental.browserLinks.external": "Navegador del sistema",
   "settings.experimental.browserLinks.integrated": "Navegador integrado",
   "chat.search.searchingHistory": "Buscando en mensajes anteriores…",
   "browserTab.noSession":
     "Abre el navegador desde una sesión para previsualizar una aplicación local o una página HTTPS pública.",
-  "browserTab.disabled": "El navegador integrado está desactivado. Actívalo en Ajustes de Kilo > Experimental.",
+  "browserTab.disabled": "El navegador integrado está desactivado. Actívalo en Ajustes de CannonBolt > Experimental.",
 }

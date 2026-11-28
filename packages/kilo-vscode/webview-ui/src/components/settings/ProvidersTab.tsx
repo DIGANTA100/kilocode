@@ -1,12 +1,12 @@
-import { Button } from "@kilocode/kilo-ui/button"
-import { Card } from "@kilocode/kilo-ui/card"
-import { Collapsible } from "@kilocode/kilo-ui/collapsible"
-import { useDialog } from "@kilocode/kilo-ui/context/dialog"
-import { Icon } from "@kilocode/kilo-ui/icon"
-import { ProviderIcon } from "@kilocode/kilo-ui/provider-icon"
-import { Select } from "@kilocode/kilo-ui/select"
-import { Tag } from "@kilocode/kilo-ui/tag"
-import { showToast } from "@kilocode/kilo-ui/toast"
+import { Button } from "@cannonbolt/kilo-ui/button"
+import { Card } from "@cannonbolt/kilo-ui/card"
+import { Collapsible } from "@cannonbolt/kilo-ui/collapsible"
+import { useDialog } from "@cannonbolt/kilo-ui/context/dialog"
+import { Icon } from "@cannonbolt/kilo-ui/icon"
+import { ProviderIcon } from "@cannonbolt/kilo-ui/provider-icon"
+import { Select } from "@cannonbolt/kilo-ui/select"
+import { Tag } from "@cannonbolt/kilo-ui/tag"
+import { showToast } from "@cannonbolt/kilo-ui/toast"
 import { Component, For, Show, createMemo, createSignal, onCleanup } from "solid-js"
 import { useConfig } from "../../context/config"
 import { useLanguage } from "../../context/language"
@@ -29,7 +29,7 @@ import {
 import {
   canChangeProviderKey,
   disabledProviderOptions,
-  providersWithKiloFallback,
+  providersWithCannonBoltFallback,
   visibleConnectedIds,
 } from "./provider-visibility"
 import { isCustomProviderPackage, KILO_PROVIDER_ID } from "../../../../src/shared/provider-model"
@@ -77,7 +77,7 @@ const ProvidersTab: Component = () => {
 
   const disabledProviders = createMemo(() => config().disabled_providers ?? [])
   const disabledIds = createMemo(() => new Set(disabledProviders()))
-  const providers = createMemo(() => providersWithKiloFallback(provider.providers()))
+  const providers = createMemo(() => providersWithCannonBoltFallback(provider.providers()))
   const disabledOptions = createMemo(() => disabledProviderOptions(providers(), disabledProviders()))
 
   function source(item: Provider): ProviderSource | undefined {
@@ -155,7 +155,7 @@ const ProvidersTab: Component = () => {
 
   function connectProvider(item: Provider) {
     if (item.id === KILO_PROVIDER_ID) {
-      // Route Kilo Gateway sign-in through the Profile view so the user sees
+      // Route CannonBolt Gateway sign-in through the Profile view so the user sees
       // the full device-auth UI (URL, QR, code, timer, cancel). Triggering
       // `startLogin()` from here alone would run the flow silently with no
       // way to recover if the browser is dismissed.
@@ -178,7 +178,7 @@ const ProvidersTab: Component = () => {
   return (
     <div>
       <Show when={!disabledIds().has(KILO_PROVIDER_ID)}>
-        {/* Kilo Gateway — always at the top, not editable */}
+        {/* CannonBolt Gateway — always at the top, not editable */}
         <Card>
           <div
             style={{
@@ -198,7 +198,7 @@ const ProvidersTab: Component = () => {
                   color: "var(--vscode-foreground)",
                 }}
               >
-                Kilo Gateway
+                CannonBolt Gateway
               </span>
               <Show when={!loadFailed()}>
                 <Show
@@ -254,7 +254,7 @@ const ProvidersTab: Component = () => {
         </span>
       </Show>
 
-      {/* Connected providers (excluding Kilo) */}
+      {/* Connected providers (excluding CannonBolt) */}
       <h4 style={{ "margin-top": "16px", "margin-bottom": "8px" }}>
         {language.t("settings.providers.section.connected")}
       </h4>

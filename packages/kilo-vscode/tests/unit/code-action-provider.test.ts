@@ -1,9 +1,9 @@
 import { describe, it, expect } from "bun:test"
 
 // vscode mock is provided by the shared preload (tests/setup/vscode-mock.ts)
-const { KiloCodeActionProvider } = await import("../../src/services/code-actions/code-action-provider")
+const { CannonBoltCodeActionProvider } = await import("../../src/services/code-actions/code-action-provider")
 
-const provider = new KiloCodeActionProvider()
+const provider = new CannonBoltCodeActionProvider()
 
 function makeRange(isEmpty: boolean) {
   return { isEmpty }
@@ -13,7 +13,7 @@ function makeContext(diagnosticCount: number) {
   return { diagnostics: Array.from({ length: diagnosticCount }) }
 }
 
-describe("KiloCodeActionProvider", () => {
+describe("CannonBoltCodeActionProvider", () => {
   describe("provideCodeActions", () => {
     it("returns empty array when range is empty", () => {
       const result = provider.provideCodeActions({} as never, makeRange(true) as never, makeContext(0) as never)
@@ -29,14 +29,14 @@ describe("KiloCodeActionProvider", () => {
       it("returns Add, Explain, Improve actions", () => {
         const result = provider.provideCodeActions({} as never, makeRange(false) as never, makeContext(0) as never)
         const titles = result.map((a) => a.title)
-        expect(titles).toContain("Add to Kilo Code")
-        expect(titles).toContain("Explain with Kilo Code")
-        expect(titles).toContain("Improve with Kilo Code")
+        expect(titles).toContain("Add to CannonBolt AI")
+        expect(titles).toContain("Explain with CannonBolt AI")
+        expect(titles).toContain("Improve with CannonBolt AI")
       })
 
       it("does not include Fix action", () => {
         const result = provider.provideCodeActions({} as never, makeRange(false) as never, makeContext(0) as never)
-        expect(result.map((a) => a.title)).not.toContain("Fix with Kilo Code")
+        expect(result.map((a) => a.title)).not.toContain("Fix with CannonBolt AI")
       })
 
       it("returns exactly 3 actions", () => {
@@ -47,9 +47,9 @@ describe("KiloCodeActionProvider", () => {
       it("uses correct command IDs", () => {
         const result = provider.provideCodeActions({} as never, makeRange(false) as never, makeContext(0) as never)
         const commands = result.map((a) => a.command?.command)
-        expect(commands).toContain("kilo-code.new.addToContext")
-        expect(commands).toContain("kilo-code.new.explainCode")
-        expect(commands).toContain("kilo-code.new.improveCode")
+        expect(commands).toContain("cannonbolt.agent.addToContext")
+        expect(commands).toContain("cannonbolt.agent.explainCode")
+        expect(commands).toContain("cannonbolt.agent.improveCode")
       })
 
       it("no action is preferred", () => {
@@ -62,15 +62,15 @@ describe("KiloCodeActionProvider", () => {
       it("returns Add and Fix actions", () => {
         const result = provider.provideCodeActions({} as never, makeRange(false) as never, makeContext(2) as never)
         const titles = result.map((a) => a.title)
-        expect(titles).toContain("Add to Kilo Code")
-        expect(titles).toContain("Fix with Kilo Code")
+        expect(titles).toContain("Add to CannonBolt AI")
+        expect(titles).toContain("Fix with CannonBolt AI")
       })
 
       it("does not include Explain or Improve actions", () => {
         const result = provider.provideCodeActions({} as never, makeRange(false) as never, makeContext(1) as never)
         const titles = result.map((a) => a.title)
-        expect(titles).not.toContain("Explain with Kilo Code")
-        expect(titles).not.toContain("Improve with Kilo Code")
+        expect(titles).not.toContain("Explain with CannonBolt AI")
+        expect(titles).not.toContain("Improve with CannonBolt AI")
       })
 
       it("returns exactly 2 actions", () => {
@@ -80,20 +80,20 @@ describe("KiloCodeActionProvider", () => {
 
       it("Fix action is preferred", () => {
         const result = provider.provideCodeActions({} as never, makeRange(false) as never, makeContext(1) as never)
-        const fix = result.find((a) => a.title === "Fix with Kilo Code")
+        const fix = result.find((a) => a.title === "Fix with CannonBolt AI")
         expect(fix?.isPreferred).toBe(true)
       })
 
       it("Fix action uses QuickFix kind", () => {
         const result = provider.provideCodeActions({} as never, makeRange(false) as never, makeContext(1) as never)
-        const fix = result.find((a) => a.title === "Fix with Kilo Code")
+        const fix = result.find((a) => a.title === "Fix with CannonBolt AI")
         expect(fix?.kind.value).toBe("quickfix")
       })
 
       it("uses correct Fix command ID", () => {
         const result = provider.provideCodeActions({} as never, makeRange(false) as never, makeContext(1) as never)
-        const fix = result.find((a) => a.title === "Fix with Kilo Code")
-        expect(fix?.command?.command).toBe("kilo-code.new.fixCode")
+        const fix = result.find((a) => a.title === "Fix with CannonBolt AI")
+        expect(fix?.command?.command).toBe("cannonbolt.agent.fixCode")
       })
     })
   })

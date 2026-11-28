@@ -1,7 +1,7 @@
 import { For, Show, createSignal, createUniqueId, type Accessor, type JSX } from "solid-js"
-import { Button } from "@kilocode/kilo-ui/button"
-import { Icon } from "@kilocode/kilo-ui/icon"
-import { WelcomeEmptyState, KiloLogo } from "../../src/components/chat/WelcomeEmptyState"
+import { Button } from "@cannonbolt/kilo-ui/button"
+import { Icon } from "@cannonbolt/kilo-ui/icon"
+import { WelcomeEmptyState, CannonBoltLogo } from "../../src/components/chat/WelcomeEmptyState"
 import { useLanguage } from "../../src/context/language"
 import type { SessionInfo } from "../../src/types/messages"
 import { examples } from "./examples"
@@ -69,7 +69,7 @@ export function SplashExpanded(props: {
       <article class="am-splash-hero">
         <header class="am-splash-header">
           <div class="am-splash-logo" aria-hidden="true">
-            <KiloLogo />
+            <CannonBoltLogo />
           </div>
           <span class="am-splash-eyebrow">{t("agentManager.splash.eyebrow")}</span>
           <Button
@@ -146,7 +146,7 @@ export function SplashFolded(props: Welcome & { onShowExamples: () => void }) {
     <div class="am-splash-folded-layout">
       <div class="am-splash-folded" role="region" aria-label={t("agentManager.splash.folded.title")}>
         <div class="am-splash-folded-logo" aria-hidden="true">
-          <KiloLogo />
+          <CannonBoltLogo />
         </div>
         <span class="am-splash-folded-title">{t("agentManager.splash.folded.title")}</span>
         <span class="am-splash-folded-note" title={t("agentManager.splash.folded.note")}>

@@ -1,20 +1,20 @@
 import { PUSH_INSTRUCTION, record } from "./review-comments"
 
 /**
- * Marker for user-role prompts that Kilo composed on behalf of the user, such
+ * Marker for user-role prompts that CannonBolt composed on behalf of the user, such
  * as worktree updates or expanded slash-command templates. Stored in
  * `TextPart.metadata.kilo.injected` so it persists with the message. The
  * server stamps the same shape for slash commands in
- * `packages/opencode/src/kilocode/session/processor.ts`.
+ * `packages/opencode/src/cannonbolt/session/processor.ts`.
  */
 export interface InjectedPrompt {
   /** Short label shown in the message header, e.g. "Update from base". */
   title: string
 }
 
-/** What the user bubble shows for a prompt that Kilo composed or extended. */
+/** What the user bubble shows for a prompt that CannonBolt composed or extended. */
 export interface InjectedView {
-  /** Header label, e.g. "Sent by Kilo · /review branch". */
+  /** Header label, e.g. "Sent by CannonBolt · /review branch". */
   label: string
   /** Collapsed body. Undefined when the full text is short enough to show as is. */
   preview?: string
@@ -83,12 +83,12 @@ function scheduled(body: string): InjectedView | undefined {
  */
 export function injectedView(metadata: unknown, text: string): InjectedView | undefined {
   const marked = partInjected(metadata)
-  if (marked) return { label: `Sent by Kilo \u00B7 ${marked.title}`, preview: injectedPreview(text) }
+  if (marked) return { label: `Sent by CannonBolt \u00B7 ${marked.title}`, preview: injectedPreview(text) }
   const body = text.trim()
   const sched = scheduled(body)
   if (sched) return sched
   if (!body.startsWith(PUSH_INSTRUCTION)) return undefined
   const rest = body.slice(PUSH_INSTRUCTION.length).trim()
-  if (!rest) return { label: "Sent by Kilo \u00B7 Fix pull request feedback" }
-  return { label: "Kilo added: push fixes to the pull request", preview: rest }
+  if (!rest) return { label: "Sent by CannonBolt \u00B7 Fix pull request feedback" }
+  return { label: "CannonBolt added: push fixes to the pull request", preview: rest }
 }

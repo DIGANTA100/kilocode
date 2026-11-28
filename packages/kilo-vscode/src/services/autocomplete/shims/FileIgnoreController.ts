@@ -2,11 +2,11 @@ import path from "node:path"
 import fs from "node:fs"
 import ignore, { type Ignore } from "ignore"
 
-const KILOCODEIGNORE = ".kilocodeignore"
+const KILOCODEIGNORE = ".cannonboltignore"
 const GITIGNORE = ".gitignore"
 
 /**
- * Patterns for sensitive environment files, applied only when no .kilocodeignore exists.
+ * Patterns for sensitive environment files, applied only when no .cannonboltignore exists.
  */
 const SENSITIVE_PATTERNS = [".env", ".env.*"]
 
@@ -37,14 +37,14 @@ export class FileIgnoreController {
       return
     }
 
-    // Try .kilocodeignore first — if it exists, use only that.
+    // Try .cannonboltignore first — if it exists, use only that.
     // Use existsSync to distinguish "missing" from "unreadable" — permission
     // errors on readFileSync will propagate instead of being silently swallowed.
-    const kilocodeignorePath = path.join(this.workspacePath, KILOCODEIGNORE)
-    if (fs.existsSync(kilocodeignorePath)) {
-      const kilocodeignoreContent = fs.readFileSync(kilocodeignorePath, "utf-8")
-      if (kilocodeignoreContent.trim()) {
-        this.ignoreInstance.add(kilocodeignoreContent)
+    const cannonboltignorePath = path.join(this.workspacePath, KILOCODEIGNORE)
+    if (fs.existsSync(cannonboltignorePath)) {
+      const cannonboltignoreContent = fs.readFileSync(cannonboltignorePath, "utf-8")
+      if (cannonboltignoreContent.trim()) {
+        this.ignoreInstance.add(cannonboltignoreContent)
         this.ignoreInstance.add(KILOCODEIGNORE)
         return
       }

@@ -2,7 +2,7 @@ import * as vscode from "vscode"
 import { randomUUID } from "node:crypto"
 import { isHttpsUrl, type PRReviewCommentData } from "../shared/review-comments"
 import { thread } from "../shared/pr-review"
-import type { KiloConnectionService } from "../services/cli-backend"
+import type { CannonBoltConnectionService } from "../services/cli-backend"
 import { appendOutput, getWorkspaceRoot, openRelativeFile } from "../review-utils"
 import { getDiffMarkdownRender, getUserDiffStyle, setDiffMarkdownRender, setUserDiffStyle } from "../review-settings"
 import { buildWebviewHtml, getWebviewFontSize } from "../utils"
@@ -112,7 +112,7 @@ export interface DiffViewerProviderOptions {
  * DiffSource.
  */
 export class DiffViewerProvider implements vscode.Disposable {
-  public static readonly viewType = "kilo-code.new.DiffViewerPanel"
+  public static readonly viewType = "cannonbolt.agent.DiffViewerPanel"
 
   private panel: vscode.WebviewPanel | undefined
   private ctx: PanelContext | undefined
@@ -141,13 +141,13 @@ export class DiffViewerProvider implements vscode.Disposable {
 
   constructor(
     private readonly extensionUri: vscode.Uri,
-    private readonly connection: KiloConnectionService,
+    private readonly connection: CannonBoltConnectionService,
     private readonly catalog: DiffSourceCatalog,
     opts: DiffViewerProviderOptions = {},
   ) {
     this.sessionIdProvider = opts.sessionIdProvider ?? (() => undefined)
     this.sessionDirectoryProvider = opts.sessionDirectoryProvider ?? (() => undefined)
-    this.output = vscode.window.createOutputChannel("Kilo Diff Panel")
+    this.output = vscode.window.createOutputChannel("CannonBolt Diff Panel")
     this.prPolling = createDiffPRPolling({
       createPoller: opts.createPRPoller,
       onStatus: () => this.sendComments(),
@@ -207,7 +207,7 @@ export class DiffViewerProvider implements vscode.Disposable {
   }
 
   /**
-   * Entry point for the `kilo-code.new.showChanges` command. Composes the
+   * Entry point for the `cannonbolt.agent.showChanges` command. Composes the
    * PanelContext from the arg + injected session/workspace lookups so
    * callers don't have to know about it.
    *
@@ -252,8 +252,8 @@ export class DiffViewerProvider implements vscode.Disposable {
       },
     )
     panel.iconPath = {
-      light: vscode.Uri.joinPath(this.extensionUri, "assets", "icons", "kilo-light.svg"),
-      dark: vscode.Uri.joinPath(this.extensionUri, "assets", "icons", "kilo-dark.svg"),
+      light: vscode.Uri.joinPath(this.extensionUri, "assets", "icons", "cannonbolt-light.svg"),
+      dark: vscode.Uri.joinPath(this.extensionUri, "assets", "icons", "cannonbolt-dark.svg"),
     }
     panel.webview.html = this.getHtml(panel.webview)
     this.panel = panel
@@ -423,7 +423,7 @@ export class DiffViewerProvider implements vscode.Disposable {
     void this.panel.webview.postMessage({
       type: "ready",
       vscodeLanguage: vscode.env.language,
-      languageOverride: vscode.workspace.getConfiguration("kilo-code.new").get<string>("language"),
+      languageOverride: vscode.workspace.getConfiguration("cannonbolt.agent").get<string>("language"),
       fontSize: getWebviewFontSize(),
       workspaceDirectory: this.ctx?.dir ?? getWorkspaceRoot(),
     })

@@ -1,4 +1,4 @@
-import type { ProviderAuthAuthorization, ProviderAuthMethod, ProviderFailure } from "@kilocode/sdk/v2/client"
+import type { ProviderAuthAuthorization, ProviderAuthMethod, ProviderFailure } from "@cannonbolt/sdk/v2/client"
 import type { DiffSourceCapabilities, DiffSourceDescriptor } from "../../../../src/diff/sources/types"
 import type { PRComment, PRReactionContent } from "../../../agent-manager/pr/pr-types"
 import type { PartBatch, PartRemove, PartUpdate } from "../../../../src/shared/stream-messages"
@@ -57,10 +57,10 @@ import type {
   ConfigCollections,
   FeatureFlags,
   IndexingStatus,
-  KiloEmbeddingModelCatalog,
+  CannonBoltEmbeddingModelCatalog,
 } from "./config"
 import type { WorkStyle, WorkStyleState } from "../../../../src/shared/work-style-presets"
-import type { KilocodeNotification, ProfileData } from "./profile"
+import type { CannonBoltcodeNotification, ProfileData } from "./profile"
 import type { ProviderUsageLoadedMessage } from "./provider-usage"
 import type {
   AgentManagerApplyWorktreeDiffConflict,
@@ -348,8 +348,8 @@ export interface OpenSessionMessage {
   sessionID: string
 }
 
-export interface SelectKiloModelMessage {
-  type: "selectKiloModel"
+export interface SelectCannonBoltModelMessage {
+  type: "selectCannonBoltModel"
   modelID?: string
   agent?: string
 }
@@ -439,7 +439,7 @@ export interface AppendReviewCommentsToTerminalMessage {
 export interface TriggerTaskMessage {
   type: "triggerTask"
   text: string
-  /** Label for a prompt Kilo composed, such as an editor code action. */
+  /** Label for a prompt CannonBolt composed, such as an editor code action. */
   injectedTitle?: string
 }
 
@@ -449,7 +449,7 @@ export interface ProfileDataMessage {
 }
 
 /**
- * What the latest profile read means when it returned no profile: Kilo rejected
+ * What the latest profile read means when it returned no profile: CannonBolt rejected
  * the stored login, or the read could not complete. A later `profileData` clears it.
  */
 export interface ProfileStatusMessage {
@@ -555,9 +555,9 @@ export interface ChatSettingsLoadedMessage {
   }
 }
 
-export interface KiloEmbeddingModelsLoadedMessage {
+export interface CannonBoltEmbeddingModelsLoadedMessage {
   type: "kiloEmbeddingModelsLoaded"
-  catalog: KiloEmbeddingModelCatalog
+  catalog: CannonBoltEmbeddingModelCatalog
 }
 
 export interface ImageModelsLoadedMessage {
@@ -584,7 +584,7 @@ export interface ProvidersLoadedMessage {
   defaultSelection: ModelSelection
   authMethods: Record<string, ProviderAuthMethod[]>
   authStates: Record<string, ProviderAuthState>
-  /** The organization's Kilo catalog failed to load, so Kilo has no models to pick. */
+  /** The organization's CannonBolt catalog failed to load, so CannonBolt has no models to pick. */
   kiloUnavailable?: boolean
   /** Typed reasons providers failed to load, so the UI can explain why instead of hiding them. */
   failures?: ProviderFailure[]
@@ -977,7 +977,7 @@ export interface SettingUpdateFailedMessage {
 
 export interface NotificationsLoadedMessage {
   type: "notificationsLoaded"
-  notifications: KilocodeNotification[]
+  notifications: CannonBoltcodeNotification[]
   dismissedIds: string[]
 }
 
@@ -1935,7 +1935,7 @@ export type ExtensionMessage =
   | IndexingStatusLoadedMessage
   | IndexingSettingsLoadedMessage
   | ChatSettingsLoadedMessage
-  | KiloEmbeddingModelsLoadedMessage
+  | CannonBoltEmbeddingModelsLoadedMessage
   | ImageModelsLoadedMessage
   | SpeechToTextModelsLoadedMessage
   | ProvidersLoadedMessage
@@ -2022,7 +2022,7 @@ export type ExtensionMessage =
   | CloudSessionImportFailedMessage
   | OpenCloudSessionMessage
   | OpenSessionMessage
-  | SelectKiloModelMessage
+  | SelectCannonBoltModelMessage
   | AgentManagerBranchesMessage
   | AgentManagerImportResultMessage
   | WorkspaceDirectoryChangedMessage

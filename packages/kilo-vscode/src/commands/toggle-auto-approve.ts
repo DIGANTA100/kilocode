@@ -1,8 +1,8 @@
 import * as vscode from "vscode"
-import type { Event, KiloClient } from "@kilocode/sdk/v2/client"
+import type { Event, CannonBoltClient } from "@cannonbolt/sdk/v2/client"
 import { replyOnce } from "../kilo-provider/handlers/permission-handler"
 import { retry } from "../services/cli-backend/retry"
-import type { KiloConnectionService } from "../services/cli-backend/connection-service"
+import type { CannonBoltConnectionService } from "../services/cli-backend/connection-service"
 
 /**
  * Callback that resolves the working directory of a session the extension tracks.
@@ -28,7 +28,7 @@ export interface AutoApproveController {
   onChange(listener: (active: boolean) => void): { dispose(): void }
 }
 
-const CONFIG = "kilo-code.new.autoApprove"
+const CONFIG = "cannonbolt.agent.autoApprove"
 const KEY = "enabled"
 
 /**
@@ -45,7 +45,7 @@ const KEY = "enabled"
  */
 export function registerToggleAutoApprove(
   context: vscode.ExtensionContext,
-  connectionService: KiloConnectionService,
+  connectionService: CannonBoltConnectionService,
   resolve: DirectoryResolver,
   directories: AllDirectories,
 ): AutoApproveController {
@@ -83,11 +83,11 @@ export function registerToggleAutoApprove(
       await vscode.workspace.getConfiguration(CONFIG).update(KEY, next, vscode.ConfigurationTarget.Global)
       return true
     } catch (error) {
-      console.error("[Kilo New] toggleAutoApprove: failed to save the setting:", error)
+      console.error("[CannonBolt New] toggleAutoApprove: failed to save the setting:", error)
       vscode.window.showErrorMessage(
         next
-          ? "Kilo Code could not save the auto-approve setting, so auto-approve stays off."
-          : "Kilo Code could not save the auto-approve setting. Auto-approve is off now and turns on again after a restart until that setting is saved.",
+          ? "CannonBolt AI could not save the auto-approve setting, so auto-approve stays off."
+          : "CannonBolt AI could not save the auto-approve setting. Auto-approve is off now and turns on again after a restart until that setting is saved.",
       )
       return false
     }
@@ -123,7 +123,7 @@ export function registerToggleAutoApprove(
           await replyOnce(client, req.id, dir, () => generation === snapshot)
         }
       } catch (err) {
-        console.error("[Kilo New] toggleAutoApprove: failed to list pending permissions:", err)
+        console.error("[CannonBolt New] toggleAutoApprove: failed to list pending permissions:", err)
       }
     }
   }
@@ -166,7 +166,7 @@ export function registerToggleAutoApprove(
     }),
   )
 
-  context.subscriptions.push(vscode.commands.registerCommand("kilo-code.new.toggleAutoApprove", toggle))
+  context.subscriptions.push(vscode.commands.registerCommand("cannonbolt.agent.toggleAutoApprove", toggle))
 
   return {
     active: () => active,
@@ -190,7 +190,7 @@ function readActive(): boolean {
   return vscode.workspace.getConfiguration(CONFIG).inspect<boolean>(KEY)?.globalValue === true
 }
 
-function tryGetClient(connectionService: KiloConnectionService): KiloClient | undefined {
+function tryGetClient(connectionService: CannonBoltConnectionService): CannonBoltClient | undefined {
   try {
     return connectionService.getClient()
   } catch {

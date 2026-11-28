@@ -1,16 +1,16 @@
-// English runtime translations for attention notifications (kilocode:attention.* namespace)
+// English runtime translations for attention notifications (cannonbolt:attention.* namespace)
 // Used by the workbench notification and the native OS toast.
 
 export const dict = {
-  "kilocode:attention.done": "Kilo task completed.",
-  "kilocode:attention.question": "Kilo needs your input.",
-  "kilocode:attention.permission": "Kilo needs permission.",
-  "kilocode:attention.error": "Kilo task stopped due to an error.",
-  "kilocode:attention.show": "Show",
-  "kilocode:attention.workspace": "Workspace",
-  "kilocode:attention.session": "Session",
-  "kilocode:attention.test": "This is a test notification from Kilo Code.",
-  "kilocode:attention.unsupported": "OS notifications aren't supported on this platform.",
-  "kilocode:attention.identity":
+  "cannonbolt:attention.done": "CannonBolt task completed.",
+  "cannonbolt:attention.question": "CannonBolt needs your input.",
+  "cannonbolt:attention.permission": "CannonBolt needs permission.",
+  "cannonbolt:attention.error": "CannonBolt task stopped due to an error.",
+  "cannonbolt:attention.show": "Show",
+  "cannonbolt:attention.workspace": "Workspace",
+  "cannonbolt:attention.session": "Session",
+  "cannonbolt:attention.test": "This is a test notification from CannonBolt AI.",
+  "cannonbolt:attention.unsupported": "OS notifications aren't supported on this platform.",
+  "cannonbolt:attention.identity":
     "Could not determine this editor's notification identity, so native notifications are unavailable. VS Code notifications still work.",
 }

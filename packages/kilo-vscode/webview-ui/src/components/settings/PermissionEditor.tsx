@@ -1,7 +1,7 @@
 import { Component, For, Show, createEffect, createMemo, createSignal } from "solid-js"
-import { Select } from "@kilocode/kilo-ui/select"
-import { IconButton } from "@kilocode/kilo-ui/icon-button"
-import { Icon } from "@kilocode/kilo-ui/icon"
+import { Select } from "@cannonbolt/kilo-ui/select"
+import { IconButton } from "@cannonbolt/kilo-ui/icon-button"
+import { Icon } from "@cannonbolt/kilo-ui/icon"
 
 import { useLanguage } from "../../context/language"
 import type { PermissionConfig, PermissionLevel, PermissionRule, PermissionRuleItem } from "../../types/messages"

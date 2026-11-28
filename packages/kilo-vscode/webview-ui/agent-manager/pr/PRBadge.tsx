@@ -1,6 +1,6 @@
 /** @jsxImportSource solid-js */
 import { Show } from "solid-js"
-import { Icon } from "@kilocode/kilo-ui/icon"
+import { Icon } from "@cannonbolt/kilo-ui/icon"
 import type { PRStatus } from "../../src/types/messages"
 import { prBadgeIndicator, prChecksRunning } from "../WorktreeItem"
 

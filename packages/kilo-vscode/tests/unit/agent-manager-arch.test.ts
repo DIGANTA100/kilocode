@@ -17,7 +17,7 @@ import type { GitOps } from "../../src/agent-manager/GitOps"
 import type { Host } from "../../src/agent-manager/host"
 
 const ROOT = path.resolve(import.meta.dir, "../..")
-const KILO_PROVIDER_FILE = path.join(ROOT, "src/KiloProvider.ts")
+const KILO_PROVIDER_FILE = path.join(ROOT, "src/CannonBoltProvider.ts")
 const EDIT_PREVIEW_PANEL_FILE = path.join(ROOT, "webview-ui/agent-manager/EditPreviewPanel.tsx")
 const CSS_FILES = [
   path.join(ROOT, "webview-ui/agent-manager/agent-manager.css"),
@@ -564,10 +564,10 @@ describe("Agent Manager Worktree Actions", () => {
       contributes: { keybindings: { command: string; key?: string; mac?: string }[] }
     }
     const dialog = manifest.contributes.keybindings.find(
-      (item) => item.command === "kilo-code.new.agentManager.newWorktree",
+      (item) => item.command === "cannonbolt.agent.agentManager.newWorktree",
     )
     const quick = manifest.contributes.keybindings.find(
-      (item) => item.command === "kilo-code.new.agentManager.quickWorktree",
+      (item) => item.command === "cannonbolt.agent.agentManager.quickWorktree",
     )
 
     expect(dialog).toMatchObject({ key: "ctrl+n", mac: "cmd+n" })
@@ -582,7 +582,7 @@ describe("Agent Manager Worktree Actions", () => {
       contributes: { keybindings: { command: string; key?: string; mac?: string }[] }
     }
     const removed = manifest.contributes.keybindings.find((item) => item.command === "-workbench.actions.view.problems")
-    const manager = manifest.contributes.keybindings.find((item) => item.command === "kilo-code.new.agentManagerOpen")
+    const manager = manifest.contributes.keybindings.find((item) => item.command === "cannonbolt.agent.agentManagerOpen")
 
     expect(removed).toMatchObject({ key: "ctrl+shift+m", mac: "cmd+shift+m" })
     expect(manager).toMatchObject({ key: "ctrl+shift+m", mac: "cmd+shift+m" })
@@ -618,8 +618,8 @@ describe("Agent Manager Worktree Actions", () => {
 
   it("forwards the quick-worktree command to immediate creation", () => {
     const source = fs.readFileSync(path.join(ROOT, "src/extension.ts"), "utf-8")
-    const start = source.indexOf('vscode.commands.registerCommand("kilo-code.new.agentManager.quickWorktree"')
-    const end = source.indexOf('vscode.commands.registerCommand("kilo-code.new.agentManager.openWorktree"', start)
+    const start = source.indexOf('vscode.commands.registerCommand("cannonbolt.agent.agentManager.quickWorktree"')
+    const end = source.indexOf('vscode.commands.registerCommand("cannonbolt.agent.agentManager.openWorktree"', start)
     const command = source.slice(start, end)
 
     expect(start).toBeGreaterThanOrEqual(0)
@@ -1032,7 +1032,7 @@ describe("Agent Manager Webview — non-git sessionsLoaded fix", () => {
   const tsx = readAllTsx()
 
   /**
-   * Regression: when isGitRepo is false, the Kilo server never sends a
+   * Regression: when isGitRepo is false, the CannonBolt server never sends a
    * "sessionsLoaded" message, so the skeleton was stuck forever.
    * The fix must set sessionsLoaded(true) when receiving a state message
    * with isGitRepo === false.
@@ -1050,10 +1050,10 @@ describe("Agent Manager Webview — non-git sessionsLoaded fix", () => {
 })
 
 // ---------------------------------------------------------------------------
-// KiloProvider — pendingSessionRefresh race condition fix
+// CannonBoltProvider — pendingSessionRefresh race condition fix
 // ---------------------------------------------------------------------------
 
-describe("KiloProvider — pending session refresh on reconnect", () => {
+describe("CannonBoltProvider — pending session refresh on reconnect", () => {
   const provider = fs.readFileSync(KILO_PROVIDER_FILE, "utf-8")
   const utils = fs.readFileSync(path.join(ROOT, "src/kilo-provider-utils.ts"), "utf-8")
 
@@ -1332,7 +1332,7 @@ describe("Shared webview provider shell", () => {
     expect(rich).toContain('window.addEventListener("kilo:save-image", save)')
     ordered(session, [
       "IndexingProvider",
-      "KiloEmbeddingModelsProvider",
+      "CannonBoltEmbeddingModelsProvider",
       "ImageModelsProvider",
       "NotificationsProvider",
       "SessionProvider",

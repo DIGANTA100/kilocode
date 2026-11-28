@@ -1,14 +1,14 @@
 import { Component, For, Show, createMemo, createSignal } from "solid-js"
-import { Button } from "@kilocode/kilo-ui/button"
-import { Card } from "@kilocode/kilo-ui/card"
-import { DEFAULT_VECTOR_STORE, isFileExtension, parseFileExtensions } from "@kilocode/kilo-indexing/config"
-import { formatKiloEmbeddingModelLabel, getKiloEmbeddingModel } from "@kilocode/kilo-indexing/embedding-models"
-import { Select } from "@kilocode/kilo-ui/select"
-import { Switch } from "@kilocode/kilo-ui/switch"
-import { TextField } from "@kilocode/kilo-ui/text-field"
+import { Button } from "@cannonbolt/kilo-ui/button"
+import { Card } from "@cannonbolt/kilo-ui/card"
+import { DEFAULT_VECTOR_STORE, isFileExtension, parseFileExtensions } from "@cannonbolt/kilo-indexing/config"
+import { formatCannonBoltEmbeddingModelLabel, getCannonBoltEmbeddingModel } from "@cannonbolt/kilo-indexing/embedding-models"
+import { Select } from "@cannonbolt/kilo-ui/select"
+import { Switch } from "@cannonbolt/kilo-ui/switch"
+import { TextField } from "@cannonbolt/kilo-ui/text-field"
 import { useConfig } from "../../context/config"
 import { formatIndexingLabel, useIndexing } from "../../context/indexing"
-import { useKiloEmbeddingModels } from "../../context/kilo-embedding-models"
+import { useCannonBoltEmbeddingModels } from "../../context/kilo-embedding-models"
 import { useLanguage } from "../../context/language"
 import { useProvider } from "../../context/provider"
 import { useServer } from "../../context/server"
@@ -33,7 +33,7 @@ type Project = { id: string; root: string; label: string }
 type TuningKey = "searchMinScore" | "searchMaxResults" | "embeddingBatchSize" | "scannerMaxBatchRetries"
 
 const allProviders: { value: ProviderId; label: string }[] = [
-  { value: "kilo", label: "Kilo" },
+  { value: "kilo", label: "CannonBolt" },
   { value: "openai", label: "OpenAI" },
   { value: "ollama", label: "Ollama (local)" },
   { value: "openai-compatible", label: "OpenAI-Compatible" },
@@ -164,7 +164,7 @@ const ScopeRows: Component<{
 const IndexingTab: Component = () => {
   const { globalConfig, projectConfig, settings, updateGlobalConfig, updateProjectConfig, updateSetting } = useConfig()
   const indexing = useIndexing()
-  const embeds = useKiloEmbeddingModels()
+  const embeds = useCannonBoltEmbeddingModels()
   const language = useLanguage()
   const provider = useProvider()
   const server = useServer()
@@ -210,19 +210,19 @@ const IndexingTab: Component = () => {
 
   const vectorStore = () => cfg().vectorStore ?? DEFAULT_VECTOR_STORE
   const kiloDefault = () =>
-    getKiloEmbeddingModel(embeds.catalog().defaultModel, embeds.catalog())?.id ?? embeds.catalog().defaultModel
+    getCannonBoltEmbeddingModel(embeds.catalog().defaultModel, embeds.catalog())?.id ?? embeds.catalog().defaultModel
   const kiloModels = createMemo(() =>
     embeds.catalog().models.map((model) => ({
       value: model.id,
-      label: formatKiloEmbeddingModelLabel(model),
+      label: formatCannonBoltEmbeddingModelLabel(model),
     })),
   )
-  const knownKiloModel = (model: string | null | undefined) =>
-    getKiloEmbeddingModel(model ?? undefined, embeds.catalog())?.id
-  const kiloValue = () => knownKiloModel(cfg().model) ?? kiloDefault()
+  const knownCannonBoltModel = (model: string | null | undefined) =>
+    getCannonBoltEmbeddingModel(model ?? undefined, embeds.catalog())?.id
+  const kiloValue = () => knownCannonBoltModel(cfg().model) ?? kiloDefault()
   const kiloAvailable = () => !!server.profileData() || provider.authStates()[KILO_PROVIDER_ID] !== undefined
   const selectedProvider = () => cfg().provider ?? (kiloAvailable() ? "kilo" : undefined)
-  const staleKiloModel = () => selectedProvider() === "kilo" && !!cfg().model && !knownKiloModel(cfg().model)
+  const staleCannonBoltModel = () => selectedProvider() === "kilo" && !!cfg().model && !knownCannonBoltModel(cfg().model)
   const providers = createMemo(() =>
     allProviders.filter((item) => item.value !== "kilo" || kiloAvailable() || selectedProvider() === "kilo"),
   )
@@ -230,7 +230,7 @@ const IndexingTab: Component = () => {
 
   const saveProvider = (next: ProviderId | undefined) => {
     if (next === "kilo") {
-      const model = knownKiloModel(cfg().model) ?? (kiloDefault() || null)
+      const model = knownCannonBoltModel(cfg().model) ?? (kiloDefault() || null)
       updateIndexing({
         provider: next,
         model,
@@ -252,7 +252,7 @@ const IndexingTab: Component = () => {
       updateIndexing({
         enabled: next,
         provider: "kilo",
-        model: knownKiloModel(cfg().model) ?? (kiloDefault() || null),
+        model: knownCannonBoltModel(cfg().model) ?? (kiloDefault() || null),
         dimension: null,
       })
       return
@@ -467,12 +467,12 @@ const IndexingTab: Component = () => {
         >
           <TextField
             value={
-              staleKiloModel() || cfg().dimension === undefined || cfg().dimension === null
+              staleCannonBoltModel() || cfg().dimension === undefined || cfg().dimension === null
                 ? ""
                 : String(cfg().dimension)
             }
             placeholder={
-              selectedProvider() === "kilo" ? "Provided by Kilo" : language.t("settings.indexing.dimension.placeholder")
+              selectedProvider() === "kilo" ? "Provided by CannonBolt" : language.t("settings.indexing.dimension.placeholder")
             }
             disabled={selectedProvider() === "kilo"}
             onChange={(value) => saveNumber("dimension", value, { integer: true, min: 1 })}

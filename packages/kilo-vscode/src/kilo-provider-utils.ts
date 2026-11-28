@@ -1,4 +1,4 @@
-import type { Session, Agent, Event, ProviderListResponse } from "@kilocode/sdk/v2/client"
+import type { Session, Agent, Event, ProviderListResponse } from "@cannonbolt/sdk/v2/client"
 import type { SyncPayload } from "./services/cli-backend/sdk-sse-adapter"
 import { prettifyError } from "zod/v4"
 import type { CloudSessionMessage, IndexingStatus } from "./services/cli-backend/types"
@@ -62,7 +62,7 @@ function safeStringify(value: unknown): string | undefined {
     const json = JSON.stringify(value)
     if (json !== "{}" && json.length < 500) return json
   } catch (err) {
-    console.warn("[Kilo New] getErrorMessage: JSON.stringify failed", err)
+    console.warn("[CannonBolt New] getErrorMessage: JSON.stringify failed", err)
   }
   return undefined
 }
@@ -191,7 +191,7 @@ export async function runWithMessageConfirmation<T>(
     return await run()
   } catch (error) {
     if (await state.wait(id)) {
-      console.warn(`[Kilo New] ${label} ended after server accepted it; ignoring transport error`, {
+      console.warn(`[CannonBolt New] ${label} ended after server accepted it; ignoring transport error`, {
         error: getErrorMessage(error),
       })
       return undefined
@@ -263,8 +263,8 @@ export function filterVisibleAgents(agents: Agent[]): { visible: Agent[]; defaul
 }
 
 /**
- * Shared interface for the subset of KiloProvider state needed by session-refresh helpers.
- * Extracted here so the logic can be tested without importing KiloProvider (and vscode).
+ * Shared interface for the subset of CannonBoltProvider state needed by session-refresh helpers.
+ * Extracted here so the logic can be tested without importing CannonBoltProvider (and vscode).
  */
 export interface SessionRefreshContext {
   pendingSessionRefresh: boolean
@@ -310,7 +310,7 @@ async function listPages(
   const results = await Promise.all(
     targets.map((target) =>
       list(target.dir, target.cursor).catch((err: unknown) => {
-        console.error(`[Kilo] Failed to list sessions for ${target.dir}:`, err)
+        console.error(`[CannonBolt] Failed to list sessions for ${target.dir}:`, err)
         failed.add(target.dir)
         if (target.dir === fatal) cause = err
         return undefined

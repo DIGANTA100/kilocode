@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-const GLOBALS = "colorScheme:dark;theme:kilo-vscode;vscodeTheme:dark-modern"
+const GLOBALS = "colorScheme:dark;theme:cannonbolt-vscode;vscodeTheme:dark-modern"
 const STORY_ID = "chat--message-list-layout-correction"
 
 // VS Code 1.143+ refocuses the last focused webview element before a native

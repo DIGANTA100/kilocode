@@ -6,12 +6,12 @@
  */
 
 import { Component, Show, createMemo, createSignal, onMount, type Accessor, type JSX } from "solid-js"
-import { List } from "@kilocode/kilo-ui/list"
-import { ContextMenu } from "@kilocode/kilo-ui/context-menu"
-import { Dialog } from "@kilocode/kilo-ui/dialog"
-import { Button } from "@kilocode/kilo-ui/button"
-import { IconButton } from "@kilocode/kilo-ui/icon-button"
-import { useDialog } from "@kilocode/kilo-ui/context/dialog"
+import { List } from "@cannonbolt/kilo-ui/list"
+import { ContextMenu } from "@cannonbolt/kilo-ui/context-menu"
+import { Dialog } from "@cannonbolt/kilo-ui/dialog"
+import { Button } from "@cannonbolt/kilo-ui/button"
+import { IconButton } from "@cannonbolt/kilo-ui/icon-button"
+import { useDialog } from "@cannonbolt/kilo-ui/context/dialog"
 import { useSession } from "../../context/session"
 import { useLanguage } from "../../context/language"
 import { formatRelativeDate } from "../../utils/date"
@@ -60,7 +60,7 @@ const SessionList: Component<SessionListProps> = (props) => {
   })
 
   onMount(() => {
-    console.log("[Kilo New] SessionList mounted, loading sessions")
+    console.log("[CannonBolt New] SessionList mounted, loading sessions")
     session.loadSessions()
   })
 

@@ -180,7 +180,7 @@ describe("Continue in Cloud — operation key lifecycle", () => {
     h.reply.error = { message: "Service Unavailable" }
     await continueInCloud(h.host, request)
     h.reply.error = undefined
-    h.reply.data = { url: "https://app.kilo.ai/cloud/sessions/abc", sessions: [] }
+    h.reply.data = { url: "http://127.0.0.1:20128/v1/cloud/sessions/abc", sessions: [] }
     await continueInCloud(h.host, request)
     expect(h.keys.length).toBe(2)
     expect(h.keys[0]).toBe(h.keys[1])
@@ -248,23 +248,23 @@ describe("Continue in Cloud — success actions and mode fallback", () => {
 
   it("never opens the browser automatically and opens only when chosen", async () => {
     const h = harness()
-    h.reply.data = { url: "https://app.kilo.ai/cloud/sessions/abc", sessions: [] }
+    h.reply.data = { url: "http://127.0.0.1:20128/v1/cloud/sessions/abc", sessions: [] }
     await continueInCloud(h.host, request)
     expect(h.opened).toEqual([])
 
     const second = harness()
     second.answer = "Open"
-    second.reply.data = { url: "https://app.kilo.ai/cloud/sessions/def", sessions: [] }
+    second.reply.data = { url: "http://127.0.0.1:20128/v1/cloud/sessions/def", sessions: [] }
     await continueInCloud(second.host, request)
-    expect(second.opened).toEqual(["https://app.kilo.ai/cloud/sessions/def"])
+    expect(second.opened).toEqual(["http://127.0.0.1:20128/v1/cloud/sessions/def"])
   })
 
   it("copies the link when Copy Link is chosen", async () => {
     const h = harness()
     h.answer = "Copy Link"
-    h.reply.data = { url: "https://app.kilo.ai/cloud/sessions/abc", sessions: [] }
+    h.reply.data = { url: "http://127.0.0.1:20128/v1/cloud/sessions/abc", sessions: [] }
     await continueInCloud(h.host, request)
-    expect(h.copied).toEqual(["https://app.kilo.ai/cloud/sessions/abc"])
+    expect(h.copied).toEqual(["http://127.0.0.1:20128/v1/cloud/sessions/abc"])
     expect(h.opened).toEqual([])
   })
 
@@ -277,7 +277,7 @@ describe("Continue in Cloud — success actions and mode fallback", () => {
     expect(fallbackModes(sessions)).toEqual(["code", "plan"])
 
     const h = harness()
-    h.reply.data = { url: "https://app.kilo.ai/cloud/sessions/abc", sessions }
+    h.reply.data = { url: "http://127.0.0.1:20128/v1/cloud/sessions/abc", sessions }
     await continueInCloud(h.host, request)
     expect(h.prompts.at(-1)).toContain("code, plan")
   })
@@ -362,7 +362,7 @@ describe("Continue in Cloud — host-owned selection", () => {
 
   it("gathers open sessions from the host and excludes closed ones", async () => {
     const p = panel({ "wt-1": ["ses-a", "ses-b", "ses-c"] }, ["ses-a"])
-    p.h.reply.data = { url: "https://app.kilo.ai/cloud/sessions/abc", sessions: [] }
+    p.h.reply.data = { url: "http://127.0.0.1:20128/v1/cloud/sessions/abc", sessions: [] }
     await p.run("wt-1")
     expect(p.h.keys.length).toBe(1)
     expect(p.h.selections[0]).toEqual(["ses-b", "ses-c"])
@@ -406,7 +406,7 @@ describe("Continue in Cloud — host-owned selection", () => {
     await run("wt-1")
     sessions["wt-1"] = ["ses-c"]
     h.reply.error = undefined
-    h.reply.data = { url: "https://app.kilo.ai/cloud/sessions/abc", sessions: [] }
+    h.reply.data = { url: "http://127.0.0.1:20128/v1/cloud/sessions/abc", sessions: [] }
     await run("wt-1")
 
     expect(h.keys.length).toBe(2)
@@ -419,7 +419,7 @@ describe("Continue in Cloud — operation lifecycle", () => {
   it("ends the dispatch scope before the result prompt and lets another worktree start", async () => {
     const h = harness()
     h.hang = true
-    h.reply.data = { url: "https://app.kilo.ai/cloud/sessions/abc", sessions: [] }
+    h.reply.data = { url: "http://127.0.0.1:20128/v1/cloud/sessions/abc", sessions: [] }
 
     // The user never answers the success prompt, so this call never resolves.
     void continueInCloud(h.host, request)

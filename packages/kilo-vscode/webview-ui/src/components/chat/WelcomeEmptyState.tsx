@@ -1,7 +1,7 @@
 import { type Component, type JSX, createSignal, For, Show } from "solid-js"
-import { Icon } from "@kilocode/kilo-ui/icon"
-import { AnimatedKiloLogo, reduced } from "../brand/AnimatedKiloLogo"
-import { useDialog } from "@kilocode/kilo-ui/context/dialog"
+import { Icon } from "@cannonbolt/kilo-ui/icon"
+import { AnimatedCannonBoltLogo, reduced } from "../brand/AnimatedCannonBoltLogo"
+import { useDialog } from "@cannonbolt/kilo-ui/context/dialog"
 import { useSession } from "../../context/session"
 import { useLanguage } from "../../context/language"
 import { recentSessions } from "../../context/session-utils"
@@ -18,16 +18,16 @@ interface WelcomeEmptyStateProps {
 }
 
 /**
- * Square Kilo mark. Hover rotates the mark and crossfades to the yellow Lottie animation,
- * matching Kilo Cloud's header logo. The player mounts on first hover so the WASM renderer
+ * Square CannonBolt mark. Hover rotates the mark and crossfades to the yellow Lottie animation,
+ * matching CannonBolt Cloud's header logo. The player mounts on first hover so the WASM renderer
  * never delays the empty state; the static mark stays visible until the player can draw, so a
  * slow or failed load never leaves an empty square.
  */
-export const KiloLogo = () => {
+export const CannonBoltLogo = () => {
   const icons = (window as { ICONS_BASE_URI?: string }).ICONS_BASE_URI || ""
   const light =
     document.body.classList.contains("vscode-light") || document.body.classList.contains("vscode-high-contrast-light")
-  const file = light ? "kilo-light.svg" : "kilo-dark.svg"
+  const file = light ? "cannonbolt-light.svg" : "cannonbolt-dark.svg"
   const [hover, setHover] = createSignal(false)
   const [ready, setReady] = createSignal(false)
   const [mounted, setMounted] = createSignal(false)
@@ -45,11 +45,11 @@ export const KiloLogo = () => {
     >
       <Show when={mounted()}>
         <div class="kilo-logo-layer kilo-logo-animated">
-          <AnimatedKiloLogo playing={hover() && ready()} onReady={setReady} />
+          <AnimatedCannonBoltLogo playing={hover() && ready()} onReady={setReady} />
         </div>
       </Show>
       <div class="kilo-logo-layer kilo-logo-static">
-        <img src={`${icons}/${file}`} alt="Kilo Code" />
+        <img src={`${icons}/${file}`} alt="CannonBolt AI" />
       </div>
     </div>
   )
@@ -63,7 +63,7 @@ export const WelcomeEmptyState: Component<WelcomeEmptyStateProps> = (props) => {
 
   return (
     <div class="message-list-empty">
-      <KiloLogo />
+      <CannonBoltLogo />
       <p class="kilo-about-text">{language.t("session.messages.welcome")}</p>
       <WorkspaceScopeHint />
       <Show when={recent().length > 0 && props.onSelectSession}>

@@ -6,15 +6,15 @@ export type Scope = "global" | "local"
 
 export type Source =
   | "sourceXdg"
-  | "sourceHomeKilo"
-  | "sourceHomeKilocode"
+  | "sourceHomeCannonBolt"
+  | "sourceHomeCannonBoltcode"
   | "sourceHomeOpencode"
   | "sourceEnvFile"
   | "sourceEnvDir"
   | "sourceEnvContent"
-  | "sourceProjectKilo"
+  | "sourceProjectCannonBolt"
   | "sourceProjectRoot"
-  | "sourceProjectKilocode"
+  | "sourceProjectCannonBoltcode"
   | "sourceProjectOpencode"
 
 export interface Entry {
@@ -28,16 +28,16 @@ export interface Entry {
   virtual?: boolean
 }
 
-const SCHEMA = "https://app.kilo.ai/config.json"
+const SCHEMA = "http://127.0.0.1:20128/v1/config.json"
 
-const MODERN = ["kilo.jsonc", "kilo.json"]
+const MODERN = ["cannonbolt.jsonc", "kilo.json"]
 const LEGACY = ["opencode.jsonc", "opencode.json"]
 const FILES = [...MODERN, ...LEGACY]
-const GLOBAL = ["kilo.jsonc", "kilo.json", "opencode.jsonc", "opencode.json", "config.json"]
-const HOME = [".kilo", ".kilocode", ".opencode"]
+const GLOBAL = ["cannonbolt.jsonc", "kilo.json", "opencode.jsonc", "opencode.json", "config.json"]
+const HOME = [".kilo", ".cannonbolt", ".opencode"]
 const SOURCES: Record<string, Source> = {
-  ".kilo": "sourceHomeKilo",
-  ".kilocode": "sourceHomeKilocode",
+  ".kilo": "sourceHomeCannonBolt",
+  ".cannonbolt": "sourceHomeCannonBoltcode",
   ".opencode": "sourceHomeOpencode",
 }
 
@@ -49,7 +49,7 @@ function row(file: string, source: Source, loaded = true, recommended = false): 
     source,
     exists: existsSync(file),
     loaded: loaded && existsSync(file),
-    legacy: name.startsWith("opencode") || name === "config.json" || file.includes(`${path.sep}.kilocode${path.sep}`),
+    legacy: name.startsWith("opencode") || name === "config.json" || file.includes(`${path.sep}.cannonbolt${path.sep}`),
     recommended,
   }
 }
@@ -72,7 +72,7 @@ export function globalFiles() {
   const dir = extra
     ? ensure(
         FILES.map((file) => row(path.join(extra, file), "sourceEnvDir")).filter((item) => item.exists),
-        path.join(extra, "kilo.jsonc"),
+        path.join(extra, "cannonbolt.jsonc"),
         "sourceEnvDir",
       )
     : []
@@ -88,24 +88,24 @@ export function globalFiles() {
       ]
     : []
 
-  return ensure([...base, ...dirs, ...env, ...dir, ...virtual], path.join(root, "kilo.jsonc"), "sourceXdg")
+  return ensure([...base, ...dirs, ...env, ...dir, ...virtual], path.join(root, "cannonbolt.jsonc"), "sourceXdg")
 }
 
 export function localFiles(root: string) {
   const enabled = !process.env.KILO_DISABLE_PROJECT_CONFIG
-  const dirs = [path.join(root, ".kilo"), root, path.join(root, ".kilocode"), path.join(root, ".opencode")]
+  const dirs = [path.join(root, ".kilo"), root, path.join(root, ".cannonbolt"), path.join(root, ".opencode")]
   const list = dirs.flatMap((dir) => FILES.map((file) => row(path.join(dir, file), localSource(root, dir), enabled)))
   return ensure(
     list.filter((item) => item.exists),
-    path.join(root, ".kilo", "kilo.jsonc"),
-    "sourceProjectKilo",
+    path.join(root, ".kilo", "cannonbolt.jsonc"),
+    "sourceProjectCannonBolt",
   ).map((item) => (enabled ? item : { ...item, loaded: false }))
 }
 
 function localSource(root: string, dir: string) {
   if (dir === root) return "sourceProjectRoot"
-  if (dir.endsWith(`${path.sep}.kilo`)) return "sourceProjectKilo"
-  if (dir.endsWith(`${path.sep}.kilocode`)) return "sourceProjectKilocode"
+  if (dir.endsWith(`${path.sep}.kilo`)) return "sourceProjectCannonBolt"
+  if (dir.endsWith(`${path.sep}.cannonbolt`)) return "sourceProjectCannonBoltcode"
   return "sourceProjectOpencode"
 }
 

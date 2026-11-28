@@ -45,7 +45,7 @@ Object.assign(globalThis, {
 const { render } = await import("solid-js/web")
 const { VSCodeProvider } = await import("../../webview-ui/src/context/vscode")
 const { ProviderProvider } = await import("../../webview-ui/src/context/provider")
-const { DialogProvider } = await import("@kilocode/kilo-ui/context/dialog")
+const { DialogProvider } = await import("@cannonbolt/kilo-ui/context/dialog")
 const { LanguageContext } = await import("../../webview-ui/src/context/language")
 const { ModelSelectorBase } = await import("../../webview-ui/src/components/shared/ModelSelector")
 const { dict } = await import("../../webview-ui/src/i18n/en")
@@ -85,7 +85,7 @@ const failed = {
   connected: [],
   defaults: {},
   ready: false,
-  defaultSelection: { providerID: "kilo", modelID: "kilo-auto" },
+  defaultSelection: { providerID: "kilo", modelID: "auto-max" },
   authMethods: {},
   authStates: {},
   loadFailed: true,

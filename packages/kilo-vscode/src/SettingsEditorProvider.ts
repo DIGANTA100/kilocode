@@ -1,15 +1,15 @@
 import * as vscode from "vscode"
-import { KiloProvider } from "./KiloProvider"
+import { CannonBoltProvider } from "./CannonBoltProvider"
 import { resolvePanelProjectDirectory } from "./project-directory"
-import type { KiloConnectionService } from "./services/cli-backend"
+import type { CannonBoltConnectionService } from "./services/cli-backend"
 import type { RemoteStatusService } from "./services/RemoteStatusService"
 import type { AgentManagerSettingsHandler } from "./kilo-provider/options"
 
 type PanelView = "settings" | "profile" | "indexing"
 
 const PANEL_TITLES: Record<PanelView, string> = {
-  settings: "Kilo Settings",
-  profile: "Kilo Profile",
+  settings: "CannonBolt Settings",
+  profile: "CannonBolt Profile",
   indexing: "Codebase Indexing",
 }
 
@@ -20,13 +20,13 @@ const PANEL_TITLES: Record<PanelView, string> = {
  * Each view type is a singleton panel — calling openPanel() again
  * reveals the existing panel instead of creating a duplicate.
  *
- * Uses a full KiloProvider under the hood so each panel has
+ * Uses a full CannonBoltProvider under the hood so each panel has
  * the same backend connectivity (config, providers, profile, auth)
  * as the sidebar.
  */
 export class SettingsEditorProvider implements vscode.Disposable {
   private panels = new Map<PanelView, vscode.WebviewPanel>()
-  private providers = new Map<PanelView, KiloProvider>()
+  private providers = new Map<PanelView, CannonBoltProvider>()
   private tabs = new Map<PanelView, string>()
   private subtabs = new Map<PanelView, string>()
   /** Pending deep-link focus (e.g. an MCP server name), consumed after the first navigate it is sent with. */
@@ -36,7 +36,7 @@ export class SettingsEditorProvider implements vscode.Disposable {
 
   constructor(
     private readonly extensionUri: vscode.Uri,
-    private readonly connectionService: KiloConnectionService,
+    private readonly connectionService: CannonBoltConnectionService,
     private readonly context: vscode.ExtensionContext,
     private readonly agentManagerSettings?: AgentManagerSettingsHandler,
   ) {}
@@ -51,9 +51,9 @@ export class SettingsEditorProvider implements vscode.Disposable {
     return resolvePanelProjectDirectory(active, vscode.workspace.workspaceFolders)
   }
 
-  /** Extract the PanelView from a viewType string like "kilo-code.new.settingsPanel". */
+  /** Extract the PanelView from a viewType string like "cannonbolt.agent.settingsPanel". */
   static viewFromType(type: string): PanelView | undefined {
-    const match = type.match(/^kilo-code\.new\.(\w+)Panel$/)
+    const match = type.match(/^cannonbolt-agent\.new\.(\w+)Panel$/)
     if (!match) return undefined
     const view = match[1] as PanelView
     if (!(view in PANEL_TITLES)) return undefined
@@ -85,7 +85,7 @@ export class SettingsEditorProvider implements vscode.Disposable {
     }
 
     const panel = vscode.window.createWebviewPanel(
-      `kilo-code.new.${view}Panel`,
+      `cannonbolt.agent.${view}Panel`,
       PANEL_TITLES[view],
       vscode.ViewColumn.Active,
       {
@@ -120,13 +120,13 @@ export class SettingsEditorProvider implements vscode.Disposable {
 
   private wirePanel(panel: vscode.WebviewPanel, view: PanelView, projectDirectory: string | null): void {
     panel.iconPath = {
-      light: vscode.Uri.joinPath(this.extensionUri, "assets", "icons", "kilo-light.svg"),
-      dark: vscode.Uri.joinPath(this.extensionUri, "assets", "icons", "kilo-dark.svg"),
+      light: vscode.Uri.joinPath(this.extensionUri, "assets", "icons", "cannonbolt-light.svg"),
+      dark: vscode.Uri.joinPath(this.extensionUri, "assets", "icons", "cannonbolt-dark.svg"),
     }
 
-    // Create a dedicated KiloProvider for this panel so it has full
+    // Create a dedicated CannonBoltProvider for this panel so it has full
     // backend connectivity (config, providers, agents, profile, auth).
-    const provider = new KiloProvider(this.extensionUri, this.connectionService, this.context, {
+    const provider = new CannonBoltProvider(this.extensionUri, this.connectionService, this.context, {
       projectDirectory,
       hideTopBar: true,
       agentManagerSettings: view === "settings" ? this.agentManagerSettings : undefined,
@@ -175,7 +175,7 @@ export class SettingsEditorProvider implements vscode.Disposable {
 
     const title = PANEL_TITLES[view]
     panel.onDidDispose(() => {
-      console.log(`[Kilo New] ${title} panel disposed`)
+      console.log(`[CannonBolt New] ${title} panel disposed`)
       closePanelDisposable.dispose()
       readyDisposable.dispose()
       tabDisposable.dispose()

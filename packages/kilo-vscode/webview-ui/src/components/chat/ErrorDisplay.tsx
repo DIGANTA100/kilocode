@@ -1,11 +1,11 @@
 import { Component, createMemo, Switch, Match } from "solid-js"
-import { Card } from "@kilocode/kilo-ui/card"
-import { Collapsible } from "@kilocode/kilo-ui/collapsible"
-import { useDialog } from "@kilocode/kilo-ui/context/dialog"
-import { ErrorDetails } from "@kilocode/kilo-ui/error-details"
-import { Icon } from "@kilocode/kilo-ui/icon"
-import { Button } from "@kilocode/kilo-ui/button"
-import type { AssistantMessage } from "@kilocode/sdk/v2"
+import { Card } from "@cannonbolt/kilo-ui/card"
+import { Collapsible } from "@cannonbolt/kilo-ui/collapsible"
+import { useDialog } from "@cannonbolt/kilo-ui/context/dialog"
+import { ErrorDetails } from "@cannonbolt/kilo-ui/error-details"
+import { Icon } from "@cannonbolt/kilo-ui/icon"
+import { Button } from "@cannonbolt/kilo-ui/button"
+import type { AssistantMessage } from "@cannonbolt/sdk/v2"
 import { useLanguage } from "../../context/language"
 import { useProvider } from "../../context/provider"
 import { useVSCode } from "../../context/vscode"
@@ -50,7 +50,7 @@ export const ErrorDisplay: Component<ErrorDisplayProps> = (props) => {
     )
   })
 
-  const kilo = () => provider.providers().kilo?.name ?? "Kilo Gateway"
+  const kilo = () => provider.providers().kilo?.name ?? "CannonBolt Gateway"
 
   const errorText = createMemo(() => {
     const msg = props.error.data?.message

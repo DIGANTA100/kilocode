@@ -1,8 +1,8 @@
-import { IconButton } from "@kilocode/kilo-ui/icon-button"
-import { List } from "@kilocode/kilo-ui/list"
-import type { ListRef } from "@kilocode/kilo-ui/list"
-import { Popover } from "@kilocode/kilo-ui/popover"
-import { Tooltip } from "@kilocode/kilo-ui/tooltip"
+import { IconButton } from "@cannonbolt/kilo-ui/icon-button"
+import { List } from "@cannonbolt/kilo-ui/list"
+import type { ListRef } from "@cannonbolt/kilo-ui/list"
+import { Popover } from "@cannonbolt/kilo-ui/popover"
+import { Tooltip } from "@cannonbolt/kilo-ui/tooltip"
 import { Show, createEffect, createMemo, createSignal, onCleanup, type Component, type JSX } from "solid-js"
 import { ActivityIcon } from "../shared/ActivityIcon"
 import type { Activity } from "../../utils/session-activity"
@@ -50,7 +50,7 @@ export const SessionTabSwitcher: Component<SessionTabSwitcherProps> = (props) =>
     if (open()) focus(true)
   })
 
-  // "Kilo Code: Show Open Tabs" (Command Palette) opens the switcher. The
+  // "CannonBolt AI: Show Open Tabs" (Command Palette) opens the switcher. The
   // command runs while the palette still owns focus; when VS Code hands focus
   // back, the webview re-focuses the prompt, and the Popover dismisses on that
   // focusin outside its content. So open only once this webview has focus.

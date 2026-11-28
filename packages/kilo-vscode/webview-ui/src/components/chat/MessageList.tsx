@@ -18,9 +18,9 @@ import {
   on,
   onCleanup,
 } from "solid-js"
-import { IconButton } from "@kilocode/kilo-ui/icon-button"
-import { Spinner } from "@kilocode/kilo-ui/spinner"
-import { createAutoScroll } from "@kilocode/kilo-ui/hooks"
+import { IconButton } from "@cannonbolt/kilo-ui/icon-button"
+import { Spinner } from "@cannonbolt/kilo-ui/spinner"
+import { createAutoScroll } from "@cannonbolt/kilo-ui/hooks"
 import { useSession } from "../../context/session"
 import { useServer } from "../../context/server"
 import { useVSCode } from "../../context/vscode"
@@ -30,7 +30,7 @@ import { TranscriptRowView } from "./TranscriptRow"
 import { createRowHandoff } from "./transcript-row-handoff"
 import { RevertBanner } from "./RevertBanner"
 import { AccountSwitcher } from "../shared/AccountSwitcher"
-import { KiloNotifications } from "./KiloNotifications"
+import { CannonBoltNotifications } from "./CannonBoltNotifications"
 import { TurnOutcome } from "../shared/TurnOutcome"
 import { QuestionDock } from "./QuestionDock"
 import { Virtualizer, type VirtualizerHandle } from "virtua/solid"
@@ -869,7 +869,7 @@ export const MessageList: Component<MessageListProps> = (props) => {
         <div class="welcome-header" data-slot="welcome-header">
           <AccountSwitcher class="account-switcher-welcome" />
           <Show when={!props.introduction || props.readonly}>
-            <KiloNotifications sessionID={props.sessionID} />
+            <CannonBoltNotifications sessionID={props.sessionID} />
           </Show>
         </div>
       </Show>

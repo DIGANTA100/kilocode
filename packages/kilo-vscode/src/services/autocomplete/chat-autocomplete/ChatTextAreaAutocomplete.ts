@@ -5,7 +5,7 @@ import { AutocompleteTelemetry } from "../classic-auto-complete/AutocompleteTele
 import { postprocessAutocompleteSuggestion } from "../classic-auto-complete/uselessSuggestionFilter"
 import { VisibleCodeTracker } from "../context/VisibleCodeTracker"
 import { FileIgnoreController } from "../shims/FileIgnoreController"
-import type { KiloConnectionService } from "../../cli-backend"
+import type { CannonBoltConnectionService } from "../../cli-backend"
 import { generateFim, hasValidCredentials } from "../fim"
 import { getAutocompleteModel } from "../../../shared/autocomplete-models"
 import { finalizeChatSuggestion, buildChatPrefix } from "./chat-autocomplete-utils"
@@ -24,21 +24,21 @@ interface ChatCompletionResponseSender {
  * Chat textarea autocomplete with cached per-request objects.
  *
  * Caches FileIgnoreController (refreshed when workspace changes or when
- * .kilocodeignore / .gitignore files are modified) and shares a single
+ * .cannonboltignore / .gitignore files are modified) and shares a single
  * AutocompleteTelemetry instance across requests so that request and
  * acceptance events correlate.
  */
 export class ChatTextAreaAutocomplete {
-  private connection: KiloConnectionService
+  private connection: CannonBoltConnectionService
   readonly telemetry: AutocompleteTelemetry
   private ignore: FileIgnoreController | null = null
   private dir = ""
   private watcher: vscode.FileSystemWatcher | undefined
 
-  constructor(connectionService: KiloConnectionService, telemetry?: AutocompleteTelemetry) {
+  constructor(connectionService: CannonBoltConnectionService, telemetry?: AutocompleteTelemetry) {
     this.connection = connectionService
     this.telemetry = telemetry ?? new AutocompleteTelemetry("chat-textarea")
-    this.watcher = vscode.workspace.createFileSystemWatcher("**/{.kilocodeignore,.gitignore}")
+    this.watcher = vscode.workspace.createFileSystemWatcher("**/{.cannonboltignore,.gitignore}")
     const invalidate = () => {
       // Don't dispose — an in-flight request may still hold a reference.
       // The old instance will be garbage collected once no longer referenced.
@@ -76,7 +76,7 @@ export class ChatTextAreaAutocomplete {
   }
 
   async getCompletion(userText: string, visibleCodeContext?: VisibleCodeContext): Promise<{ suggestion: string }> {
-    const cfg = vscode.workspace.getConfiguration("kilo-code.new.autocomplete")
+    const cfg = vscode.workspace.getConfiguration("cannonbolt.agent.autocomplete")
     const entry = getAutocompleteModel(cfg.get<string>("provider"), cfg.get<string>("model"))
     const startTime = Date.now()
 

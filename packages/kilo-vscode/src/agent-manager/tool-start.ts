@@ -1,4 +1,4 @@
-import type { KiloClient, Session } from "@kilocode/sdk/v2/client"
+import type { CannonBoltClient, Session } from "@cannonbolt/sdk/v2/client"
 import { sanitizeBranchName, versionedName } from "./branch-name"
 import type { CreateWorktreeResult } from "./WorktreeManager"
 import type { WorktreeStateManager } from "./WorktreeStateManager"
@@ -47,7 +47,7 @@ interface WorktreeCreated {
 }
 
 export interface ToolDeps {
-  getClient: () => KiloClient
+  getClient: () => CannonBoltClient
   getRoot: () => string | undefined
   getState: () => WorktreeStateManager | undefined
   getPanel: () => PanelContext | undefined
@@ -73,7 +73,7 @@ export interface ToolDeps {
     timing?: Timing,
     agent?: string,
   ) => Promise<Session | null>
-  sessionMetadata: (client: KiloClient, dir: string) => Promise<Record<string, unknown>>
+  sessionMetadata: (client: CannonBoltClient, dir: string) => Promise<Record<string, unknown>>
   registerWorktreeSession: (sid: string, dir: string) => void
   notifyReady: (sid: string, result: CreateWorktreeResult, wid?: string) => void
   push: () => void
@@ -125,7 +125,7 @@ function versionedLabel(base: string | undefined, index: number, total: number):
   return base
 }
 
-async function prompt(client: KiloClient, sid: string, dir: string, task: ToolTask, source?: ToolSource) {
+async function prompt(client: CannonBoltClient, sid: string, dir: string, task: ToolTask, source?: ToolSource) {
   const body = text(task)
   if (!body) return
   await client.session.promptAsync(
@@ -153,7 +153,7 @@ function locate(state: WorktreeStateManager, root: string, dir: string, wid: str
 
 async function local(
   deps: ToolDeps,
-  client: KiloClient,
+  client: CannonBoltClient,
   task: ToolTask,
   directory?: string,
   source?: ToolSource,
@@ -204,7 +204,7 @@ async function local(
 
 async function worktree(
   deps: ToolDeps,
-  client: KiloClient,
+  client: CannonBoltClient,
   task: ToolTask,
   index: number,
   total: number,

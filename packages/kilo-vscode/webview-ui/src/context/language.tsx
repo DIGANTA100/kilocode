@@ -1,18 +1,18 @@
 /**
  * Language context
  * Provides i18n translations for kilo-ui components.
- * Merges UI translations from @opencode-ai/ui and Kilo overrides from @kilocode/kilo-i18n.
+ * Merges UI translations from @opencode-ai/ui and CannonBolt overrides from @cannonbolt/kilo-i18n.
  *
  * Locale priority: user override → VS Code display language → browser language → "en"
  */
 
 import { createSignal, createMemo, createEffect, onCleanup, ParentComponent, Accessor } from "solid-js"
-import { I18nProvider, pluralCategory, pluralKey } from "@kilocode/kilo-ui/context"
-import type { UiI18nKey, UiI18nParams, UiI18nPluralKey } from "@kilocode/kilo-ui/context"
-import { dict as uiEn } from "@kilocode/kilo-ui/i18n/en"
+import { I18nProvider, pluralCategory, pluralKey } from "@cannonbolt/kilo-ui/context"
+import type { UiI18nKey, UiI18nParams, UiI18nPluralKey } from "@cannonbolt/kilo-ui/context"
+import { dict as uiEn } from "@cannonbolt/kilo-ui/i18n/en"
 import { dict as appEn } from "../i18n/en"
 import { dict as amEn } from "../../agent-manager/i18n/en"
-import { dict as kiloEn } from "@kilocode/kilo-i18n/en"
+import { dict as kiloEn } from "@cannonbolt/kilo-i18n/en"
 import { useVSCode } from "./vscode"
 import { normalizeLocale as _normalizeLocale, resolveTemplate as _resolveTemplate } from "./language-utils"
 
@@ -57,7 +57,7 @@ function load(locale: Locale) {
     .then((module) => (cache[locale] ??= module.default(base)))
     .catch((err) => {
       delete loads[locale]
-      console.error("[Kilo New] Failed to load language", { locale, err })
+      console.error("[CannonBolt New] Failed to load language", { locale, err })
       return undefined
     }))
 }
@@ -152,7 +152,7 @@ export const LanguageProvider: ParentComponent<LanguageProviderProps> = (props) 
       value={{ locale, setLocale, userOverride, t: t as (key: string, params?: UiI18nParams) => string }}
     >
       {/* Shared UI formats dates and numbers with Intl from this value, so it
-          must be a BCP-47 tag (Kilo's "zht" is not one). */}
+          must be a BCP-47 tag (CannonBolt's "zht" is not one). */}
       <I18nProvider value={{ locale: () => localeToBcp47(locale()), t, plural }}>{props.children}</I18nProvider>
     </LanguageContext.Provider>
   )

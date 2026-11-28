@@ -1,7 +1,7 @@
-import type { KilocodeSessionModelUsageResponse } from "@kilocode/sdk/v2"
+import type { CannonBoltcodeSessionModelUsageResponse } from "@cannonbolt/sdk/v2"
 import type { Part, TokenUsage } from "./parts"
 
-export type SessionModelUsage = KilocodeSessionModelUsageResponse
+export type SessionModelUsage = CannonBoltcodeSessionModelUsageResponse
 
 export type SessionCloseReason = "completed" | "error" | "interrupted" | "superseded"
 
@@ -78,7 +78,7 @@ export interface ProjectSessionInfo extends SessionInfo {
 
 export type SessionUpdate = Partial<SessionInfo> & Pick<SessionInfo, "id">
 
-// Cloud session info (from Kilo cloud API)
+// Cloud session info (from CannonBolt cloud API)
 export interface CloudSessionInfo {
   session_id: string
   title: string | null

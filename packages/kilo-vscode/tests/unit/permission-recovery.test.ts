@@ -8,7 +8,7 @@ import {
   type RecoverablePermission,
   type PermissionContext,
 } from "../../src/kilo-provider/handlers/permission-handler"
-import { KiloConnectionService } from "../../src/services/cli-backend/connection-service"
+import { CannonBoltConnectionService } from "../../src/services/cli-backend/connection-service"
 import { SESSION_ROUTE_UNRESOLVED } from "../../src/shared/session-route-error"
 
 /** Transient transport failures carry no HTTP status and are safe to retry. */
@@ -157,7 +157,7 @@ describe("handlePermissionResponse", () => {
 
   it("shares one save/reply sequence across concurrent callers", async () => {
     const { fake, sdk, messages, replies, saves } = ctx({ tracked: ["s1"] })
-    const service = new KiloConnectionService({} as ConstructorParameters<typeof KiloConnectionService>[0])
+    const service = new CannonBoltConnectionService({} as ConstructorParameters<typeof CannonBoltConnectionService>[0])
     const routed: PermissionContext = {
       ...fake,
       recordPermissionDirectory: (id, dir, sessionID) => service.recordPermissionDirectory(id, dir, sessionID),

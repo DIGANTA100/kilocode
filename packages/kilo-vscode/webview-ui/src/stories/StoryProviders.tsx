@@ -18,34 +18,34 @@ import { ProviderContext } from "../context/provider"
 import { flattenModels, findModel as _findModel } from "../context/provider-utils"
 import { ConfigProvider, ConfigContext } from "../context/config"
 import { DisplayProvider } from "../context/display"
-import { DataProvider, type OpenDiffFn, type OpenFileFn } from "@kilocode/kilo-ui/context/data"
-import { DiffComponentProvider } from "@kilocode/kilo-ui/context/diff"
-import { CodeComponentProvider } from "@kilocode/kilo-ui/context/code"
-import { FileComponentProvider } from "@kilocode/kilo-ui/context/file"
-import { DialogProvider } from "@kilocode/kilo-ui/context/dialog"
-import { MarkedProvider } from "@kilocode/kilo-ui/context/marked"
-import { I18nProvider, pluralCategory, pluralKey } from "@kilocode/kilo-ui/context"
-import type { UiI18nPluralKey } from "@kilocode/kilo-ui/context"
-import { Diff } from "@kilocode/kilo-ui/diff"
-import { Code } from "@kilocode/kilo-ui/code"
-import { File } from "@kilocode/kilo-ui/file"
+import { DataProvider, type OpenDiffFn, type OpenFileFn } from "@cannonbolt/kilo-ui/context/data"
+import { DiffComponentProvider } from "@cannonbolt/kilo-ui/context/diff"
+import { CodeComponentProvider } from "@cannonbolt/kilo-ui/context/code"
+import { FileComponentProvider } from "@cannonbolt/kilo-ui/context/file"
+import { DialogProvider } from "@cannonbolt/kilo-ui/context/dialog"
+import { MarkedProvider } from "@cannonbolt/kilo-ui/context/marked"
+import { I18nProvider, pluralCategory, pluralKey } from "@cannonbolt/kilo-ui/context"
+import type { UiI18nPluralKey } from "@cannonbolt/kilo-ui/context"
+import { Diff } from "@cannonbolt/kilo-ui/diff"
+import { Code } from "@cannonbolt/kilo-ui/code"
+import { File } from "@cannonbolt/kilo-ui/file"
 import { SessionContext } from "../context/session"
 import { NotificationsContext } from "../context/notifications"
 import { LanguageContext } from "../context/language"
 import { IndexingProvider } from "../context/indexing"
-import { KiloEmbeddingModelsProvider } from "../context/kilo-embedding-models"
+import { CannonBoltEmbeddingModelsProvider } from "../context/kilo-embedding-models"
 import { MemoryProvider } from "../context/memory"
 import { TranscriptSearchProvider } from "../context/transcript-search"
-import { dict as uiEn } from "@kilocode/kilo-ui/i18n/en"
+import { dict as uiEn } from "@cannonbolt/kilo-ui/i18n/en"
 import { dict as appEn } from "../i18n/en"
 import { dict as amEn } from "../../agent-manager/i18n/en"
-import { dict as kiloEn } from "@kilocode/kilo-i18n/en"
-import { hasIndexingPlugin } from "@kilocode/kilo-indexing/detect"
+import { dict as kiloEn } from "@cannonbolt/kilo-i18n/en"
+import { hasIndexingPlugin } from "@cannonbolt/kilo-indexing/detect"
 import { resolveTemplate } from "../context/language-utils"
 import type {
   Config,
   FeatureFlags,
-  KilocodeNotification,
+  CannonBoltcodeNotification,
   PermissionRequest,
   ProviderAuthState,
   SessionCloseReason,
@@ -71,13 +71,13 @@ const plural = (key: UiI18nPluralKey, count: number, params?: Record<string, str
 // ---------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------
-// Mock providers — pre-loaded Kilo Gateway model for stories
+// Mock providers — pre-loaded CannonBolt Gateway model for stories
 // ---------------------------------------------------------------------------
 
 const MOCK_PROVIDERS = {
   kilo: {
     id: "kilo",
-    name: "Kilo",
+    name: "CannonBolt",
     env: [] as string[],
     models: {
       "anthropic/claude-sonnet-4-6": {
@@ -148,7 +148,7 @@ export const defaultMockData = {
 
 function noop() {}
 
-function mockNotificationsValue(items: KilocodeNotification[] = []) {
+function mockNotificationsValue(items: CannonBoltcodeNotification[] = []) {
   return {
     notifications: () => items,
     filteredNotifications: () => items,
@@ -329,7 +329,7 @@ interface StoryProvidersProps {
   permissions?: PermissionRequest[]
   questions?: QuestionRequest[]
   suggestions?: SuggestionRequest[]
-  notifications?: KilocodeNotification[]
+  notifications?: CannonBoltcodeNotification[]
   status?: string
   sessionID?: string
   /** When provided, injects a mock ConfigContext with this config instead of the real ConfigProvider. */
@@ -490,7 +490,7 @@ export const StoryProviders: ParentComponent<StoryProvidersProps> = (props) => {
                         <SessionContext.Provider value={session as any}>
                           <MemoryProvider>
                             <IndexingProvider>
-                              <KiloEmbeddingModelsProvider>
+                              <CannonBoltEmbeddingModelsProvider>
                                 <DataProvider
                                   data={data()}
                                   directory="/project/"
@@ -513,7 +513,7 @@ export const StoryProviders: ParentComponent<StoryProvidersProps> = (props) => {
                                     </CodeComponentProvider>
                                   </DiffComponentProvider>
                                 </DataProvider>
-                              </KiloEmbeddingModelsProvider>
+                              </CannonBoltEmbeddingModelsProvider>
                             </IndexingProvider>
                           </MemoryProvider>
                         </SessionContext.Provider>

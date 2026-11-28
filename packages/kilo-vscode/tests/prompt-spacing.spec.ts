@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 
-const GLOBALS = "colorScheme:dark;theme:kilo-vscode;vscodeTheme:dark-modern"
+const GLOBALS = "colorScheme:dark;theme:cannonbolt-vscode;vscodeTheme:dark-modern"
 
 async function open(page: Page, id: string, width: number) {
   await page.setViewportSize({ width, height: 720 })

@@ -332,7 +332,7 @@ describe("saveCustomProvider", () => {
     expect(provider.models["model-1"].variants.high).toEqual(variant)
   })
 
-  // Regression tests for https://github.com/Kilo-Org/kilocode/issues/9186
+  // Regression tests for https://github.com/CannonBolt-Org/cannonbolt/issues/9186
   //
   // The CLI's config.update endpoint deep-merges its payload with the existing
   // global config. When the user removes a model or variant from a custom
@@ -549,7 +549,7 @@ describe("fetchProviderData", () => {
     { name: "uses the first allowed model when the default is empty", recommended: "", expected: "org/first" },
     {
       name: "ignores a default outside the organization catalog",
-      recommended: "kilo-auto/free",
+      recommended: "auto-max",
       expected: "org/first",
     },
     { name: "ignores inherited catalog properties", recommended: "toString", expected: "org/first" },
@@ -560,7 +560,7 @@ describe("fetchProviderData", () => {
       expected: undefined,
     },
     {
-      name: "does not retain a default without a Kilo provider",
+      name: "does not retain a default without a CannonBolt provider",
       missing: true,
       recommended: "org/default",
       expected: undefined,
@@ -584,7 +584,7 @@ describe("fetchProviderData", () => {
                   : [
                       {
                         id: "kilo",
-                        name: "Kilo Gateway",
+                        name: "CannonBolt Gateway",
                         models: item.empty
                           ? {}
                           : { "org/first": { id: "org/first" }, "org/default": { id: "org/default" } },
@@ -621,17 +621,17 @@ describe("fetchProviderData", () => {
     })
   }
 
-  it.each([false, true])("removes unverified Kilo data without auth context (failure: %s)", async (fail) => {
+  it.each([false, true])("removes unverified CannonBolt data without auth context (failure: %s)", async (fail) => {
     const client = {
       provider: {
         list: async () => ({
           data: {
             all: [
-              { id: "kilo", models: { "kilo-auto/free": {} } },
+              { id: "kilo", models: { "auto-max": {} } },
               { id: "external", models: { model: {} } },
             ],
             connected: ["kilo", "external"],
-            default: { kilo: "kilo-auto/free", external: "model" },
+            default: { kilo: "auto-max", external: "model" },
           },
         }),
         auth: async () => ({ data: {} }),
@@ -656,7 +656,7 @@ describe("fetchProviderData", () => {
     let calls = 0
     const client = {
       provider: {
-        list: async () => ({ data: { all: [], connected: [], default: { kilo: "kilo-auto/free" } } }),
+        list: async () => ({ data: { all: [], connected: [], default: { kilo: "auto-max" } } }),
         auth: async () => ({ data: {} }),
       },
       kilo: { authStatus: async () => ({ data: { authenticated: true, type: "oauth" } }) },
@@ -672,7 +672,7 @@ describe("fetchProviderData", () => {
     expect(result.ready).toBe(true)
     expect(result.organizationId).toBeNull()
     expect(calls).toBe(0)
-    expect(result.response.default).toEqual({ kilo: "kilo-auto/free" })
+    expect(result.response.default).toEqual({ kilo: "auto-max" })
   })
 
   it("derives api auth state and strips keys from provider payloads", async () => {
@@ -708,14 +708,14 @@ describe("fetchProviderData", () => {
     expect("key" in item).toBe(false)
   })
 
-  it("uses local Kilo auth status instead of profile availability", async () => {
+  it("uses local CannonBolt auth status instead of profile availability", async () => {
     const client = {
       provider: {
         list: async () => ({
           data: {
-            all: [{ id: "kilo", name: "Kilo Gateway", source: "custom", env: [], models: {} }],
+            all: [{ id: "kilo", name: "CannonBolt Gateway", source: "custom", env: [], models: {} }],
             connected: ["kilo"],
-            default: { kilo: "kilo-auto/frontier" },
+            default: { kilo: "auto-max/frontier" },
           },
         }),
         auth: async () => ({ data: {} }),
@@ -730,14 +730,14 @@ describe("fetchProviderData", () => {
     expect(result.authStates).toEqual({ kilo: "oauth" })
   })
 
-  it("does not infer Kilo speech access without stored Gateway auth", async () => {
+  it("does not infer CannonBolt speech access without stored Gateway auth", async () => {
     const client = {
       provider: {
         list: async () => ({
           data: {
-            all: [{ id: "kilo", name: "Kilo Gateway", source: "config", key: "configured", env: [], models: {} }],
+            all: [{ id: "kilo", name: "CannonBolt Gateway", source: "config", key: "configured", env: [], models: {} }],
             connected: ["kilo"],
-            default: { kilo: "kilo-auto/frontier" },
+            default: { kilo: "auto-max/frontier" },
           },
         }),
         auth: async () => ({ data: {} }),

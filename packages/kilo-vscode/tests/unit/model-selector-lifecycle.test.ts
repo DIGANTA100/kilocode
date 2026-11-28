@@ -69,7 +69,7 @@ function check(code: string) {
         } })
         return items
       }
-      const [models, setModels] = createSignal(catalog([model("alpha"), model("bravo"), model("charlie", "anthropic"), model("hidden", "offline"), model("kilo-auto/small")]))
+      const [models, setModels] = createSignal(catalog([model("alpha"), model("bravo"), model("charlie", "anthropic"), model("hidden", "offline"), model("auto-max/small")]))
       const [connected, setConnected] = createSignal(["anthropic"])
       const [value, setValue] = createSignal({ providerID: "kilo", modelID: "alpha" })
       const [override, setOverride] = createSignal()
@@ -134,7 +134,7 @@ describe("ModelSelector closed popup work", () => {
       try {
         await flush()
         state.setValue(null)
-        state.refresh([model("hidden", "offline"), model("kilo-auto/small")])
+        state.refresh([model("hidden", "offline"), model("auto-max/small")])
         assert.equal(state.hasProviders(), false)
         assert.equal(state.canOpen(), false)
         assert.equal(state.triggerLabel(), "dialog.model.noProviders")
@@ -148,7 +148,7 @@ describe("ModelSelector closed popup work", () => {
         empty(state)
         assert.equal(state.stats.filters, 0)
         const small = scene({ includeAutoSmall: true })
-        small.refresh([model("kilo-auto/small")])
+        small.refresh([model("auto-max/small")])
         assert.equal(small.canOpen(), true)
         small.dispose()
         const clear = scene()

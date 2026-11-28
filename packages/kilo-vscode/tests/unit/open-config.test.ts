@@ -27,11 +27,11 @@ const labels = {
   sourceEnvContent: "Env content",
   sourceEnvDir: "Env dir",
   sourceEnvFile: "Env file",
-  sourceHomeKilo: "Home Kilo",
-  sourceHomeKilocode: "Home Kilocode",
+  sourceHomeCannonBolt: "Home CannonBolt",
+  sourceHomeCannonBoltcode: "Home CannonBoltcode",
   sourceHomeOpencode: "Home Opencode",
-  sourceProjectKilo: "Project Kilo",
-  sourceProjectKilocode: "Project Kilocode",
+  sourceProjectCannonBolt: "Project CannonBolt",
+  sourceProjectCannonBoltcode: "Project CannonBoltcode",
   sourceProjectOpencode: "Project Opencode",
   sourceProjectRoot: "Project root",
   sourceXdg: "XDG",
@@ -116,15 +116,15 @@ describe("config file discovery", () => {
     process.env.KILO_CONFIG_DIR = extra
     process.env.KILO_CONFIG_CONTENT = "{}"
     await file(path.join(xdg, "kilo", "kilo.json"))
-    await file(path.join(home, ".kilocode", "opencode.json"))
-    await file(path.join(home, ".opencode", "kilo.jsonc"))
+    await file(path.join(home, ".cannonbolt", "opencode.json"))
+    await file(path.join(home, ".opencode", "cannonbolt.jsonc"))
     await file(envfile)
 
     const list = globalFiles()
     const sources = list.map((item) => item.source)
 
     expect(sources).toContain("sourceXdg")
-    expect(sources).toContain("sourceHomeKilocode")
+    expect(sources).toContain("sourceHomeCannonBoltcode")
     expect(sources).toContain("sourceHomeOpencode")
     expect(sources).toContain("sourceEnvFile")
     expect(sources).toContain("sourceEnvDir")
@@ -146,7 +146,7 @@ describe("config file discovery", () => {
     expect(list.every((item) => !item.loaded)).toBe(true)
     expect(list.some((item) => item.source === "sourceProjectRoot" && item.exists)).toBe(true)
     expect(list.some((item) => item.source === "sourceProjectOpencode" && item.legacy)).toBe(true)
-    expect(list.find((item) => item.recommended)?.file).toBe(path.join(root, ".kilo", "kilo.jsonc"))
+    expect(list.find((item) => item.recommended)?.file).toBe(path.join(root, ".kilo", "cannonbolt.jsonc"))
   })
 })
 
@@ -163,7 +163,7 @@ describe("openConfig", () => {
   it("opens the only editable config without showing the picker", async () => {
     reset()
     const root = await temp()
-    const cfg = path.join(root, ".kilo", "kilo.jsonc")
+    const cfg = path.join(root, ".kilo", "cannonbolt.jsonc")
     await file(cfg)
 
     await openConfig("local", labels, root)
@@ -181,7 +181,7 @@ describe("openConfig", () => {
   it("uses the picker for multiple editable configs and creates the selected recommended file", async () => {
     reset()
     const root = await temp()
-    const cfg = path.join(root, ".kilo", "kilo.jsonc")
+    const cfg = path.join(root, ".kilo", "cannonbolt.jsonc")
     await file(path.join(root, ".opencode", "opencode.json"))
     win.showQuickPick = mock(async (items: Array<{ item: { recommended?: boolean } }>) =>
       items.find((item) => item.item.recommended),
@@ -191,7 +191,7 @@ describe("openConfig", () => {
 
     expect(win.showQuickPick).toHaveBeenCalled()
     expect(await Bun.file(cfg).text()).toBe(`{
-  "$schema": "https://app.kilo.ai/config.json"
+  "$schema": "http://127.0.0.1:20128/v1/config.json"
 }
 `)
     expect(workspace.openTextDocument).toHaveBeenCalledWith(expect.objectContaining({ fsPath: cfg }))
@@ -200,7 +200,7 @@ describe("openConfig", () => {
   it("shows a localized error when opening the selected config fails", async () => {
     reset()
     const root = await temp()
-    const cfg = path.join(root, ".kilo", "kilo.jsonc")
+    const cfg = path.join(root, ".kilo", "cannonbolt.jsonc")
     const spy = spyOn(console, "error").mockImplementation(() => {})
     await file(cfg)
     workspace.openTextDocument = mock(async () => {

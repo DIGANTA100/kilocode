@@ -38,7 +38,7 @@ export interface SendMessageRequest {
   browserFeedback?: BrowserFeedbackData
   agentManagerContext?: string
   contextDirectory?: string
-  /** Label for a prompt Kilo composed, such as an editor code action. */
+  /** Label for a prompt CannonBolt composed, such as an editor code action. */
   injectedTitle?: string
 }
 
@@ -163,7 +163,7 @@ export interface ImportAndSendMessage {
   browserFeedback?: BrowserFeedbackData
   command?: string
   commandArgs?: string
-  /** Label for a prompt Kilo composed, such as an editor code action. */
+  /** Label for a prompt CannonBolt composed, such as an editor code action. */
   injectedTitle?: string
 }
 
@@ -312,15 +312,15 @@ export interface OpenConfigFileRequest {
     noWorkspace: string
     openFailed: string
     sourceXdg: string
-    sourceHomeKilo: string
-    sourceHomeKilocode: string
+    sourceHomeCannonBolt: string
+    sourceHomeCannonBoltcode: string
     sourceHomeOpencode: string
     sourceEnvFile: string
     sourceEnvDir: string
     sourceEnvContent: string
-    sourceProjectKilo: string
+    sourceProjectCannonBolt: string
     sourceProjectRoot: string
-    sourceProjectKilocode: string
+    sourceProjectCannonBoltcode: string
     sourceProjectOpencode: string
   }
 }
@@ -632,8 +632,8 @@ export interface RequestChatSettingsMessage {
   type: "requestChatSettings"
 }
 
-export interface RequestKiloEmbeddingModelsMessage {
-  type: "requestKiloEmbeddingModels"
+export interface RequestCannonBoltEmbeddingModelsMessage {
+  type: "requestCannonBoltEmbeddingModels"
 }
 
 export interface RequestImageModelsMessage {
@@ -656,7 +656,7 @@ export interface UpdateConfigMessage {
   /** Global config patch written to ~/.config/kilo/kilo.json. */
   config: Partial<Config>
   globalUnset?: string[][]
-  /** Project config patch written to the workspace's .kilo/kilo.jsonc or existing project config. */
+  /** Project config patch written to the workspace's .kilo/cannonbolt.jsonc or existing project config. */
   projectConfig?: Partial<Config>
   projectUnset?: string[][]
   globalBindingId?: string
@@ -1878,7 +1878,7 @@ export type WebviewMessage =
   | RequestIndexingSettingsMessage
   | SetIndexingConsentMessage
   | RequestChatSettingsMessage
-  | RequestKiloEmbeddingModelsMessage
+  | RequestCannonBoltEmbeddingModelsMessage
   | UpdateConfigMessage
   | OpenSettingsTabRequest
   | RequestNotificationSettingsMessage

@@ -1,5 +1,5 @@
 import * as vscode from "vscode"
-import type { KiloClient } from "@kilocode/sdk/v2/client"
+import type { CannonBoltClient } from "@cannonbolt/sdk/v2/client"
 import { retry } from "../services/cli-backend/retry"
 
 const KEY = "kilo.dismissedNotificationIds"
@@ -26,7 +26,7 @@ export interface NotificationsMessage {
 
 export interface NotificationsContext {
   context: vscode.ExtensionContext | undefined
-  client: KiloClient | null
+  client: CannonBoltClient | null
   cached: () => NotificationsMessage | null
   set: (message: NotificationsMessage) => void
   post: (message: NotificationsMessage) => void
@@ -58,7 +58,7 @@ export async function fetchAndSendNotifications(ctx: NotificationsContext): Prom
     ctx.set(message)
     ctx.post(message)
   } catch (error) {
-    console.error("[Kilo New] KiloProvider: Failed to fetch notifications:", error)
+    console.error("[CannonBolt New] CannonBoltProvider: Failed to fetch notifications:", error)
   }
 }
 

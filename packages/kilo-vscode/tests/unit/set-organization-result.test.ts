@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test"
-import { createKiloClient } from "@kilocode/sdk/v2/client"
+import { createCannonBoltClient } from "@cannonbolt/sdk/v2/client"
 import { handleSetOrganization, type AuthContext } from "../../src/kilo-provider/handlers/auth"
 import type { ProfileData } from "../../webview-ui/src/types/messages/profile"
 
@@ -29,7 +29,7 @@ function ctx(opts: { set: Reply; profile: Reply }) {
     })
   }
   const fake: AuthContext = {
-    client: createKiloClient({ baseUrl: "http://127.0.0.1:4096", fetch }),
+    client: createCannonBoltClient({ baseUrl: "http://127.0.0.1:4096", fetch }),
     postMessage: (msg) => messages.push(msg),
     getWorkspaceDirectory: () => "/workspace",
     disposeGlobal: async () => {},

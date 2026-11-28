@@ -197,8 +197,8 @@ describe("VisibleCodeTracker", () => {
     })
   })
 
-  describe(".kilocodeignore integration", () => {
-    it("should filter files matching .kilocodeignore patterns", async () => {
+  describe(".cannonboltignore integration", () => {
+    it("should filter files matching .cannonboltignore patterns", async () => {
       const mockIgnoredDocument = {
         uri: {
           fsPath: "/workspace/sensitive/data.json",

@@ -10,8 +10,8 @@
 - Token/JWT handling for attribution APIs
 - Reporting UI
 
-## Primary Implementation Anchors (kilocode-legacy)
+## Primary Implementation Anchors (cannonbolt-legacy)
 
-These exist in the [kilocode-legacy](https://github.com/Kilo-Org/kilocode-legacy) repo, not in this extension:
+These exist in the [cannonbolt-legacy](https://github.com/CannonBolt-Org/cannonbolt-legacy) repo, not in this extension:
 
 - `src/services/contribution-tracking/`

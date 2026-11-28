@@ -14,7 +14,7 @@ function clamp(size: number) {
 }
 
 export function getWebviewFontSize(): number {
-  const raw = vscode.workspace.getConfiguration("kilo-code.new").get<number>("fontSize", 13)
+  const raw = vscode.workspace.getConfiguration("cannonbolt.agent").get<number>("fontSize", 13)
   return clamp(raw)
 }
 
@@ -84,7 +84,7 @@ export function buildWebviewHtml(
   const folded = typeof opts.splashFolded === "boolean" ? opts.splashFolded : undefined
 
   return `<!DOCTYPE html>
-<html lang="en" data-theme="kilo-vscode" data-sidebar="${opts.sidebar ?? ""}">
+<html lang="en" data-theme="cannonbolt-vscode" data-sidebar="${opts.sidebar ?? ""}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">

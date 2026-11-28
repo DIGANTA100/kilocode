@@ -1,4 +1,4 @@
-import type { KiloClient } from "@kilocode/sdk/v2/client"
+import type { CannonBoltClient } from "@cannonbolt/sdk/v2/client"
 import { PLATFORM } from "./constants"
 import type { WorktreeStateManager } from "./WorktreeStateManager"
 
@@ -12,7 +12,7 @@ export interface ContinueCloudRequest {
 
 /** Host capabilities Continue-in-Cloud needs. Kept small so the module stays vscode-free. */
 export interface ContinueCloudHost {
-  client: () => KiloClient
+  client: () => CannonBoltClient
   /** Report a terminal failure the user cannot act on. */
   error: (message: string) => void
   /** Ask the user to choose one action; undefined when dismissed. */
@@ -53,20 +53,20 @@ export const CONTINUATION_ACTIONS: Record<string, string> = {
   session_not_in_worktree: "Select sessions that belong to this worktree.",
   session_busy: "Wait for the selected sessions to become idle, then retry.",
   session_changed: "A session changed while preparing. Retry.",
-  sync_unavailable: "Sign in to Kilo with session sync enabled, then retry.",
+  sync_unavailable: "Sign in to CannonBolt with session sync enabled, then retry.",
   sync_failed: "Session sync did not finish. Retry.",
   organization_mismatch: "The selected sessions belong to different accounts.",
-  insufficient_balance: "Kilo Cloud needs balance for this worktree. Add balance, then retry.",
-  continuation_incomplete: "Kilo Cloud created part of the workspace. Retry to finish.",
-  creation_in_progress: "Kilo Cloud is still completing the workspace. Retry shortly.",
+  insufficient_balance: "CannonBolt Cloud needs balance for this worktree. Add balance, then retry.",
+  continuation_incomplete: "CannonBolt Cloud created part of the workspace. Retry to finish.",
+  creation_in_progress: "CannonBolt Cloud is still completing the workspace. Retry shortly.",
   operation_key_reuse_mismatch: "This request changed. Start over.",
-  invalid_request: "Kilo Cloud rejected the request.",
-  rejected: "Kilo Cloud rejected the request.",
-  unauthorized: "Sign in to Kilo, then retry.",
-  signed_out: "Sign in to Kilo, then retry.",
-  auth_unavailable: "Kilo credentials are unavailable. Retry.",
-  unavailable: "Kilo Cloud is temporarily unavailable. Retry.",
-  invalid_response: "Kilo Cloud returned an invalid response. Retry with the same request.",
+  invalid_request: "CannonBolt Cloud rejected the request.",
+  rejected: "CannonBolt Cloud rejected the request.",
+  unauthorized: "Sign in to CannonBolt, then retry.",
+  signed_out: "Sign in to CannonBolt, then retry.",
+  auth_unavailable: "CannonBolt credentials are unavailable. Retry.",
+  unavailable: "CannonBolt Cloud is temporarily unavailable. Retry.",
+  invalid_response: "CannonBolt Cloud returned an invalid response. Retry with the same request.",
 }
 
 /**
@@ -192,7 +192,7 @@ export async function continueInCloud(host: ContinueCloudHost, req: ContinueClou
     }
   }
 
-  let client: KiloClient
+  let client: CannonBoltClient
   try {
     client = host.client()
   } catch (error) {
@@ -286,7 +286,7 @@ export interface ContinueCloudPanel {
   readonly state: WorktreeStateManager | undefined
   readonly activeSessionId: string | undefined
   readonly projectId: string | undefined
-  readonly getClient: () => KiloClient
+  readonly getClient: () => CannonBoltClient
   readonly choose: (kind: "info" | "error", message: string, actions: readonly string[]) => Promise<string | undefined>
   readonly openUrl: (url: string) => void
   readonly copy: (text: string) => void

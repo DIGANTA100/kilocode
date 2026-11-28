@@ -26,11 +26,11 @@ import { SidebarToggleButton } from "../../agent-manager/SidebarToggleButton"
 import { SideTerminalPanel, createTerminalState } from "../../agent-manager/terminal"
 import { LOCAL } from "../../agent-manager/navigate"
 import type { SidebarSearchItem } from "../../agent-manager/sidebar-search"
-import { Button } from "@kilocode/kilo-ui/button"
-import { IconButton } from "@kilocode/kilo-ui/icon-button"
-import { Icon } from "@kilocode/kilo-ui/icon"
-import { TooltipKeybind } from "@kilocode/kilo-ui/tooltip"
-import { ContextMenu } from "@kilocode/kilo-ui/context-menu"
+import { Button } from "@cannonbolt/kilo-ui/button"
+import { IconButton } from "@cannonbolt/kilo-ui/icon-button"
+import { Icon } from "@cannonbolt/kilo-ui/icon"
+import { TooltipKeybind } from "@cannonbolt/kilo-ui/tooltip"
+import { ContextMenu } from "@cannonbolt/kilo-ui/context-menu"
 import { ThinkingSelectorBase } from "../components/shared/ThinkingSelector"
 import { WorktreeOrigin } from "../../agent-manager/WorktreeOrigin"
 import { ProjectsSection } from "../../agent-manager/ProjectsSection"
@@ -1719,8 +1719,8 @@ export const NewWorktreeVariantDropdown1280: Story = {
 const projectPickerProjects: AgentProjectSnapshot[] = [
   {
     id: "project-main",
-    root: "/workspace/kilocode",
-    label: "kilocode",
+    root: "/workspace/cannonbolt",
+    label: "cannonbolt",
     pinned: true,
     active: true,
     expanded: true,
@@ -1925,8 +1925,8 @@ import type { AgentManagerStateMessage, LocalGitStats, ProjectSessionInfo } from
 
 const projectA: AgentProjectSnapshot = {
   id: "prj-aaaa1111aaaa",
-  root: "/repos/kilocode",
-  label: "kilocode",
+  root: "/repos/cannonbolt",
+  label: "cannonbolt",
   pinned: true,
   active: true,
   expanded: true,
@@ -2129,7 +2129,7 @@ const prComments: NonNullable<PRStatus["comments"]> = {
       threadId: "PRRT_1",
       author: "octocat",
       body: "This throws when `gh` is missing. Can we guard it and fall back to the cached status?",
-      file: "packages/kilo-vscode/src/agent-manager/gh.ts",
+      file: "packages/cannonbolt-vscode/src/agent-manager/gh.ts",
       line: 42,
       url: "https://github.com/org/repo/pull/8594#discussion_r1",
       resolved: false,
@@ -2164,7 +2164,7 @@ const prComments: NonNullable<PRStatus["comments"]> = {
       threadId: "PRRT_2",
       author: "hubot",
       body: "The timeout should be a constant so the poller and the mutation cannot drift apart.",
-      file: "packages/kilo-vscode/src/agent-manager/pr/PRActions.ts",
+      file: "packages/cannonbolt-vscode/src/agent-manager/pr/PRActions.ts",
       line: 8,
       url: "https://github.com/org/repo/pull/8594#discussion_r2",
       resolved: false,
@@ -2175,7 +2175,7 @@ const prComments: NonNullable<PRStatus["comments"]> = {
       threadId: "PRRT_3",
       author: "octocat",
       body: "nit: rename this variable to `threads`.\n\nIt reads better next to the loop below.",
-      file: "packages/kilo-vscode/src/agent-manager/pr/am-pr-utils.ts",
+      file: "packages/cannonbolt-vscode/src/agent-manager/pr/am-pr-utils.ts",
       line: 71,
       url: "https://github.com/org/repo/pull/8594#discussion_r3",
       resolved: true,
@@ -2186,7 +2186,7 @@ const prComments: NonNullable<PRStatus["comments"]> = {
       threadId: "PRRT_4",
       author: "hubot",
       body: "Good catch, fixed in a9f21c3.",
-      file: "packages/kilo-vscode/webview-ui/agent-manager/pr/PRComments.tsx",
+      file: "packages/cannonbolt-vscode/webview-ui/agent-manager/pr/PRComments.tsx",
       line: 118,
       url: "https://github.com/org/repo/pull/8594#discussion_r4",
       resolved: true,
@@ -2196,7 +2196,7 @@ const prComments: NonNullable<PRStatus["comments"]> = {
 }
 
 const prReviewers: PRReviewer[] = [
-  { login: "marius-kilocode", state: "approved" },
+  { login: "marius-cannonbolt", state: "approved" },
   { login: "reviewer-changes", state: "changes_requested" },
   { login: "reviewer-comment", state: "commented" },
   { login: "reviewer-pending", state: "pending" },
@@ -2264,7 +2264,7 @@ const prPanelStatus: PRStatus = {
     failed: 0,
     pending: 0,
     checks: [
-      { name: "Kilo Code Review", status: "success", duration: "2m 41s" },
+      { name: "CannonBolt AI Review", status: "success", duration: "2m 41s" },
       { name: "build", status: "success", duration: "1m 12s" },
       { name: "test", status: "success", duration: "4m 03s" },
     ],
@@ -2437,7 +2437,7 @@ const remoteThreads: PRComment[] = [
   {
     id: "remote-addition",
     threadId: "thread-addition",
-    author: "kilo-code-bot",
+    author: "cannonbolt-agent-bot",
     body: "Keep this value stable while the request is in progress.\n\nThe caller uses `target` to restore the previous selection.",
     file: tail.file,
     line: 1,
@@ -2521,7 +2521,7 @@ const orgAvatar = `data:image/svg+xml,${encodeURIComponent(
 )}`
 
 const storyProjects = [
-  { id: "p1", root: "/repo/kilocode", label: "kilocode", avatar: orgAvatar, expanded: true, active: true },
+  { id: "p1", root: "/repo/cannonbolt", label: "cannonbolt", avatar: orgAvatar, expanded: true, active: true },
   { id: "p2", root: "/repo/internal-tools", label: "internal-tools", expanded: false, active: false },
   {
     id: "p3",

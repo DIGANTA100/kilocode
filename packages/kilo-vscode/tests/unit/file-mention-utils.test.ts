@@ -992,9 +992,9 @@ describe("modelReferenceToken", () => {
 
 describe("segmentMentionText", () => {
   it("marks inserted mention tokens and keeps plain text as-is", () => {
-    const tokens = new Set(["kilo/kilo-auto/free", "Fix auth bug", "/repo/.kilo/worktrees/feature"])
+    const tokens = new Set(["kilo/auto-max", "Fix auth bug", "/repo/.kilo/worktrees/feature"])
     const segments = segmentMentionText(
-      "see @Fix auth bug then @/repo/.kilo/worktrees/feature use @kilo/kilo-auto/free",
+      "see @Fix auth bug then @/repo/.kilo/worktrees/feature use @kilo/auto-max",
       tokens,
     )
     expect(segments.map((segment) => [segment.mention, segment.text])).toEqual([
@@ -1003,7 +1003,7 @@ describe("segmentMentionText", () => {
       [false, " then "],
       [true, "@/repo/.kilo/worktrees/feature"],
       [false, " use "],
-      [true, "@kilo/kilo-auto/free"],
+      [true, "@kilo/auto-max"],
     ])
   })
 

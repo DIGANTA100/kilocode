@@ -1,7 +1,7 @@
 import { Show, type Component } from "solid-js"
-import { Button } from "@kilocode/kilo-ui/button"
-import { Spinner } from "@kilocode/kilo-ui/spinner"
-import { Tooltip, TooltipKeybind } from "@kilocode/kilo-ui/tooltip"
+import { Button } from "@cannonbolt/kilo-ui/button"
+import { Spinner } from "@cannonbolt/kilo-ui/spinner"
+import { Tooltip, TooltipKeybind } from "@cannonbolt/kilo-ui/tooltip"
 import { useLanguage } from "../src/context/language"
 
 interface Props {

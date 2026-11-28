@@ -16,11 +16,11 @@ import {
   untrack,
   type Component,
 } from "solid-js"
-import { IconButton } from "@kilocode/kilo-ui/icon-button"
-import { Tooltip } from "@kilocode/kilo-ui/tooltip"
-import { FileIcon } from "@kilocode/kilo-ui/file-icon"
-import { Icon } from "@kilocode/kilo-ui/icon"
-import { showToast } from "@kilocode/kilo-ui/toast"
+import { IconButton } from "@cannonbolt/kilo-ui/icon-button"
+import { Tooltip } from "@cannonbolt/kilo-ui/tooltip"
+import { FileIcon } from "@cannonbolt/kilo-ui/file-icon"
+import { Icon } from "@cannonbolt/kilo-ui/icon"
+import { showToast } from "@cannonbolt/kilo-ui/toast"
 import {
   createHold,
   hasPopup,
@@ -524,7 +524,7 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
       },
       {
         name: "caffeinate",
-        description: "Keep the computer awake while Kilo agents work",
+        description: "Keep the computer awake while CannonBolt agents work",
         hints: ["caffenate", "keep-awake"],
         action: () => vscode.postMessage({ type: "toggleCaffeination" }),
       },

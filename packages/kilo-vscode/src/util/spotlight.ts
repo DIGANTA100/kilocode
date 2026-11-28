@@ -1,6 +1,6 @@
 import * as fs from "fs"
 import * as path from "path"
-import { exists, message } from "@opencode-ai/core/kilocode/spotlight"
+import { exists, message } from "@opencode-ai/core/cannonbolt/spotlight"
 
 const marker = ".metadata_never_index"
 
@@ -23,7 +23,7 @@ async function directory(dir: string): Promise<boolean> {
 function parent(dir: string): string | undefined {
   const parts = path.resolve(dir).split(path.sep)
   for (let i = 0; i < parts.length - 1; i++) {
-    const hidden = parts[i] === ".kilo" || parts[i] === ".kilocode"
+    const hidden = parts[i] === ".kilo" || parts[i] === ".cannonbolt"
     if (hidden && parts[i + 1] === "worktrees") return parts.slice(0, i + 2).join(path.sep) || path.sep
   }
   return undefined
@@ -33,7 +33,7 @@ export async function markWorkspace(root: string, log: (msg: string) => void): P
   const ancestor = parent(root)
   if (ancestor) await markNoIndex(ancestor, log)
 
-  for (const name of [".kilo", ".kilocode"]) {
+  for (const name of [".kilo", ".cannonbolt"]) {
     const dir = path.join(root, name, "worktrees")
     if (await directory(dir)) await markNoIndex(dir, log)
   }

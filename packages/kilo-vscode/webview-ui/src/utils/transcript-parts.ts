@@ -1,5 +1,5 @@
-import { PART_MAPPING, ToolRegistry, viewable } from "@kilocode/kilo-ui/message-part"
-import type { AssistantMessage, Part } from "@kilocode/sdk/v2"
+import { PART_MAPPING, ToolRegistry, viewable } from "@cannonbolt/kilo-ui/message-part"
+import type { AssistantMessage, Part } from "@cannonbolt/sdk/v2"
 import { snapshotProgress } from "../context/session-utils"
 
 export const UPSTREAM_SUPPRESSED_TOOLS = new Set(["todowrite", "todoread"])

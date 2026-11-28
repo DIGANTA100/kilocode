@@ -1,12 +1,12 @@
 import { For, Show, createMemo, createSignal } from "solid-js"
 import { createStore } from "solid-js/store"
-import { Button } from "@kilocode/kilo-ui/button"
-import { DropdownMenu } from "@kilocode/kilo-ui/dropdown-menu"
-import { Icon } from "@kilocode/kilo-ui/icon"
-import { IconButton } from "@kilocode/kilo-ui/icon-button"
-import { Tooltip } from "@kilocode/kilo-ui/tooltip"
-import { Spinner } from "@kilocode/kilo-ui/spinner"
-import { TextField } from "@kilocode/kilo-ui/text-field"
+import { Button } from "@cannonbolt/kilo-ui/button"
+import { DropdownMenu } from "@cannonbolt/kilo-ui/dropdown-menu"
+import { Icon } from "@cannonbolt/kilo-ui/icon"
+import { IconButton } from "@cannonbolt/kilo-ui/icon-button"
+import { Tooltip } from "@cannonbolt/kilo-ui/tooltip"
+import { Spinner } from "@cannonbolt/kilo-ui/spinner"
+import { TextField } from "@cannonbolt/kilo-ui/text-field"
 import { useLanguage } from "../../src/context/language"
 import { useVSCode } from "../../src/context/vscode"
 import { PRCommentMarkdown } from "./PRCommentMarkdown"
@@ -51,7 +51,7 @@ type Props = {
       onBodyChange?: (body: string) => void
       onDestinationChange?: (value: "local" | "github") => void
       onSave: (body: string, selectedText: string) => void
-      onSendKilo: (body: string, selectedText: string) => void
+      onSendCannonBolt: (body: string, selectedText: string) => void
       onGithubSuccess: () => void
       onCancel: () => void
     }
@@ -199,9 +199,9 @@ export function PRCommentForm(props: Props) {
     patch({ open: false })
   }
 
-  function sendKilo() {
+  function sendCannonBolt() {
     if (props.action !== "diff" || !ready()) return
-    props.onSendKilo(state().body, props.selectedText)
+    props.onSendCannonBolt(state().body, props.selectedText)
     patch({ body: "", open: false, preview: false, sent: "line" })
   }
 
@@ -244,7 +244,7 @@ export function PRCommentForm(props: Props) {
 
   function sendPrimary() {
     if (destination() === "github") sendGithub()
-    else sendKilo()
+    else sendCannonBolt()
   }
 
   function submit(deleting = false) {
@@ -452,7 +452,7 @@ export function PRCommentForm(props: Props) {
                   if (event.isComposing || event.keyCode === 229) return
                   if (props.action === "diff") {
                     if (event.key !== "Enter" || event.shiftKey) return
-                    // Cmd/Ctrl+Enter saves the comment. Plain Enter sends it to Kilo,
+                    // Cmd/Ctrl+Enter saves the comment. Plain Enter sends it to CannonBolt,
                     // and GitHub is never published from the keyboard.
                     if (event.ctrlKey || event.metaKey) {
                       event.preventDefault()
@@ -461,7 +461,7 @@ export function PRCommentForm(props: Props) {
                     }
                     if (destination() === "github") return
                     event.preventDefault()
-                    sendKilo()
+                    sendCannonBolt()
                     return
                   }
                   if (event.key !== "Enter") return
@@ -515,9 +515,9 @@ export function PRCommentForm(props: Props) {
                       variant="primary"
                       size="small"
                       disabled={!ready()}
-                      onClick={sendKilo}
+                      onClick={sendCannonBolt}
                     >
-                      {t("diffViewer.comment.sendToKilo")}
+                      {t("diffViewer.comment.sendToCannonBolt")}
                     </Button>
                   }
                 >
@@ -537,7 +537,7 @@ export function PRCommentForm(props: Props) {
                         </Show>
                         {destination() === "github"
                           ? t("diffViewer.comment.sendToGithub", { number: pr().prNumber })
-                          : t("diffViewer.comment.sendToKilo")}
+                          : t("diffViewer.comment.sendToCannonBolt")}
                       </Button>
                       <DropdownMenu gutter={4} placement="bottom-end">
                         <DropdownMenu.Trigger
@@ -561,7 +561,7 @@ export function PRCommentForm(props: Props) {
                                   <Icon name="check" size="small" />
                                 </Show>
                               </span>
-                              <DropdownMenu.ItemLabel>{t("diffViewer.comment.sendToKilo")}</DropdownMenu.ItemLabel>
+                              <DropdownMenu.ItemLabel>{t("diffViewer.comment.sendToCannonBolt")}</DropdownMenu.ItemLabel>
                             </DropdownMenu.Item>
                             <DropdownMenu.Item
                               disabled={pr().closed}

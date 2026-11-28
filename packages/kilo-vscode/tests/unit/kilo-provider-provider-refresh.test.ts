@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test"
 
 // vscode mock is provided by the shared preload (tests/setup/vscode-mock.ts)
-const { KiloProvider } = await import("../../src/KiloProvider")
+const { CannonBoltProvider } = await import("../../src/CannonBoltProvider")
 
 type State = "connecting" | "connected" | "disconnected" | "error"
 
@@ -20,7 +20,7 @@ type Internals = {
   initializeConnection: () => Promise<void>
   fetchAndSendProviders: () => Promise<void>
   fetchAndSendIndexingStatus: (directory?: string, projectId?: string) => void
-  flushPendingKiloModel: () => void
+  flushPendingCannonBoltModel: () => void
   checkConfigWarnings: (reason: string) => Promise<void>
   syncWebviewState: (reason: string) => Promise<void>
   flushPendingSessionRefresh: (reason: string) => Promise<void>
@@ -73,7 +73,7 @@ function connection(online: boolean | (() => boolean) = true, custom?: unknown) 
 }
 
 function provider(service: ReturnType<typeof connection>, root = () => "/repo") {
-  return new KiloProvider({} as never, service as never, undefined, {
+  return new CannonBoltProvider({} as never, service as never, undefined, {
     rootDirectory: root,
   }) as unknown as Internals
 }
@@ -81,7 +81,7 @@ function provider(service: ReturnType<typeof connection>, root = () => "/repo") 
 function stub(internal: Internals) {
   internal.webview = { postMessage: async () => true }
   internal.fetchAndSendIndexingStatus = () => {}
-  internal.flushPendingKiloModel = () => {}
+  internal.flushPendingCannonBoltModel = () => {}
   internal.checkConfigWarnings = async () => {}
   internal.syncWebviewState = async () => {}
   internal.flushPendingSessionRefresh = async () => {}
@@ -115,7 +115,7 @@ function loaded(messages: unknown[]) {
   return messages.filter((message) => (message as { type?: string } | null)?.type === "providersLoaded")
 }
 
-describe("KiloProvider providers on reconnect", () => {
+describe("CannonBoltProvider providers on reconnect", () => {
   it("recovers providers against the selected project without reconnecting", async () => {
     let dir = "/unavailable"
     const requests: string[] = []
@@ -395,7 +395,7 @@ describe("KiloProvider providers on reconnect", () => {
   it("loads the provider view for the project a settings panel selected", async () => {
     const requests: string[] = []
     const messages: unknown[] = []
-    const internal = new KiloProvider({} as never, connection(true, remote(requests)) as never, undefined, {
+    const internal = new CannonBoltProvider({} as never, connection(true, remote(requests)) as never, undefined, {
       rootDirectory: () => "/repo",
       projectDirectory: "/repo/packages/app",
     }) as unknown as Internals
@@ -430,7 +430,7 @@ describe("KiloProvider providers on reconnect", () => {
       auth: { remove: async () => ({ data: true }) },
     }
     const messages: unknown[] = []
-    const internal = new KiloProvider({} as never, connection(true, custom) as never, undefined, {
+    const internal = new CannonBoltProvider({} as never, connection(true, custom) as never, undefined, {
       rootDirectory: () => "/repo",
       projectDirectory: "/repo/packages/app",
     }) as unknown as Internals

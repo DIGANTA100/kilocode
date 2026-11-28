@@ -131,7 +131,7 @@ describe("timeline labels", () => {
           role: "assistant",
           createdAt: "now",
           providerID: "kilo",
-          modelID: "kilo-auto/efficient",
+          modelID: "auto-max/efficient",
         },
       ),
     ).toBe("Step finish · openai/gpt-5.5")

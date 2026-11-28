@@ -8,7 +8,7 @@ import type {
   ReasoningPart,
   TextPart,
   ToolPart,
-} from "@kilocode/sdk/v2"
+} from "@cannonbolt/sdk/v2"
 import { StoryProviders, defaultMockData, mockSessionValue } from "./StoryProviders"
 import { AssistantMessage } from "../components/chat/AssistantMessage"
 import { ErrorDisplay } from "../components/chat/ErrorDisplay"
@@ -56,14 +56,14 @@ const base: SDKAssistantMessage = {
 const hits = [
   'packages/kilo-ui/src/components/message-part.tsx:1847: <div data-component="tool-output">',
   'packages/kilo-ui/src/components/basic-tool.css:250: [data-component="tool-output"]',
-  "packages/kilo-vscode/webview-ui/src/components/chat/VscodeToolOverrides.tsx:141: background process output",
+  "packages/cannonbolt-vscode/webview-ui/src/components/chat/VscodeToolOverrides.tsx:141: background process output",
 ].join("\n")
 
 const proc = [
   "pid: 48122",
   "status: running",
   "cwd: /project",
-  "command: bun run --cwd packages/kilo-vscode storybook",
+  "command: bun run --cwd packages/cannonbolt-vscode storybook",
   "last_output:",
   "Storybook 9.0.18 for solid-vite started",
   "Local: http://localhost:6007/",
@@ -162,7 +162,7 @@ const gapPatch = [
   "--- packages/kilo-ui/src/components/message-part.css",
   "+++ packages/kilo-ui/src/components/message-part.css",
   "@@ -560,5 +560,5 @@",
-  ' html[data-theme="kilo-vscode"] [data-component="reasoning-part"] {',
+  ' html[data-theme="cannonbolt-vscode"] [data-component="reasoning-part"] {',
   '   [data-component="collapsible"].tool-collapsible {',
   "-    gap: 4px;",
   "+    gap: 8px;",
@@ -172,8 +172,8 @@ const gapPatch = [
 
 const writePatch = [
   "===================================================================",
-  "--- packages/kilo-vscode/webview-ui/src/stories/tool-call-lab.stories.tsx",
-  "+++ packages/kilo-vscode/webview-ui/src/stories/tool-call-lab.stories.tsx",
+  "--- packages/cannonbolt-vscode/webview-ui/src/stories/tool-call-lab.stories.tsx",
+  "+++ packages/cannonbolt-vscode/webview-ui/src/stories/tool-call-lab.stories.tsx",
   "@@ -1,3 +1,4 @@",
   " /** @jsxImportSource solid-js */",
   ' import { For } from "solid-js"',
@@ -183,8 +183,8 @@ const writePatch = [
 
 const tailPatch = [
   "===================================================================",
-  "--- packages/kilo-vscode/webview-ui/src/components/chat/MessageList.tsx",
-  "+++ packages/kilo-vscode/webview-ui/src/components/chat/MessageList.tsx",
+  "--- packages/cannonbolt-vscode/webview-ui/src/components/chat/MessageList.tsx",
+  "+++ packages/cannonbolt-vscode/webview-ui/src/components/chat/MessageList.tsx",
   "@@ -1,1 +1,1 @@",
   "-const old = true",
   "+const next = true",
@@ -314,7 +314,7 @@ const permissions: PermissionRequest[] = [
     patterns: ["bun test"],
     always: ["bun *"],
     args: {
-      command: "bun test packages/kilo-vscode/tests/unit",
+      command: "bun test packages/cannonbolt-vscode/tests/unit",
       description: "Run extension unit tests",
       rules: ["bun *", "bun test *"],
     },
@@ -356,7 +356,7 @@ const blocks: SDKPart[] = [
     "matrix-bash",
     "matrix-call-bash",
     "Run visual check",
-    "bun run --cwd packages/kilo-vscode build-storybook",
+    "bun run --cwd packages/cannonbolt-vscode build-storybook",
     ["storybook v10.2.10", "info => Output directory: storybook-static", "success Built Storybook in 4.2s"].join("\n"),
   ),
   done(
@@ -376,11 +376,11 @@ const blocks: SDKPart[] = [
   done(
     "glob",
     "glob",
-    { pattern: "webview-ui/src/**/*.tsx", path: "packages/kilo-vscode" },
+    { pattern: "webview-ui/src/**/*.tsx", path: "packages/cannonbolt-vscode" },
     "Find webview files",
     [
-      "packages/kilo-vscode/webview-ui/src/components/chat/AssistantMessage.tsx",
-      "packages/kilo-vscode/webview-ui/src/components/chat/QuestionDock.tsx",
+      "packages/cannonbolt-vscode/webview-ui/src/components/chat/AssistantMessage.tsx",
+      "packages/cannonbolt-vscode/webview-ui/src/components/chat/QuestionDock.tsx",
     ].join("\n"),
   ),
   done(
@@ -444,7 +444,7 @@ const blocks: SDKPart[] = [
     "write-content",
     "write",
     {
-      filePath: "packages/kilo-vscode/webview-ui/src/stories/tool-call-lab.stories.tsx",
+      filePath: "packages/cannonbolt-vscode/webview-ui/src/stories/tool-call-lab.stories.tsx",
       content: "export const BlockMatrix = {}",
     },
     "Write raw story content",
@@ -453,14 +453,14 @@ const blocks: SDKPart[] = [
   tool("matrix-write", "matrix-call-write", "write", {
     status: "completed",
     input: {
-      filePath: "packages/kilo-vscode/webview-ui/src/stories/tool-call-lab.stories.tsx",
+      filePath: "packages/cannonbolt-vscode/webview-ui/src/stories/tool-call-lab.stories.tsx",
       content: "export const SearchPreviews = {}",
     },
     output: "",
     title: "Write story fixture",
     metadata: {
       filediff: {
-        file: "packages/kilo-vscode/webview-ui/src/stories/tool-call-lab.stories.tsx",
+        file: "packages/cannonbolt-vscode/webview-ui/src/stories/tool-call-lab.stories.tsx",
         patch: writePatch,
         additions: 1,
         deletions: 0,
@@ -488,8 +488,8 @@ const blocks: SDKPart[] = [
           deletions: 1,
         },
         {
-          filePath: "/project/packages/kilo-vscode/webview-ui/src/stories/tool-call-lab.stories.tsx",
-          relativePath: "packages/kilo-vscode/webview-ui/src/stories/tool-call-lab.stories.tsx",
+          filePath: "/project/packages/cannonbolt-vscode/webview-ui/src/stories/tool-call-lab.stories.tsx",
+          relativePath: "packages/cannonbolt-vscode/webview-ui/src/stories/tool-call-lab.stories.tsx",
           type: "update",
           patch: writePatch,
           diff: writePatch,
@@ -497,8 +497,8 @@ const blocks: SDKPart[] = [
           deletions: 0,
         },
         {
-          filePath: "/project/packages/kilo-vscode/webview-ui/src/components/chat/MessageList.tsx",
-          relativePath: "packages/kilo-vscode/webview-ui/src/components/chat/MessageList.tsx",
+          filePath: "/project/packages/cannonbolt-vscode/webview-ui/src/components/chat/MessageList.tsx",
+          relativePath: "packages/cannonbolt-vscode/webview-ui/src/components/chat/MessageList.tsx",
           type: "update",
           patch: tailPatch,
           diff: tailPatch,
@@ -665,7 +665,7 @@ const blocks: SDKPart[] = [
     "background_process",
     {
       action: "start",
-      command: "bun run --cwd packages/kilo-vscode storybook",
+      command: "bun run --cwd packages/cannonbolt-vscode storybook",
       description: "Start Storybook",
       ready: { port: 6007, pattern: "Local:", timeout: 30000 },
       workdir: "/project",
@@ -778,17 +778,17 @@ const blocks: SDKPart[] = [
   done(
     "repo-clone",
     "repo_clone",
-    { repository: "Kilo-Org/kilocode" },
+    { repository: "CannonBolt-Org/cannonbolt" },
     "Clone repository",
-    "Repository ready: Kilo-Org/kilocode\nStatus: cached\nLocal path: /cache/kilocode",
-    { repository: "Kilo-Org/kilocode", status: "cached", localPath: "/cache/kilocode" },
+    "Repository ready: CannonBolt-Org/cannonbolt\nStatus: cached\nLocal path: /cache/cannonbolt",
+    { repository: "CannonBolt-Org/cannonbolt", status: "cached", localPath: "/cache/cannonbolt" },
   ),
   done(
     "repo-overview",
     "repo_overview",
     { path: "/project", depth: 2 },
     "Inspect repository",
-    "Repository structure:\npackages/\n  kilo-vscode/\n  kilo-ui/",
+    "Repository structure:\npackages/\n  cannonbolt-vscode/\n  kilo-ui/",
     { ecosystems: ["TypeScript"], dependency_files: ["package.json"], depth: 2, truncated: false },
   ),
   done(
@@ -845,7 +845,7 @@ const blocks: SDKPart[] = [
     "codesearch",
     { query: "tool renderer selection" },
     "Legacy code search",
-    "https://github.com/Kilo-Org/kilocode/blob/main/packages/kilo-ui/src/components/message-part.tsx",
+    "https://github.com/CannonBolt-Org/cannonbolt/blob/main/packages/kilo-ui/src/components/message-part.tsx",
   ),
   tool(
     "matrix-tool-hint",
@@ -1209,7 +1209,7 @@ export const SearchPreviews: Story = {
                 <div class="tool-call-lab-example">
                   <span class="tool-call-lab-example-label">CLI startup failure</span>
                   <StartupErrorBanner
-                    errorMessage="Failed to start the Kilo CLI"
+                    errorMessage="Failed to start the CannonBolt CLI"
                     errorDetails="spawn /path/to/kilo ENOENT"
                   />
                 </div>
@@ -1219,7 +1219,7 @@ export const SearchPreviews: Story = {
               <div class="tool-call-lab-panel-header">
                 <span class="tool-call-lab-panel-title">Assistant error families</span>
                 <span class="tool-call-lab-panel-note">
-                  Generic provider errors and Kilo authentication or promotion actions.
+                  Generic provider errors and CannonBolt authentication or promotion actions.
                 </span>
               </div>
               <div class="tool-call-lab-stack">

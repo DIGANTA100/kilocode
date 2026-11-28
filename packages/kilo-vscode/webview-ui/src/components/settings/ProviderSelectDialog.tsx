@@ -1,10 +1,10 @@
-import { useDialog } from "@kilocode/kilo-ui/context/dialog"
-import { Dialog } from "@kilocode/kilo-ui/dialog"
-import { List } from "@kilocode/kilo-ui/list"
-import { ProviderIcon } from "@kilocode/kilo-ui/provider-icon"
-import { Tag } from "@kilocode/kilo-ui/tag"
+import { useDialog } from "@cannonbolt/kilo-ui/context/dialog"
+import { Dialog } from "@cannonbolt/kilo-ui/dialog"
+import { List } from "@cannonbolt/kilo-ui/list"
+import { ProviderIcon } from "@cannonbolt/kilo-ui/provider-icon"
+import { Tag } from "@cannonbolt/kilo-ui/tag"
 import { Show, createMemo } from "solid-js"
-import type { ProviderFailure } from "@kilocode/sdk/v2/client"
+import type { ProviderFailure } from "@cannonbolt/sdk/v2/client"
 import { useConfig } from "../../context/config"
 import { useLanguage } from "../../context/language"
 import { useProvider } from "../../context/provider"
@@ -44,8 +44,8 @@ const ProviderSelectDialog = () => {
     const disabled = new Set(config().disabled_providers ?? [])
     const connected = new Set(provider.connected())
     const all = Object.values(provider.providers())
-    const withKilo = all.some((item) => item.id === KILO_PROVIDER_ID) ? all : [kiloFallbackProvider(), ...all]
-    const available = withKilo.filter((item) => !disabled.has(item.id) && !connected.has(item.id))
+    const withCannonBolt = all.some((item) => item.id === KILO_PROVIDER_ID) ? all : [kiloFallbackProvider(), ...all]
+    const available = withCannonBolt.filter((item) => !disabled.has(item.id) && !connected.has(item.id))
     const failures = provider.failures()
 
     return [

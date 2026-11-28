@@ -8,14 +8,14 @@
 import * as vscode from "vscode"
 import * as fs from "node:fs/promises"
 import * as path from "node:path"
-import type { Session } from "@kilocode/sdk/v2/client"
+import type { Session } from "@cannonbolt/sdk/v2/client"
 import type { Host, PanelContext, OutputHandle, SessionProvider, Disposable } from "./host"
 import type { PRMergeMethod } from "./types"
 import { ProjectRouteService } from "./project/route"
 import { repoName, validateCloneUrl } from "./project/clone"
 import { samePath } from "./project/paths"
-import type { KiloConnectionService } from "../services/cli-backend"
-import { KiloProvider } from "../KiloProvider"
+import type { CannonBoltConnectionService } from "../services/cli-backend"
+import { CannonBoltProvider } from "../CannonBoltProvider"
 import { PLATFORM, SNAPSHOT_INITIALIZATION } from "./constants"
 import { keybindings, watchKeybindings } from "../kilo-provider/shortcut-context"
 import { buildChatSettingsMessage } from "../kilo-provider/chat-settings"
@@ -45,7 +45,7 @@ export class VscodeHost implements Host {
 
   constructor(
     private readonly extensionUri: vscode.Uri,
-    private readonly connectionService: KiloConnectionService,
+    private readonly connectionService: CannonBoltConnectionService,
     private readonly context: vscode.ExtensionContext,
     private readonly remoteService: RemoteStatusService,
     private readonly caffeination?: Pick<CaffeinationService, "getState" | "onChange" | "setEnabled">,
@@ -69,7 +69,7 @@ export class VscodeHost implements Host {
     worktreeDirectories?: () => string[]
   }): PanelContext {
     const panel = vscode.window.createWebviewPanel(
-      "kilo-code.new.AgentManagerPanel",
+      "cannonbolt.agent.AgentManagerPanel",
       "Agent Manager",
       vscode.ViewColumn.One,
       {
@@ -113,8 +113,8 @@ export class VscodeHost implements Host {
     }
 
     panel.iconPath = {
-      light: vscode.Uri.joinPath(this.extensionUri, "assets", "icons", "kilo-light.svg"),
-      dark: vscode.Uri.joinPath(this.extensionUri, "assets", "icons", "kilo-dark.svg"),
+      light: vscode.Uri.joinPath(this.extensionUri, "assets", "icons", "cannonbolt-light.svg"),
+      dark: vscode.Uri.joinPath(this.extensionUri, "assets", "icons", "cannonbolt-dark.svg"),
     }
 
     const port = this.connectionService.getServerInfo()?.port
@@ -132,7 +132,7 @@ export class VscodeHost implements Host {
       frameSrc: ["localhost", "127.0.0.1"].map((host) => `http://${host}:*`).join(" "),
     })
 
-    const provider = new KiloProvider(this.extensionUri, this.connectionService, this.context, {
+    const provider = new CannonBoltProvider(this.extensionUri, this.connectionService, this.context, {
       tabTitle: (title) => {
         panel.title = title
       },
@@ -145,9 +145,9 @@ export class VscodeHost implements Host {
       disableViewedRegistration: true,
       disableStatsPolling: true,
       focusTargetContext: {
-        prompt: "kilo-code.new.agentManagerPromptFocused",
-        mainTerminal: "kilo-code.new.agentManagerMainTerminalFocused",
-        sideTerminal: "kilo-code.new.agentManagerSideTerminalFocused",
+        prompt: "cannonbolt.agent.agentManagerPromptFocused",
+        mainTerminal: "cannonbolt.agent.agentManagerMainTerminalFocused",
+        sideTerminal: "cannonbolt.agent.agentManagerSideTerminalFocused",
       },
       onFocused: () => this.focus?.gained(),
       routeService: this.routes,
@@ -277,7 +277,7 @@ export class VscodeHost implements Host {
       const res = await client.session.list({ directory: dir, roots: true }, { throwOnError: true })
       return res.data
     } catch (err) {
-      console.warn(`[Kilo New] Agent Manager: failed to list project sessions for ${dir}:`, err)
+      console.warn(`[CannonBolt New] Agent Manager: failed to list project sessions for ${dir}:`, err)
       return []
     }
   }
@@ -416,7 +416,7 @@ export class VscodeHost implements Host {
   }
 
   browserAutomation(): boolean {
-    return vscode.workspace.getConfiguration("kilo-code.new.experimental").get("browserAutomation", false)
+    return vscode.workspace.getConfiguration("cannonbolt.agent.experimental").get("browserAutomation", false)
   }
 
   async approveBrowserNavigation(origin: string): Promise<boolean> {
@@ -429,7 +429,7 @@ export class VscodeHost implements Host {
   }
 
   worktreePool(): boolean {
-    return vscode.workspace.getConfiguration("kilo-code.new.agentManager").get("worktreePool", true)
+    return vscode.workspace.getConfiguration("cannonbolt.agent.agentManager").get("worktreePool", true)
   }
 
   readProjects(): unknown {
@@ -462,7 +462,7 @@ export class VscodeHost implements Host {
 
   onDidChangeWorktreePool(cb: (enabled: boolean) => void): Disposable {
     return vscode.workspace.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration("kilo-code.new.agentManager.worktreePool")) cb(this.worktreePool())
+      if (e.affectsConfiguration("cannonbolt.agent.agentManager.worktreePool")) cb(this.worktreePool())
     })
   }
 
@@ -471,7 +471,7 @@ export class VscodeHost implements Host {
   }
 
   autoBranchNaming(): { enabled: boolean; prefix: string } {
-    const cfg = vscode.workspace.getConfiguration("kilo-code.new.agentManager")
+    const cfg = vscode.workspace.getConfiguration("cannonbolt.agent.agentManager")
     return {
       enabled: cfg.get("autoBranchNaming", true),
       prefix: cfg.get("branchPrefix", ""),
@@ -511,7 +511,7 @@ export class VscodeHost implements Host {
 
   revealInOS(path: string): void {
     if (vscode.env.remoteName) {
-      console.warn(`[Kilo New] Cannot reveal ${path} in the OS file manager on a remote workspace`)
+      console.warn(`[CannonBolt New] Cannot reveal ${path} in the OS file manager on a remote workspace`)
       return
     }
     void vscode.commands.executeCommand("revealFileInOS", vscode.Uri.file(path))
@@ -570,7 +570,7 @@ export class VscodeHost implements Host {
   }
 
   openSettings(tab?: string, projectId?: string): void {
-    void vscode.commands.executeCommand("kilo-code.new.settingsButtonClicked", tab, projectId)
+    void vscode.commands.executeCommand("cannonbolt.agent.settingsButtonClicked", tab, projectId)
   }
 
   refreshGit(): void {

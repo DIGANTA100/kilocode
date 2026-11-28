@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "bun:test"
 
 // vscode mock is provided by the shared preload (tests/setup/vscode-mock.ts)
 const vscode = await import("vscode")
-const { KiloProvider } = await import("../../src/KiloProvider")
+const { CannonBoltProvider } = await import("../../src/CannonBoltProvider")
 
 type Internals = {
   postMessage: (message: unknown) => void
@@ -28,7 +28,7 @@ function install(writes: Write[], reject?: unknown, stored?: Record<string, unkn
 
 function create() {
   const sent: Array<Record<string, unknown>> = []
-  const internal = new KiloProvider({} as never, {} as never) as unknown as Internals
+  const internal = new CannonBoltProvider({} as never, {} as never) as unknown as Internals
   internal.postMessage = (message) => void sent.push(message as Record<string, unknown>)
   return { internal, sent }
 }
@@ -47,7 +47,7 @@ describe("handleUpdateSetting outcomes", () => {
 
     expect(writes).toEqual([
       {
-        section: "kilo-code.new.agentManager",
+        section: "cannonbolt.agent.agentManager",
         key: "autoBranchNaming",
         value: true,
         target: vscode.ConfigurationTarget.Global,
@@ -113,7 +113,7 @@ describe("handleUpdateSetting outcomes", () => {
     await internal.handleUpdateSetting("maxCost", 5.2)
 
     expect(writes).toEqual([
-      { section: "kilo-code.new", key: "maxCost", value: 6, target: vscode.ConfigurationTarget.Global },
+      { section: "cannonbolt.agent", key: "maxCost", value: 6, target: vscode.ConfigurationTarget.Global },
     ])
     expect(sent).toEqual([{ type: "settingUpdated", key: "maxCost", value: 6 }])
   })
@@ -171,7 +171,7 @@ describe("handleUpdateSetting outcomes", () => {
       { type: "settingUpdateFailed", key: "maxCost", message: "settings.json is read-only" },
       { type: "settingUpdated", key: "maxCost", value: 3 },
     ])
-    expect(internal.costLimit()).toBe(vscode.workspace.getConfiguration("kilo-code.new").get<number>("maxCost", 0))
+    expect(internal.costLimit()).toBe(vscode.workspace.getConfiguration("cannonbolt.agent").get<number>("maxCost", 0))
   })
 })
 

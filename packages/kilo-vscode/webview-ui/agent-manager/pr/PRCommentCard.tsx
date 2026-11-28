@@ -1,11 +1,11 @@
 /** @jsxImportSource solid-js */
 import { For, Show, createMemo, type JSXElement } from "solid-js"
-import { Button } from "@kilocode/kilo-ui/button"
-import { Icon } from "@kilocode/kilo-ui/icon"
-import { IconButton } from "@kilocode/kilo-ui/icon-button"
+import { Button } from "@cannonbolt/kilo-ui/button"
+import { Icon } from "@cannonbolt/kilo-ui/icon"
+import { IconButton } from "@cannonbolt/kilo-ui/icon-button"
 import { PRCommentBody } from "./PRCommentBody"
-import { Spinner } from "@kilocode/kilo-ui/spinner"
-import { Tooltip } from "@kilocode/kilo-ui/tooltip"
+import { Spinner } from "@cannonbolt/kilo-ui/spinner"
+import { Tooltip } from "@cannonbolt/kilo-ui/tooltip"
 import { useLanguage } from "../../src/context/language"
 import { PRCommentDiff } from "../../diff-viewer/PRCommentDiff"
 import { CopyButton } from "./CopyButton"
@@ -192,7 +192,7 @@ export function PRCommentCard(props: Props) {
           <Show when={props.error}>{(err) => <div class="am-pr-comment-error">{err()}</div>}</Show>
           <div class="am-pr-comment-actions am-pr-row">
             <Button variant="primary" size="small" disabled={props.sent} onClick={props.onSend}>
-              {t("agentManager.pr.fixWithKilo")}
+              {t("agentManager.pr.fixWithCannonBolt")}
             </Button>
             <Show when={target() && props.onToggleResolved}>
               <Button

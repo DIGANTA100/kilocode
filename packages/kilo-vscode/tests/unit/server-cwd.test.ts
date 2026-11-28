@@ -25,7 +25,7 @@ describe("ensureServerCwd", () => {
   it("creates a missing storage directory and its parents", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "kilo-server-cwd-"))
     try {
-      const dir = path.join(root, "storage", "kilo-code")
+      const dir = path.join(root, "storage", "cannonbolt-agent")
       ensureServerCwd(dir)
       expect(fs.statSync(dir).isDirectory()).toBe(true)
       expect(() => ensureServerCwd(dir)).not.toThrow()

@@ -1056,7 +1056,7 @@ describe("parseTimeline", () => {
       {
         __typename: "IssueComment",
         id: "IC_bot1",
-        author: { login: "kilo-code-bot", __typename: "Bot" },
+        author: { login: "cannonbolt-agent-bot", __typename: "Bot" },
         body: "Review summary",
       },
       { __typename: "IssueComment", id: "IC_bot2", author: { login: "dependabot[bot]" }, body: "Bump dependency" },

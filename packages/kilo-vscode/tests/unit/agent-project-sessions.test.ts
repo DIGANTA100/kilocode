@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test"
-import type { Session } from "@kilocode/sdk/v2/client"
+import type { Session } from "@cannonbolt/sdk/v2/client"
 import { ProjectContext, type ProjectContextDeps } from "../../src/agent-manager/project/context"
 import type { Worktree, ManagedSession, WorktreeStateManager } from "../../src/agent-manager/WorktreeStateManager"
 import {

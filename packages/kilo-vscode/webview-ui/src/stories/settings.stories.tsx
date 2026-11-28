@@ -7,7 +7,7 @@ import { onMount, createSignal } from "solid-js"
 import type { Meta, StoryObj } from "storybook-solidjs-vite"
 import { StoryProviders, mockSessionValue, t } from "./StoryProviders"
 import { SessionContext } from "../context/session"
-import { KiloEmbeddingModelsContext } from "../context/kilo-embedding-models"
+import { CannonBoltEmbeddingModelsContext } from "../context/kilo-embedding-models"
 import Settings from "../components/settings/Settings"
 import ProvidersTab from "../components/settings/ProvidersTab"
 import ModelsTab from "../components/settings/ModelsTab"
@@ -19,7 +19,7 @@ import McpEditView from "../components/settings/McpEditView"
 import type { AgentConfig, CommandConfig, Config } from "../types/messages"
 import IndexingTab from "../components/settings/IndexingTab"
 import CustomProviderDialog from "../components/settings/CustomProviderDialog"
-import { useDialog } from "@kilocode/kilo-ui/context/dialog"
+import { useDialog } from "@cannonbolt/kilo-ui/context/dialog"
 import { SidebarEmptyState } from "../components/chat/SidebarEmptyState"
 import { WorkStyleContext, type WorkStyleContextValue } from "../context/work-style"
 
@@ -722,8 +722,8 @@ export const IndexingScopeSwitch: Story = {
   },
 }
 
-export const IndexingKiloModelPreset: Story = {
-  name: "IndexingTab - Kilo stale custom model fallback",
+export const IndexingCannonBoltModelPreset: Story = {
+  name: "IndexingTab - CannonBolt stale custom model fallback",
   render: () => {
     const cfg: Config = {
       indexing: {
@@ -742,18 +742,18 @@ export const IndexingKiloModelPreset: Story = {
     }
     return (
       <StoryProviders config={cfg}>
-        <KiloEmbeddingModelsContext.Provider value={{ catalog: () => catalog }}>
+        <CannonBoltEmbeddingModelsContext.Provider value={{ catalog: () => catalog }}>
           <div style={{ "max-height": "700px", overflow: "auto" }}>
             <IndexingTab />
           </div>
-        </KiloEmbeddingModelsContext.Provider>
+        </CannonBoltEmbeddingModelsContext.Provider>
       </StoryProviders>
     )
   },
 }
 
-export const IndexingKiloCatalogLoading: Story = {
-  name: "IndexingTab - Kilo catalog loading",
+export const IndexingCannonBoltCatalogLoading: Story = {
+  name: "IndexingTab - CannonBolt catalog loading",
   render: () => {
     const [saved, setSaved] = createSignal<Record<string, unknown>>({})
     const cfg: Config = {

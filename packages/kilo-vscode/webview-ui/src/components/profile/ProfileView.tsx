@@ -1,9 +1,9 @@
 import { Component, Show, createSignal, createMemo, onMount, onCleanup } from "solid-js"
-import { Button } from "@kilocode/kilo-ui/button"
-import { Card } from "@kilocode/kilo-ui/card"
-import { Icon } from "@kilocode/kilo-ui/icon"
-import { Select } from "@kilocode/kilo-ui/select"
-import { Tooltip } from "@kilocode/kilo-ui/tooltip"
+import { Button } from "@cannonbolt/kilo-ui/button"
+import { Card } from "@cannonbolt/kilo-ui/card"
+import { Icon } from "@cannonbolt/kilo-ui/icon"
+import { Select } from "@cannonbolt/kilo-ui/select"
+import { Tooltip } from "@cannonbolt/kilo-ui/tooltip"
 import { useVSCode } from "../../context/vscode"
 import { useLanguage } from "../../context/language"
 import DeviceAuthCard from "./DeviceAuthCard"
@@ -168,7 +168,7 @@ const ProfileView: Component<ProfileViewProps> = (props) => {
   }
 
   const handleDashboard = () => {
-    vscode.postMessage({ type: "openExternal", url: "https://app.kilo.ai/profile" })
+    vscode.postMessage({ type: "openExternal", url: "http://127.0.0.1:20128/v1/profile" })
   }
 
   const openExternal = (url: string) => {
@@ -176,7 +176,7 @@ const ProfileView: Component<ProfileViewProps> = (props) => {
   }
 
   const handleTopUp = () => {
-    vscode.postMessage({ type: "openExternal", url: "https://app.kilo.ai/credits" })
+    vscode.postMessage({ type: "openExternal", url: "http://127.0.0.1:20128/v1/credits" })
   }
 
   const handleGetPass = () => {
@@ -195,12 +195,12 @@ const ProfileView: Component<ProfileViewProps> = (props) => {
       onRefresh={() => props.onRefreshProviderUsage?.()}
       onOpen={openExternal}
       kiloPass={props.profileData?.kiloPass}
-      showKiloPass={
+      showCannonBoltPass={
         !!props.profileData &&
         (props.profileData.currentOrgId ?? null) === null &&
         props.profileData.profile.hasPersonalAccount !== false
       }
-      onGetKiloPass={handleGetPass}
+      onGetCannonBoltPass={handleGetPass}
     />
   )
 

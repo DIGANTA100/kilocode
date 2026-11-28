@@ -1,37 +1,37 @@
 import { createContext, createSignal, onCleanup, useContext, type Accessor, type ParentComponent } from "solid-js"
 import {
   EMPTY_KILO_EMBEDDING_MODEL_CATALOG,
-  type KiloEmbeddingModelCatalog,
-} from "@kilocode/kilo-indexing/embedding-models"
+  type CannonBoltEmbeddingModelCatalog,
+} from "@cannonbolt/kilo-indexing/embedding-models"
 import { useVSCode } from "./vscode"
 import type { ExtensionMessage } from "../types/messages"
 
-type KiloEmbeddingModelsContextValue = {
-  catalog: Accessor<KiloEmbeddingModelCatalog>
+type CannonBoltEmbeddingModelsContextValue = {
+  catalog: Accessor<CannonBoltEmbeddingModelCatalog>
 }
 
-export const KiloEmbeddingModelsContext = createContext<KiloEmbeddingModelsContextValue>()
+export const CannonBoltEmbeddingModelsContext = createContext<CannonBoltEmbeddingModelsContextValue>()
 
-export const KiloEmbeddingModelsProvider: ParentComponent = (props) => {
+export const CannonBoltEmbeddingModelsProvider: ParentComponent = (props) => {
   const vscode = useVSCode()
-  const [catalog, setCatalog] = createSignal<KiloEmbeddingModelCatalog>(EMPTY_KILO_EMBEDDING_MODEL_CATALOG)
+  const [catalog, setCatalog] = createSignal<CannonBoltEmbeddingModelCatalog>(EMPTY_KILO_EMBEDDING_MODEL_CATALOG)
 
   const unsubscribe = vscode.onMessage((message: ExtensionMessage) => {
     if (message.type !== "kiloEmbeddingModelsLoaded") return
     setCatalog(message.catalog)
   })
 
-  vscode.postMessage({ type: "requestKiloEmbeddingModels" })
+  vscode.postMessage({ type: "requestCannonBoltEmbeddingModels" })
 
   onCleanup(unsubscribe)
 
-  return <KiloEmbeddingModelsContext.Provider value={{ catalog }}>{props.children}</KiloEmbeddingModelsContext.Provider>
+  return <CannonBoltEmbeddingModelsContext.Provider value={{ catalog }}>{props.children}</CannonBoltEmbeddingModelsContext.Provider>
 }
 
-export function useKiloEmbeddingModels(): KiloEmbeddingModelsContextValue {
-  const context = useContext(KiloEmbeddingModelsContext)
+export function useCannonBoltEmbeddingModels(): CannonBoltEmbeddingModelsContextValue {
+  const context = useContext(CannonBoltEmbeddingModelsContext)
   if (!context) {
-    throw new Error("useKiloEmbeddingModels must be used within a KiloEmbeddingModelsProvider")
+    throw new Error("useCannonBoltEmbeddingModels must be used within a CannonBoltEmbeddingModelsProvider")
   }
   return context
 }

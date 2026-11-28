@@ -4,8 +4,8 @@ import { join } from "node:path"
 import * as vscode from "vscode"
 import { registerToggleAutoApprove, type AutoApproveController } from "../../src/commands/toggle-auto-approve"
 import { createAutoApproveBridge } from "../../src/kilo-provider/auto-approve"
-import type { Event, KiloClient } from "@kilocode/sdk/v2/client"
-import type { KiloConnectionService } from "../../src/services/cli-backend/connection-service"
+import type { Event, CannonBoltClient } from "@cannonbolt/sdk/v2/client"
+import type { CannonBoltConnectionService } from "../../src/services/cli-backend/connection-service"
 
 const ROOT = join(import.meta.dir, "..", "..")
 const PACKAGE = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as {
@@ -112,7 +112,7 @@ function config(options: Configure = {}) {
     messages,
     errors,
     commands,
-    emit(key = "kilo-code.new.autoApprove.enabled") {
+    emit(key = "cannonbolt.agent.autoApprove.enabled") {
       for (const handler of handlers) handler({ affectsConfiguration: (name) => name === key })
     },
   }
@@ -122,14 +122,14 @@ function context() {
   return { subscriptions: [] as Array<{ dispose(): void }> } as vscode.ExtensionContext
 }
 
-function connection(client: KiloClient | null, dirs = new Map<string, string>()) {
+function connection(client: CannonBoltClient | null, dirs = new Map<string, string>()) {
   const svc = {
     getClient: () => {
       if (!client) throw new Error("not connected")
       return client
     },
     getPermissionDirectory: (id: string) => dirs.get(id),
-  } as unknown as KiloConnectionService
+  } as unknown as CannonBoltConnectionService
 
   return { svc }
 }
@@ -149,7 +149,7 @@ function client(opts: {
         options?: { throwOnError?: boolean },
       ) => opts.reply?.(args, options),
     },
-  } as unknown as KiloClient
+  } as unknown as CannonBoltClient
 }
 
 function asked(id: string, sessionID = "ses_1") {
@@ -426,7 +426,7 @@ describe("registerToggleAutoApprove", () => {
     expect(await quiet(() => ctrl.toggle())).toBe(false)
     expect(ctrl.active()).toBe(false)
     expect(changes).toEqual([false])
-    expect(env.errors).toEqual(["Kilo Code could not save the auto-approve setting, so auto-approve stays off."])
+    expect(env.errors).toEqual(["CannonBolt AI could not save the auto-approve setting, so auto-approve stays off."])
     expect(env.messages).toEqual([])
 
     expect(await ctrl.approve(asked("perm_1"), "/workspace")).toBe(false)
@@ -465,7 +465,7 @@ describe("registerToggleAutoApprove", () => {
     expect(await quiet(() => ctrl.toggle())).toBe(false)
     expect(ctrl.active()).toBe(false)
     expect(env.errors).toEqual([
-      "Kilo Code could not save the auto-approve setting. Auto-approve is off now and turns on again after a restart until that setting is saved.",
+      "CannonBolt AI could not save the auto-approve setting. Auto-approve is off now and turns on again after a restart until that setting is saved.",
     ])
 
     expect(await ctrl.approve(asked("perm_1"), "/workspace")).toBe(false)
@@ -541,7 +541,7 @@ describe("registerToggleAutoApprove", () => {
 
 describe("auto-approve setting contribution", () => {
   it("declares a user-scoped boolean that starts disabled", () => {
-    expect(PACKAGE.contributes.configuration.properties["kilo-code.new.autoApprove.enabled"]).toEqual({
+    expect(PACKAGE.contributes.configuration.properties["cannonbolt.agent.autoApprove.enabled"]).toEqual({
       type: "boolean",
       default: false,
       scope: "application",

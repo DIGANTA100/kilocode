@@ -1,5 +1,5 @@
-import { MEMORY_USAGE, parseMemoryCommand as parse } from "@kilocode/kilo-memory/commands"
-import type { ParsedMemoryCommand as SharedMemoryCommand } from "@kilocode/kilo-memory/commands"
+import { MEMORY_USAGE, parseMemoryCommand as parse } from "@cannonbolt/kilo-memory/commands"
+import type { ParsedMemoryCommand as SharedMemoryCommand } from "@cannonbolt/kilo-memory/commands"
 
 export type ParsedMemoryCommand = SharedMemoryCommand
 export { MEMORY_USAGE }

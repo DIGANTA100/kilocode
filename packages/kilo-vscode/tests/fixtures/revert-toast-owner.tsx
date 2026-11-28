@@ -3,8 +3,8 @@ import type { JSX } from "solid-js"
 import { harness } from "./comment-harness"
 
 const { mount, wait } = await harness<{ type: string }>()
-const { toaster } = await import("@kilocode/kilo-ui/toast")
-const { DialogProvider } = await import("@kilocode/kilo-ui/context/dialog")
+const { toaster } = await import("@cannonbolt/kilo-ui/toast")
+const { DialogProvider } = await import("@cannonbolt/kilo-ui/context/dialog")
 const { ServerProvider } = await import("../../webview-ui/src/context/server")
 const { ProviderProvider } = await import("../../webview-ui/src/context/provider")
 const { ConfigProvider } = await import("../../webview-ui/src/context/config")

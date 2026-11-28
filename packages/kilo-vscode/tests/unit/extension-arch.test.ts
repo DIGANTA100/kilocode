@@ -15,7 +15,7 @@ const ROOT = path.resolve(import.meta.dir, "../..")
 const PKG_JSON_FILE = path.join(ROOT, "package.json")
 const SRC_DIR = path.join(ROOT, "src")
 const EXTENSION_FILE = path.join(ROOT, "src/extension.ts")
-const KILO_PROVIDER_FILE = path.join(ROOT, "src/KiloProvider.ts")
+const KILO_PROVIDER_FILE = path.join(ROOT, "src/CannonBoltProvider.ts")
 const SETTINGS_PROVIDER_FILE = path.join(ROOT, "src/SettingsEditorProvider.ts")
 const VSCODE_HOST_FILE = path.join(ROOT, "src/agent-manager/vscode-host.ts")
 
@@ -71,7 +71,7 @@ describe("Extension — package.json command sync", () => {
     // Commands generated via template literals can't be extracted by regex,
     // so verify the dynamic registration pattern exists in source instead.
     const dynamic: Record<string, string> = {
-      "kilo-code.new.agentManager.jumpTo": "registerCommand(`kilo-code.new.agentManager.jumpTo${",
+      "cannonbolt.agent.agentManager.jumpTo": "registerCommand(`cannonbolt.agent.agentManager.jumpTo${",
     }
 
     const missing: string[] = []
@@ -94,74 +94,74 @@ describe("Extension — package.json command sync", () => {
   })
 
   /**
-   * All declared commands must use the kilo-code.new. prefix.
-   * The legacy kilo-code.* namespace (without .new.) belongs to the old
+   * All declared commands must use the cannonbolt.agent. prefix.
+   * The legacy cannonbolt-agent.* namespace (without .new.) belongs to the old
    * extension and must not be reintroduced.
    */
-  it("all declared commands use the kilo-code.new. prefix", () => {
-    const bad = declared.filter((cmd) => !cmd.startsWith("kilo-code.new."))
+  it("all declared commands use the cannonbolt.agent. prefix", () => {
+    const bad = declared.filter((cmd) => !cmd.startsWith("cannonbolt.agent."))
     expect(
       bad,
-      `Commands without "kilo-code.new." prefix — use the namespaced form:\n` + bad.map((b) => `  - ${b}`).join("\n"),
+      `Commands without "cannonbolt.agent." prefix — use the namespaced form:\n` + bad.map((b) => `  - ${b}`).join("\n"),
     ).toEqual([])
   })
 
   it("scopes Agent Manager search to the panel and leaves the integrated terminal alone", () => {
     const binding = pkg.contributes?.keybindings?.find(
-      (item: { command: string }) => item.command === "kilo-code.new.agentManager.search",
+      (item: { command: string }) => item.command === "cannonbolt.agent.agentManager.search",
     )
     expect(binding).toMatchObject({
       key: "ctrl+f",
       mac: "cmd+f",
-      when: "activeWebviewPanelId == 'kilo-code.new.AgentManagerPanel' && !terminalFocus",
+      when: "activeWebviewPanelId == 'cannonbolt.agent.AgentManagerPanel' && !terminalFocus",
     })
   })
 
   it("keeps Agent Manager session and terminal shortcuts focus-aware", () => {
     const terminal = pkg.contributes?.keybindings?.find(
-      (item: { command: string }) => item.command === "kilo-code.new.agentManager.showTerminal",
+      (item: { command: string }) => item.command === "cannonbolt.agent.agentManager.showTerminal",
     )
     const create = pkg.contributes?.keybindings?.find(
-      (item: { command: string }) => item.command === "kilo-code.new.agentManager.newTerminalTab",
+      (item: { command: string }) => item.command === "cannonbolt.agent.agentManager.newTerminalTab",
     )
     const sessionCreate = pkg.contributes?.keybindings?.find(
-      (item: { command: string }) => item.command === "kilo-code.new.agentManager.newTab",
+      (item: { command: string }) => item.command === "cannonbolt.agent.agentManager.newTab",
     )
     expect(terminal).toMatchObject({
       key: "ctrl+/",
       mac: "cmd+/",
-      when: "activeWebviewPanelId == 'kilo-code.new.AgentManagerPanel' && !kilo-code.new.sidebarFocused",
+      when: "activeWebviewPanelId == 'cannonbolt.agent.AgentManagerPanel' && !cannonbolt.agent.sidebarFocused",
     })
     expect(create).toMatchObject({
       key: "ctrl+shift+t",
       mac: "cmd+shift+t",
-      when: "activeWebviewPanelId == 'kilo-code.new.AgentManagerPanel' && !kilo-code.new.agentManagerSideTerminalFocused",
+      when: "activeWebviewPanelId == 'cannonbolt.agent.AgentManagerPanel' && !cannonbolt.agent.agentManagerSideTerminalFocused",
     })
     expect(sessionCreate).toMatchObject({
       key: "ctrl+t",
       mac: "cmd+t",
-      when: "activeWebviewPanelId == 'kilo-code.new.AgentManagerPanel' && !kilo-code.new.agentManagerSideTerminalFocused",
+      when: "activeWebviewPanelId == 'cannonbolt.agent.AgentManagerPanel' && !cannonbolt.agent.agentManagerSideTerminalFocused",
     })
     const terminalCreate = pkg.contributes?.keybindings?.find(
       (item: { command: string; key?: string; mac?: string; when?: string }) =>
-        item.command === "kilo-code.new.agentManager.newSideTerminal" && item.key === "ctrl+t",
+        item.command === "cannonbolt.agent.agentManager.newSideTerminal" && item.key === "ctrl+t",
     )
     expect(terminalCreate).toMatchObject({
       key: "ctrl+t",
       mac: "cmd+t",
-      when: "activeWebviewPanelId == 'kilo-code.new.AgentManagerPanel' && kilo-code.new.agentManagerSideTerminalFocused",
+      when: "activeWebviewPanelId == 'cannonbolt.agent.AgentManagerPanel' && cannonbolt.agent.agentManagerSideTerminalFocused",
     })
     expect(
       pkg.contributes?.keybindings?.some(
         (item: { command: string }) =>
-          item.command === "kilo-code.new.agentManager.newTerminal" ||
-          item.command === "kilo-code.new.agentManager.newMainTerminal",
+          item.command === "cannonbolt.agent.agentManager.newTerminal" ||
+          item.command === "cannonbolt.agent.agentManager.newMainTerminal",
       ),
     ).toBe(false)
   })
 
   it("declares the Agent Manager terminal destination setting", () => {
-    const setting = pkg.contributes?.configuration?.properties?.["kilo-code.new.agentManager.terminalButtonDestination"]
+    const setting = pkg.contributes?.configuration?.properties?.["cannonbolt.agent.agentManager.terminalButtonDestination"]
     expect(setting).toMatchObject({
       type: "string",
       scope: "application",
@@ -173,48 +173,48 @@ describe("Extension — package.json command sync", () => {
 
   it("scopes the open PR shortcut to Agent Manager", () => {
     const binding = pkg.contributes?.keybindings?.find(
-      (item: { command: string }) => item.command === "kilo-code.new.agentManager.openPR",
+      (item: { command: string }) => item.command === "cannonbolt.agent.agentManager.openPR",
     )
     expect(binding).toMatchObject({
       key: "ctrl+shift+r",
       mac: "cmd+shift+r",
-      when: "activeWebviewPanelId == 'kilo-code.new.AgentManagerPanel'",
+      when: "activeWebviewPanelId == 'cannonbolt.agent.AgentManagerPanel'",
     })
   })
 
-  it("scopes agent mode shortcuts to focused Kilo webviews", () => {
+  it("scopes agent mode shortcuts to focused CannonBolt webviews", () => {
     const bindings = pkg.contributes?.keybindings?.filter(
       (item: { command: string }) =>
-        item.command === "kilo-code.new.cycleAgentMode" || item.command === "kilo-code.new.cyclePreviousAgentMode",
+        item.command === "cannonbolt.agent.cycleAgentMode" || item.command === "cannonbolt.agent.cyclePreviousAgentMode",
     )
     const when =
-      "kilo-code.new.sidebarFocused || activeWebviewPanelId == 'kilo-code.new.AgentManagerPanel' || activeWebviewPanelId == 'kilo-code.new.TabPanel'"
+      "cannonbolt.agent.sidebarFocused || activeWebviewPanelId == 'cannonbolt.agent.AgentManagerPanel' || activeWebviewPanelId == 'cannonbolt.agent.TabPanel'"
 
     expect(bindings).toHaveLength(2)
     expect(bindings).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ command: "kilo-code.new.cycleAgentMode", when }),
-        expect.objectContaining({ command: "kilo-code.new.cyclePreviousAgentMode", when }),
+        expect.objectContaining({ command: "cannonbolt.agent.cycleAgentMode", when }),
+        expect.objectContaining({ command: "cannonbolt.agent.cyclePreviousAgentMode", when }),
       ]),
     )
   })
 
-  it("routes task-close commands to the focused Kilo surface", () => {
+  it("routes task-close commands to the focused CannonBolt surface", () => {
     const commands = pkg.contributes?.commands ?? []
     expect(commands).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ command: "kilo-code.new.closeTask", title: "Close Task", category: "Kilo Code" }),
+        expect.objectContaining({ command: "cannonbolt.agent.closeTask", title: "Close Task", category: "CannonBolt AI" }),
         expect.objectContaining({
-          command: "kilo-code.new.closeAllTasks",
+          command: "cannonbolt.agent.closeAllTasks",
           title: "Close All Tasks",
-          category: "Kilo Code",
+          category: "CannonBolt AI",
         }),
       ]),
     )
 
     const source = fs.readFileSync(EXTENSION_FILE, "utf-8")
-    const closeTask = sliceBlock(source, source.indexOf('vscode.commands.registerCommand("kilo-code.new.closeTask"'))
-    const closeAll = sliceBlock(source, source.indexOf('vscode.commands.registerCommand("kilo-code.new.closeAllTasks"'))
+    const closeTask = sliceBlock(source, source.indexOf('vscode.commands.registerCommand("cannonbolt.agent.closeTask"'))
+    const closeAll = sliceBlock(source, source.indexOf('vscode.commands.registerCommand("cannonbolt.agent.closeAllTasks"'))
     expect(closeTask).toContain('taskTarget().postMessage({ type: "action", action: "closeTask" })')
     expect(closeAll).toContain('taskTarget().postMessage({ type: "action", action: "closeAllTasks" })')
 
@@ -236,31 +236,31 @@ describe("Extension — package.json command sync", () => {
 })
 
 // ---------------------------------------------------------------------------
-// KiloProvider handler wiring — every new KiloProvider() must get
+// CannonBoltProvider handler wiring — every new CannonBoltProvider() must get
 // setContinueInWorktreeHandler() called before resolving its webview.
 //
-// Regression: tab panels created via openKiloInNewTab() and the TabPanel
+// Regression: tab panels created via openCannonBoltInNewTab() and the TabPanel
 // deserializer were missing the handler, causing "Capturing changes..." to
 // spin forever because the webview message was silently dropped.
 // ---------------------------------------------------------------------------
 
-describe("Extension — KiloProvider handler wiring", () => {
+describe("Extension — CannonBoltProvider handler wiring", () => {
   const ext = fs.readFileSync(EXTENSION_FILE, "utf-8")
 
   /**
-   * Every `new KiloProvider(` in extension.ts must be followed (before the
-   * next `new KiloProvider(`) by a `setContinueInWorktreeHandler` call.
+   * Every `new CannonBoltProvider(` in extension.ts must be followed (before the
+   * next `new CannonBoltProvider(`) by a `setContinueInWorktreeHandler` call.
    * This prevents future tab/panel additions from silently missing the handler.
    */
-  it("every KiloProvider instance gets setContinueInWorktreeHandler wired", () => {
-    const pattern = /new KiloProvider\(/g
+  it("every CannonBoltProvider instance gets setContinueInWorktreeHandler wired", () => {
+    const pattern = /new CannonBoltProvider\(/g
     const instances: number[] = []
     let match
     while ((match = pattern.exec(ext)) !== null) {
       instances.push(match.index)
     }
 
-    expect(instances.length, "expected sidebar and shared tab KiloProvider constructors").toBeGreaterThanOrEqual(2)
+    expect(instances.length, "expected sidebar and shared tab CannonBoltProvider constructors").toBeGreaterThanOrEqual(2)
 
     const missing: string[] = []
     for (let i = 0; i < instances.length; i++) {
@@ -270,13 +270,13 @@ describe("Extension — KiloProvider handler wiring", () => {
 
       if (!region.includes("setContinueInWorktreeHandler")) {
         const line = ext.slice(0, start).split("\n").length
-        missing.push(`KiloProvider at line ${line}`)
+        missing.push(`CannonBoltProvider at line ${line}`)
       }
     }
 
     expect(
       missing,
-      `These KiloProvider instances are missing setContinueInWorktreeHandler.\n` +
+      `These CannonBoltProvider instances are missing setContinueInWorktreeHandler.\n` +
         `Without it, "Continue in Worktree" silently no-ops and the spinner\n` +
         `stays stuck on "Capturing changes..." forever.\n\n` +
         missing.map((m) => `  - ${m}`).join("\n"),
@@ -307,8 +307,8 @@ describe("Extension — KiloProvider handler wiring", () => {
   })
 
   it("new and restored tabs use shared setup and retain disposal", () => {
-    expect(ext).toContain("openKiloInNewTab(context, tabPanels, attach)")
-    for (const name of ["function openKiloInNewTab", '"kilo-code.new.TabPanel"']) {
+    expect(ext).toContain("openCannonBoltInNewTab(context, tabPanels, attach)")
+    for (const name of ["function openCannonBoltInNewTab", '"cannonbolt.agent.TabPanel"']) {
       const start = ext.indexOf(name)
       expect(start, `${name} must exist`).toBeGreaterThan(-1)
       const body = sliceBlock(ext, start)
@@ -324,9 +324,9 @@ describe("Extension — editor panel placement", () => {
   const ext = fs.readFileSync(EXTENSION_FILE, "utf-8")
   const settings = fs.readFileSync(SETTINGS_PROVIDER_FILE, "utf-8")
 
-  it("opens Kilo as a tab in the active editor group", () => {
-    const fn = ext.indexOf("function openKiloInNewTab")
-    expect(fn, "openKiloInNewTab must exist").toBeGreaterThan(-1)
+  it("opens CannonBolt as a tab in the active editor group", () => {
+    const fn = ext.indexOf("function openCannonBoltInNewTab")
+    expect(fn, "openCannonBoltInNewTab must exist").toBeGreaterThan(-1)
     const body = sliceBlock(ext, fn)
 
     expect(body).toContain("vscode.ViewColumn.Active")
@@ -347,7 +347,7 @@ describe("Extension — editor panel placement", () => {
 })
 
 // ---------------------------------------------------------------------------
-// KiloProvider — continueInWorktree error fallback
+// CannonBoltProvider — continueInWorktree error fallback
 //
 // Regression: when continueInWorktreeHandler is null, the message handler
 // must send an error back to the webview so the spinner resets. Previously
@@ -371,7 +371,7 @@ describe("Extension — Agent Manager remote wiring", () => {
   })
 })
 
-describe("KiloProvider — remote focus lifecycle", () => {
+describe("CannonBoltProvider — remote focus lifecycle", () => {
   const provider = fs.readFileSync(KILO_PROVIDER_FILE, "utf-8")
 
   it("registers newly created sessions and uses the synchronous session ID", () => {
@@ -383,7 +383,7 @@ describe("KiloProvider — remote focus lifecycle", () => {
   })
 })
 
-describe("KiloProvider — continueInWorktree error fallback", () => {
+describe("CannonBoltProvider — continueInWorktree error fallback", () => {
   const helper = fs.readFileSync(path.join(ROOT, "src/kilo-provider/continue-worktree.ts"), "utf-8")
 
   it("sends error progress when handler is missing", () => {

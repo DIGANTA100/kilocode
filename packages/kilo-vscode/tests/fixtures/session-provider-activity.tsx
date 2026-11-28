@@ -57,7 +57,7 @@ const { ConfigContext } = await import("../../webview-ui/src/context/config")
 const { LanguageContext } = await import("../../webview-ui/src/context/language")
 const { NotificationsProvider } = await import("../../webview-ui/src/context/notifications")
 const { ProviderProvider } = await import("../../webview-ui/src/context/provider")
-const { DialogProvider } = await import("@kilocode/kilo-ui/context/dialog")
+const { DialogProvider } = await import("@cannonbolt/kilo-ui/context/dialog")
 const { SessionProvider, useSession, useSessionVisibility } = await import("../../webview-ui/src/context/session")
 const { LocalTabsProvider, useLocalTabs } = await import("../../webview-ui/src/context/local-tabs")
 const { createProjectRegistry } = await import("../../webview-ui/agent-manager/project/registry")
@@ -418,7 +418,7 @@ try {
       Date.now = original
     }
   }
-  const auto = { providerID: "kilo", modelID: "kilo-auto/free" }
+  const auto = { providerID: "kilo", modelID: "auto-max" }
   const personal = { providerID: "kilo", modelID: "personal" }
   const first = { providerID: "kilo", modelID: "z-first" }
   const recommended = { providerID: "kilo", modelID: "a-recommended" }
@@ -444,7 +444,7 @@ try {
       providers: {
         kilo: {
           id: "kilo",
-          name: "Kilo",
+          name: "CannonBolt",
           models: Object.fromEntries(
             ids.map((id) => [
               id,

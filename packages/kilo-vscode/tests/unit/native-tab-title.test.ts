@@ -1,14 +1,14 @@
 import { describe, expect, it } from "bun:test"
-import type { Session } from "@kilocode/sdk/v2/client"
+import type { Session } from "@cannonbolt/sdk/v2/client"
 import { nativeTitle } from "../../src/kilo-provider/native-tab-title"
 
 const session = (title: string | null) => ({ title }) as Session
 
 describe("nativeTitle", () => {
   it("uses the default title without a useful session title", () => {
-    expect(nativeTitle(null)).toBe("Kilo Code")
-    expect(nativeTitle(session(""))).toBe("Kilo Code")
-    expect(nativeTitle(session("New session - 2026-05-06T10:39:00.000Z"))).toBe("Kilo Code")
+    expect(nativeTitle(null)).toBe("CannonBolt AI")
+    expect(nativeTitle(session(""))).toBe("CannonBolt AI")
+    expect(nativeTitle(session("New session - 2026-05-06T10:39:00.000Z"))).toBe("CannonBolt AI")
   })
 
   it("keeps short session titles", () => {
@@ -16,14 +16,14 @@ describe("nativeTitle", () => {
   })
 
   it("truncates long session titles", () => {
-    expect(nativeTitle(session("Dynamic VS Code tab titles for Kilo sessions"))).toBe("Dynamic VS Code tab...")
+    expect(nativeTitle(session("Dynamic VS Code tab titles for CannonBolt sessions"))).toBe("Dynamic VS Code tab...")
   })
 
   it("updates the native panel only from valid webview activity reports", async () => {
-    const { KiloProvider } = await import("../../src/KiloProvider")
+    const { CannonBoltProvider } = await import("../../src/CannonBoltProvider")
     const titles: string[] = []
     const listener: { current?: (message: { type: string; state: unknown }) => Promise<void> } = {}
-    const provider = new KiloProvider(
+    const provider = new CannonBoltProvider(
       { fsPath: "/extension" } as never,
       {
         unregisterVisible: () => {},
@@ -43,7 +43,7 @@ describe("nativeTitle", () => {
     for (const state of ["busy", "waiting", "done", "scheduled", "error", "idle", "idle", "invalid", null]) {
       await listener.current?.({ type: "sessionActivity", state })
     }
-    expect(titles).toEqual(["◔ Kilo Code", "⚠ Kilo Code", "✓ Kilo Code", "◷ Kilo Code", "⚠ Kilo Code", "Kilo Code"])
+    expect(titles).toEqual(["◔ CannonBolt AI", "⚠ CannonBolt AI", "✓ CannonBolt AI", "◷ CannonBolt AI", "⚠ CannonBolt AI", "CannonBolt AI"])
     provider.dispose()
   })
 

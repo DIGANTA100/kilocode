@@ -1,10 +1,10 @@
 /** @jsxImportSource solid-js */
 import { For, Show, createMemo } from "solid-js"
-import { Button } from "@kilocode/kilo-ui/button"
-import { Icon } from "@kilocode/kilo-ui/icon"
-import { Spinner } from "@kilocode/kilo-ui/spinner"
-import { IconButton } from "@kilocode/kilo-ui/icon-button"
-import { Tooltip } from "@kilocode/kilo-ui/tooltip"
+import { Button } from "@cannonbolt/kilo-ui/button"
+import { Icon } from "@cannonbolt/kilo-ui/icon"
+import { Spinner } from "@cannonbolt/kilo-ui/spinner"
+import { IconButton } from "@cannonbolt/kilo-ui/icon-button"
+import { Tooltip } from "@cannonbolt/kilo-ui/tooltip"
 import type { PRStatus } from "../../src/types/messages"
 import { useConfig } from "../../src/context/config"
 import { useLanguage } from "../../src/context/language"
@@ -125,7 +125,7 @@ export function PRSummary(props: PRSummaryProps) {
       action:
         unsent.length > 0
           ? {
-              label: t(terminal ? "agentManager.pr.comment.sendAllToTerminal" : "agentManager.pr.fixWithKiloCount", {
+              label: t(terminal ? "agentManager.pr.comment.sendAllToTerminal" : "agentManager.pr.fixWithCannonBoltCount", {
                 count: Math.min(unsent.length, SEND_LIMIT),
               }),
               run: () => sendThreads(props.worktreeId, value.comments, unsent, state(), terminal),

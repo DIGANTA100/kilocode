@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test"
-import type { KiloClient } from "@kilocode/sdk/v2/client"
+import type { CannonBoltClient } from "@cannonbolt/sdk/v2/client"
 import { TerminalRouter } from "../../src/agent-manager/terminal-routing"
 import type { AgentManagerOutMessage } from "../../src/agent-manager/types"
 
@@ -32,7 +32,7 @@ function ownership(failing = true) {
       },
       update: async () => ({ data: true }),
     },
-  } as unknown as KiloClient
+  } as unknown as CannonBoltClient
   const messages: AgentManagerOutMessage[] = []
   const router = new TerminalRouter({
     getClient: () => client,
@@ -130,7 +130,7 @@ describe("Agent Manager terminal routing", () => {
   })
 
   it("retains an initial create awaiting connection until its failed late cleanup can be retried", async () => {
-    const connection = Promise.withResolvers<KiloClient>()
+    const connection = Promise.withResolvers<CannonBoltClient>()
     const created = Promise.withResolvers<void>()
     const live = new Set<string>()
     let attempts = 0
@@ -147,7 +147,7 @@ describe("Agent Manager terminal routing", () => {
           return { data: true }
         },
       },
-    } as unknown as KiloClient
+    } as unknown as CannonBoltClient
     const router = new TerminalRouter({
       getClient: () => client,
       getClientAsync: () => connection.promise,
@@ -184,7 +184,7 @@ describe("Agent Manager terminal routing", () => {
         remove: async () => ({ data: true }),
         update: async () => ({ data: true }),
       },
-    } as unknown as KiloClient
+    } as unknown as CannonBoltClient
     const router = new TerminalRouter({
       getClient: () => client,
       getClientAsync: async () => client,
@@ -251,7 +251,7 @@ describe("Agent Manager terminal routing", () => {
         },
         update: async () => ({ data: true }),
       },
-    } as unknown as KiloClient
+    } as unknown as CannonBoltClient
     const router = new TerminalRouter({
       getClient: () => client,
       getClientAsync: async () => client,
@@ -301,7 +301,7 @@ describe("Agent Manager terminal routing", () => {
         remove: async () => ({ data: true }),
         update: async () => ({ data: true }),
       },
-    } as unknown as KiloClient
+    } as unknown as CannonBoltClient
     const router = new TerminalRouter({
       getClient: () => client,
       getClientAsync: async () => client,
@@ -346,7 +346,7 @@ describe("Agent Manager terminal routing", () => {
         },
         update: async () => ({ data: true }),
       },
-    } as unknown as KiloClient
+    } as unknown as CannonBoltClient
     const router = new TerminalRouter({
       getClient: () => client,
       getClientAsync: async () => client,
@@ -389,7 +389,7 @@ describe("Agent Manager terminal routing", () => {
         remove: async () => ({ data: true }),
         update: async () => ({ data: true }),
       },
-    } as unknown as KiloClient
+    } as unknown as CannonBoltClient
     const router = new TerminalRouter({
       getClient: () => client,
       getClientAsync: async () => client,
@@ -429,7 +429,7 @@ describe("Agent Manager terminal routing", () => {
         remove: async () => ({ data: true }),
         update: async () => ({ data: true }),
       },
-    } as unknown as KiloClient
+    } as unknown as CannonBoltClient
     const router = new TerminalRouter({
       getClient: () => client,
       getClientAsync: async () => client,
@@ -467,7 +467,7 @@ describe("Agent Manager terminal routing", () => {
         remove: async () => ({ data: true }),
         update: async () => ({ data: true }),
       },
-    } as unknown as KiloClient
+    } as unknown as CannonBoltClient
     const messages: AgentManagerOutMessage[] = []
     const router = new TerminalRouter({
       getClient: () => {
@@ -514,7 +514,7 @@ describe("Agent Manager terminal routing", () => {
         remove: async () => ({ data: true }),
         update: async () => ({ data: true }),
       },
-    } as unknown as KiloClient
+    } as unknown as CannonBoltClient
     const router = new TerminalRouter({
       getClient: () => client,
       getClientAsync: async () => client,
@@ -564,7 +564,7 @@ describe("Agent Manager terminal routing", () => {
           return { data: true }
         },
       },
-    } as unknown as KiloClient
+    } as unknown as CannonBoltClient
     const router = new TerminalRouter({
       getClient: () => client,
       getClientAsync: async () => client,

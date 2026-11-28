@@ -1,10 +1,10 @@
 import { describe, expect, it } from "bun:test"
-import type { Config } from "@kilocode/sdk/v2/client"
+import type { Config } from "@cannonbolt/sdk/v2/client"
 import { indexingConsentStore, type IndexingProject } from "../../src/indexing-consent"
 import { fetchSnapshot } from "../../src/kilo-provider/config-snapshot"
 
 // vscode mock is provided by the shared preload (tests/setup/vscode-mock.ts)
-const { KiloProvider } = await import("../../src/KiloProvider")
+const { CannonBoltProvider } = await import("../../src/CannonBoltProvider")
 
 type Internals = {
   connectionState: "connecting" | "connected" | "disconnected" | "error"
@@ -42,7 +42,7 @@ function binding(internal: Internals, scope: "global" | "project") {
     directory: "/repo",
     target: {
       scope,
-      path: scope === "global" ? "/config/kilo.jsonc" : "/repo/.kilo/kilo.jsonc",
+      path: scope === "global" ? "/config/cannonbolt.jsonc" : "/repo/.kilo/cannonbolt.jsonc",
       revision: `${scope}-revision`,
       exists: false,
       writable: true,
@@ -64,7 +64,7 @@ function createConnection() {
     targets: {
       global: {
         scope: "global",
-        path: "/config/kilo.jsonc",
+        path: "/config/cannonbolt.jsonc",
         revision: "global-next",
         exists: true,
         writable: true,
@@ -72,7 +72,7 @@ function createConnection() {
       },
       project: {
         scope: "project",
-        path: "/repo/.kilo/kilo.jsonc",
+        path: "/repo/.kilo/cannonbolt.jsonc",
         revision: "project-next",
         exists: true,
         writable: true,
@@ -154,7 +154,7 @@ function indexing(dir = "/repo", root = dir) {
     getConnectionError: () => null,
     resolveEventSessionId: () => undefined,
   }
-  const provider = new KiloProvider({} as never, service as never, context as never)
+  const provider = new CannonBoltProvider({} as never, service as never, context as never)
   const internal = provider as unknown as Internals
   const messages: Array<Record<string, unknown>> = []
   provider.postMessage = (message) => void messages.push(message as Record<string, unknown>)
@@ -163,7 +163,7 @@ function indexing(dir = "/repo", root = dir) {
   return { internal, client, service, messages, store }
 }
 
-describe("KiloProvider indexing refresh", () => {
+describe("CannonBoltProvider indexing refresh", () => {
   it("shares snapshot payloads across load, SSE refresh, and post-save refresh", async () => {
     const conn = createConnection()
     const settings = () => ({
@@ -175,7 +175,7 @@ describe("KiloProvider indexing refresh", () => {
       "agentManager.branchPrefix": "",
     })
     const snapshot = await fetchSnapshot(conn.client as never, "/repo", settings)
-    const provider = new KiloProvider({} as never, conn.service as never)
+    const provider = new CannonBoltProvider({} as never, conn.service as never)
     const internal = provider as unknown as Internals
     const sent: Array<Record<string, unknown>> = []
     provider.postMessage = (message) => void sent.push(message as Record<string, unknown>)
@@ -213,7 +213,7 @@ describe("KiloProvider indexing refresh", () => {
   })
 
   it("reloadAfterAuthChange refreshes providers immediately but waits for config before indexing", async () => {
-    const provider = new KiloProvider({} as never, {} as never)
+    const provider = new CannonBoltProvider({} as never, {} as never)
     const internal = provider as unknown as Internals
     const calls: string[] = []
     const config = Promise.withResolvers<void>()
@@ -257,7 +257,7 @@ describe("KiloProvider indexing refresh", () => {
 
   it("handleUpdateConfig no longer eagerly fetches indexing status", async () => {
     const conn = createConnection()
-    const provider = new KiloProvider({} as never, conn.service as never)
+    const provider = new CannonBoltProvider({} as never, conn.service as never)
     const internal = provider as unknown as Internals
 
     let indexing = 0
@@ -274,7 +274,7 @@ describe("KiloProvider indexing refresh", () => {
 
   it("refreshes providers when prompt-training model visibility changes", async () => {
     const conn = createConnection()
-    const provider = new KiloProvider({} as never, conn.service as never)
+    const provider = new CannonBoltProvider({} as never, conn.service as never)
     const internal = provider as unknown as Internals
     let calls = 0
     internal.connectionState = "connected"
@@ -290,7 +290,7 @@ describe("KiloProvider indexing refresh", () => {
 
   it("passes scoped unset paths to the config overlay endpoint", async () => {
     const conn = createConnection()
-    const provider = new KiloProvider({} as never, conn.service as never)
+    const provider = new CannonBoltProvider({} as never, conn.service as never)
     const internal = provider as unknown as Internals
     internal.connectionState = "connected"
     const global = binding(internal, "global")
@@ -308,13 +308,13 @@ describe("KiloProvider indexing refresh", () => {
     expect(conn.patches()).toEqual([
       expect.objectContaining({
         scope: "global",
-        expected: { path: "/config/kilo.jsonc", revision: "global-revision" },
+        expected: { path: "/config/cannonbolt.jsonc", revision: "global-revision" },
         set: { indexing: { qdrant: { apiKey: undefined } } },
         unset: [["indexing", "qdrant", "apiKey"]],
       }),
       expect.objectContaining({
         scope: "project",
-        expected: { path: "/repo/.kilo/kilo.jsonc", revision: "project-revision" },
+        expected: { path: "/repo/.kilo/cannonbolt.jsonc", revision: "project-revision" },
         set: { indexing: { searchMinScore: undefined } },
         unset: [["indexing", "searchMinScore"]],
       }),
@@ -324,7 +324,7 @@ describe("KiloProvider indexing refresh", () => {
   it("reports a completed global scope when the project write conflicts", async () => {
     const target = (scope: "global" | "project", revision: string) => ({
       scope,
-      path: scope === "global" ? "/config/kilo.jsonc" : "/repo/.kilo/kilo.jsonc",
+      path: scope === "global" ? "/config/cannonbolt.jsonc" : "/repo/.kilo/cannonbolt.jsonc",
       revision,
       exists: true,
       writable: true,
@@ -342,7 +342,7 @@ describe("KiloProvider indexing refresh", () => {
         },
       },
     }
-    const provider = new KiloProvider(
+    const provider = new CannonBoltProvider(
       {} as never,
       { drainPendingPrompts: async () => {}, getClient: () => client } as never,
     )
@@ -369,7 +369,7 @@ describe("KiloProvider indexing refresh", () => {
     })
   })
 
-  it.each(["/repo/.kilo/.kilocode/worktrees/feature", "/home/user/桌面/project", "/repo/100%/%2F/project"])(
+  it.each(["/repo/.kilo/.cannonbolt/worktrees/feature", "/home/user/桌面/project", "/repo/100%/%2F/project"])(
     "fetchAndSendIndexingStatus writes consent with an encoded directory header: %s",
     async (dir) => {
       const calls: { input: RequestInfo | URL; init?: RequestInit }[] = []
@@ -572,7 +572,7 @@ describe("KiloProvider indexing refresh", () => {
   })
 
   it("forwards indexing.status when directory only differs by Windows drive casing", () => {
-    const provider = new KiloProvider(
+    const provider = new CannonBoltProvider(
       {} as never,
       {
         resolveEventSessionId: () => undefined,

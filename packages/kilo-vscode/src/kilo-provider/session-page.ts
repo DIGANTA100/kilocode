@@ -1,4 +1,4 @@
-import type { KiloClient, Session } from "@kilocode/sdk/v2/client"
+import type { CannonBoltClient, Session } from "@cannonbolt/sdk/v2/client"
 import { retry } from "../services/cli-backend/retry"
 
 export const SESSION_PAGE_LIMIT = 50
@@ -26,7 +26,7 @@ export function createSessionPageState(): SessionPageState {
  * oldest session in the page.
  */
 export async function fetchSessionPage(
-  client: KiloClient,
+  client: CannonBoltClient,
   input: { dir: string; cursor?: number; limit?: number },
 ): Promise<SessionPage> {
   const limit = input.limit ?? SESSION_PAGE_LIMIT

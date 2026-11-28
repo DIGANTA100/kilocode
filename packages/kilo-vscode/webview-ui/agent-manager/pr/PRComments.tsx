@@ -1,6 +1,6 @@
 /** @jsxImportSource solid-js */
 import { For, Show, createEffect, createMemo, onCleanup, onMount } from "solid-js"
-import { Button } from "@kilocode/kilo-ui/button"
+import { Button } from "@cannonbolt/kilo-ui/button"
 import { useLanguage } from "../../src/context/language"
 import { useVSCode } from "../../src/context/vscode"
 import type { PRStatus } from "../../src/types/messages"
@@ -192,7 +192,7 @@ export function PRComments(props: Props) {
               {t(
                 props.activeTerminalId
                   ? "agentManager.pr.comment.sendAllToTerminal"
-                  : "agentManager.pr.fixWithKiloCount",
+                  : "agentManager.pr.fixWithCannonBoltCount",
                 { count: Math.min(unsent().length, SEND_LIMIT) },
               )}
             </Button>

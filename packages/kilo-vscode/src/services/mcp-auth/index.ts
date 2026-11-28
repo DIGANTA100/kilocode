@@ -1,13 +1,13 @@
-import type { KiloConnectionService } from "../cli-backend/connection-service"
+import type { CannonBoltConnectionService } from "../cli-backend/connection-service"
 import { McpAuthService, type McpAuthOpts, type McpAuthResult, type McpAuthStatus } from "./service"
 
 export { McpAuthService, type McpAuthOpts, type McpAuthResult, type McpAuthStatus }
 export { needsAuthNames } from "./status"
 
-const instances = new WeakMap<KiloConnectionService, McpAuthService>()
+const instances = new WeakMap<CannonBoltConnectionService, McpAuthService>()
 
-/** One `McpAuthService` per connection, shared by the sidebar, Kilo tabs, Settings panel, and the Marketplace panel. */
-export function mcpAuth(connection: KiloConnectionService, opts?: McpAuthOpts): McpAuthService {
+/** One `McpAuthService` per connection, shared by the sidebar, CannonBolt tabs, Settings panel, and the Marketplace panel. */
+export function mcpAuth(connection: CannonBoltConnectionService, opts?: McpAuthOpts): McpAuthService {
   const existing = instances.get(connection)
   if (existing) return existing
   const service = new McpAuthService(connection, opts)

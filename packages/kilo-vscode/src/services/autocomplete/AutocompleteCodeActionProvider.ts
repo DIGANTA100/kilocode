@@ -13,11 +13,11 @@ export class AutocompleteCodeActionProvider implements vscode.CodeActionProvider
     _token: vscode.CancellationToken,
   ): vscode.ProviderResult<(vscode.CodeAction | vscode.Command)[]> {
     const action = new vscode.CodeAction(
-      t("kilocode:autocomplete.codeAction.title"),
+      t("cannonbolt:autocomplete.codeAction.title"),
       this.providedCodeActionKinds["quickfix"],
     )
     action.command = {
-      command: "kilo-code.new.autocomplete.generateSuggestions",
+      command: "cannonbolt.agent.autocomplete.generateSuggestions",
       title: "",
       arguments: [document.uri, range],
     }

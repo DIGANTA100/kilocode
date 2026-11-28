@@ -63,7 +63,7 @@ export class TelemetryProxy {
         "Content-Type": "application/json",
       },
       body: payload,
-    }).catch((err) => console.error("[Kilo New] Telemetry capture failed:", err))
+    }).catch((err) => console.error("[CannonBolt New] Telemetry capture failed:", err))
   }
 
   setHostEnabled(enabled: boolean) {
@@ -118,7 +118,7 @@ export class TelemetryProxy {
             }),
       })
     } catch (err) {
-      console.error("[Kilo New] Telemetry request failed:", path, err)
+      console.error("[CannonBolt New] Telemetry request failed:", path, err)
       return null
     }
   }
@@ -126,7 +126,7 @@ export class TelemetryProxy {
   private async read(res: Response | null): Promise<boolean | null> {
     if (!res?.ok) return null
     const body = (await res.json().catch((err) => {
-      console.error("[Kilo New] Invalid telemetry response:", err)
+      console.error("[CannonBolt New] Invalid telemetry response:", err)
       return null
     })) as { enabled?: unknown } | null
     return typeof body?.enabled === "boolean" ? body.enabled : null

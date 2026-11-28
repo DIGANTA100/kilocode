@@ -1,10 +1,10 @@
 import { Component, createSignal, createEffect, createMemo, lazy, on, onCleanup, Show } from "solid-js"
-import { Icon } from "@kilocode/kilo-ui/icon"
-import { Tabs } from "@kilocode/kilo-ui/tabs"
-import { Button } from "@kilocode/kilo-ui/button"
-import { useDialog } from "@kilocode/kilo-ui/context/dialog"
-import { Tooltip } from "@kilocode/kilo-ui/tooltip"
-import { showToast } from "@kilocode/kilo-ui/toast"
+import { Icon } from "@cannonbolt/kilo-ui/icon"
+import { Tabs } from "@cannonbolt/kilo-ui/tabs"
+import { Button } from "@cannonbolt/kilo-ui/button"
+import { useDialog } from "@cannonbolt/kilo-ui/context/dialog"
+import { Tooltip } from "@cannonbolt/kilo-ui/tooltip"
+import { showToast } from "@cannonbolt/kilo-ui/toast"
 import { useVSCode } from "../../context/vscode"
 import { useLanguage } from "../../context/language"
 import { useConfig, saveErrorDetails, saveErrorText } from "../../context/config"
@@ -20,11 +20,11 @@ import type {
   AgentManagerSettingsProject,
   ExtensionMessage,
 } from "../../types/messages"
-import { Select } from "@kilocode/kilo-ui/select"
-import { Card } from "@kilocode/kilo-ui/card"
-import { Spinner } from "@kilocode/kilo-ui/spinner"
-import { Switch } from "@kilocode/kilo-ui/switch"
-import { TextField } from "@kilocode/kilo-ui/text-field"
+import { Select } from "@cannonbolt/kilo-ui/select"
+import { Card } from "@cannonbolt/kilo-ui/card"
+import { Spinner } from "@cannonbolt/kilo-ui/spinner"
+import { Switch } from "@cannonbolt/kilo-ui/switch"
+import { TextField } from "@cannonbolt/kilo-ui/text-field"
 import SettingsRow from "./SettingsRow"
 import SettingsSearch from "./SettingsSearch"
 import SettingsSearchResults from "./SettingsSearchResults"
@@ -44,7 +44,7 @@ const ContextTab = lazy(() => import("./ContextTab"))
 const CommitMessageTab = lazy(() => import("./CommitMessageTab"))
 const ExperimentalTab = lazy(() => import("./ExperimentalTab"))
 const LanguageTab = lazy(() => import("./LanguageTab"))
-const AboutKiloCodeTab = lazy(() => import("./AboutKiloCodeTab"))
+const AboutCannonBoltCodeTab = lazy(() => import("./AboutCannonBoltCodeTab"))
 const IndexingTab = lazy(() => import("./IndexingTab"))
 const SandboxingTab = lazy(() => import("./SandboxingTab"))
 
@@ -482,9 +482,9 @@ const Settings: Component<SettingsProps> = (props) => {
             <Icon name="speech-bubble" />
             <span class="label">{language.t("settings.language.title")}</span>
           </Tabs.Trigger>
-          <Tabs.Trigger value="aboutKiloCode" aria-label={language.t("settings.aboutKiloCode.title")}>
+          <Tabs.Trigger value="aboutCannonBoltCode" aria-label={language.t("settings.aboutCannonBoltCode.title")}>
             <Icon name="help" />
-            <span class="label">{language.t("settings.aboutKiloCode.title")}</span>
+            <span class="label">{language.t("settings.aboutCannonBoltCode.title")}</span>
           </Tabs.Trigger>
         </Tabs.List>
 
@@ -563,9 +563,9 @@ const Settings: Component<SettingsProps> = (props) => {
           <h3>{language.t("settings.language.title")}</h3>
           <LanguageTab />
         </Tabs.Content>
-        <Tabs.Content value="aboutKiloCode">
-          <h3>{language.t("settings.aboutKiloCode.title")}</h3>
-          <AboutKiloCodeTab
+        <Tabs.Content value="aboutCannonBoltCode">
+          <h3>{language.t("settings.aboutCannonBoltCode.title")}</h3>
+          <AboutCannonBoltCodeTab
             port={server.serverInfo()?.port ?? null}
             connectionState={server.connectionState()}
             extensionVersion={server.extensionVersion()}

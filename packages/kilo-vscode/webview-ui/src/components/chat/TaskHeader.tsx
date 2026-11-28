@@ -9,8 +9,8 @@
  */
 
 import { Component, For, Show, createMemo, createSignal, createEffect, on, onMount, onCleanup } from "solid-js"
-import { IconButton } from "@kilocode/kilo-ui/icon-button"
-import { Tooltip } from "@kilocode/kilo-ui/tooltip"
+import { IconButton } from "@cannonbolt/kilo-ui/icon-button"
+import { Tooltip } from "@cannonbolt/kilo-ui/tooltip"
 import { useSession } from "../../context/session"
 import { calcTokenUsage, collapseCostBreakdown, sessionCost } from "../../context/session-utils"
 import { useLanguage } from "../../context/language"
@@ -115,7 +115,7 @@ export const TaskHeader: Component<TaskHeaderProps> = (props) => {
   window.addEventListener("message", handler)
   onCleanup(() => window.removeEventListener("message", handler))
 
-  // "Kilo Code: Toggle Chat Search" (Command Palette) toggles the search
+  // "CannonBolt AI: Toggle Chat Search" (Command Palette) toggles the search
   // bar from here rather than TranscriptSearch.tsx itself: that component
   // only mounts once search.active() is already true (it's behind a
   // <Show>), so it can never be what turns search on in the first place —

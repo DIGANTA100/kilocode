@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test"
-import type { KiloClient } from "@kilocode/sdk/v2/client"
+import type { CannonBoltClient } from "@cannonbolt/sdk/v2/client"
 import { sendProfile } from "../../src/kilo-provider/handlers/auth"
 import { fixture } from "../fixtures/run"
 
@@ -17,10 +17,10 @@ function client(status: number, auth?: { authenticated: boolean; type?: "api" | 
       profile: async () => (status === 200 ? reply(profile, 200) : reply(undefined, status)),
       authStatus: async () => reply(auth, 200),
     },
-  } as unknown as KiloClient
+  } as unknown as CannonBoltClient
 }
 
-async function messages(sdk: KiloClient, read?: () => ReturnType<KiloClient["kilo"]["profile"]>) {
+async function messages(sdk: CannonBoltClient, read?: () => ReturnType<CannonBoltClient["kilo"]["profile"]>) {
   const posted: unknown[] = []
   await sendProfile(sdk, (msg) => posted.push(msg), read)
   return posted

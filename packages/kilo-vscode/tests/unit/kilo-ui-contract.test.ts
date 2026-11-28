@@ -12,19 +12,19 @@ const KILO_MESSAGE_PART_CSS_FILE = path.join(MONOREPO_ROOT, "packages/kilo-ui/sr
 const SHELL_ROLLING_FILE = path.join(MONOREPO_ROOT, "packages/kilo-ui/src/components/shell-rolling-results.tsx")
 const ASSISTANT_MESSAGE_FILE = path.join(
   MONOREPO_ROOT,
-  "packages/kilo-vscode/webview-ui/src/components/chat/AssistantMessage.tsx",
+  "packages/cannonbolt-vscode/webview-ui/src/components/chat/AssistantMessage.tsx",
 )
-const TASK_HEADER_FILE = path.join(MONOREPO_ROOT, "packages/kilo-vscode/webview-ui/src/components/chat/TaskHeader.tsx")
+const TASK_HEADER_FILE = path.join(MONOREPO_ROOT, "packages/cannonbolt-vscode/webview-ui/src/components/chat/TaskHeader.tsx")
 const CONTEXT_TAB_FILE = path.join(
   MONOREPO_ROOT,
-  "packages/kilo-vscode/webview-ui/src/components/settings/ContextTab.tsx",
+  "packages/cannonbolt-vscode/webview-ui/src/components/settings/ContextTab.tsx",
 )
 const PROMPT_INPUT_FILE = path.join(
   MONOREPO_ROOT,
-  "packages/kilo-vscode/webview-ui/src/components/chat/PromptInput.tsx",
+  "packages/cannonbolt-vscode/webview-ui/src/components/chat/PromptInput.tsx",
 )
-const TRANSCRIPT_PARTS_FILE = path.join(MONOREPO_ROOT, "packages/kilo-vscode/webview-ui/src/utils/transcript-parts.ts")
-const CHAT_LAYOUT_FILE = path.join(MONOREPO_ROOT, "packages/kilo-vscode/webview-ui/src/styles/chat-layout.css")
+const TRANSCRIPT_PARTS_FILE = path.join(MONOREPO_ROOT, "packages/cannonbolt-vscode/webview-ui/src/utils/transcript-parts.ts")
+const CHAT_LAYOUT_FILE = path.join(MONOREPO_ROOT, "packages/cannonbolt-vscode/webview-ui/src/styles/chat-layout.css")
 
 describe("Native tool transcript behavior", () => {
   it("opens file and diff targets and preserves native tool interactions", async () => {
@@ -191,7 +191,7 @@ describe("Expanded tool motion and typography (source)", () => {
   it("uses the assistant markdown line-height ratio for reasoning output", () => {
     const css = fs.readFileSync(KILO_MESSAGE_PART_CSS_FILE, "utf-8")
     const block = css.match(
-      /html\[data-theme="kilo-vscode"\] \[data-component="reasoning-part"\][\s\S]*?(?=@keyframes reasoning-pulse)/,
+      /html\[data-theme="cannonbolt-vscode"\] \[data-component="reasoning-part"\][\s\S]*?(?=@keyframes reasoning-pulse)/,
     )?.[0]
     expect(block).toMatch(/\[data-component="markdown"\]\s*\{[^}]*line-height:\s*160%;/)
   })

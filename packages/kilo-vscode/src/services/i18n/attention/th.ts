@@ -1,13 +1,13 @@
 export const dict = {
-  "kilocode:attention.done": "Kilo ทำงานเสร็จแล้ว",
-  "kilocode:attention.question": "Kilo ต้องการข้อมูลจากคุณ",
-  "kilocode:attention.permission": "Kilo ต้องการสิทธิ์",
-  "kilocode:attention.error": "Kilo หยุดงานเนื่องจากข้อผิดพลาด",
-  "kilocode:attention.show": "แสดง",
-  "kilocode:attention.workspace": "พื้นที่ทำงาน",
-  "kilocode:attention.session": "เซสชัน",
-  "kilocode:attention.test": "นี่คือการแจ้งเตือนทดสอบจาก Kilo Code",
-  "kilocode:attention.unsupported": "แพลตฟอร์มนี้ไม่รองรับการแจ้งเตือนของระบบปฏิบัติการ",
-  "kilocode:attention.identity":
+  "cannonbolt:attention.done": "CannonBolt ทำงานเสร็จแล้ว",
+  "cannonbolt:attention.question": "CannonBolt ต้องการข้อมูลจากคุณ",
+  "cannonbolt:attention.permission": "CannonBolt ต้องการสิทธิ์",
+  "cannonbolt:attention.error": "CannonBolt หยุดงานเนื่องจากข้อผิดพลาด",
+  "cannonbolt:attention.show": "แสดง",
+  "cannonbolt:attention.workspace": "พื้นที่ทำงาน",
+  "cannonbolt:attention.session": "เซสชัน",
+  "cannonbolt:attention.test": "นี่คือการแจ้งเตือนทดสอบจาก CannonBolt AI",
+  "cannonbolt:attention.unsupported": "แพลตฟอร์มนี้ไม่รองรับการแจ้งเตือนของระบบปฏิบัติการ",
+  "cannonbolt:attention.identity":
     "ไม่สามารถระบุข้อมูลประจำตัวการแจ้งเตือนของตัวแก้ไขนี้ได้ การแจ้งเตือนแบบเนทีฟจึงไม่พร้อมใช้งาน การแจ้งเตือนของ VS Code ยังคงทำงานได้",
 }

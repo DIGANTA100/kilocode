@@ -9,8 +9,8 @@ export type RuleDecision = "approved" | "denied" | "pending"
 // Default_Ignorable or Format, plus the C0 and C1 controls and the line and paragraph separators.
 // Both helpers serve every text surface of the approval card — skill-shell commands, bash
 // commands, pattern paths, tool names, rule text and diff file names. Each escape writes `\x`
-// below 0x100, `\u` up to 0xffff and `\u{...}` above. The webview can't import from @kilocode/cli,
-// so this mirrors displayCommand in packages/opencode/src/kilocode/skills/display.ts; keep them in
+// below 0x100, `\u` up to 0xffff and `\u{...}` above. The webview can't import from @cannonbolt/cli,
+// so this mirrors displayCommand in packages/opencode/src/cannonbolt/skills/display.ts; keep them in
 // sync.
 const CONTROL =
   /[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u0600-\u0605\u061c\u06dd\u070f\u0890-\u0891\u08e2\u115f-\u1160\u17b4-\u17b5\u180b-\u180f\u200b-\u200f\u2028-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb\u{110bd}\u{110cd}\u{13430}-\u{1343f}\u{1bca0}-\u{1bca3}\u{1d173}-\u{1d17a}\u{e0000}-\u{e0fff}]/gu

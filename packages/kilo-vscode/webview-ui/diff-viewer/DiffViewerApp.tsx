@@ -1,18 +1,18 @@
 import { batch, createEffect, createMemo, createSignal, on, onCleanup, Show } from "solid-js"
 import type { Component } from "solid-js"
-import { DialogProvider } from "@kilocode/kilo-ui/context/dialog"
-import { CodeComponentProvider } from "@kilocode/kilo-ui/context/code"
-import { DiffComponentProvider } from "@kilocode/kilo-ui/context/diff"
-import { FileComponentProvider } from "@kilocode/kilo-ui/context/file"
-import { MarkedProvider } from "@kilocode/kilo-ui/context/marked"
-import { Code } from "@kilocode/kilo-ui/code"
-import { Diff } from "@kilocode/kilo-ui/diff"
-import { File } from "@kilocode/kilo-ui/file"
-import { IconButton } from "@kilocode/kilo-ui/icon-button"
-import { Button } from "@kilocode/kilo-ui/button"
-import { Spinner } from "@kilocode/kilo-ui/spinner"
-import { ThemeProvider } from "@kilocode/kilo-ui/theme"
-import { Toast } from "@kilocode/kilo-ui/toast"
+import { DialogProvider } from "@cannonbolt/kilo-ui/context/dialog"
+import { CodeComponentProvider } from "@cannonbolt/kilo-ui/context/code"
+import { DiffComponentProvider } from "@cannonbolt/kilo-ui/context/diff"
+import { FileComponentProvider } from "@cannonbolt/kilo-ui/context/file"
+import { MarkedProvider } from "@cannonbolt/kilo-ui/context/marked"
+import { Code } from "@cannonbolt/kilo-ui/code"
+import { Diff } from "@cannonbolt/kilo-ui/diff"
+import { File } from "@cannonbolt/kilo-ui/file"
+import { IconButton } from "@cannonbolt/kilo-ui/icon-button"
+import { Button } from "@cannonbolt/kilo-ui/button"
+import { Spinner } from "@cannonbolt/kilo-ui/spinner"
+import { ThemeProvider } from "@cannonbolt/kilo-ui/theme"
+import { Toast } from "@cannonbolt/kilo-ui/toast"
 import { FullScreenDiffView } from "./FullScreenDiffView"
 import { mergeWorktreeDiffs, resolveDiffFile } from "./diff-state"
 import { LanguageProvider, useLanguage } from "../src/context/language"
@@ -480,7 +480,7 @@ const DiffViewerShell: Component = () => {
 
 export const DiffViewerApp: Component = () => {
   return (
-    <ThemeProvider defaultTheme="kilo-vscode">
+    <ThemeProvider defaultTheme="cannonbolt-vscode">
       <DialogProvider>
         <VSCodeProvider>
           <ServerProvider>

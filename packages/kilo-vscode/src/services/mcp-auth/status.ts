@@ -1,4 +1,4 @@
-import type { McpStatus } from "@kilocode/sdk/v2/client"
+import type { McpStatus } from "@cannonbolt/sdk/v2/client"
 
 /** Names of servers reporting `needs_auth`, sorted. Classification belongs to the CLI. */
 export function needsAuthNames(status: Record<string, McpStatus>): string[] {

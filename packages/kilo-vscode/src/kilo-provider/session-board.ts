@@ -1,4 +1,4 @@
-import type { KiloClient, Session } from "@kilocode/sdk/v2/client"
+import type { CannonBoltClient, Session } from "@cannonbolt/sdk/v2/client"
 import type { ProjectRouteService } from "../agent-manager/project/route"
 import { getErrorMessage, sameDirectory } from "../kilo-provider-utils"
 import type {
@@ -10,7 +10,7 @@ import type {
 type Request = RequestSessionBoardMessage | ResetSessionBoardMessage
 
 type Context = {
-  client: KiloClient | null
+  client: CannonBoltClient | null
   routes?: ProjectRouteService
   projectId?: string
   directories: ReadonlyMap<string, string>
@@ -76,7 +76,7 @@ export async function handle(input: Record<string, unknown>, ctx: Context): Prom
     const target = scope(input, ctx)
     const { data } =
       input.type === "requestSessionBoard"
-        ? await client.kilocode.sessionBoard(
+        ? await client.cannonbolt.sessionBoard(
             {
               sessionID: input.sessionID,
               directory: target.directory,
@@ -85,7 +85,7 @@ export async function handle(input: Record<string, unknown>, ctx: Context): Prom
             },
             { throwOnError: true },
           )
-        : await client.kilocode.resetSessionBoard(
+        : await client.cannonbolt.resetSessionBoard(
             { sessionID: input.sessionID, directory: target.directory, revision: input.revision },
             { throwOnError: true },
           )

@@ -2,16 +2,16 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test"
 import * as vscode from "vscode"
 import { realpathSync } from "node:fs"
 import { tmpdir } from "node:os"
-import type { KiloClient } from "@kilocode/sdk/v2/client"
-import type { KiloConnectionService } from "../../src/services/cli-backend"
+import type { CannonBoltClient } from "@cannonbolt/sdk/v2/client"
+import type { CannonBoltConnectionService } from "../../src/services/cli-backend"
 import { BrowserAutomationService } from "../../src/services/browser-automation/browser-automation-service"
 
 describe("Playwright MCP lifecycle", () => {
   const descriptors = Object.getOwnPropertyDescriptors(vscode.workspace)
   const listeners = new Set<() => Promise<void>>()
-  const events = new Set<Parameters<KiloConnectionService["onEvent"]>[0]>()
+  const events = new Set<Parameters<CannonBoltConnectionService["onEvent"]>[0]>()
   let service: BrowserAutomationService
-  let connection: KiloConnectionService
+  let connection: CannonBoltConnectionService
   let enabled: boolean
   let connected: boolean
   let failed: boolean
@@ -78,9 +78,9 @@ describe("Playwright MCP lifecycle", () => {
           down.delete(directory)
         },
       },
-    } as unknown as KiloClient
+    } as unknown as CannonBoltClient
     connection = {
-      onEvent: (listener: Parameters<KiloConnectionService["onEvent"]>[0]) => {
+      onEvent: (listener: Parameters<CannonBoltConnectionService["onEvent"]>[0]) => {
         events.add(listener)
         return () => events.delete(listener)
       },
@@ -88,7 +88,7 @@ describe("Playwright MCP lifecycle", () => {
         if (!connected) throw new Error("Disconnected")
         return client
       },
-    } as KiloConnectionService
+    } as CannonBoltConnectionService
     service = new BrowserAutomationService(connection)
   })
 
