@@ -97,7 +97,7 @@ export async function vsix(input: { file: string; target: string; release: Relea
       name: "kilo-code",
       version: input.release.version,
       type: "application",
-      description: `Kilo Code VS Code extension for ${input.target}`,
+      description: `CannonBolt AI VS Code extension for ${input.target}`,
     },
     target: { platform: input.target, ...constraint(input.target) },
     build: {

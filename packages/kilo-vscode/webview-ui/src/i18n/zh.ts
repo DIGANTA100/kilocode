@@ -338,7 +338,7 @@ export const dict = {
   "session.messages.loadEarlier": "加载更早的消息",
   "session.messages.loading": "正在加载消息...",
 
-  "sidebar.topBar.label": "Kilo Code 导航",
+  "sidebar.topBar.label": "CannonBolt AI 导航",
   "sidebar.topBar.newTask": "新建任务",
   "sidebar.topBar.history": "历史记录",
   "sidebar.topBar.agentManager": "代理管理器",
@@ -484,7 +484,7 @@ export const dict = {
   "settings.providers.subagentModel.title": "子代理模型",
   "settings.providers.subagentModel.description": "task-tool 子代理的默认模型和推理工作量。留空以继承调用代理的模型。",
   "settings.models.hidePromptTraining.title": "隐藏使用提示词训练的模型",
-  "settings.models.hidePromptTraining.description": "隐藏提供商可能会使用您的提示词进行训练的 Kilo Gateway 模型。",
+  "settings.models.hidePromptTraining.description": "隐藏提供商可能会使用您的提示词进行训练的 CannonBolt Gateway 模型。",
   "settings.providers.modeModels": "按模式选择模型",
   "settings.providers.modeModels.description": "为特定模式覆盖默认模型。如果未设置，将使用全局默认模型。",
   "provider.custom.title": "自定义提供商",
@@ -647,7 +647,7 @@ export const dict = {
   "deviceAuth.toast.codeCopied": "代码已复制到剪贴板",
   "deviceAuth.toast.errorCopied": "错误已复制到剪贴板",
   "deviceAuth.status.initiating": "正在启动登录...",
-  "deviceAuth.title": "登录 Kilo Code",
+  "deviceAuth.title": "登录 CannonBolt AI",
   "deviceAuth.step1": "步骤 1：打开此 URL",
   "deviceAuth.action.copyUrl": "复制 URL",
   "deviceAuth.action.openBrowser": "打开浏览器",
@@ -673,7 +673,7 @@ export const dict = {
   "profile.expired": "你的 Kilo 登录已过期或已被撤销。请重新登录以继续。",
   "profile.unavailable": "无法加载你的 Kilo 个人资料。Kilo 目前可能无法访问。",
   "profile.stale": "无法刷新你的个人资料。正在显示上次加载的信息。",
-  "profile.action.login": "使用 Kilo Code 登录",
+  "profile.action.login": "使用 CannonBolt AI 登录",
   "profile.balance.title": "余额",
   "profile.balance.refresh": "刷新余额",
   "profile.usage.title": "套餐与用量",
@@ -689,7 +689,7 @@ export const dict = {
   "profile.usage.plan.unknown": "套餐：状态未知",
   "profile.usage.action.manage": "管理",
   "profile.usage.action.managePlan": "管理 {{plan}}",
-  "profile.usage.routing": "套餐账单处于有效状态。Kilo Gateway 路由状态为 {{state}}。",
+  "profile.usage.routing": "套餐账单处于有效状态。CannonBolt Gateway 路由状态为 {{state}}。",
   "profile.usage.routingState.disabled": "已禁用",
   "profile.usage.routingState.missing": "缺失",
   "profile.usage.routingState.replaced": "已替换",
@@ -741,9 +741,9 @@ export const dict = {
 
   "settings.experimental.title": "实验性功能",
   "settings.language.title": "语言",
-  "settings.aboutKiloCode.title": "关于 Kilo Code",
+  "settings.aboutKiloCode.title": "关于 CannonBolt AI",
 
-  "session.messages.welcome": "Kilo Code 是一个 AI 编程助手。让它帮你构建功能、修复 bug 或解释代码库。",
+  "session.messages.welcome": "CannonBolt AI 是一个 AI 编程助手。让它帮你构建功能、修复 bug 或解释代码库。",
   "session.workspaceScope.description": "Kilo 聊天仅使用此工作区中的第一个文件夹“{{folder}}”。",
   "session.workspaceScope.alternatives":
     "要使用其他文件夹，请在单独的窗口中打开它，或将其作为项目添加到 Agent Manager。",
@@ -856,7 +856,7 @@ export const dict = {
   "settings.browser.headless.title": "无头模式",
   "settings.browser.headless.description": "以无头模式运行（无可见浏览器窗口）。",
 
-  "settings.language.description": '"自动"将使用 VS Code 的显示语言。选择 Kilo Code 界面的语言。',
+  "settings.language.description": '"自动"将使用 VS Code 的显示语言。选择 CannonBolt AI 界面的语言。',
   "settings.language.auto": "自动（VS Code 语言）",
   "settings.language.current": "当前：",
 
@@ -910,7 +910,7 @@ export const dict = {
   "settings.models.speechToTextModel.customPlaceholder": "whisper-1",
   "settings.models.speechToTextBaseUrl.title": "语音转文本基础 URL",
   "settings.models.speechToTextBaseUrl.description":
-    "使用兼容 OpenAI 的转录 API 代替 Kilo Gateway。模型从 /models 读取，音频发送到 /audio/transcriptions。留空则使用 Kilo Gateway。",
+    "使用兼容 OpenAI 的转录 API 代替 CannonBolt Gateway。模型从 /models 读取，音频发送到 /audio/transcriptions。留空则使用 CannonBolt Gateway。",
   "settings.models.speechToTextBaseUrl.placeholder": "https://api.openai.com/v1",
   "settings.models.speechToTextApiKey.title": "语音转文本 API 密钥",
   "settings.models.speechToTextApiKey.description":
@@ -921,7 +921,7 @@ export const dict = {
   "settings.models.speechToText.remoteDescription":
     "远程窗口中无法使用语音输入。请在本地窗口中打开 Kilo 以使用麦克风。",
   "settings.models.speechToTextModel.title": "语音转文本模型",
-  "settings.models.speechToTextModel.description": "选择用于语音输入的 Kilo Gateway 转录模型。",
+  "settings.models.speechToTextModel.description": "选择用于语音输入的 CannonBolt Gateway 转录模型。",
   "settings.experimental.nativeNotebookTools.title": "原生笔记本工具",
   "settings.experimental.nativeNotebookTools.description": "启用用于读取、编辑和执行 VS Code 笔记本的实验性工具",
   "settings.experimental.globIncludeIgnored.title": "搜索被忽略的路径",

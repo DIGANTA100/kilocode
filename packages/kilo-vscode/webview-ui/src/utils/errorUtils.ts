@@ -131,7 +131,7 @@ export function isUnauthorizedPromotionLimitError(parsed: ParsedError | null): b
 }
 
 /**
- * The Kilo Gateway rejected the stored credential: the user was signed out
+ * The CannonBolt Gateway rejected the stored credential: the user was signed out
  * and has to sign in again before any request can succeed.
  */
 export function isSignedOutError(parsed: ParsedError | null): boolean {

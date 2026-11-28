@@ -28,7 +28,7 @@ export interface AutoApproveController {
   onChange(listener: (active: boolean) => void): { dispose(): void }
 }
 
-const CONFIG = "kilo-code.new.autoApprove"
+const CONFIG = "cannonbolt.agent.autoApprove"
 const KEY = "enabled"
 
 /**
@@ -86,8 +86,8 @@ export function registerToggleAutoApprove(
       console.error("[Kilo New] toggleAutoApprove: failed to save the setting:", error)
       vscode.window.showErrorMessage(
         next
-          ? "Kilo Code could not save the auto-approve setting, so auto-approve stays off."
-          : "Kilo Code could not save the auto-approve setting. Auto-approve is off now and turns on again after a restart until that setting is saved.",
+          ? "CannonBolt AI could not save the auto-approve setting, so auto-approve stays off."
+          : "CannonBolt AI could not save the auto-approve setting. Auto-approve is off now and turns on again after a restart until that setting is saved.",
       )
       return false
     }
@@ -166,7 +166,7 @@ export function registerToggleAutoApprove(
     }),
   )
 
-  context.subscriptions.push(vscode.commands.registerCommand("kilo-code.new.toggleAutoApprove", toggle))
+  context.subscriptions.push(vscode.commands.registerCommand("cannonbolt.agent.toggleAutoApprove", toggle))
 
   return {
     active: () => active,

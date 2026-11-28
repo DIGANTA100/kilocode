@@ -50,7 +50,7 @@ export const ErrorDisplay: Component<ErrorDisplayProps> = (props) => {
     )
   })
 
-  const kilo = () => provider.providers().kilo?.name ?? "Kilo Gateway"
+  const kilo = () => provider.providers().kilo?.name ?? "CannonBolt Gateway"
 
   const errorText = createMemo(() => {
     const msg = props.error.data?.message
