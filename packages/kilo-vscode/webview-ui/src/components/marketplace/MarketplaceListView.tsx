@@ -139,18 +139,6 @@ export const MarketplaceListView = (props: Props) => {
 
   return (
     <div class="marketplace-list">
-      <div class="marketplace-intro">
-        <span>{t("marketplace.intro")}</span>
-        <button
-          type="button"
-          class="link"
-          onClick={() =>
-            vscode.postMessage({ type: "openExternal", url: "https://kilo.ai/docs/customize/marketplace" })
-          }
-        >
-          {t("marketplace.intro.learnMore")}
-        </button>
-      </div>
       <div class="marketplace-filters">
         <div class="marketplace-search-field">
           <TextField placeholder={props.searchPlaceholder} value={search()} onChange={setSearch} />

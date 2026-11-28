@@ -573,21 +573,6 @@ const CustomProviderDialog = (props: CustomProviderDialogProps) => {
         <form onSubmit={save} style={{ display: "flex", "flex-direction": "column", gap: "20px" }}>
           <div style={{ display: "flex", "flex-direction": "column", gap: "10px" }}>
             <div style={{ "font-size": "var(--kilo-font-size-14)", color: "var(--text-base)" }}>
-              {language.t("provider.custom.description.prefix")}
-              <a
-                href="https://kilo.ai/docs/ai-providers#custom-provider"
-                onClick={(e) => {
-                  e.preventDefault()
-                  e.stopPropagation()
-                  vscode.postMessage({
-                    type: "openExternal",
-                    url: "https://kilo.ai/docs/ai-providers#custom-provider",
-                  })
-                }}
-              >
-                {language.t("provider.custom.description.link")}
-              </a>
-              {language.t("provider.custom.description.suffix")}
             </div>
             <Show when={editing()}>
               <div>

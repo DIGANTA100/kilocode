@@ -17,8 +17,6 @@ interface ScopeOption {
   label: string
 }
 
-const MARKETPLACE_DOCS = "https://kilo.ai/docs/customize/marketplace"
-const MCP_DOCS = "https://kilo.ai/docs/automate/mcp/what-is-mcp"
 
 interface Props {
   item: MarketplaceItem
@@ -62,8 +60,6 @@ export const InstallModal = (props: Props) => {
   const about = () => t(`marketplace.install.about.${props.item.type}`)
   const skills = () => (props.item.type === "mcp" ? (props.item.skills ?? []) : [])
   const scopeDescription = () => t(`marketplace.install.scope.${scope().value}.description`)
-  const openDocs = (url: string) => vscode.postMessage({ type: "openExternal", url })
-
   // MCP installation methods
   const methods = (): McpInstallationMethod[] => {
     if (props.item.type !== "mcp") return []
@@ -251,16 +247,6 @@ export const InstallModal = (props: Props) => {
         <div class="install-modal-body">
           <div class="install-modal-about">
             <p>{about()}</p>
-            <div class="install-modal-links">
-              <button type="button" class="link" onClick={() => openDocs(MARKETPLACE_DOCS)}>
-                {t("marketplace.install.learnMore")}
-              </button>
-              <Show when={props.item.type === "mcp"}>
-                <button type="button" class="link" onClick={() => openDocs(MCP_DOCS)}>
-                  {t("marketplace.install.learnMcp")}
-                </button>
-              </Show>
-            </div>
           </div>
 
           <div class="install-modal-section">

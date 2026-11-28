@@ -585,12 +585,6 @@ export const dict = {
   "session.tab.worktree": "Çalışma ağacı",
   "session.cloud.repoOnly": "Yalnızca bu depo",
   "session.cloud.import": "Buluttan içe aktar",
-  "feedback.button": "Geri Bildirim ve Destek",
-  "feedback.dialog.message":
-    "Geri bildiriminizi almaktan veya yaşadığınız sorunlarda yardımcı olmaktan mutluluk duyarız.",
-  "feedback.dialog.github": "GitHub'da sorun bildirin",
-  "feedback.dialog.discord": "Discord topluluğumuza katılın",
-  "feedback.dialog.support": "Müşteri Desteği",
   "workStyle.onboarding.welcome": "Kilo'ya hoş geldiniz",
   "workStyle.onboarding.title": "Nasıl çalışmak istediğinizi seçin",
   "workStyle.onboarding.settingsNote": "Bu seçenekleri istediğiniz zaman şuradan değiştirebilirsiniz:",

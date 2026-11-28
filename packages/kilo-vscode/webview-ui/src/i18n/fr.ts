@@ -645,12 +645,6 @@ export const dict = {
   "session.tab.worktree": "Arbre de travail",
   "session.cloud.repoOnly": "Uniquement ce dépôt",
   "session.cloud.import": "Importer depuis le cloud",
-  "feedback.button": "Commentaires & support",
-  "feedback.dialog.message":
-    "Nous aimerions recueillir vos commentaires ou vous aider avec les problèmes que vous rencontrez.",
-  "feedback.dialog.github": "Signaler un problème sur GitHub",
-  "feedback.dialog.discord": "Rejoindre notre communauté Discord",
-  "feedback.dialog.support": "Service client",
   "workStyle.onboarding.welcome": "Bienvenue dans Kilo",
   "workStyle.onboarding.title": "Choisissez votre façon de travailler",
   "workStyle.onboarding.settingsNote": "Vous pouvez modifier ces options à tout moment dans les",
