@@ -46,6 +46,7 @@ function constraint(target: string) {
  * Windows ARM64 intentionally ships none and must not claim one.
  */
 function helper(target: string): Component[] {
+  if (process.env.KILO_ENABLE_FFMPEG !== "1") return []
   const spec = ffmpeg[target]
   if (!spec) return []
   const at = spec.lastIndexOf("@")

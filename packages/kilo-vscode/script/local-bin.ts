@@ -283,7 +283,8 @@ async function bundleKiloSandboxWorker() {
 }
 
 async function ensureLocalHelpers() {
-  await ensureFfmpegForTarget(currentFfmpegTarget(), targetBinDir)
+  if (process.env.KILO_ENABLE_FFMPEG === "1") await ensureFfmpegForTarget(currentFfmpegTarget(), targetBinDir)
+  else log("Skipping bundled FFmpeg helper (KILO_ENABLE_FFMPEG is not 1)")
   if (process.env.KILO_SKIP_BUNDLED_BWRAP === "1") return
   if (await sanitizeSandboxResources(targetBinDir, true)) return
   await ensureBwrapForTarget(currentBwrapTarget())

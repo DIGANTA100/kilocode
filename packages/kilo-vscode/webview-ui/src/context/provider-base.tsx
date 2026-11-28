@@ -8,6 +8,7 @@ import { LanguageBridge } from "./language-bridge"
 import { ProviderProvider } from "./provider"
 import { ConfigProvider } from "./config"
 import { DisplayProvider } from "./display"
+import { SPEECH_TO_TEXT_ENABLED } from "../speech-feature"
 import { SpeechToTextPrewarm } from "../components/speech-to-text/SpeechToTextPrewarm"
 
 export const Base: ParentComponent<{ content?: ParentComponent }> = (props) => {
@@ -21,7 +22,7 @@ export const Base: ParentComponent<{ content?: ParentComponent }> = (props) => {
               <Content>
                 <ProviderProvider>
                   <ConfigProvider>
-                    <SpeechToTextPrewarm />
+                    {SPEECH_TO_TEXT_ENABLED && <SpeechToTextPrewarm />}
                     <DisplayProvider>{props.children}</DisplayProvider>
                   </ConfigProvider>
                 </ProviderProvider>

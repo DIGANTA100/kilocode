@@ -91,8 +91,12 @@ for (const config of targets) {
 
   console.log(`  ✅ Binary ready at ${targetBinary}`)
 
-  console.log("Adding bundled FFmpeg helper...")
-  await ensureFfmpegForTarget(config.target, binDir)
+  if (process.env.KILO_ENABLE_FFMPEG === "1") {
+    console.log("Adding bundled FFmpeg helper...")
+    await ensureFfmpegForTarget(config.target, binDir)
+  } else {
+    console.log("Skipping bundled FFmpeg helper (KILO_ENABLE_FFMPEG is not 1)")
+  }
 
   console.log(`  📦 Packaging .vsix for ${config.target}${prerelease ? " (pre-release)" : ""}...`)
   const vsixPath = join(outDir, `kilo-vscode-${config.target}.vsix`)
