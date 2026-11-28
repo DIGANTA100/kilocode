@@ -1013,6 +1013,11 @@
           "default": "auto-max",
           "description": "Default model ID for new sessions"
         },
+        "cannonbolt.gateway.baseUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:20128/v1",
+          "description": "OpenAI-compatible CannonBolt gateway base URL"
+        },
         "cannonbolt.agent.autocomplete.model": {
           "type": "string",
           "enum": [

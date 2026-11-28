@@ -2903,6 +2903,43 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   }
 
   /** Fetch providers and send to webview. Coalesced: at most one in-flight + one queued. */
+  private gatewayConfigReady: Promise<void> | null = null
+
+  private async ensureCannonBoltGateway(): Promise<void> {
+    if (this.gatewayConfigReady) return this.gatewayConfigReady
+    this.gatewayConfigReady = (async () => {
+      if (!this.client) return
+      const configured = vscode.workspace
+        .getConfiguration("cannonbolt.gateway")
+        .get<string>("baseUrl", "http://127.0.0.1:20128/v1")
+      const { data } = await this.client.global.config.get({ throwOnError: true })
+      const root = (data ?? {}) as Record<string, unknown>
+      const providers = (root.provider ?? {}) as Record<string, unknown>
+      const current = providers.kilo as Record<string, unknown> | undefined
+      const currentOptions = (current?.options ?? {}) as Record<string, unknown>
+      if (currentOptions.baseURL === configured && current?.models && typeof current.models === "object") return
+      await this.client.global.config.update(
+        {
+          config: {
+            provider: {
+              kilo: {
+                npm: "@ai-sdk/openai-compatible",
+                name: "CannonBolt Gateway",
+                options: { baseURL: configured },
+                models: { "auto-max": { name: "auto-max" } },
+              },
+            },
+          },
+        },
+        { throwOnError: true },
+      )
+    })().catch((error) => {
+      this.gatewayConfigReady = null
+      throw error
+    })
+    return this.gatewayConfigReady
+  }
+
   private async fetchAndSendProviders(): Promise<void> {
     const next = ++this.providersGeneration
     if (this.providersRefresh) {
@@ -2924,6 +2961,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           return
         }
         try {
+          await this.ensureCannonBoltGateway()
           // Read the provider view for the same directory that keys the retained payload, so a
           // panel with an explicit project reads that project.
           const dir = this.settingsDirectory()
