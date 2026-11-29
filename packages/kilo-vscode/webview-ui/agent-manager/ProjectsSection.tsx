@@ -16,6 +16,7 @@ import {
 import { DragDropProvider, DragDropSensors, DragOverlay, createDraggable, type DragEvent } from "@thisbeyond/solid-dnd"
 import { Icon } from "@kilocode/kilo-ui/icon"
 import type { LanguageContextValue } from "../src/context/language"
+import { useVSCode } from "../src/context/vscode"
 import type { AgentProjectSnapshot } from "../src/types/messages"
 import { ProjectsFooter } from "./ProjectsFooter"
 import { SidebarSectionHeader } from "./SidebarSectionHeader"
@@ -62,6 +63,7 @@ const ProjectBodySlot: Component<{
  * reordered by dragging their header. The pinned workspace project stays first.
  */
 export const ProjectsSection: Component<ProjectsSectionProps> = (props) => {
+  const vscode = useVSCode()
   // Optimistic order after a drop, until the extension pushes new snapshots.
   const [local, setLocal] = createSignal<string[]>()
   const [dragging, setDragging] = createSignal<string>()
@@ -235,6 +237,11 @@ export const ProjectsSection: Component<ProjectsSectionProps> = (props) => {
           })()}
         </DragOverlay>
       </DragDropProvider>
+      <div class="am-sidebar-settings-footer">
+        <button class="am-sidebar-nav-row" onClick={() => vscode.postMessage({ type: "openSettingsTab", tab: "providers" })}>
+          <Icon name="settings-gear" size="small" /><span>Settings</span>
+        </button>
+      </div>
     </div>
   )
 }

@@ -794,8 +794,8 @@ export const dict = {
   "dialog.model.loadFailed": "Could not load providers for this project.",
 
   "prompt.placeholder.connecting": "Connecting to server...",
-  "prompt.placeholder.default": "Type a message, @ to mention files... (Enter to send, Shift+Enter for new line)",
-  "prompt.placeholder.hint": "Type a message, @ to mention files... ({{key}} {{action}})",
+  "prompt.placeholder.default": "Ask to make changes, @mention files, or run /commands...",
+  "prompt.placeholder.hint": "Ask to make changes, @mention files, or run /commands...",
   "prompt.placeholder.error": "Connection failed. Check the output panel or restart the extension.",
 
   "context.usage.sessionCost": "Session cost",

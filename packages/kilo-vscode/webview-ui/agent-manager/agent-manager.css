@@ -2,8 +2,8 @@
 
 /* ── Root palette tokens ───────────────────────────────────────────────── */
 :root {
-  --cb-sidebar-bg: #0f1219;
-  --cb-canvas-bg:  #0b0e14;
+  --cb-sidebar-bg: #0d0f14;
+  --cb-canvas-bg:  #11141a;
   --cb-nav-text:   rgba(188, 198, 214, 0.78);
   --cb-nav-active: rgba(220, 228, 240, 0.96);
   --cb-sep:        rgba(255, 255, 255, 0.055);
@@ -30,12 +30,11 @@
   inset: 0;
   pointer-events: none;
   background-image:
+    radial-gradient(circle at 50% 42%, rgba(99, 115, 171, 0.08) 0%, transparent 58%),
     linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 40px 40px;
-  background-position: center center;
-  -webkit-mask-image: radial-gradient(ellipse 72% 60% at 50% 44%, #000 15%, transparent 100%);
-  mask-image: radial-gradient(ellipse 72% 60% at 50% 44%, #000 15%, transparent 100%);
+  background-size: auto, 40px 40px, 40px 40px;
+  background-position: center center, center center, center center;
   z-index: 0;
 }
 
@@ -60,33 +59,34 @@
   padding: 0 24px 24px;
 }
 
-/* CannonBolt logo mark — subtle, not glowing cyan */
+/* CannonBolt logo mark — watermark, transparent, no tile box */
 .am-layout .kilo-logo {
   position: relative;
   z-index: 1;
-  width: 68px;
-  height: 68px;
-  margin-bottom: 18px;
-  opacity: 0.26;
-  filter: drop-shadow(0 0 20px rgba(120, 150, 210, 0.14));
+  width: 96px;
+  height: 96px;
+  margin-bottom: 20px;
+  opacity: 0.32;
+  overflow: visible;
+  background: transparent;
+  mix-blend-mode: screen;
+  filter: brightness(0.6) contrast(3);
   transition: opacity 220ms ease, transform 240ms ease;
 }
 
+.am-layout .kilo-logo img,
+.am-layout .kilo-logo svg {
+  background: transparent;
+}
+
 .am-layout .kilo-logo:hover {
-  opacity: 0.4;
+  opacity: 0.45;
   transform: scale(1.03);
 }
 
-/* Welcome heading — weight 500, NOT bold, matches ADE agent clean style */
+/* Welcome heading — hidden: watermark + composer command the center cleanly */
 .am-layout .cb-welcome-heading {
-  position: relative;
-  z-index: 1;
-  margin: 0 0 28px;
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  color: rgba(205, 216, 232, 0.80);
-  line-height: 1.35;
+  display: none !important;
 }
 
 /* Legacy about-text: hidden */
@@ -132,21 +132,28 @@
 /* ── Composer box styling ──────────────────────────────────────────────── */
 
 .am-layout .chat-input .prompt-input-container {
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: #11161f;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: #171b23;
   box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.28),
-    0 14px 36px rgba(0, 0, 0, 0.42);
+    0 12px 32px rgba(0, 0, 0, 0.45),
+    0 2px 8px rgba(0, 0, 0, 0.28);
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .am-layout .chat-input .prompt-input-container:focus-within {
-  border-color: rgba(110, 231, 245, 0.42);
+  border-color: rgba(91, 110, 225, 0.5);
   box-shadow:
-    0 0 0 1px rgba(110, 231, 245, 0.18),
+    0 0 0 1px rgba(91, 110, 225, 0.2),
     0 2px 8px rgba(0, 0, 0, 0.3),
     0 20px 48px rgba(0, 0, 0, 0.52);
+}
+
+/* Textarea min-height */
+.am-layout .prompt-input-container textarea,
+.am-layout .prompt-input-container [data-slot="prompt-textarea"],
+.am-layout .prompt-input-container [contenteditable] {
+  min-height: 64px;
 }
 
 /* Virtua already removes off-screen transcript rows. Avoid a second layer of
@@ -551,16 +558,72 @@ html[data-theme="kilo-vscode"]
   color: rgba(228, 233, 242, 0.95);
 }
 
-/* Active / selected state for New Session (matches ADE agent active nav item) */
+/* Active / selected state for New Session — pill card style */
 .am-projects-footer .am-sidebar-action-primary {
-  background: rgba(255, 255, 255, 0.07);
+  background: #181c24;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 8px;
+  height: 36px;
   color: rgba(228, 233, 242, 0.95);
   font-weight: 500;
+  margin-bottom: 4px;
 }
 
 .am-projects-footer .am-sidebar-action-primary:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.12) !important;
   color: #ffffff;
+}
+
+/* ── ADE-style sidebar nav rows (Providers / Combos / Usage / Settings) ───── */
+.am-sidebar-nav-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0 0 2px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+}
+
+.am-sidebar-nav-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 32px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(188, 198, 214, 0.72);
+  font-size: 13px;
+  font-weight: 400;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: background-color 100ms ease, color 100ms ease;
+  font-family: inherit;
+}
+
+.am-sidebar-nav-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(228, 234, 244, 0.92);
+}
+
+.am-sidebar-nav-row [data-component="icon"],
+.am-sidebar-nav-row svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: inherit;
+  opacity: 0.75;
+}
+
+/* Settings footer pinned to bottom of sidebar */
+.am-sidebar-settings-footer {
+  flex-shrink: 0;
+  margin-top: auto;
+  padding: 6px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .am-projects-footer .am-project-label {
