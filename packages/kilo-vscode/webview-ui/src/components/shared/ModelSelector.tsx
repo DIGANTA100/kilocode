@@ -185,7 +185,7 @@ export const ModelSelectorBase: Component<ModelSelectorBaseProps> = (props) => {
   const [navigating, setNavigating] = createSignal(false)
   const [preActiveKey, setPreActiveKey] = createSignal<string | null>(null)
   const [previewKey, setPreviewKey] = createSignal<string | null>(null)
-  const [previewHeight, setPreviewHeight] = createSignal(500)
+  const [previewHeight, setPreviewHeight] = createSignal(156)
   // Per-group collapse state. Not persisted — resets every time the
   // selector mounts so groups are always expanded on reopen.
   const [collapsed, setCollapsed] = createSignal<Set<string>>(new Set())

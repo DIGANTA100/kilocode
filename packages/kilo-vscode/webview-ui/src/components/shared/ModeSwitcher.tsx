@@ -203,15 +203,7 @@ export const ModeSwitcherBase: Component<ModeSwitcherBaseProps> = (props) => {
                   <div style={{ display: "flex", "align-items": "center", gap: "6px" }}>
                     <span class="mode-switcher-item-name">{formatAgentLabel(agent)}</span>
                     <Show when={agent.deprecated}>
-                      <span
-                        style={{
-                          "font-size": "var(--kilo-font-size-10)",
-                          padding: "1px 5px",
-                          "border-radius": "3px",
-                          background: "var(--vscode-editorWarning-foreground, #cca700)",
-                          color: "var(--vscode-editorWarning-foreground-text, #1e1e1e)",
-                        }}
-                      >
+                      <span class="mode-switcher-deprecated-badge">
                         {language.t("settings.agentBehaviour.badge.deprecated")}
                       </span>
                     </Show>

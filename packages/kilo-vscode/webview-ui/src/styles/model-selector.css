@@ -7,6 +7,21 @@
   animation: none;
 }
 
+[data-component="popover-content"].popup-selector {
+  background: #131822;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.58),
+    0 2px 8px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+}
+
+[data-component="popover-content"].popup-selector [data-slot="popover-body"] {
+  padding: 0;
+}
+
 .model-selector-popover {
   transition:
     width 0.2s ease,
@@ -46,10 +61,10 @@
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   box-sizing: border-box;
-  background: var(--vscode-editor-background);
-  color: var(--vscode-editor-foreground);
+  background: rgba(255, 255, 255, 0.02);
+  color: rgba(226, 232, 242, 0.94);
   position: relative;
 }
 
@@ -204,12 +219,14 @@
 .model-preview-badge {
   display: inline-flex;
   align-items: center;
-  padding: 1px 6px;
-  border-radius: 3px;
-  font-size: var(--kilo-font-size-10);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
   font-weight: 500;
-  background: var(--vscode-badge-background);
-  color: var(--vscode-badge-foreground);
+  letter-spacing: 0.01em;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(206, 216, 232, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .model-preview-badge--reasoning {
@@ -257,13 +274,13 @@
 .model-selector-splitter {
   order: 2;
   flex-shrink: 0;
-  height: 5px;
+  height: 6px;
   cursor: row-resize;
   display: flex;
   align-items: center;
   justify-content: center;
   background: transparent;
-  border-top: 1px solid var(--border-base, var(--vscode-panel-border));
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .model-selector-splitter::after {
@@ -306,38 +323,41 @@
   order: 0;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 8px;
-  border-bottom: 1px solid var(--border-base, var(--vscode-panel-border));
+  gap: 6px;
+  padding: 10px 10px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.015);
 }
 
 .model-selector-search {
   flex: 1;
   min-width: 0;
-  padding: 5px 8px;
-  background: var(--vscode-input-background);
-  color: var(--vscode-input-foreground);
-  border: 1px solid var(--vscode-input-border);
-  border-radius: 4px;
+  padding: 6px 10px;
+  background: rgba(0, 0, 0, 0.28);
+  color: rgba(232, 238, 246, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 8px;
   font-size: var(--kilo-font-size-12);
   font-family: var(--vscode-font-family);
   outline: none;
   box-sizing: border-box;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
 .model-selector-search:focus {
-  border-color: var(--vscode-focusBorder);
+  border-color: rgba(110, 231, 245, 0.42);
+  box-shadow: 0 0 0 2px rgba(110, 231, 245, 0.12);
 }
 
 .model-selector-search::placeholder {
-  color: var(--vscode-input-placeholderForeground, var(--text-weaker));
+  color: rgba(152, 164, 184, 0.56);
 }
 
 .model-selector-list {
   overflow-y: auto;
   scrollbar-gutter: stable;
   max-height: 300px;
-  padding: 4px 0;
+  padding: 6px;
   transition: max-height 0.15s ease;
 }
 
@@ -351,14 +371,16 @@
 .model-selector-group-label {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   width: 100%;
-  padding: 4px 12px;
-  font-size: var(--font-size-x-small, 11px);
-  font-weight: var(--font-weight-medium, 500);
-  line-height: var(--line-height-large, 1.67);
-  letter-spacing: var(--letter-spacing-normal, 0);
-  color: var(--text-weak, var(--vscode-descriptionForeground));
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(140, 154, 174, 0.68);
   user-select: none;
   background: transparent;
   border: none;
@@ -369,18 +391,20 @@
 
 .model-selector-group-label:hover,
 .model-selector-group-label.selected {
-  color: var(--text-base, var(--vscode-foreground));
-  background: var(--surface-interactive-hover, var(--vscode-list-hoverBackground));
+  color: rgba(215, 224, 238, 0.92);
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .model-selector-group-label.keyboard-focused {
-  outline: 1px solid var(--vscode-focusBorder);
-  outline-offset: -1px;
+  outline: none;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
 .model-selector-group-label--divided {
-  border-top: 1px solid var(--border-weak-base, var(--vscode-panel-border));
-  margin-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 0;
+  margin-top: 6px;
   padding-top: 8px;
 }
 
@@ -406,6 +430,8 @@
 .model-selector-row {
   display: flex;
   align-items: center;
+  border-radius: 7px;
+  margin: 1px 0;
 }
 
 .model-selector-item {
@@ -414,28 +440,31 @@
   gap: 6px;
   flex: 1;
   min-width: 0;
-  padding: 5px 12px;
+  padding: 6px 10px;
+  border-radius: 7px;
   font-size: var(--kilo-font-size-12);
+  color: rgba(206, 216, 232, 0.86);
   cursor: pointer;
   user-select: none;
+  transition: background-color 100ms ease, color 100ms ease;
 }
 
 .model-selector-item:hover,
 .model-selector-item.selected {
-  background: var(--surface-interactive-hover, var(--vscode-list-hoverBackground));
+  background: rgba(255, 255, 255, 0.055);
+  color: rgba(235, 240, 248, 0.96);
 }
 
 .model-selector-item.keyboard-focused {
-  outline: 1px solid var(--vscode-focusBorder);
-  outline-offset: -1px;
+  outline: none;
+  background: rgba(255, 255, 255, 0.075);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
 .model-selector-item.active {
-  background: var(
-    --surface-interactive-active,
-    var(--vscode-list-activeSelectionBackground, var(--vscode-list-hoverBackground))
-  );
-  color: var(--text-on-interactive-base, var(--vscode-list-activeSelectionForeground));
+  background: rgba(255, 255, 255, 0.095);
+  color: rgba(242, 246, 252, 0.98);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
 .model-selector-item.active .model-selector-item-name {
@@ -511,9 +540,8 @@
 
 .model-selector-item-provider-tag {
   flex-shrink: 0;
-  font-size: var(--kilo-font-size-10);
-  color: var(--vscode-descriptionForeground);
-  opacity: 0.8;
+  font-size: 10.5px;
+  color: rgba(145, 158, 178, 0.62);
 }
 
 .model-selector-star {
@@ -638,43 +666,61 @@
 
 .mode-switcher-list {
   overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .mode-switcher-item {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 8px 12px;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
   cursor: pointer;
   font-size: var(--font-size-base);
+  transition: background-color 110ms ease, border-color 110ms ease;
 }
 
 .mode-switcher-item:hover {
-  background: var(--surface-interactive-hover, var(--vscode-list-hoverBackground));
+  background: rgba(255, 255, 255, 0.055);
 }
 
 .mode-switcher-item:focus-visible {
-  outline: 1px solid var(--vscode-focusBorder);
-  outline-offset: -1px;
-  background: var(--surface-interactive-hover, var(--vscode-list-hoverBackground));
+  outline: none;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .mode-switcher-item.selected {
-  background: var(
-    --surface-interactive-active,
-    var(--vscode-list-activeSelectionBackground, var(--vscode-list-hoverBackground))
-  );
-  color: var(--text-on-interactive-base, var(--vscode-list-activeSelectionForeground));
+  background: rgba(255, 255, 255, 0.09);
+  color: rgba(240, 245, 252, 0.98);
+  border-color: rgba(255, 255, 255, 0.08);
 }
 
 .mode-switcher-item-name {
+  font-size: 12.5px;
   font-weight: 500;
+  color: rgba(226, 232, 244, 0.94);
+}
+
+.mode-switcher-deprecated-badge {
+  font-size: 10px;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(234, 179, 8, 0.12);
+  color: rgba(250, 204, 21, 0.86);
+  border: 1px solid rgba(250, 204, 21, 0.22);
 }
 
 .mode-switcher-item-desc {
   display: block;
-  font-size: var(--kilo-font-size-11);
-  color: var(--text-weak, var(--vscode-descriptionForeground));
+  font-size: 11px;
+  line-height: 1.4;
+  color: rgba(152, 165, 184, 0.72);
   max-width: 100%;
   overflow: hidden;
   white-space: nowrap;
@@ -683,8 +729,9 @@
 
 .mode-switcher-item.selected .mode-switcher-item-name {
   font-weight: 600;
+  color: #ffffff;
 }
 
 .mode-switcher-item.selected .mode-switcher-item-desc {
-  color: inherit;
+  color: rgba(190, 202, 218, 0.85);
 }
