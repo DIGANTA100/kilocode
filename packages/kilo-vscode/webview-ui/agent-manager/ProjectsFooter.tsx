@@ -8,21 +8,30 @@ import type { LanguageContextValue } from "../src/context/language"
 
 interface ProjectsFooterProps {
   t: LanguageContextValue["t"]
+  onNewSession?: () => void
   onCreate: () => void
   onAdd: () => void
   onClone: () => void
 }
 
-/** Project actions stay visible below the scrolling project list. */
+/** Stacked primary sidebar actions: New Session, Add project, New project. */
 export const ProjectsFooter: Component<ProjectsFooterProps> = (props) => {
   let footer: HTMLDivElement | undefined
   return (
     <div class="am-projects-footer" ref={(el) => (footer = el)}>
-      <Button variant="ghost" size="small" icon="plus" class="am-project-create" onClick={props.onCreate}>
-        <span class="am-project-label">{props.t("agentManager.project.new")}</span>
-      </Button>
+      {props.onNewSession && (
+        <Button
+          variant="ghost"
+          size="small"
+          icon="plus"
+          class="am-sidebar-action am-sidebar-action-primary"
+          onClick={props.onNewSession}
+        >
+          <span class="am-project-label">{props.t("agentManager.session.new")}</span>
+        </Button>
+      )}
       <DropdownMenu gutter={4} placement="bottom-start" getAnchorRect={() => footer?.getBoundingClientRect()}>
-        <DropdownMenu.Trigger as={Button} variant="ghost" size="small" icon="folder-add-left" class="am-project-add">
+        <DropdownMenu.Trigger as={Button} variant="ghost" size="small" icon="folder-add-left" class="am-sidebar-action am-project-add">
           <span class="am-project-label">{props.t("agentManager.project.add")}</span>
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
@@ -38,6 +47,9 @@ export const ProjectsFooter: Component<ProjectsFooterProps> = (props) => {
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu>
+      <Button variant="ghost" size="small" icon="plus" class="am-sidebar-action am-project-create" onClick={props.onCreate}>
+        <span class="am-project-label">{props.t("agentManager.project.new")}</span>
+      </Button>
     </div>
   )
 }

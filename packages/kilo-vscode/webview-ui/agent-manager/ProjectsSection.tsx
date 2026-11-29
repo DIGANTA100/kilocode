@@ -19,6 +19,7 @@ import type { LanguageContextValue } from "../src/context/language"
 import type { AgentProjectSnapshot } from "../src/types/messages"
 import { ProjectsFooter } from "./ProjectsFooter"
 import { SidebarSectionHeader } from "./SidebarSectionHeader"
+import { SidebarToggleButton } from "./SidebarToggleButton"
 import { ProjectRowActions } from "./ProjectRowActions"
 import { ProjectAvatar } from "./ProjectAvatar"
 import { ConstrainDragXAxis } from "./constrain-drag-x"
@@ -29,6 +30,8 @@ interface ProjectsSectionProps {
   t: LanguageContextValue["t"]
   bindings: Record<string, string>
   onAdd: () => void
+  onNewSession?: () => void
+  onToggleSidebar?: () => void
   onCreateProject: () => void
   onClone: () => void
   onSelect: (id: string) => void
@@ -122,12 +125,23 @@ export const ProjectsSection: Component<ProjectsSectionProps> = (props) => {
 
   return (
     <div class="am-projects">
+      <Show when={props.onToggleSidebar}>
+        <div class="am-sidebar-topbar">
+          <SidebarToggleButton collapsed={false} onClick={() => props.onToggleSidebar?.()} />
+        </div>
+      </Show>
+      <ProjectsFooter
+        t={props.t}
+        onNewSession={props.onNewSession}
+        onCreate={props.onCreateProject}
+        onAdd={props.onAdd}
+        onClone={props.onClone}
+      />
       <SidebarSectionHeader
         class="am-section-header"
         label={<span class="am-section-label">{props.t("agentManager.projects")}</span>}
         actions={props.tools}
       />
-      <ProjectsFooter t={props.t} onCreate={props.onCreateProject} onAdd={props.onAdd} onClone={props.onClone} />
       <DragDropProvider onDragStart={onDragStart} onDragMove={onDragMove} onDragEnd={onDragEnd}>
         <DragDropSensors />
         <ConstrainDragXAxis />

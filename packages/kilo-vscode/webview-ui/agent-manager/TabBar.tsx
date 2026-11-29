@@ -75,13 +75,15 @@ export interface TabBarProps {
 /** Tab bar with sortable session/terminal/review tabs and the run/diff/apply actions. */
 export const TabBar: Component<TabBarProps> = (props) => (
   <Show
-    when={props.selection() !== null && !props.empty()}
+    when={props.selection() !== null && !props.empty() && (props.ids().length > 1 || props.reviewActive())}
     fallback={
-      <div class="am-tab-bar am-tab-bar-empty">
-        <div class="am-tab-leading">
-          <SidebarToggleButton collapsed={props.collapsed} onClick={props.onToggleSidebar} />
+      <Show when={props.collapsed}>
+        <div class="am-tab-bar am-tab-bar-empty">
+          <div class="am-tab-leading">
+            <SidebarToggleButton collapsed={props.collapsed} onClick={props.onToggleSidebar} />
+          </div>
         </div>
-      </div>
+      </Show>
     }
   >
     <DragDropProvider
@@ -93,9 +95,11 @@ export const TabBar: Component<TabBarProps> = (props) => (
       <DragDropSensors />
       <ConstrainDragYAxis />
       <div class="am-tab-bar" onPointerLeave={props.onRelease}>
-        <div class="am-tab-leading">
-          <SidebarToggleButton collapsed={props.collapsed} onClick={props.onToggleSidebar} />
-        </div>
+        <Show when={props.collapsed}>
+          <div class="am-tab-leading">
+            <SidebarToggleButton collapsed={props.collapsed} onClick={props.onToggleSidebar} />
+          </div>
+        </Show>
         <div class="am-tab-scroll-area">
           <div class={`am-tab-fade am-tab-fade-left ${props.scroll.showLeft() ? "am-tab-fade-visible" : ""}`} />
           <div class="am-tab-list-wrap">

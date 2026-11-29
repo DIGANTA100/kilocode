@@ -66,6 +66,8 @@ interface Props {
   onDelete?: (projectId: string, worktreeId: string) => void
   onShortcuts: () => void
   onHistory: (projectId: string) => void
+  onNewSession?: () => void
+  onToggleSidebar?: () => void
   shortcutMap?: () => Map<string, number>
 }
 
@@ -281,6 +283,8 @@ export const ProjectList: Component<Props> = (props) => {
         </>
       }
       onAdd={() => vscode.postMessage({ type: "agentManager.addProject" })}
+      onNewSession={props.onNewSession}
+      onToggleSidebar={props.onToggleSidebar}
       onCreateProject={newProject}
       onClone={cloneProject}
       onSelect={(projectId) =>

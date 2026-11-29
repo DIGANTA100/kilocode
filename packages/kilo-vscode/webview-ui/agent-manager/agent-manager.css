@@ -5,26 +5,37 @@
   height: 100vh;
   font-size: var(--font-size-base);
   overflow: hidden;
-  background: #0d1017;
+  background: #0a0d14;
 }
 
-.am-layout .am-empty-state {
+.am-layout .am-detail {
   position: relative;
-  background: #0d1017;
+  background: #0a0d14;
 }
 
-.am-layout .am-empty-state::before {
+.am-layout .am-detail::before {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
   background-size: 40px 40px;
   background-position: center center;
-  -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 50%, #000 20%, transparent 100%);
-  mask-image: radial-gradient(ellipse 70% 65% at 50% 50%, #000 20%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 15%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 15%, transparent 100%);
+  z-index: 0;
+}
+
+.am-layout .am-detail > * {
+  position: relative;
+  z-index: 1;
+}
+
+.am-layout .am-empty-state {
+  position: relative;
+  background: transparent;
 }
 
 /* ── Empty state: message-list-empty (logo + heading area) ─────────────── */
@@ -36,21 +47,6 @@
   align-items: center;
   text-align: center;
   padding: 0 24px 24px;
-}
-
-/* Subtle engineering grid behind the empty state */
-.am-layout .message-list-empty::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 40px 40px;
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 42%, #000 10%, transparent 100%);
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 42%, #000 10%, transparent 100%);
-  z-index: 0;
 }
 
 /* CannonBolt logo mark */
@@ -185,14 +181,24 @@ html[data-theme="kilo-vscode"]
 
 .am-sidebar {
   position: relative;
-  min-width: 200px;
-  border-right: 1px solid var(--border-weak-base);
+  z-index: 2;
+  min-width: 210px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  background: var(--surface-base);
-  padding: 8px;
+  background: #121722;
+  box-shadow: 2px 0 14px rgba(0, 0, 0, 0.32);
+  padding: 8px 10px;
   gap: 4px;
+}
+
+.am-sidebar-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 26px;
+  padding: 0 0 2px;
 }
 
 .am-sidebar > [data-component="resize-handle"]::after {
@@ -491,38 +497,57 @@ html[data-theme="kilo-vscode"]
   margin-right: -4px;
 }
 
-/* Project footer — now at the TOP of the Projects section, below the PROJECTS header.
-   Negative side margins pull into .am-sidebar's 8px padding, keeping buttons flush
-   with sidebar edges. Border-bottom separates it from the scrolling project list below. */
+/* Stacked primary sidebar actions: New Session, Add project, New project */
 .am-projects-footer {
   display: flex;
-  gap: 6px;
+  flex-direction: column;
+  gap: 4px;
   flex-shrink: 0;
-  margin: 2px -4px 4px;
-  padding: 2px 0 8px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  margin: 2px 0 10px;
+  padding: 0 0 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Two equal actions always share one row; the label ellipsizes at extreme widths. */
+/* Full-width left-aligned sidebar navigation buttons */
+.am-projects-footer .am-sidebar-action,
 .am-projects-footer .am-project-create,
 .am-projects-footer .am-project-add {
-  flex: 1 1 0;
-  justify-content: center;
-  gap: 4px;
+  width: 100%;
+  flex: none;
+  justify-content: flex-start;
+  gap: 8px;
   min-width: 0;
-  height: 30px;
-  padding: 0 8px;
+  height: 32px;
+  padding: 0 10px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid transparent;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.04);
+  background: transparent;
   color: #cbd5e1;
-  font-size: var(--kilo-font-size-12);
+  font-size: 12.5px;
   font-weight: 500;
   transition:
     background-color 120ms ease,
     border-color 120ms ease,
     color 120ms ease;
+}
+
+.am-projects-footer .am-sidebar-action:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+}
+
+.am-projects-footer .am-sidebar-action-primary {
+  background: rgba(110, 231, 245, 0.09);
+  border-color: rgba(110, 231, 245, 0.22);
+  color: #e6f8fc;
+  margin-bottom: 2px;
+}
+
+.am-projects-footer .am-sidebar-action-primary:hover:not(:disabled) {
+  background: rgba(110, 231, 245, 0.16);
+  border-color: rgba(110, 231, 245, 0.38);
+  color: #ffffff;
 }
 
 .am-projects-footer .am-project-label {

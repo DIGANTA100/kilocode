@@ -2138,6 +2138,8 @@ const AgentManagerContent: Component = () => {
           onDelete={(projectId, worktreeId) => forgetContextFocus(`${projectId}:${worktreeId}`)}
           onShortcuts={handleShowKeyboardShortcuts}
           onHistory={openHistory}
+          onNewSession={metrics.click("new_session", "sidebar", handleAddSession)}
+          onToggleSidebar={toggleSidebar}
           shortcutMap={projectShortcutMap}
           activityFor={activity.project}
           sessionActivity={session.activityFor}
