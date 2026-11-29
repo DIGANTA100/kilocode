@@ -1,16 +1,27 @@
 /* Agent Manager layout — CannonBolt */
 
+/* ── Root palette tokens ───────────────────────────────────────────────── */
+:root {
+  --cb-sidebar-bg: #0f1219;
+  --cb-canvas-bg:  #0b0e14;
+  --cb-nav-text:   rgba(188, 198, 214, 0.78);
+  --cb-nav-active: rgba(220, 228, 240, 0.96);
+  --cb-sep:        rgba(255, 255, 255, 0.055);
+  --cb-hover-bg:   rgba(255, 255, 255, 0.055);
+  --cb-active-bg:  rgba(255, 255, 255, 0.075);
+}
+
 .am-layout {
   display: flex;
   height: 100vh;
-  font-size: var(--font-size-base);
+  font-size: 12.5px;
   overflow: hidden;
-  background: #0a0d14;
+  background: var(--cb-canvas-bg);
 }
 
 .am-layout .am-detail {
   position: relative;
-  background: #0a0d14;
+  background: var(--cb-canvas-bg);
 }
 
 .am-layout .am-detail::before {
@@ -19,12 +30,12 @@
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
   background-size: 40px 40px;
   background-position: center center;
-  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 15%, transparent 100%);
-  mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 15%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 72% 60% at 50% 44%, #000 15%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 60% at 50% 44%, #000 15%, transparent 100%);
   z-index: 0;
 }
 
@@ -38,7 +49,7 @@
   background: transparent;
 }
 
-/* ── Empty state: message-list-empty (logo + heading area) ─────────────── */
+/* ── Empty state: message-list-empty ──────────────────────────────────── */
 
 .am-layout .message-list-empty {
   position: relative;
@@ -49,36 +60,36 @@
   padding: 0 24px 24px;
 }
 
-/* CannonBolt logo mark */
+/* CannonBolt logo mark — subtle, not glowing cyan */
 .am-layout .kilo-logo {
   position: relative;
   z-index: 1;
-  width: 72px;
-  height: 72px;
-  margin-bottom: 20px;
-  opacity: 0.32;
-  filter: drop-shadow(0 0 28px rgba(110, 231, 245, 0.18));
-  transition: opacity 200ms ease, transform 220ms ease;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 18px;
+  opacity: 0.26;
+  filter: drop-shadow(0 0 20px rgba(120, 150, 210, 0.14));
+  transition: opacity 220ms ease, transform 240ms ease;
 }
 
 .am-layout .kilo-logo:hover {
-  opacity: 0.5;
-  transform: scale(1.04);
+  opacity: 0.4;
+  transform: scale(1.03);
 }
 
-/* Large "What should we work on?" heading — KiloCode/Antigravity style */
+/* Welcome heading — weight 500, NOT bold, matches ADE agent clean style */
 .am-layout .cb-welcome-heading {
   position: relative;
   z-index: 1;
   margin: 0 0 28px;
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: rgba(228, 233, 242, 0.88);
-  line-height: 1.3;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: rgba(205, 216, 232, 0.80);
+  line-height: 1.35;
 }
 
-/* Legacy about-text: hidden in favour of the heading */
+/* Legacy about-text: hidden */
 .am-layout .kilo-about-text {
   display: none;
 }
@@ -122,11 +133,11 @@
 
 .am-layout .chat-input .prompt-input-container {
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  background: #131920;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #11161f;
   box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.3),
-    0 16px 40px rgba(0, 0, 0, 0.44);
+    0 2px 8px rgba(0, 0, 0, 0.28),
+    0 14px 36px rgba(0, 0, 0, 0.42);
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
@@ -183,12 +194,12 @@ html[data-theme="kilo-vscode"]
   position: relative;
   z-index: 2;
   min-width: 210px;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-right: 1px solid var(--cb-sep);
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  background: #121722;
-  box-shadow: 2px 0 14px rgba(0, 0, 0, 0.32);
+  background: var(--cb-sidebar-bg);
+  box-shadow: 2px 0 16px rgba(0, 0, 0, 0.4);
   padding: 8px 10px;
   gap: 4px;
 }
@@ -457,11 +468,11 @@ html[data-theme="kilo-vscode"]
 }
 
 .am-section-label {
-  font-size: var(--font-size-small);
+  font-size: 10.5px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--text-weak);
+  letter-spacing: 0.08em;
+  color: rgba(130, 145, 165, 0.55);
   /* Block, not flex: a flex container clips its text without an ellipsis when
      the sidebar is narrow. */
   display: block;
@@ -497,56 +508,58 @@ html[data-theme="kilo-vscode"]
   margin-right: -4px;
 }
 
-/* Stacked primary sidebar actions: New Session, Add project, New project */
+/* Stacked primary sidebar nav actions — plain rows, NO border boxes, NO colored CTAs.
+   Style matches ADE agents (Antigravity, Cline): icon + text, hover = very subtle bg. */
 .am-projects-footer {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   flex-shrink: 0;
-  margin: 2px 0 10px;
-  padding: 0 0 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin: 4px -6px 6px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
 }
 
-/* Full-width left-aligned sidebar navigation buttons */
+/* Every sidebar nav row: same treatment, no box styling */
 .am-projects-footer .am-sidebar-action,
 .am-projects-footer .am-project-create,
 .am-projects-footer .am-project-add {
   width: 100%;
   flex: none;
+  display: flex;
+  align-items: center;
   justify-content: flex-start;
-  gap: 8px;
+  gap: 9px;
   min-width: 0;
-  height: 32px;
+  height: 30px;
   padding: 0 10px;
   overflow: hidden;
-  border: 1px solid transparent;
-  border-radius: 8px;
+  border: none;
+  border-radius: 6px;
   background: transparent;
-  color: #cbd5e1;
+  color: rgba(203, 213, 225, 0.75);
   font-size: 12.5px;
-  font-weight: 500;
-  transition:
-    background-color 120ms ease,
-    border-color 120ms ease,
-    color 120ms ease;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  transition: background-color 100ms ease, color 100ms ease;
 }
 
-.am-projects-footer .am-sidebar-action:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.06);
-  color: #f8fafc;
+.am-projects-footer .am-sidebar-action:hover:not(:disabled),
+.am-projects-footer .am-project-create:hover:not(:disabled),
+.am-projects-footer .am-project-add:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.055);
+  color: rgba(228, 233, 242, 0.95);
 }
 
+/* Active / selected state for New Session (matches ADE agent active nav item) */
 .am-projects-footer .am-sidebar-action-primary {
-  background: rgba(110, 231, 245, 0.09);
-  border-color: rgba(110, 231, 245, 0.22);
-  color: #e6f8fc;
-  margin-bottom: 2px;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(228, 233, 242, 0.95);
+  font-weight: 500;
 }
 
 .am-projects-footer .am-sidebar-action-primary:hover:not(:disabled) {
-  background: rgba(110, 231, 245, 0.16);
-  border-color: rgba(110, 231, 245, 0.38);
+  background: rgba(255, 255, 255, 0.11);
   color: #ffffff;
 }
 
@@ -619,13 +632,16 @@ html[data-theme="kilo-vscode"]
 }
 
 .am-projects-footer [data-component="button"] [data-component="icon"] {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
   color: inherit;
+  opacity: 0.8;
 }
 
-.am-projects-footer [data-component="button"]:hover:not(:disabled) {
-  background: var(--surface-inset-base-hover);
-  border-color: var(--border-base);
-  color: var(--text-base);
+.am-projects-footer [data-component="button"]:hover:not(:disabled) [data-component="icon"],
+.am-projects-footer .am-sidebar-action-primary [data-component="icon"] {
+  opacity: 1;
 }
 
 .am-projects-footer [data-component="button"]:focus-visible {
