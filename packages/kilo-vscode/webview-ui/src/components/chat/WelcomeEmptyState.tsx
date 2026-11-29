@@ -5,21 +5,17 @@ import { useLanguage } from "../../context/language"
 import { recentSessions } from "../../context/session-utils"
 import type { SessionInfo } from "../../types/messages"
 import { formatRelativeDate } from "../../utils/date"
-import { WorkspaceScopeHint } from "./WorkspaceScopeHint"
 
 interface WelcomeEmptyStateProps {
   sessions?: () => SessionInfo[]
   onSelectSession?: (id: string) => void
   onShowHistory?: () => void
   footer?: JSX.Element
+  /** Optional project name to show in the heading, e.g. "What should we work on in my-project?" */
+  projectName?: () => string | undefined
 }
 
-/**
- * Square Kilo mark. Hover rotates the mark and crossfades to the yellow Lottie animation,
- * matching Kilo Cloud's header logo. The player mounts on first hover so the WASM renderer
- * never delays the empty state; the static mark stays visible until the player can draw, so a
- * slow or failed load never leaves an empty square.
- */
+/** CannonBolt logo mark — static SVG, no hover animation. */
 export const KiloLogo = () => {
   const icons = (window as { ICONS_BASE_URI?: string }).ICONS_BASE_URI || ""
   const light =
@@ -40,11 +36,15 @@ export const WelcomeEmptyState: Component<WelcomeEmptyStateProps> = (props) => {
   const language = useLanguage()
   const recent = () => recentSessions(props.sessions?.() ?? session.sessions())
 
+  const heading = () => {
+    const name = props.projectName?.()
+    return name ? `What should we work on in ${name}?` : "What should we work on?"
+  }
+
   return (
     <div class="message-list-empty">
       <KiloLogo />
-      <p class="kilo-about-text">{language.t("session.messages.welcome")}</p>
-      <WorkspaceScopeHint />
+      <h2 class="cb-welcome-heading">{heading()}</h2>
       <Show when={recent().length > 0 && props.onSelectSession}>
         <div class="recent-sessions">
           <span class="recent-sessions-label">{language.t("session.recent")}</span>
@@ -66,7 +66,6 @@ export const WelcomeEmptyState: Component<WelcomeEmptyStateProps> = (props) => {
           </Show>
         </div>
       </Show>
-      {props.footer}
     </div>
   )
 }
