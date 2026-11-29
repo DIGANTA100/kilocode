@@ -413,6 +413,7 @@ export const ChatView: Component<ChatViewProps> = (props) => {
       <TranscriptSearchProvider>
         <div
           class="chat-view"
+          classList={{ "chat-view--empty": !hasMessages() }}
           data-browser-links={data.browserLinks ? "true" : undefined}
           ref={(node) => {
             node.addEventListener("click", openLink, true)

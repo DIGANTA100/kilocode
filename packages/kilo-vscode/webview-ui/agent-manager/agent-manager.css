@@ -59,9 +59,51 @@
 }
 
 .am-layout .kilo-about-text {
-  color: rgba(228, 233, 242, 0.45);
-  font-size: 12.5px;
+  color: rgba(228, 233, 242, 0.55);
+  font-size: 13px;
   letter-spacing: 0.01em;
+}
+
+/* Center the hero (logo + composer) in the middle of the canvas when empty */
+.am-layout .chat-view.chat-view--empty {
+  justify-content: center;
+  align-items: center;
+  padding: 24px 20px 56px;
+}
+
+.am-layout .chat-view.chat-view--empty .chat-messages-wrapper {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 740px;
+  overflow: visible;
+}
+
+.am-layout .chat-view.chat-view--empty .message-list-empty {
+  min-height: 0;
+  padding: 8px 16px 20px;
+}
+
+.am-layout .chat-view.chat-view--empty .chat-input {
+  width: 100%;
+  max-width: 740px;
+  padding: 0;
+  background: transparent;
+  border-top: 0;
+}
+
+.am-layout .chat-input .prompt-input-container {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #141923;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.am-layout .chat-input .prompt-input-container:focus-within {
+  border-color: rgba(110, 231, 245, 0.45);
+  box-shadow:
+    0 0 0 1px rgba(110, 231, 245, 0.22),
+    0 16px 40px rgba(0, 0, 0, 0.5);
 }
 
 /* Virtua already removes off-screen transcript rows. Avoid a second layer of
@@ -422,8 +464,9 @@ html[data-theme="kilo-vscode"]
   display: flex;
   gap: 6px;
   flex-shrink: 0;
-  margin: 0 -4px -4px;
-  padding: 4px 0 0;
+  margin: 2px -4px 8px;
+  padding: 2px 0 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 /* Two equal actions always share one row; the label ellipsizes at extreme widths. */
@@ -436,10 +479,10 @@ html[data-theme="kilo-vscode"]
   height: 30px;
   padding: 0 8px;
   overflow: hidden;
-  border: 1px solid var(--border-weak-base);
-  border-radius: var(--radius-sm);
-  background: var(--surface-inset-base);
-  color: var(--text-weak);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
   font-size: var(--kilo-font-size-12);
   font-weight: 500;
   transition:

@@ -127,6 +127,7 @@ export const ProjectsSection: Component<ProjectsSectionProps> = (props) => {
         label={<span class="am-section-label">{props.t("agentManager.projects")}</span>}
         actions={props.tools}
       />
+      <ProjectsFooter t={props.t} onCreate={props.onCreateProject} onAdd={props.onAdd} onClone={props.onClone} />
       <DragDropProvider onDragStart={onDragStart} onDragMove={onDragMove} onDragEnd={onDragEnd}>
         <DragDropSensors />
         <ConstrainDragXAxis />
@@ -220,7 +221,6 @@ export const ProjectsSection: Component<ProjectsSectionProps> = (props) => {
           })()}
         </DragOverlay>
       </DragDropProvider>
-      <ProjectsFooter t={props.t} onCreate={props.onCreateProject} onAdd={props.onAdd} onClone={props.onClone} />
     </div>
   )
 }
