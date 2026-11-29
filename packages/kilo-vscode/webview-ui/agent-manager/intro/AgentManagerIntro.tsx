@@ -46,7 +46,7 @@ export function createIntro(opts: IntroOptions): Intro {
   const enabled = () => config.settings().agentManagerSplash === true
   const vscode = useVSCode()
   const [dismissed, setDismissed] = createSignal(
-    (window as { KILO_AGENT_MANAGER_INTRO_DISMISSED?: boolean }).KILO_AGENT_MANAGER_INTRO_DISMISSED === true,
+    (window as { KILO_AGENT_MANAGER_INTRO_DISMISSED?: boolean }).KILO_AGENT_MANAGER_INTRO_DISMISSED !== false,
   )
   const save = (value: boolean) => {
     setDismissed(value)

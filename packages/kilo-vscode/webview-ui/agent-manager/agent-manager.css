@@ -5,6 +5,63 @@
   height: 100vh;
   font-size: var(--font-size-base);
   overflow: hidden;
+  background: #0d1017;
+}
+
+.am-layout .am-empty-state {
+  position: relative;
+  background: #0d1017;
+}
+
+.am-layout .am-empty-state::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 36px 36px;
+  background-position: center center;
+  -webkit-mask-image: radial-gradient(ellipse 65% 60% at 50% 48%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 65% 60% at 50% 48%, #000 35%, transparent 100%);
+}
+
+.am-layout .message-list-empty {
+  position: relative;
+}
+
+.am-layout .message-list-empty::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 36px 36px;
+  background-position: center center;
+  -webkit-mask-image: radial-gradient(ellipse 65% 60% at 50% 48%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 65% 60% at 50% 48%, #000 35%, transparent 100%);
+}
+
+.am-layout .kilo-logo {
+  width: 88px;
+  height: 88px;
+  opacity: 0.28;
+  filter: drop-shadow(0 0 24px rgba(110, 231, 245, 0.14));
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.am-layout .kilo-logo:hover {
+  opacity: 0.42;
+  transform: scale(1.03);
+}
+
+.am-layout .kilo-about-text {
+  color: rgba(228, 233, 242, 0.45);
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
 }
 
 /* Virtua already removes off-screen transcript rows. Avoid a second layer of
