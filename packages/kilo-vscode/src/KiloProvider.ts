@@ -2949,24 +2949,26 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       if (profile) {
         // Respect an explicitly configured Gateway-Lite endpoint even when the user
         // also has a Kilo account. Keep the default signed-in route unchanged.
-        if (configured === "http://127.0.0.1:20128/v1" && current?.name === "CannonBolt Gateway") {
-          const dir = this.settingsDirectory()
-          const snapshot = await fetchSnapshot(this.client, dir, () => this.configSettings())
-          const globalTarget = snapshot.targets?.global
-          if (globalTarget) {
-            await this.client.config.overlayUpdate(
-              {
-                scope: "global",
-                set: {},
-                unset: [["provider", "kilo"]],
-                directory: dir,
-                expected: { path: globalTarget.path, revision: globalTarget.revision },
-              },
-              { throwOnError: true },
-            )
+        if (configured === "http://127.0.0.1:20128/v1") {
+          if (current?.name === "CannonBolt Gateway") {
+            const dir = this.settingsDirectory()
+            const snapshot = await fetchSnapshot(this.client, dir, () => this.configSettings())
+            const globalTarget = snapshot.targets?.global
+            if (globalTarget) {
+              await this.client.config.overlayUpdate(
+                {
+                  scope: "global",
+                  set: {},
+                  unset: [["provider", "kilo"]],
+                  directory: dir,
+                  expected: { path: globalTarget.path, revision: globalTarget.revision },
+                },
+                { throwOnError: true },
+              )
+            }
           }
+          return
         }
-        return
       }
       const currentOptions = (current?.options ?? {}) as Record<string, unknown>
       if (currentOptions.baseURL === configured && current?.models && typeof current.models === "object") return
