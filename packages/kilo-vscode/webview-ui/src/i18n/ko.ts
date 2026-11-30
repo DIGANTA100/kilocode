@@ -14,14 +14,14 @@ export const anacondaDesktopDict = {
   "provider.anaconda.status.unavailable": "사용할 수 없음",
   "provider.anaconda.state.unsupported": "Anaconda Desktop은 {{platform}}에서 지원되지 않습니다.",
   "provider.anaconda.state.notInstalled":
-    "이 컴퓨터에 Anaconda Desktop을 설치한 후 여기로 돌아오세요. Kilo는 설치 프로그램을 대신 실행하지 않습니다.",
+    "이 컴퓨터에 Anaconda Desktop을 설치한 후 여기로 돌아오세요. CannonBolt는 설치 프로그램을 대신 실행하지 않습니다.",
   "provider.anaconda.state.notRunning":
     "Anaconda Desktop을 열고 설정을 완료한 후 로그인한 다음 다시 확인을 선택하세요.",
   "provider.anaconda.state.invalidConfig":
     "Anaconda Desktop 설정이 완료되지 않았습니다. Desktop을 열고 설정을 완료한 후 필요하면 다시 시작하세요.",
-  "provider.anaconda.state.signedOut": "Kilo를 연결하기 전에 Anaconda Desktop을 열고 로그인하세요.",
+  "provider.anaconda.state.signedOut": "CannonBolt를 연결하기 전에 Anaconda Desktop을 열고 로그인하세요.",
   "provider.anaconda.state.unauthorized":
-    "Kilo가 Anaconda Desktop에 접근할 수 없습니다. Desktop을 열고 다시 로그인한 후 필요하면 다시 시작하세요.",
+    "CannonBolt가 Anaconda Desktop에 접근할 수 없습니다. Desktop을 열고 다시 로그인한 후 필요하면 다시 시작하세요.",
   "provider.anaconda.state.unavailable":
     "Anaconda Desktop이 아직 응답하지 않습니다. 열어서 애플리케이션이 완전히 시작될 때까지 기다리세요.",
   "provider.anaconda.state.noModel":
@@ -33,7 +33,7 @@ export const anacondaDesktopDict = {
   "provider.anaconda.state.unhealthy":
     "활성 추론 서버가 아직 정상이 아닙니다. Anaconda Desktop에서 확인하고 필요하면 서버를 다시 시작하세요.",
   "provider.anaconda.state.ready":
-    "Kilo가 정상적인 로컬 텍스트 생성 서버를 찾았으며 현재 연결 설정을 가져올 수 있습니다.",
+    "CannonBolt가 정상적인 로컬 텍스트 생성 서버를 찾았으며 현재 연결 설정을 가져올 수 있습니다.",
   "provider.anaconda.server": "활성 추론 서버",
   "provider.anaconda.context": "컨텍스트 창",
   "provider.anaconda.contextValue": "{{count}} 토큰",
@@ -50,7 +50,7 @@ export const anacondaDesktopDict = {
   "provider.anaconda.action.continue": "계속하기",
   "provider.anaconda.action.manage": "관리 / 새로 고침",
   "provider.anaconda.toast.refreshed.title": "Anaconda Desktop 새로 고침됨",
-  "provider.anaconda.toast.refreshed.description": "활성 로컬 서버와 모델이 Kilo에서 최신 상태입니다.",
+  "provider.anaconda.toast.refreshed.description": "활성 로컬 서버와 모델이 CannonBolt에서 최신 상태입니다.",
   "settings.providers.note.anacondaDesktop": "Anaconda Desktop이 로컬에서 제공하는 모델을 실행합니다.",
   "settings.providers.tag.local": "로컬",
 } as const
@@ -126,7 +126,7 @@ export const dict = {
   "provider.connect.status.waiting": "인증 대기 중...",
   "provider.connect.status.failed": "인증 실패: {{error}}",
   "provider.connect.apiKey.description":
-    "{{provider}} API 키를 입력하여 계정을 연결하고 Kilo에서 {{provider}} 모델을 사용하세요.",
+    "{{provider}} API 키를 입력하여 계정을 연결하고 CannonBolt에서 {{provider}} 모델을 사용하세요.",
   "provider.connect.apiKey.description.local":
     "Connect to your local {{provider}} server. Leave the API key empty if the server does not require one (default for localhost).",
   "provider.connect.atomicChat.description":
@@ -149,14 +149,14 @@ export const dict = {
   "provider.connect.oauth.code.visit.prefix": "",
   "provider.connect.oauth.code.visit.link": "이 링크",
   "provider.connect.oauth.code.visit.suffix":
-    "를 방문하여 인증 코드를 받아 계정을 연결하고 Kilo에서 {{provider}} 모델을 사용하세요.",
+    "를 방문하여 인증 코드를 받아 계정을 연결하고 CannonBolt에서 {{provider}} 모델을 사용하세요.",
   "provider.connect.oauth.code.label": "{{method}} 인증 코드",
   "provider.connect.oauth.code.placeholder": "인증 코드",
   "provider.connect.oauth.code.required": "인증 코드가 필요합니다",
   "provider.connect.oauth.auto.visit.prefix": "",
   "provider.connect.oauth.auto.visit.link": "이 링크",
   "provider.connect.oauth.auto.visit.suffix":
-    "를 방문하고 아래 코드를 입력하여 계정을 연결하고 Kilo에서 {{provider}} 모델을 사용하세요.",
+    "를 방문하고 아래 코드를 입력하여 계정을 연결하고 CannonBolt에서 {{provider}} 모델을 사용하세요.",
   "provider.connect.oauth.auto.confirmationCode": "확인 코드",
   "provider.connect.toast.connected.title": "{{provider}} 연결됨",
   "provider.connect.toast.connected.description": "이제 {{provider}} 모델을 사용할 수 있습니다.",
@@ -261,7 +261,7 @@ export const dict = {
   "speechToText.tooltip.transcribing": "변환 중... 취소하려면 클릭하세요.",
   "speechToText.tooltip.error": "음성 입력에 실패했습니다. 지우려면 클릭하세요.",
   "speechToText.error.title": "음성 입력 실패",
-  "speechToText.error.loginRequired": "음성 입력을 사용하려면 Kilo에 로그인하세요.",
+  "speechToText.error.loginRequired": "음성 입력을 사용하려면 CannonBolt에 로그인하세요.",
   "speechToText.error.emptyTranscript": "음성이 감지되지 않았습니다.",
 
   "prompt.toast.promptSendFailed.title": "프롬프트 전송 실패",
@@ -306,7 +306,7 @@ export const dict = {
     "이 명령에만 적용되며, 파일 시스템 및 네트워크 제한을 해제하고 명령 전체를 실행합니다. Git은 .git에 기록해야 하며, 이 경로는 샌드박스에서 읽기 전용이고 연결된 worktree에서는 해당 worktree 밖에 있습니다. Bash 허용 규칙과 자동 승인은 이 프롬프트를 자동으로 승인하지 않습니다.",
   "ui.permission.manageAutoApprove": "자동 승인 규칙 관리",
   "ui.permission.reject": "거부",
-  "ui.permission.feedbackPlaceholder": "Kilo가 다르게 하길 원하는 내용을 알려주세요",
+  "ui.permission.feedbackPlaceholder": "CannonBolt가 다르게 하길 원하는 내용을 알려주세요",
   "ui.permission.feedbackHint": "Enter로 거부, Esc로 취소",
   "ui.permission.doomLoop.prompt": "{{tool}} 도구에서 잠재적인 반복 실행이 감지되었습니다. 계속 실행하시겠습니까?",
   "ui.permission.doomLoop.rule": "{{tool}} 호출 계속",
@@ -539,13 +539,13 @@ export const dict = {
   "settings.config.noWorkspace": "로컬 CannonBolt 구성 파일을 편집하려면 작업 영역 폴더를 엽니다.",
   "settings.config.openFailed": "{{scope}} CannonBolt 구성 파일을 열지 못했습니다: {{message}}",
   "settings.config.source.xdg": "XDG 글로벌 구성",
-  "settings.config.source.homeKilo": "Home .kilo 구성",
+
   "settings.config.source.homeKilocode": "Home .kilocode 구성",
   "settings.config.source.homeOpencode": "Home .opencode 구성",
   "settings.config.source.envFile": "KILO_CONFIG 환경 파일",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "인라인 환경 구성",
-  "settings.config.source.projectKilo": "프로젝트 .kilo 구성",
+
   "settings.config.source.projectRoot": "프로젝트 루트 구성",
   "settings.config.source.projectKilocode": "레거시 .kilocode 구성",
   "settings.config.source.projectOpencode": "레거시 .opencode 구성",
@@ -593,7 +593,7 @@ export const dict = {
   "session.tab.worktree": "작업 트리",
   "session.cloud.repoOnly": "이 저장소만",
   "session.cloud.import": "클라우드에서 가져오기",
-  "workStyle.onboarding.welcome": "Kilo에 오신 것을 환영합니다",
+  "workStyle.onboarding.welcome": "CannonBolt에 오신 것을 환영합니다",
   "workStyle.onboarding.title": "원하는 작업 방식을 선택하세요",
   "workStyle.onboarding.settingsNote": "이 옵션은 언제든지 다음에서 변경할 수 있습니다:",
   "workStyle.onboarding.settings": "설정.",
@@ -603,7 +603,7 @@ export const dict = {
   "workStyle.choice.visibility": "표시",
   "workStyle.choice.human-in-the-loop.eyebrow": "사용자 검토 포함",
   "workStyle.choice.human-in-the-loop.title": "먼저 검토",
-  "workStyle.choice.human-in-the-loop.description": "Kilo가 작업 중에 잠시 멈추고 계획을 보여줍니다.",
+  "workStyle.choice.human-in-the-loop.description": "CannonBolt가 작업 중에 잠시 멈추고 계획을 보여줍니다.",
   "workStyle.choice.human-in-the-loop.permissions": "파일을 편집하거나 명령을 실행하기 전에 권한을 요청합니다.",
   "workStyle.choice.human-in-the-loop.bash": "모든 터미널 명령 실행 시 권한 요청",
   "workStyle.choice.human-in-the-loop.visibility": "검토할 수 있도록 추론, 명령, 편집을 펼칩니다.",
@@ -614,7 +614,7 @@ export const dict = {
   "workStyle.choice.autonomous.bash": "승인 없이 작업 공간에서 터미널 명령을 실행할 수 있습니다.",
   "workStyle.choice.autonomous.visibility": "도구 세부 정보를 접고 추론을 간결하게 미리 보여줍니다.",
   "session.cloud.import.title": "클라우드에서 가져오기",
-  "session.cloud.import.placeholder": "세션 ID, URL 또는 kilo import 명령어",
+
   "session.cloud.import.button": "가져오기",
   "session.cloud.import.invalid": "잘못된 세션 ID 형식입니다",
   "session.cloud.import.legacy": "이전 버전의 세션으로 보이며 더 이상 지원되지 않습니다.",
@@ -648,7 +648,7 @@ export const dict = {
   "profile.title": "프로필",
   "profile.notLoggedIn": "로그인하지 않음",
   "profile.expired": "CannonBolt 로그인이 만료되었거나 취소되었습니다. 계속하려면 다시 로그인하세요.",
-  "profile.unavailable": "CannonBolt 프로필을 불러올 수 없습니다. 지금은 Kilo에 연결할 수 없을 수 있습니다.",
+  "profile.unavailable": "CannonBolt 프로필을 불러올 수 없습니다. 지금은 CannonBolt에 연결할 수 없을 수 있습니다.",
   "profile.stale": "프로필을 새로 고칠 수 없습니다. 마지막으로 불러온 정보를 표시합니다.",
   "profile.action.login": "CannonBolt AI로 로그인",
   "profile.balance.title": "잔액",
@@ -743,7 +743,7 @@ export const dict = {
   "settings.indexing.kiloModel.title": "CannonBolt 모델 프리셋",
   "settings.indexing.kiloModel.description": "지원되는 CannonBolt 호스팅 임베딩 모델을 선택하세요.",
   "settings.indexing.kiloSignIn.title": "CannonBolt 로그인이 필요합니다",
-  "settings.indexing.kiloSignIn.description": "호스팅 임베딩을 사용하려면 Kilo에 로그인하세요.",
+  "settings.indexing.kiloSignIn.description": "호스팅 임베딩을 사용하려면 CannonBolt에 로그인하세요.",
   "settings.indexing.provider.title": "임베딩 공급자",
   "settings.indexing.providerField.description": "공급자별 연결 설정.",
   "settings.indexing.qdrantApiKey.description": "Qdrant 인스턴스에 대한 선택적 API 키입니다.",
@@ -854,12 +854,12 @@ export const dict = {
   "settings.aboutKiloCode.importSettings.invalidConfig": "파일에 유효한 CannonBolt 설정이 포함되어 있지 않습니다.",
   "settings.aboutKiloCode.importSettings.tooLarge": "파일이 너무 큽니다. 설정 파일은 1 MB 이하여야 합니다.",
   "settings.aboutKiloCode.importSettings.newerVersion":
-    "이 파일은 더 최신 버전의 Kilo에서 내보낸 것입니다. 일부 설정이 무시될 수 있습니다.",
+    "이 파일은 더 최신 버전의 CannonBolt에서 내보낸 것입니다. 일부 설정이 무시될 수 있습니다.",
   "settings.aboutKiloCode.importSettings.success": "설정을 가져왔습니다. 위의 변경 사항을 확인한 후 저장을 클릭하세요.",
 
   "settings.aboutKiloCode.telemetry.title": "원격 측정",
   "settings.aboutKiloCode.telemetry.description":
-    "이 스위치로 Kilo의 원격 측정 설정을 변경할 수 있습니다. VS Code나 실행 환경에서 원격 측정을 비활성화하면 계속 꺼진 상태로 유지됩니다.",
+    "이 스위치로 CannonBolt의 원격 측정 설정을 변경할 수 있습니다. VS Code나 실행 환경에서 원격 측정을 비활성화하면 계속 꺼진 상태로 유지됩니다.",
   "settings.aboutKiloCode.telemetry.toggle": "원격 측정 사용",
   "settings.aboutKiloCode.telemetry.saveFailed": "원격 측정 설정을 업데이트하지 못했습니다",
 
@@ -870,7 +870,7 @@ export const dict = {
   "settings.agentBehaviour.subtab.skills": "스킬",
 
   "settings.browser.description":
-    "Playwright 기반의 내장 브라우저 자동화를 구성합니다. Kilo는 세션에서 웹 페이지를 탐색하고 상호 작용하며 스크린샷을 찍을 수 있습니다.",
+    "Playwright 기반의 내장 브라우저 자동화를 구성합니다. CannonBolt는 세션에서 웹 페이지를 탐색하고 상호 작용하며 스크린샷을 찍을 수 있습니다.",
   "settings.browser.enable.title": "브라우저 자동화 활성화",
   "settings.browser.enable.description":
     "로컬 애플리케이션과 공개 HTTPS 페이지를 위한 세션별 Agent Manager 브라우저를 활성화합니다.",
@@ -898,10 +898,10 @@ export const dict = {
     "세션이 완료되거나 오류가 발생하거나 사용자 입력이 필요할 때 소리를 재생합니다",
   "settings.notifications.workbench.title": "VS Code 알림 활성화",
   "settings.notifications.workbench.description":
-    "Kilo가 작업을 완료하거나 사용자 입력이 필요할 때 VS Code 알림을 표시합니다",
+    "CannonBolt가 작업을 완료하거나 사용자 입력이 필요할 때 VS Code 알림을 표시합니다",
   "settings.notifications.os.title": "OS 알림 활성화",
   "settings.notifications.os.description":
-    "VS Code가 활성화되어 있지 않을 때 Kilo가 작업을 완료하거나 사용자 입력이 필요하면 기본 운영 체제 알림을 표시합니다.",
+    "VS Code가 활성화되어 있지 않을 때 CannonBolt가 작업을 완료하거나 사용자 입력이 필요하면 기본 운영 체제 알림을 표시합니다.",
   "settings.notifications.testSound": "테스트",
   "settings.notifications.testOS": "테스트",
   "settings.notifications.testOS.testing": "테스트 알림을 보내는 중…",
@@ -945,7 +945,7 @@ export const dict = {
   "settings.models.speechToText.disabledDescription":
     "Speech to Text를 사용하려면 CannonBolt 제공자를 활성화하고 로그인하거나, 아래에서 사용자 지정 변환 기본 URL을 설정하세요.",
   "settings.models.speechToText.remoteDescription":
-    "음성 입력은 원격 창에서 사용할 수 없습니다. 마이크를 사용하려면 로컬 창에서 Kilo를 여세요.",
+    "음성 입력은 원격 창에서 사용할 수 없습니다. 마이크를 사용하려면 로컬 창에서 CannonBolt를 여세요.",
   "settings.models.speechToTextModel.title": "음성 텍스트 변환 모델",
   "settings.models.speechToTextModel.description": "음성 입력에 사용할 CannonBolt Gateway 변환 모델을 선택하세요.",
   "settings.experimental.nativeNotebookTools.title": "네이티브 노트북 도구",
@@ -1111,7 +1111,7 @@ export const dict = {
   "settings.agentBehaviour.claudeCompat.heading": "Claude Code 호환성",
   "settings.agentBehaviour.claudeCompat.title": "Claude Code 파일 로드",
   "settings.agentBehaviour.claudeCompat.description":
-    "Claude Code 설정 디렉터리에서 세션으로 CLAUDE.md 지침 및 스킬을 로드합니다. Kilo가 Claude Code 지침 및 스킬을 사용하게 하려면 활성화하세요. 다시 시작해야 합니다.",
+    "Claude Code 설정 디렉터리에서 세션으로 CLAUDE.md 지침 및 스킬을 로드합니다. CannonBolt가 Claude Code 지침 및 스킬을 사용하게 하려면 활성화하세요. 다시 시작해야 합니다.",
   "settings.agentBehaviour.mcpDetail.command": "명령어",
   "settings.agentBehaviour.mcpDetail.args": "인수",
   "settings.agentBehaviour.mcpDetail.env": "환경",
@@ -1228,7 +1228,8 @@ export const dict = {
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "검사",
   "chat.memory.project.disabled": "프로젝트 메모리 비활성화됨",
-  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
+  "chat.memory.project.empty":
+    "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
   "chat.memory.command.failed": "메모리 명령 실패",
   "chat.memory.updated": "Memory updated",
   "chat.memory.rebuild": "Memory index rebuilt",
@@ -1415,7 +1416,7 @@ export const dict = {
     "작업 트리에서 수정되었지만 아직 스테이징되지 않은 파일과 추적되지 않는(새) 파일입니다.",
   "diffViewer.source.session.label": "세션",
   "diffViewer.source.session.tooltip":
-    "현재 세션 동안 Kilo가 변경한 파일로, 턴별 스냅샷을 기반으로 합니다. 새 세션을 시작하면 초기화됩니다.",
+    "현재 세션 동안 CannonBolt가 변경한 파일로, 턴별 스냅샷을 기반으로 합니다. 새 세션을 시작하면 초기화됩니다.",
   "diffViewer.group.session": "세션",
   "diffViewer.group.git": "Git",
   "diffViewer.comment.postToGithub": "GitHub에 게시",
@@ -1425,7 +1426,7 @@ export const dict = {
   "diffViewer.comment.openPR": "풀 리퀘스트 열기",
   "diffViewer.comment.localChanges": "로컬 변경 사항",
   "diffViewer.comment.prChanges": "PR 변경 사항",
-  "diffViewer.comment.sendToKilo": "Kilo로 보내기",
+  "diffViewer.comment.sendToKilo": "CannonBolt로 보내기",
   "diffViewer.comment.sendToGithub": "GitHub #{{number}}로 보내기",
   "diffViewer.comment.chooseDestination": "대상 선택",
   "diffViewer.notice.snapshotsDisabled":

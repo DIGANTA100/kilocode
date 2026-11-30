@@ -234,7 +234,8 @@ export const dict = {
     "Кнопка 'Покращити запит' допомагає вдосконалити ваш запит, надаючи додатковий контекст, уточнення або перефразування. Введіть запит тут і натисніть кнопку ще раз, щоб побачити, як це працює.",
   "prompt.action.sandbox.enable": "Увімкнути пісочницю",
   "prompt.action.sandbox.disable": "Вимкнути пісочницю",
-  "prompt.action.sandbox.enabled": "Пісочницю увімкнено. Команди оболонки агента обмежені каталогами проєкту та CannonBolt.",
+  "prompt.action.sandbox.enabled":
+    "Пісочницю увімкнено. Команди оболонки агента обмежені каталогами проєкту та CannonBolt.",
   "prompt.action.sandbox.disabled":
     "Пісочницю вимкнено. Натисніть, щоб обмежити запис команд оболонки агента каталогами проєкту та CannonBolt.",
   "prompt.action.sandbox.status.enabled": "Пісочницю увімкнено",
@@ -531,16 +532,17 @@ export const dict = {
   "settings.config.title": "Відкрити файл конфігурації CannonBolt ({{scope}})",
   "settings.config.placeholder":
     "Файли конфігурації об'єднуються по порядку; файли, позначені як завантажені, наразі впливають на налаштування.",
-  "settings.config.noWorkspace": "Відкрийте папку робочої області, щоб відредагувати локальний файл конфігурації CannonBolt.",
+  "settings.config.noWorkspace":
+    "Відкрийте папку робочої області, щоб відредагувати локальний файл конфігурації CannonBolt.",
   "settings.config.openFailed": "Не вдалося відкрити файл конфігурації CannonBolt ({{scope}}): {{message}}",
   "settings.config.source.xdg": "Глобальна конфігурація XDG",
-  "settings.config.source.homeKilo": "Конфігурація .kilo (Home)",
+
   "settings.config.source.homeKilocode": "Конфігурація .kilocode (Home)",
   "settings.config.source.homeOpencode": "Конфігурація .opencode (Home)",
   "settings.config.source.envFile": "Файл середовища KILO_CONFIG",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Вбудована конфігурація середовища",
-  "settings.config.source.projectKilo": "Конфігурація .kilo проєкту",
+
   "settings.config.source.projectRoot": "Коренева конфігурація проєкту",
   "settings.config.source.projectKilocode": "Застаріла конфігурація .kilocode",
   "settings.config.source.projectOpencode": "Застаріла конфігурація .opencode",
@@ -612,7 +614,7 @@ export const dict = {
   "workStyle.choice.autonomous.visibility":
     "Згортає деталі інструментів, з компактним попереднім переглядом міркувань.",
   "session.cloud.import.title": "Імпортувати з хмари",
-  "session.cloud.import.placeholder": "Ідентифікатор сесії, URL або команда kilo import",
+
   "session.cloud.import.button": "Імпортувати",
   "session.cloud.import.invalid": "Недійсний формат ідентифікатора сесії",
   "session.cloud.import.legacy": "Схоже, це застаріла сесія, яка більше не підтримується.",
@@ -949,7 +951,8 @@ export const dict = {
   "settings.models.speechToText.remoteDescription":
     "Голосове введення недоступне у віддалених вікнах. Відкрийте CannonBolt у локальному вікні, щоб використовувати мікрофон.",
   "settings.models.speechToTextModel.title": "Модель мовлення в текст",
-  "settings.models.speechToTextModel.description": "Виберіть модель транскрипції CannonBolt Gateway для голосового введення.",
+  "settings.models.speechToTextModel.description":
+    "Виберіть модель транскрипції CannonBolt Gateway для голосового введення.",
   "settings.experimental.nativeNotebookTools.title": "Власні інструменти для блокнотів",
   "settings.experimental.nativeNotebookTools.description":
     "Увімкнути експериментальні інструменти для читання, редагування та виконання блокнотів VS Code",
@@ -1208,7 +1211,8 @@ export const dict = {
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "Перевірити",
   "chat.memory.project.disabled": "Пам’ять проєкту вимкнено",
-  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
+  "chat.memory.project.empty":
+    "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
   "chat.memory.command.failed": "Команду пам’яті не виконано",
   "chat.memory.updated": "Memory updated",
   "chat.memory.rebuild": "Memory index rebuilt",

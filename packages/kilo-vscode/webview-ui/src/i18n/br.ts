@@ -48,7 +48,8 @@ export const anacondaDesktopDict = {
   "provider.anaconda.action.continue": "Continuar mesmo assim",
   "provider.anaconda.action.manage": "Gerenciar / Atualizar",
   "provider.anaconda.toast.refreshed.title": "Anaconda Desktop atualizado",
-  "provider.anaconda.toast.refreshed.description": "O servidor local ativo e os modelos estão atualizados no CannonBolt.",
+  "provider.anaconda.toast.refreshed.description":
+    "O servidor local ativo e os modelos estão atualizados no CannonBolt.",
   "settings.providers.note.anacondaDesktop": "Execute um modelo servido localmente pelo Anaconda Desktop.",
   "settings.providers.tag.local": "Local",
 } as const
@@ -544,13 +545,13 @@ export const dict = {
     "Abra uma pasta de espaço de trabalho para editar o arquivo de configuração local do CannonBolt.",
   "settings.config.openFailed": "Falha ao abrir o arquivo de configuração {{scope}} do CannonBolt: {{message}}",
   "settings.config.source.xdg": "Configuração global do XDG",
-  "settings.config.source.homeKilo": "Configuração .kilo da Home",
+
   "settings.config.source.homeKilocode": "Configuração .kilocode da Home",
   "settings.config.source.homeOpencode": "Configuração .opencode da Home",
   "settings.config.source.envFile": "Arquivo de ambiente KILO_CONFIG",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Configuração de ambiente embutida",
-  "settings.config.source.projectKilo": "Configuração .kilo do projeto",
+
   "settings.config.source.projectRoot": "Configuração raiz do projeto",
   "settings.config.source.projectKilocode": "Configuração .kilocode legada",
   "settings.config.source.projectOpencode": "Configuração .opencode legada",
@@ -622,7 +623,7 @@ export const dict = {
   "workStyle.choice.autonomous.visibility":
     "Recolhe os detalhes das ferramentas, com uma prévia compacta do raciocínio.",
   "session.cloud.import.title": "Importar da nuvem",
-  "session.cloud.import.placeholder": "ID da sessão, URL ou comando kilo import",
+
   "session.cloud.import.button": "Importar",
   "session.cloud.import.invalid": "Formato de ID de sessão inválido",
   "session.cloud.import.legacy": "Esta parece ser uma sessão legada que não é mais suportada.",
@@ -656,7 +657,8 @@ export const dict = {
   "profile.title": "Perfil",
   "profile.notLoggedIn": "Não conectado",
   "profile.expired": "Seu login no CannonBolt expirou ou foi revogado. Entre novamente para continuar.",
-  "profile.unavailable": "Não foi possível carregar seu perfil do CannonBolt. O CannonBolt pode estar inacessível no momento.",
+  "profile.unavailable":
+    "Não foi possível carregar seu perfil do CannonBolt. O CannonBolt pode estar inacessível no momento.",
   "profile.stale": "Não foi possível atualizar seu perfil. Mostrando os últimos dados carregados.",
   "profile.action.login": "Entrar com CannonBolt AI",
   "profile.balance.title": "Saldo",
@@ -1504,5 +1506,6 @@ export const dict = {
   "chat.search.searchingHistory": "Pesquisando mensagens anteriores…",
   "browserTab.noSession":
     "Abra o navegador de uma sessão para visualizar um aplicativo local ou uma página HTTPS pública.",
-  "browserTab.disabled": "O navegador integrado está desativado. Ative-o em Configurações do CannonBolt > Experimental.",
+  "browserTab.disabled":
+    "O navegador integrado está desativado. Ative-o em Configurações do CannonBolt > Experimental.",
 }

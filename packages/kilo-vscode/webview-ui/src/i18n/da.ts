@@ -582,13 +582,13 @@ export const dict = {
   "settings.config.noWorkspace": "Åbn en arbejdsområdemappe for at redigere den lokale CannonBolt konfigurationsfil.",
   "settings.config.openFailed": "Kunne ikke åbne {{scope}} CannonBolt konfigurationsfil: {{message}}",
   "settings.config.source.xdg": "XDG global konfiguration",
-  "settings.config.source.homeKilo": "Home .kilo konfiguration",
+
   "settings.config.source.homeKilocode": "Home .kilocode konfiguration",
   "settings.config.source.homeOpencode": "Home .opencode konfiguration",
   "settings.config.source.envFile": "KILO_CONFIG miljøfil",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Indbygget miljøkonfiguration",
-  "settings.config.source.projectKilo": "Projekt .kilo konfiguration",
+
   "settings.config.source.projectRoot": "Projekt rodkonfiguration",
   "settings.config.source.projectKilocode": "Forældet .kilocode konfiguration",
   "settings.config.source.projectOpencode": "Forældet .opencode konfiguration",
@@ -660,7 +660,7 @@ export const dict = {
   "workStyle.choice.autonomous.visibility":
     "Klapper værktøjsdetaljer sammen, med en kompakt forhåndsvisning af ræsonnementet.",
   "session.cloud.import.title": "Importér fra skyen",
-  "session.cloud.import.placeholder": "Sessions-ID, URL eller kilo import-kommando",
+
   "session.cloud.import.button": "Importér",
   "session.cloud.import.invalid": "Ugyldigt sessions-ID-format",
   "session.cloud.import.legacy": "Dette ser ud til at være en ældre session, som ikke længere understøttes.",
@@ -768,7 +768,8 @@ export const dict = {
 
   "session.messages.welcome":
     "CannonBolt AI er en AI-kodningsassistent. Bed den om at bygge funktioner, rette fejl eller forklare din kodebase.",
-  "session.workspaceScope.description": "CannonBolt-chatten bruger kun “{{folder}}”, den første mappe i dette arbejdsområde.",
+  "session.workspaceScope.description":
+    "CannonBolt-chatten bruger kun “{{folder}}”, den første mappe i dette arbejdsområde.",
   "session.workspaceScope.alternatives":
     "Hvis du vil arbejde med en anden mappe, skal du åbne den i sit eget vindue eller tilføje den som et projekt i Agent Manager.",
   "session.workspaceScope.dismiss": "Skjul oplysningen om arbejdsområdets afgrænsning",
@@ -1247,7 +1248,8 @@ export const dict = {
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "Inspicér",
   "chat.memory.project.disabled": "Projekthukommelse deaktiveret",
-  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
+  "chat.memory.project.empty":
+    "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
   "chat.memory.command.failed": "Hukommelseskommando mislykkedes",
   "chat.memory.updated": "Memory updated",
   "chat.memory.rebuild": "Memory index rebuilt",
@@ -1486,5 +1488,6 @@ export const dict = {
   "chat.search.searchingHistory": "Søger i tidligere beskeder…",
   "browserTab.noSession":
     "Åbn browseren fra en session for at forhåndsvise en lokal applikation eller en offentlig HTTPS-side.",
-  "browserTab.disabled": "Den integrerede browser er deaktiveret. Aktivér den i CannonBolt-indstillinger > Eksperimentel.",
+  "browserTab.disabled":
+    "Den integrerede browser er deaktiveret. Aktivér den i CannonBolt-indstillinger > Eksperimentel.",
 }

@@ -148,7 +148,8 @@ export const dict = {
   "provider.connect.oauth.code.required": "رمز التفويض مطلوب",
   "provider.connect.oauth.auto.visit.prefix": "قم بزيارة ",
   "provider.connect.oauth.auto.visit.link": "هذا الرابط",
-  "provider.connect.oauth.auto.visit.suffix": " وأدخل الرمز أدناه لتوصيل حسابك واستخدام نماذج {{provider}} في CannonBolt.",
+  "provider.connect.oauth.auto.visit.suffix":
+    " وأدخل الرمز أدناه لتوصيل حسابك واستخدام نماذج {{provider}} في CannonBolt.",
   "provider.connect.oauth.auto.confirmationCode": "رمز التأكيد",
   "provider.connect.toast.connected.title": "تم توصيل {{provider}}",
   "provider.connect.toast.connected.description": "نماذج {{provider}} متاحة الآن للاستخدام.",
@@ -530,13 +531,13 @@ export const dict = {
   "settings.config.noWorkspace": "افتح مجلد مساحة عمل لتحرير ملف تكوين CannonBolt المحلي.",
   "settings.config.openFailed": "فشل فتح ملف تكوين CannonBolt {{scope}}: {{message}}",
   "settings.config.source.xdg": "تكوين XDG العالمي",
-  "settings.config.source.homeKilo": "تكوين .kilo في Home",
+
   "settings.config.source.homeKilocode": "تكوين .kilocode في Home",
   "settings.config.source.homeOpencode": "تكوين .opencode في Home",
   "settings.config.source.envFile": "ملف بيئة KILO_CONFIG",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "تكوين البيئة المضمن",
-  "settings.config.source.projectKilo": "تكوين .kilo للمشروع",
+
   "settings.config.source.projectRoot": "تكوين جذر المشروع",
   "settings.config.source.projectKilocode": "تكوين .kilocode القديم",
   "settings.config.source.projectOpencode": "تكوين .opencode القديم",
@@ -606,7 +607,7 @@ export const dict = {
   "workStyle.choice.autonomous.bash": "يمكنه تشغيل أوامر المحطة الطرفية في مساحة العمل دون موافقة.",
   "workStyle.choice.autonomous.visibility": "يطوي تفاصيل الأدوات، مع معاينة مختصرة للاستدلال.",
   "session.cloud.import.title": "استيراد من السحابة",
-  "session.cloud.import.placeholder": "معرّف الجلسة أو الرابط أو أمر kilo import",
+
   "session.cloud.import.button": "استيراد",
   "session.cloud.import.invalid": "تنسيق معرّف الجلسة غير صالح",
   "session.cloud.import.legacy": "يبدو أن هذه جلسة قديمة لم تعد مدعومة.",
@@ -1217,7 +1218,8 @@ export const dict = {
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "فحص",
   "chat.memory.project.disabled": "ذاكرة المشروع معطّلة",
-  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
+  "chat.memory.project.empty":
+    "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
   "chat.memory.command.failed": "فشل أمر الذاكرة",
   "chat.memory.updated": "Memory updated",
   "chat.memory.rebuild": "Memory index rebuilt",
@@ -1447,7 +1449,8 @@ export const dict = {
   "settings.experimental.browserAutomation.systemChrome.description":
     "استخدام Google Chrome المثبّت للمتصفح المدمج. عطّله فقط عند تثبيت متصفح Playwright Chromium متوافق.",
   "settings.experimental.browserLinks.title": "فتح الروابط في",
-  "settings.experimental.browserLinks.description": "اختر مكان فتح روابط الويب من محادثات CannonBolt. يتطلب المتصفح المدمج.",
+  "settings.experimental.browserLinks.description":
+    "اختر مكان فتح روابط الويب من محادثات CannonBolt. يتطلب المتصفح المدمج.",
   "settings.experimental.browserLinks.external": "متصفح النظام",
   "settings.experimental.browserLinks.integrated": "المتصفح المدمج",
   "chat.search.searchingHistory": "جارٍ البحث في الرسائل السابقة…",

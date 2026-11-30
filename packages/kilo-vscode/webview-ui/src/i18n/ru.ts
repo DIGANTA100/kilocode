@@ -232,7 +232,8 @@ export const dict = {
     "Кнопка 'Улучшить запрос' помогает сделать ваш запрос лучше, предоставляя дополнительный контекст, уточнения или переформулировку. Попробуйте ввести запрос и снова нажать кнопку, чтобы увидеть, как это работает.",
   "prompt.action.sandbox.enable": "Включить песочницу",
   "prompt.action.sandbox.disable": "Отключить песочницу",
-  "prompt.action.sandbox.enabled": "Песочница включена. Команды оболочки агента ограничены каталогами проекта и CannonBolt.",
+  "prompt.action.sandbox.enabled":
+    "Песочница включена. Команды оболочки агента ограничены каталогами проекта и CannonBolt.",
   "prompt.action.sandbox.disabled":
     "Песочница отключена. Нажмите, чтобы ограничить запись команд оболочки агента каталогами проекта и CannonBolt.",
   "prompt.action.sandbox.status.enabled": "Песочница включена",
@@ -580,13 +581,13 @@ export const dict = {
     "Откройте папку рабочей области для редактирования локального файла конфигурации CannonBolt.",
   "settings.config.openFailed": "Не удалось открыть файл конфигурации CannonBolt ({{scope}}): {{message}}",
   "settings.config.source.xdg": "Глобальная конфигурация XDG",
-  "settings.config.source.homeKilo": "Конфигурация .kilo (Home)",
+
   "settings.config.source.homeKilocode": "Конфигурация .kilocode (Home)",
   "settings.config.source.homeOpencode": "Конфигурация .opencode (Home)",
   "settings.config.source.envFile": "Файл среды KILO_CONFIG",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Встроенная конфигурация среды",
-  "settings.config.source.projectKilo": "Конфигурация .kilo проекта",
+
   "settings.config.source.projectRoot": "Корневая конфигурация проекта",
   "settings.config.source.projectKilocode": "Устаревшая конфигурация .kilocode",
   "settings.config.source.projectOpencode": "Устаревшая конфигурация .opencode",
@@ -645,7 +646,8 @@ export const dict = {
   "workStyle.choice.visibility": "Видимость",
   "workStyle.choice.human-in-the-loop.eyebrow": "Человек контролирует процесс",
   "workStyle.choice.human-in-the-loop.title": "Сначала проверка",
-  "workStyle.choice.human-in-the-loop.description": "CannonBolt приостанавливается и показывает свой план по ходу работы.",
+  "workStyle.choice.human-in-the-loop.description":
+    "CannonBolt приостанавливается и показывает свой план по ходу работы.",
   "workStyle.choice.human-in-the-loop.permissions":
     "Запрашивает разрешение перед редактированием файлов или выполнением команд.",
   "workStyle.choice.human-in-the-loop.bash": "Запрашивает разрешение на каждую команду терминала.",
@@ -658,7 +660,7 @@ export const dict = {
   "workStyle.choice.autonomous.bash": "Может выполнять команды терминала в рабочем пространстве без подтверждения.",
   "workStyle.choice.autonomous.visibility": "Сворачивает детали инструментов, с компактным предпросмотром рассуждений.",
   "session.cloud.import.title": "Импорт из облака",
-  "session.cloud.import.placeholder": "ID сессии, URL или команда kilo import",
+
   "session.cloud.import.button": "Импортировать",
   "session.cloud.import.invalid": "Неверный формат ID сессии",
   "session.cloud.import.legacy": "Похоже, это устаревшая сессия, которая больше не поддерживается.",
@@ -886,7 +888,8 @@ export const dict = {
   "settings.browser.headless.title": "Безголовый режим",
   "settings.browser.headless.description": "Запуск в безголовом режиме (без видимого окна браузера).",
 
-  "settings.language.description": "Выберите язык интерфейса CannonBolt AI. «Авто» использует язык отображения VS Code.",
+  "settings.language.description":
+    "Выберите язык интерфейса CannonBolt AI. «Авто» использует язык отображения VS Code.",
   "settings.language.auto": "Авто (язык VS Code)",
   "settings.language.current": "Текущий:",
 
@@ -954,7 +957,8 @@ export const dict = {
   "settings.models.speechToText.remoteDescription":
     "Голосовой ввод недоступен в удалённых окнах. Откройте CannonBolt в локальном окне, чтобы использовать микрофон.",
   "settings.models.speechToTextModel.title": "Модель речи в текст",
-  "settings.models.speechToTextModel.description": "Выберите модель транскрипции CannonBolt Gateway для голосового ввода.",
+  "settings.models.speechToTextModel.description":
+    "Выберите модель транскрипции CannonBolt Gateway для голосового ввода.",
   "settings.experimental.nativeNotebookTools.title": "Нативные инструменты блокнотов",
   "settings.experimental.nativeNotebookTools.description":
     "Включить экспериментальные инструменты для чтения, редактирования и выполнения блокнотов VS Code",
@@ -1247,7 +1251,8 @@ export const dict = {
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "Проверить",
   "chat.memory.project.disabled": "Память проекта отключена",
-  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
+  "chat.memory.project.empty":
+    "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
   "chat.memory.command.failed": "Команда памяти не выполнена",
   "chat.memory.updated": "Memory updated",
   "chat.memory.rebuild": "Memory index rebuilt",

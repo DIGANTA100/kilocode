@@ -550,7 +550,8 @@ export const dict = {
   "agentManager.splash.examples.compare.feature1.name": "Kørsler med flere versioner",
   "agentManager.splash.examples.compare.feature1.text": "Kør den samme opgave som flere versioner på én gang.",
   "agentManager.splash.examples.compare.feature2.name": "Bland modeller",
-  "agentManager.splash.examples.compare.feature2.text": "Sammenlign CannonBolt Auto, Claude og GPT på identisk arbejde.",
+  "agentManager.splash.examples.compare.feature2.text":
+    "Sammenlign CannonBolt Auto, Claude og GPT på identisk arbejde.",
   "agentManager.splash.examples.compare.feature3.name": "Behold den bedste",
   "agentManager.splash.examples.compare.feature3.text":
     "Gennemgå rigtige diffs side om side, behold én, og smid resten væk.",

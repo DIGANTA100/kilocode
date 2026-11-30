@@ -493,13 +493,13 @@ export const dict = {
   "settings.config.noWorkspace": "Open a workspace folder to edit the local CannonBolt config file.",
   "settings.config.openFailed": "Failed to open {{scope}} CannonBolt config file: {{message}}",
   "settings.config.source.xdg": "XDG global config",
-  "settings.config.source.homeKilo": "Home .kilo config",
+
   "settings.config.source.homeKilocode": "Home .kilocode config",
   "settings.config.source.homeOpencode": "Home .opencode config",
   "settings.config.source.envFile": "KILO_CONFIG environment file",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Inline environment config",
-  "settings.config.source.projectKilo": "Project .kilo config",
+
   "settings.config.source.projectRoot": "Project root config",
   "settings.config.source.projectKilocode": "Legacy .kilocode config",
   "settings.config.source.projectOpencode": "Legacy .opencode config",
@@ -568,7 +568,7 @@ export const dict = {
   "workStyle.choice.autonomous.bash": "Can run terminal commands in the workspace without approval.",
   "workStyle.choice.autonomous.visibility": "Collapses tool details, with a compact reasoning preview.",
   "session.cloud.import.title": "Import session",
-  "session.cloud.import.placeholder": "Session ID, URL, or kilo import command",
+
   "session.cloud.import.button": "Import",
   "session.cloud.import.invalid": "Invalid session ID format",
   "session.cloud.import.legacy": "This appears to be a legacy session that is no longer supported.",
@@ -1236,7 +1236,8 @@ export const dict = {
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "Inspect",
   "chat.memory.project.disabled": "Project memory disabled",
-  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
+  "chat.memory.project.empty":
+    "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
   "chat.memory.command.failed": "Memory command failed",
   "chat.memory.updated": "Memory updated",
   "chat.memory.rebuild": "Memory index rebuilt",

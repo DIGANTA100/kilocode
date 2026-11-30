@@ -470,7 +470,7 @@ export const dict = {
   "agentManager.intro.graph.pr": "Pull request",
   "agentManager.intro.updateTitle": "使用 CannonBolt 解決衝突",
   "agentManager.intro.updateText":
-    "將變更套用至 Local 或合併 pull request 前，請在該 worktree 的工作階段中執行 /update-from-base。Kilo 會先在該 worktree 中合併基底分支的最新變更並解決衝突。",
+    "將變更套用至 Local 或合併 pull request 前，請在該 worktree 的工作階段中執行 /update-from-base。CannonBolt 會先在該 worktree 中合併基底分支的最新變更並解決衝突。",
   "agentManager.intro.stage1.title": "你的儲存庫",
   "agentManager.intro.stage1.text": "本機檔案保持不變",
   "agentManager.intro.stage2.title": "範例：兩個工作平行進行",

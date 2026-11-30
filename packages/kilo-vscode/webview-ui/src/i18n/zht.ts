@@ -16,7 +16,7 @@ export const anacondaDesktopDict = {
   "provider.anaconda.status.unavailable": "無法使用",
   "provider.anaconda.state.unsupported": "Anaconda Desktop 不支援 {{platform}}。",
   "provider.anaconda.state.notInstalled":
-    "請在此機器上安裝 Anaconda Desktop，然後返回此處。Kilo 不會為您執行安裝程式。",
+    "請在此機器上安裝 Anaconda Desktop，然後返回此處。CannonBolt 不會為您執行安裝程式。",
   "provider.anaconda.state.notRunning": "請開啟 Anaconda Desktop，完成設定並登入，然後選擇再次檢查。",
   "provider.anaconda.state.invalidConfig":
     "Anaconda Desktop 設定尚未完成。請開啟 Desktop，完成設定，並在需要時重新啟動它。",
@@ -146,7 +146,8 @@ export const dict = {
   "provider.connect.oauth.code.required": "授權碼為必填",
   "provider.connect.oauth.auto.visit.prefix": "造訪 ",
   "provider.connect.oauth.auto.visit.link": "此連結",
-  "provider.connect.oauth.auto.visit.suffix": " 並輸入以下程式碼，以連線你的帳戶並在 CannonBolt 中使用 {{provider}} 模型。",
+  "provider.connect.oauth.auto.visit.suffix":
+    " 並輸入以下程式碼，以連線你的帳戶並在 CannonBolt 中使用 {{provider}} 模型。",
   "provider.connect.oauth.auto.confirmationCode": "確認碼",
   "provider.connect.toast.connected.title": "{{provider}} 已連線",
   "provider.connect.toast.connected.description": "現在可以使用 {{provider}} 模型了。",
@@ -444,7 +445,8 @@ export const dict = {
   "settings.providers.subagentModel.title": "子代理模型",
   "settings.providers.subagentModel.description": "task-tool 子代理的預設模型和推理工作量。留空以繼承呼叫代理的模型。",
   "settings.models.hidePromptTraining.title": "隱藏使用提示詞訓練的模型",
-  "settings.models.hidePromptTraining.description": "隱藏供應商可能會使用您的提示詞進行訓練的 CannonBolt Gateway 模型。",
+  "settings.models.hidePromptTraining.description":
+    "隱藏供應商可能會使用您的提示詞進行訓練的 CannonBolt Gateway 模型。",
   "settings.providers.modeModels": "按模式選擇模型",
   "settings.providers.modeModels.description": "為特定模式覆寫預設模型。如果未設定，將使用全域預設模型。",
   "provider.custom.title": "自訂提供商",
@@ -517,13 +519,13 @@ export const dict = {
   "settings.config.noWorkspace": "開啟工作區資料夾以編輯本地 CannonBolt 設定檔。",
   "settings.config.openFailed": "無法開啟 {{scope}} CannonBolt 設定檔：{{message}}",
   "settings.config.source.xdg": "XDG 全域設定",
-  "settings.config.source.homeKilo": "主目錄 .kilo 設定",
+
   "settings.config.source.homeKilocode": "主目錄 .kilocode 設定",
   "settings.config.source.homeOpencode": "主目錄 .opencode 設定",
   "settings.config.source.envFile": "KILO_CONFIG 環境變數檔案",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "內聯環境設定",
-  "settings.config.source.projectKilo": "專案 .kilo 設定",
+
   "settings.config.source.projectRoot": "專案根目錄設定",
   "settings.config.source.projectKilocode": "舊版 .kilocode 設定",
   "settings.config.source.projectOpencode": "舊版 .opencode 設定",
@@ -592,7 +594,7 @@ export const dict = {
   "workStyle.choice.autonomous.bash": "可以在工作區中不經核准執行終端機指令。",
   "workStyle.choice.autonomous.visibility": "收合工具詳細資料，並顯示精簡的推理預覽。",
   "session.cloud.import.title": "從雲端匯入",
-  "session.cloud.import.placeholder": "工作階段 ID、URL 或 kilo import 指令",
+
   "session.cloud.import.button": "匯入",
   "session.cloud.import.invalid": "工作階段 ID 格式無效",
   "session.cloud.import.legacy": "這似乎是一個舊版工作階段，已不再受支援。",
@@ -626,7 +628,7 @@ export const dict = {
   "profile.title": "個人資料",
   "profile.notLoggedIn": "尚未登入",
   "profile.expired": "你的 CannonBolt 登入已過期或已被撤銷。請重新登入以繼續。",
-  "profile.unavailable": "無法載入你的 CannonBolt 個人資料。Kilo 目前可能無法連線。",
+
   "profile.stale": "無法重新整理你的個人資料。正在顯示上次載入的資訊。",
   "profile.action.login": "使用 CannonBolt AI 登入",
   "profile.balance.title": "餘額",
@@ -802,7 +804,7 @@ export const dict = {
   "settings.agentBehaviour.subtab.skills": "Skills",
 
   "settings.browser.description":
-    "設定由 Playwright 提供支援的內建瀏覽器自動化。Kilo 可以在你的工作階段中瀏覽網頁、與網頁互動，並擷取螢幕截圖。",
+    "設定由 Playwright 提供支援的內建瀏覽器自動化。CannonBolt 可以在你的工作階段中瀏覽網頁、與網頁互動，並擷取螢幕截圖。",
   "settings.browser.enable.title": "啟用瀏覽器自動化",
   "settings.browser.enable.description":
     "啟用工作階段專屬的 Agent Manager 瀏覽器，用於本機應用程式和公開的 HTTPS 頁面。",
@@ -868,7 +870,8 @@ export const dict = {
     "使用相容 OpenAI 的轉錄 API 取代 CannonBolt Gateway。模型從 /models 讀取，音訊傳送到 /audio/transcriptions。留空則使用 CannonBolt Gateway。",
   "settings.models.speechToTextBaseUrl.placeholder": "https://api.openai.com/v1",
   "settings.models.speechToTextApiKey.title": "語音轉文字 API 金鑰",
-  "settings.models.speechToTextApiKey.description": "傳送到自訂轉錄基礎 URL 的 Bearer 權杖。儲存在你的 CannonBolt 設定檔中。",
+  "settings.models.speechToTextApiKey.description":
+    "傳送到自訂轉錄基礎 URL 的 Bearer 權杖。儲存在你的 CannonBolt 設定檔中。",
   "settings.models.speechToTextApiKey.placeholder": "sk-...",
   "settings.models.speechToText.disabledDescription":
     "啟用並登入 CannonBolt 供應商以使用 Speech to Text，或在下方設定自訂轉錄基礎 URL。",
@@ -905,7 +908,8 @@ export const dict = {
   "settings.experimental.mcpTimeout.title": "MCP 逾時（毫秒）",
   "settings.experimental.mcpTimeout.description": "MCP 伺服器請求的逾時時間（毫秒）",
   "settings.experimental.remote.title": "Remote 控制",
-  "settings.experimental.remote.description": "透過 CannonBolt Cloud 啟用工作階段的 Remote 控制。這也會影響此電腦上的 CLI。",
+  "settings.experimental.remote.description":
+    "透過 CannonBolt Cloud 啟用工作階段的 Remote 控制。這也會影響此電腦上的 CLI。",
   "settings.experimental.remote.current": "目前狀態：",
   "settings.experimental.remote.startup": "啟動時自動啟用：",
   "settings.experimental.remote.active": "已啟用",
@@ -1042,7 +1046,7 @@ export const dict = {
   "settings.agentBehaviour.mcpResetAuth.title": "重設 MCP 登入",
   "settings.agentBehaviour.mcpResetAuth.confirm": '要清除 "{{name}}" 的已儲存登入資訊嗎？您需要重新登入。',
   "settings.agentBehaviour.mcpBrowseMarketplace": "瀏覽市場",
-  "settings.agentBehaviour.mcpEmpty": "未設定 MCP 伺服器。在 kilo.jsonc 中新增 MCP 伺服器，或請代理為您新增。",
+
   "settings.agentBehaviour.workflows.description":
     "工作流程是在設定中定義的自訂斜線命令。在聊天中輸入 /command-name 來呼叫它們。命令在 opencode.json 的 'command' 區段中設定。",
   "settings.agentBehaviour.workflows.empty": "未設定自訂命令。將命令新增至 opencode.json 即可在此處看到。",
@@ -1139,7 +1143,8 @@ export const dict = {
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "檢查",
   "chat.memory.project.disabled": "專案記憶已停用",
-  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
+  "chat.memory.project.empty":
+    "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
   "chat.memory.command.failed": "記憶命令失敗",
   "chat.memory.updated": "Memory updated",
   "chat.memory.rebuild": "Memory index rebuilt",

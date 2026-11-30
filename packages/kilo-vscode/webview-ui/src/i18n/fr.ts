@@ -248,7 +248,8 @@ export const dict = {
   "prompt.action.sandbox.network.blocked": "Bloqué",
   "prompt.action.sandbox.network.allowed": "Autorisé",
   "prompt.action.sandbox.unrestricted": "Sans restriction",
-  "prompt.action.sandbox.description.enabled": "Les écritures sont limitées aux répertoires du projet et de CannonBolt.",
+  "prompt.action.sandbox.description.enabled":
+    "Les écritures sont limitées aux répertoires du projet et de CannonBolt.",
   "prompt.action.sandbox.description.escalation":
     "Les règles d’autorisation et l’approbation automatique s’appliquent à l’intérieur du bac à sable. Les commandes qui doivent en sortir demandent toujours.",
   "prompt.action.sandbox.description.disabled":
@@ -589,13 +590,13 @@ export const dict = {
     "Ouvrez un dossier d'espace de travail pour modifier le fichier de configuration CannonBolt local.",
   "settings.config.openFailed": "Échec de l'ouverture du fichier de configuration CannonBolt {{scope}} : {{message}}",
   "settings.config.source.xdg": "Configuration globale XDG",
-  "settings.config.source.homeKilo": "Configuration .kilo de Home",
+
   "settings.config.source.homeKilocode": "Configuration .kilocode de Home",
   "settings.config.source.homeOpencode": "Configuration .opencode de Home",
   "settings.config.source.envFile": "Fichier d'environnement KILO_CONFIG",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Configuration d'environnement en ligne",
-  "settings.config.source.projectKilo": "Configuration .kilo du projet",
+
   "settings.config.source.projectRoot": "Configuration racine du projet",
   "settings.config.source.projectKilocode": "Configuration obsolète .kilocode",
   "settings.config.source.projectOpencode": "Configuration obsolète .opencode",
@@ -671,7 +672,7 @@ export const dict = {
     "Peut exécuter des commandes dans le terminal de l'espace de travail sans autorisation.",
   "workStyle.choice.autonomous.visibility": "Replie les détails des outils, avec un aperçu compact du raisonnement.",
   "session.cloud.import.title": "Importer depuis le cloud",
-  "session.cloud.import.placeholder": "ID de session, URL ou commande kilo import",
+
   "session.cloud.import.button": "Importer",
   "session.cloud.import.invalid": "Format d'ID de session invalide",
   "session.cloud.import.legacy": "Cette session semble être une ancienne session qui n'est plus prise en charge.",
@@ -706,7 +707,8 @@ export const dict = {
   "profile.title": "Profil",
   "profile.notLoggedIn": "Non connecté",
   "profile.expired": "Votre connexion à CannonBolt a expiré ou a été révoquée. Reconnectez-vous pour continuer.",
-  "profile.unavailable": "Impossible de charger votre profil CannonBolt. CannonBolt est peut-être injoignable pour le moment.",
+  "profile.unavailable":
+    "Impossible de charger votre profil CannonBolt. CannonBolt est peut-être injoignable pour le moment.",
   "profile.stale": "Impossible d'actualiser votre profil. Affichage des dernières informations chargées.",
   "profile.action.login": "Se connecter avec CannonBolt AI",
   "profile.balance.title": "Solde",
@@ -1281,7 +1283,8 @@ export const dict = {
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "Inspecter",
   "chat.memory.project.disabled": "Mémoire du projet désactivée",
-  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
+  "chat.memory.project.empty":
+    "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
   "chat.memory.command.failed": "La commande de mémoire a échoué",
   "chat.memory.updated": "Memory updated",
   "chat.memory.rebuild": "Memory index rebuilt",
