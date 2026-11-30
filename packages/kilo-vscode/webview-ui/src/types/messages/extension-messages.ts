@@ -1862,6 +1862,7 @@ export interface AgentManagerBrowserDevtoolsMessage {
 }
 
 export type ExtensionMessage =
+  | { type: "gateway.result"; id: string; ok: boolean; data?: unknown; error?: string }
   | {
       type: "agentManager.resolveCommentResult" | "agentManager.unresolveCommentResult"
       projectId?: string

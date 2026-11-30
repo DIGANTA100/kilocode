@@ -1640,6 +1640,20 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
             await vscode.commands.executeCommand("cannonbolt.agent.openMcpSettings", message.focus)
           }
           break
+        case "gateway.request": {
+          try {
+            const result = await vscode.commands.executeCommand<
+              { type: "gateway.result"; id: string; ok: boolean; data?: unknown; error?: string } | undefined
+            >(
+              "cannonbolt.providers.request",
+              message,
+            )
+            if (result) this.postMessage(result)
+          } catch (error) {
+            this.postMessage({ type: "gateway.result", id: message.id, ok: false, error: String(error) })
+          }
+          break
+        }
         case "setLanguage":
           await vscode.workspace
             .getConfiguration("cannonbolt.agent")

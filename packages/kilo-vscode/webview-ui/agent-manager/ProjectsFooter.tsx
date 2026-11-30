@@ -40,7 +40,7 @@ export const ProjectsFooter: Component<ProjectsFooterProps> = (props) => {
 
       {/* ADE-style nav rows: Providers, Combos, Usage */}
       <div class="am-sidebar-nav-section">
-        <button class="am-sidebar-nav-row" onClick={() => openSettings("providers")}>
+        <button class="am-sidebar-nav-row" onClick={() => window.dispatchEvent(new Event("cannonbolt:providers:open"))}>
           <Icon name="providers" size="small" /><span>Providers</span>
         </button>
         <button class="am-sidebar-nav-row" onClick={() => openSettings("combos")}>

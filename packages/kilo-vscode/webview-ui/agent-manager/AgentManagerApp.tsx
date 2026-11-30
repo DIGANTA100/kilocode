@@ -210,8 +210,10 @@ import { createAppDiffPanelFocus } from "./diff-panel-focus"
 import { usePendingCreate } from "./pending-create"
 import { defaultBase as projectDefaultBase } from "./project/default-base"
 import { createBrowserPanel } from "./BrowserPanel"
+import { ProvidersModal } from "./ProvidersModal"
 import "./agent-manager.css"
 import "./agent-manager-review.css"
+import "./providers-modal.css"
 import { cycleAgent as cycle } from "../src/context/session-agent"
 import { createSidebarScrollPreserver } from "./sidebar-scroll"
 import { PENDING_PREFIX, REVIEW_TAB_ID } from "./tab-ids"
@@ -224,6 +226,12 @@ const AgentManagerContent: Component = () => {
   const { t } = useLanguage()
   const session = useSession()
   const vscode = useVSCode()
+  const [providersModalOpen, setProvidersModalOpen] = createSignal(false)
+  onMount(() => {
+    const openProviders = () => setProvidersModalOpen(true)
+    window.addEventListener("cannonbolt:providers:open", openProviders)
+    onCleanup(() => window.removeEventListener("cannonbolt:providers:open", openProviders))
+  })
   const dialog = useDialog()
   const updateBase = useBaseUpdate(session)
   const update = () =>
@@ -2560,6 +2568,9 @@ const AgentManagerContent: Component = () => {
           </div>
         </Show>
       </div>
+      <Show when={providersModalOpen()}>
+        <ProvidersModal onClose={() => setProvidersModalOpen(false)} />
+      </Show>
     </div>
   )
 }

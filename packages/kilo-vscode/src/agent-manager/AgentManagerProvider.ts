@@ -559,9 +559,9 @@ export class AgentManagerProvider implements Disposable {
 
   private async onMessage(msg: Record<string, unknown>): Promise<Record<string, unknown> | null> {
     if (this.prBridge.handleMessage(msg)) return null
-    // Account actions belong to the embedded KiloProvider, not a project. Let
-    // them pass through even when the Agent Manager has no project selected.
-    if (msg.type === "openProfilePanel") return msg
+    // Global account and provider actions belong to the embedded KiloProvider,
+    // not a project. Let them pass through even when no project is selected.
+    if (msg.type === "openProfilePanel" || msg.type === "gateway.request") return msg
     if (msg.type === "requestFileSearch" && typeof msg.sessionID !== "string" && this.activeSessionId) {
       return { ...msg, sessionID: this.activeSessionId }
     }

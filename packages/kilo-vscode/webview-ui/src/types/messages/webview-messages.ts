@@ -655,6 +655,15 @@ export interface OpenSettingsTabRequest {
   focus?: string
 }
 
+export interface CannonBoltGatewayRequest {
+  type: "gateway.request"
+  id: string
+  action: string
+  providerId?: string
+  accountId?: string
+  payload?: Record<string, unknown>
+}
+
 export interface UpdateConfigMessage {
   type: "updateConfig"
   /** Global config patch written to ~/.config/kilo/kilo.json. */
@@ -1808,6 +1817,7 @@ export type WebviewMessage =
   | OpenExternalRequest
   | OpenWebLinkRequest
   | OpenSettingsPanelRequest
+  | CannonBoltGatewayRequest
   | RequestAgentManagerSettingsMessage
   | RequestAgentManagerSettingsBranchesMessage
   | SetAgentManagerDefaultBaseBranchMessage
