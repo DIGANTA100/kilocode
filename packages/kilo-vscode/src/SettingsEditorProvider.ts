@@ -53,7 +53,7 @@ export class SettingsEditorProvider implements vscode.Disposable {
 
   /** Extract the PanelView from a viewType string like "cannonbolt.agent.settingsPanel". */
   static viewFromType(type: string): PanelView | undefined {
-    const match = type.match(/^kilo-code\.new\.(\w+)Panel$/)
+    const match = type.match(/^(?:cannonbolt\.agent|kilo-code\.new)\.(\w+)Panel$/)
     if (!match) return undefined
     const view = match[1] as PanelView
     if (!(view in PANEL_TITLES)) return undefined

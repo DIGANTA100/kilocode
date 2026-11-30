@@ -1458,12 +1458,36 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         case "requestSessionModelUsage":
           void this.fetchAndSendSessionModelUsage(message.sessionID, message.requestID)
           break
-        case "login":
+        case "login": {
+          const attempt = ++this.loginAttempt
+          await handleLogin(this.authCtx, attempt, () => this.loginAttempt)
+          break
+        }
         case "cancelLogin":
+          this.loginAttempt++
+          this.postMessage({ type: "deviceAuthCancelled" })
+          break
         case "logout":
+          await handleLogout(this.authCtx)
           break
-        case "setOrganization":
+        case "setOrganization": {
+          const requestID =
+            typeof message.requestID === "string" && message.requestID.length > 0
+              ? message.requestID
+              : crypto.randomUUID()
+          if (typeof message.organizationId === "string" || message.organizationId === null) {
+            await handleSetOrganization(this.authCtx, message.organizationId, requestID)
+            break
+          }
+          this.postMessage({
+            type: "organizationSwitchResult",
+            requestID,
+            organizationId: null,
+            ok: false,
+            data: null,
+          })
           break
+        }
         case "openSettingsPanel":
           vscode.commands.executeCommand("cannonbolt.agent.settingsButtonClicked", message.tab, message.projectId)
           break
@@ -2916,6 +2940,32 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       const root = (data ?? {}) as Record<string, unknown>
       const providers = (root.provider ?? {}) as Record<string, unknown>
       const current = providers.kilo as Record<string, unknown> | undefined
+      const profile = await this.client.kilo
+        .profile()
+        .then((r) => r.data ?? null)
+        .catch(() => null)
+      if (profile) {
+        // User is signed in to KiloCode — remove any CannonBolt Gateway override on `kilo`
+        // so native KiloCode auto models and endpoints work normally.
+        if (current?.name === "CannonBolt Gateway") {
+          const dir = this.settingsDirectory()
+          const snapshot = await fetchSnapshot(this.client, dir, () => this.configSettings())
+          const globalTarget = snapshot.targets?.global
+          if (globalTarget) {
+            await this.client.config.overlayUpdate(
+              {
+                scope: "global",
+                set: {},
+                unset: [["provider", "kilo"]],
+                directory: dir,
+                expected: { path: globalTarget.path, revision: globalTarget.revision },
+              },
+              { throwOnError: true },
+            )
+          }
+        }
+        return
+      }
       const currentOptions = (current?.options ?? {}) as Record<string, unknown>
       if (currentOptions.baseURL === configured && current?.models && typeof current.models === "object") return
       await this.client.global.config.update(
@@ -5480,9 +5530,11 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
 
   /** Re-fetch all server-side state after an auth change. */
   private async reloadAfterAuthChange(): Promise<void> {
+    this.gatewayConfigReady = null
     this.invalidateProviderUsage()
     this.invalidateProviders()
     await Promise.all([
+      handleRefreshProfile(this.authCtx),
       this.fetchAndSendProviders(),
       this.fetchAndSendConfig().then(() =>
         Promise.all([

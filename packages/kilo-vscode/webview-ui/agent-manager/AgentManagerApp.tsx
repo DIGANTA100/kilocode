@@ -1453,6 +1453,9 @@ const AgentManagerContent: Component = () => {
         // expired or unavailable → treat as signed out
         setProfileData(null)
       }
+      if (msg.type === "connectionState" && (msg as { state?: string }).state === "connected" && profileData() === undefined) {
+        vscode.postMessage({ type: "refreshProfile" })
+      }
 
       if (msg.type === "agentManager.focusContextRequested") focusCtl.report()
       if (msg.type === "agentManager.revealSession") {

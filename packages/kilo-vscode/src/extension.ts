@@ -556,7 +556,7 @@ export async function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(subAgentViewerProvider)
 
   // Register serializers so standalone panels restore on restart
-  const settingsViews = ["settingsPanel"] as const
+  const settingsViews = ["settingsPanel", "profilePanel"] as const
   for (const suffix of settingsViews) {
     context.subscriptions.push(
       vscode.window.registerWebviewPanelSerializer(`cannonbolt.agent.${suffix}`, {
@@ -679,7 +679,15 @@ export async function activate(context: vscode.ExtensionContext) {
       else provider.postMessage({ type: "action", action: "cyclePreviousAgentMode" })
       agentManagerProvider.postMessage({ type: "action", action: "cyclePreviousAgentMode" })
     }),
-    vscode.commands.registerCommand("cannonbolt.agent.profileButtonClicked", () => {}),
+    vscode.commands.registerCommand("cannonbolt.agent.profileButtonClicked", (opts?: { login?: boolean }) => {
+      settingsEditorProvider.openPanel(
+        "profile",
+        undefined,
+        undefined,
+        undefined,
+        opts?.login === true ? "login" : undefined,
+      )
+    }),
     vscode.commands.registerCommand("cannonbolt.agent.settingsButtonClicked", (tab?: string, projectId?: string) => {
       settingsEditorProvider.openPanel("settings", tab, projectId)
     }),

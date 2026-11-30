@@ -325,6 +325,7 @@ const AppContent: Component = () => {
         setCurrentView("history")
         break
       case "profileButtonClicked":
+        setCurrentView("profile")
         break
       case "settingsButtonClicked":
         setCurrentView("settings")

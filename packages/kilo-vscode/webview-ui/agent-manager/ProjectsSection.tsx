@@ -243,7 +243,17 @@ export const ProjectsSection: Component<ProjectsSectionProps> = (props) => {
         <button class="am-sidebar-nav-row" onClick={() => vscode.postMessage({ type: "openSettingsTab", tab: "providers" })}>
           <Icon name="settings-gear" size="small" /><span>Settings</span>
         </button>
-        <Show when={!props.isLoggedIn}>
+        <Show
+          when={!props.isLoggedIn}
+          fallback={
+            <button
+              class="am-sidebar-nav-row am-sidebar-account-btn"
+              onClick={() => vscode.postMessage({ type: "openProfilePanel" })}
+            >
+              <Icon name="providers" size="small" /><span>Account</span>
+            </button>
+          }
+        >
           <button
             class="am-sidebar-nav-row am-sidebar-signin-btn"
             onClick={() => vscode.postMessage({ type: "openProfilePanel", login: true })}
