@@ -2960,6 +2960,10 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         .profile()
         .then((r) => r.data ?? null)
         .catch(() => null)
+      const gatewayModels = await fetch(`${configured.replace(/\/$/, "")}/models`, { signal: AbortSignal.timeout(2500) })
+        .then(async (response) => response.ok ? await response.json() as { data?: Array<{ id?: string; name?: string }> } : {})
+        .then((result) => Object.fromEntries((result.data ?? []).flatMap((model) => typeof model.id === "string" ? [[model.id, { name: model.name || model.id }]] : [])))
+        .catch(() => ({} as Record<string, { name: string }>))
       if (profile) {
         // Respect an explicitly configured Gateway-Lite endpoint even when the user
         // also has a Kilo account. Keep the default signed-in route unchanged.
@@ -2983,18 +2987,29 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           }
           return
         }
+        await this.client.global.config.update({ config: { provider: { cannonbolt: {
+          npm: "@ai-sdk/openai-compatible",
+          name: "CannonBolt Gateway-Lite",
+          options: { baseURL: configured },
+          models: gatewayModels,
+        } } } }, { throwOnError: true })
+        return
       }
-      const currentOptions = (current?.options ?? {}) as Record<string, unknown>
-      if (currentOptions.baseURL === configured && current?.models && typeof current.models === "object") return
       await this.client.global.config.update(
         {
           config: {
             provider: {
+              cannonbolt: {
+                npm: "@ai-sdk/openai-compatible",
+                name: "CannonBolt Gateway-Lite",
+                options: { baseURL: configured },
+                models: gatewayModels,
+              },
               kilo: {
                 npm: "@ai-sdk/openai-compatible",
                 name: "CannonBolt Gateway",
                 options: { baseURL: configured },
-                models: { "auto-max": { name: "auto-max" } },
+                models: { "auto-max": { name: "auto-max" }, ...gatewayModels },
               },
             },
           },
@@ -3045,7 +3060,9 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           const message = {
             type: "providersLoaded",
             providers: indexProvidersById(response.all),
-            connected: response.connected,
+            connected: response.all.some((provider) => provider.id === "cannonbolt" && Object.keys(provider.models ?? {}).length > 0)
+              ? [...new Set([...response.connected, "cannonbolt"])]
+              : response.connected,
             defaults: response.default,
             organizationId,
             ready,

@@ -80,6 +80,8 @@
 .am-providers-account-label{min-width:120px;flex:1;display:flex;flex-direction:column;gap:2px}
 .am-providers-account-label strong{font-size:11px;color:#f4f4f5}
 .am-providers-status{background:#23262d}
+.am-providers-test-ok{background:rgba(112,190,155,.12);color:#9dd6be}
+.am-providers-test-error{background:rgba(226,128,121,.12);color:#efa09a}
 .am-providers-quota{color:#85858f;font-size:10px;white-space:nowrap}
 .am-providers-account>button{width:29px;padding:0}
 .am-providers-account>button.danger:hover{color:#ef817d}
