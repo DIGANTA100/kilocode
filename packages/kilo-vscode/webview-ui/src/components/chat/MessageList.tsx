@@ -164,6 +164,22 @@ export const MessageList: Component<MessageListProps> = (props) => {
   )
   const isEmpty = () => turns().length === 0 && !session.loading() && !revert()
   const introduction = createMemo(() => isEmpty() && !props.readonly && props.introduction)
+  const [showEmptyState, setShowEmptyState] = createSignal(isEmpty())
+  createEffect(
+    on(isEmpty, (empty, wasEmpty) => {
+      if (empty) {
+        setShowEmptyState(true)
+        return
+      }
+      if (!wasEmpty) {
+        setShowEmptyState(false)
+        return
+      }
+      setShowEmptyState(true)
+      const timeout = window.setTimeout(() => setShowEmptyState(false), 220)
+      onCleanup(() => window.clearTimeout(timeout))
+    }),
+  )
 
   const activeUserID = createMemo(() =>
     getActiveUserMessageID(
@@ -902,12 +918,18 @@ export const MessageList: Component<MessageListProps> = (props) => {
               <p class="kilo-about-text">{language.t("session.messages.initializing")}</p>
             </div>
           </Show>
-          <Show when={isEmpty() && !props.readonly}>
-            {props.emptyState ? (
-              props.emptyState()
-            ) : (
-              <WelcomeEmptyState onSelectSession={props.onSelectSession} onShowHistory={props.onShowHistory} />
-            )}
+          <Show when={(isEmpty() || showEmptyState()) && !props.readonly}>
+            <div
+              class="message-list-empty-transition"
+              classList={{ "message-list-empty-transition--exiting": !isEmpty() }}
+              aria-hidden={!isEmpty()}
+            >
+              {props.emptyState ? (
+                props.emptyState()
+              ) : (
+                <WelcomeEmptyState onSelectSession={props.onSelectSession} onShowHistory={props.onShowHistory} />
+              )}
+            </div>
           </Show>
           <Show when={!session.loading() && !isEmpty()}>
             <Show when={session.loadingOlderMessages()}>

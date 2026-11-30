@@ -129,6 +129,36 @@
   border-top: 0;
 }
 
+/* Let the centered welcome mark recede while the first optimistic turn lands. */
+.am-layout .message-list-content {
+  position: relative;
+}
+
+.am-layout .message-list-empty-transition {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.am-layout .message-list-empty-transition--exiting {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.97);
+}
+
+.am-layout .chat-view--settling .chat-input {
+  animation: cb-composer-settle 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cb-composer-settle {
+  from { transform: translateY(-14px); }
+  to { transform: translateY(0); }
+}
+
 /* ── Composer box styling ──────────────────────────────────────────────── */
 
 .am-layout .chat-input .prompt-input-container {

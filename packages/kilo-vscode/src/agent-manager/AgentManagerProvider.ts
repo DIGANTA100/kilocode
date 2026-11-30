@@ -570,6 +570,16 @@ export class AgentManagerProvider implements Disposable {
     if (await handleProjectMessage(m, this.projects)) return null
     const ctx = this.messageProject(m)
     if (!ctx) {
+      // The Agent Manager's Local composer is available without an active
+      // project context. Let the regular provider create/resolve its session
+      // from the workspace root instead of silently swallowing the send.
+      if (
+        (m.type === "sendMessage" || m.type === "sendCommand") &&
+        m.agentManagerContext === "local" &&
+        typeof m.projectId !== "string"
+      ) {
+        return msg
+      }
       this.log(`dropping ${m.type}: message targets an unknown project`)
       return null
     }

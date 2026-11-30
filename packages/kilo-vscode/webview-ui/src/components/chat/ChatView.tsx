@@ -5,7 +5,7 @@
  * Main chat container that combines all chat components
  */
 
-import { type Component, type JSX, Show, createEffect, createMemo, createSignal, onCleanup, onMount } from "solid-js"
+import { type Component, type JSX, Show, createEffect, createMemo, createSignal, on, onCleanup, onMount } from "solid-js"
 import { AgentAvatarPalette } from "@kilocode/kilo-ui/agent-avatar"
 import { useData } from "@kilocode/kilo-ui/context/data"
 import { Button } from "@kilocode/kilo-ui/button"
@@ -104,6 +104,18 @@ export const ChatView: Component<ChatViewProps> = (props) => {
   // A memo, so the dock's actions row rebuilds only when this flips, not on
   // every new message. A rebuild re-inserts the row and skips its transitions.
   const hasMessages = createMemo(() => session.messages().length > 0 || session.submitting())
+  const [settlingIntoConversation, setSettlingIntoConversation] = createSignal(false)
+  createEffect(
+    on(hasMessages, (has, was) => {
+      if (!has || was !== false) {
+        setSettlingIntoConversation(false)
+        return
+      }
+      setSettlingIntoConversation(true)
+      const timeout = window.setTimeout(() => setSettlingIntoConversation(false), 240)
+      onCleanup(() => window.clearTimeout(timeout))
+    }),
+  )
 
   const [editable, setEditable] = createSignal(false)
   const [editing, setEditing] = createSignal<{ sessionID: string; messageID: string }>()
@@ -413,7 +425,7 @@ export const ChatView: Component<ChatViewProps> = (props) => {
       <TranscriptSearchProvider>
         <div
           class="chat-view"
-          classList={{ "chat-view--empty": !hasMessages() }}
+          classList={{ "chat-view--empty": !hasMessages(), "chat-view--settling": settlingIntoConversation() }}
           data-browser-links={data.browserLinks ? "true" : undefined}
           ref={(node) => {
             node.addEventListener("click", openLink, true)
