@@ -16,7 +16,7 @@ export const anacondaDesktopDict = {
   "provider.anaconda.status.unavailable": "不可用",
   "provider.anaconda.state.unsupported": "{{platform}} 不支持 Anaconda Desktop。",
   "provider.anaconda.state.notInstalled":
-    "请在此设备上安装 Anaconda Desktop，然后返回此处。Kilo 不会为你运行安装程序。",
+    "请在此设备上安装 Anaconda Desktop，然后返回此处。CannonBolt 不会为你运行安装程序。",
   "provider.anaconda.state.notRunning": "请打开 Anaconda Desktop，完成设置并登录，然后选择“再次检查”。",
   "provider.anaconda.state.invalidConfig":
     "Anaconda Desktop 设置不完整。请打开 Desktop，完成设置，并在需要时重新启动它。",
@@ -146,7 +146,8 @@ export const dict = {
   "provider.connect.oauth.code.required": "授权码为必填项",
   "provider.connect.oauth.auto.visit.prefix": "访问 ",
   "provider.connect.oauth.auto.visit.link": "此链接",
-  "provider.connect.oauth.auto.visit.suffix": " 并输入以下代码，以连接你的帐户并在 CannonBolt 中使用 {{provider}} 模型。",
+  "provider.connect.oauth.auto.visit.suffix":
+    " 并输入以下代码，以连接你的帐户并在 CannonBolt 中使用 {{provider}} 模型。",
   "provider.connect.oauth.auto.confirmationCode": "确认码",
   "provider.connect.toast.connected.title": "{{provider}} 已连接",
   "provider.connect.toast.connected.description": "现在可以使用 {{provider}} 模型了。",
@@ -484,7 +485,8 @@ export const dict = {
   "settings.providers.subagentModel.title": "子代理模型",
   "settings.providers.subagentModel.description": "task-tool 子代理的默认模型和推理工作量。留空以继承调用代理的模型。",
   "settings.models.hidePromptTraining.title": "隐藏使用提示词训练的模型",
-  "settings.models.hidePromptTraining.description": "隐藏提供商可能会使用您的提示词进行训练的 CannonBolt Gateway 模型。",
+  "settings.models.hidePromptTraining.description":
+    "隐藏提供商可能会使用您的提示词进行训练的 CannonBolt Gateway 模型。",
   "settings.providers.modeModels": "按模式选择模型",
   "settings.providers.modeModels.description": "为特定模式覆盖默认模型。如果未设置，将使用全局默认模型。",
   "provider.custom.title": "自定义提供商",
@@ -557,13 +559,13 @@ export const dict = {
   "settings.config.noWorkspace": "打开工作区文件夹以编辑本地 CannonBolt 配置文件。",
   "settings.config.openFailed": "无法打开 {{scope}} CannonBolt 配置文件：{{message}}",
   "settings.config.source.xdg": "XDG 全局配置",
-  "settings.config.source.homeKilo": "主目录 .kilo 配置",
+
   "settings.config.source.homeKilocode": "主目录 .kilocode 配置",
   "settings.config.source.homeOpencode": "主目录 .opencode 配置",
   "settings.config.source.envFile": "KILO_CONFIG 环境变量文件",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "内联环境配置",
-  "settings.config.source.projectKilo": "项目 .kilo 配置",
+
   "settings.config.source.projectRoot": "项目根目录配置",
   "settings.config.source.projectKilocode": "旧版 .kilocode 配置",
   "settings.config.source.projectOpencode": "旧版 .opencode 配置",
@@ -632,7 +634,7 @@ export const dict = {
   "workStyle.choice.autonomous.bash": "可以在工作区中无需批准即可运行终端命令。",
   "workStyle.choice.autonomous.visibility": "折叠工具详情，并显示精简的推理预览。",
   "session.cloud.import.title": "从云端导入",
-  "session.cloud.import.placeholder": "会话 ID、URL 或 kilo import 命令",
+
   "session.cloud.import.button": "导入",
   "session.cloud.import.invalid": "会话 ID 格式无效",
   "session.cloud.import.legacy": "这似乎是一个旧版会话，已不再受支持。",
@@ -666,7 +668,7 @@ export const dict = {
   "profile.title": "个人资料",
   "profile.notLoggedIn": "未登录",
   "profile.expired": "你的 CannonBolt 登录已过期或已被撤销。请重新登录以继续。",
-  "profile.unavailable": "无法加载你的 CannonBolt 个人资料。Kilo 目前可能无法访问。",
+
   "profile.stale": "无法刷新你的个人资料。正在显示上次加载的信息。",
   "profile.action.login": "使用 CannonBolt AI 登录",
   "profile.balance.title": "余额",
@@ -843,7 +845,7 @@ export const dict = {
   "settings.agentBehaviour.subtab.skills": "技能",
 
   "settings.browser.description":
-    "配置由 Playwright 提供支持的内置浏览器自动化。Kilo 可在你的会话中浏览网页、与网页交互并截取屏幕截图。",
+    "配置由 Playwright 提供支持的内置浏览器自动化。CannonBolt 可在你的会话中浏览网页、与网页交互并截取屏幕截图。",
   "settings.browser.enable.title": "启用浏览器自动化",
   "settings.browser.enable.description": "启用会话专属的 Agent Manager 浏览器，用于本地应用和公开的 HTTPS 页面。",
   "settings.browser.systemChrome.title": "使用系统 Chrome",
@@ -946,7 +948,8 @@ export const dict = {
   "settings.experimental.mcpTimeout.title": "MCP 超时（毫秒）",
   "settings.experimental.mcpTimeout.description": "MCP 服务器请求的超时时间（毫秒）",
   "settings.experimental.remote.title": "Remote 控制",
-  "settings.experimental.remote.description": "通过 CannonBolt Cloud 启用会话的 Remote 控制。这也会影响此计算机上的 CLI。",
+  "settings.experimental.remote.description":
+    "通过 CannonBolt Cloud 启用会话的 Remote 控制。这也会影响此计算机上的 CLI。",
   "settings.experimental.remote.current": "当前状态：",
   "settings.experimental.remote.startup": "启动时自动启用：",
   "settings.experimental.remote.active": "已启用",
@@ -1081,7 +1084,7 @@ export const dict = {
   "settings.agentBehaviour.mcpResetAuth.title": "重置 MCP 登录",
   "settings.agentBehaviour.mcpResetAuth.confirm": '清除 "{{name}}" 的已保存登录信息吗？您需要重新登录。',
   "settings.agentBehaviour.mcpBrowseMarketplace": "浏览市场",
-  "settings.agentBehaviour.mcpEmpty": "未配置 MCP 服务器。在 kilo.jsonc 中添加 MCP 服务器，或让代理为您添加。",
+
   "settings.agentBehaviour.workflows.description":
     "工作流是在配置中定义的自定义斜杠命令。在聊天中输入 /command-name 来调用它们。命令在 opencode.json 的 'command' 部分中配置。",
   "settings.agentBehaviour.workflows.empty": "未配置自定义命令。将命令添加到 opencode.json 即可在此处看到。",
@@ -1176,7 +1179,8 @@ export const dict = {
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "检查",
   "chat.memory.project.disabled": "项目记忆已禁用",
-  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
+  "chat.memory.project.empty":
+    "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
   "chat.memory.command.failed": "记忆命令失败",
   "chat.memory.updated": "Memory updated",
   "chat.memory.rebuild": "Memory index rebuilt",

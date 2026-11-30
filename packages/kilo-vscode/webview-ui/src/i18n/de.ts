@@ -21,7 +21,8 @@ export const anacondaDesktopDict = {
     "Öffnen Sie Anaconda Desktop, schließen Sie die Einrichtung ab und melden Sie sich an. Wählen Sie dann Erneut prüfen.",
   "provider.anaconda.state.invalidConfig":
     "Die Einrichtung von Anaconda Desktop ist unvollständig. Öffnen Sie Desktop, schließen Sie die Einrichtung ab und starten Sie es bei Bedarf neu.",
-  "provider.anaconda.state.signedOut": "Öffnen Sie Anaconda Desktop und melden Sie sich an, bevor Sie CannonBolt verbinden.",
+  "provider.anaconda.state.signedOut":
+    "Öffnen Sie Anaconda Desktop und melden Sie sich an, bevor Sie CannonBolt verbinden.",
   "provider.anaconda.state.unauthorized":
     "CannonBolt konnte nicht auf Anaconda Desktop zugreifen. Öffnen Sie Desktop, melden Sie sich erneut an und starten Sie es bei Bedarf neu.",
   "provider.anaconda.state.unavailable":
@@ -477,7 +478,8 @@ export const dict = {
   "settings.indexing.kiloModel.title": "CannonBolt-Modellvoreinstellung",
   "settings.indexing.kiloModel.description": "Wählen Sie ein unterstütztes von CannonBolt gehostetes Embedding-Modell.",
   "settings.indexing.kiloSignIn.title": "CannonBolt-Anmeldung erforderlich",
-  "settings.indexing.kiloSignIn.description": "Melden Sie sich bei CannonBolt an, um gehostete Embeddings zu verwenden.",
+  "settings.indexing.kiloSignIn.description":
+    "Melden Sie sich bei CannonBolt an, um gehostete Embeddings zu verwenden.",
   "settings.indexing.provider.title": "Embedding-Anbieter",
   "settings.indexing.providerField.description": "Anbieterspezifische Verbindungseinstellung.",
   "settings.indexing.qdrantApiKey.description": "Optionaler API-Schlüssel für die Qdrant-Instanz.",
@@ -594,13 +596,13 @@ export const dict = {
     "Öffnen Sie einen Arbeitsbereichsordner, um die lokale CannonBolt-Konfigurationsdatei zu bearbeiten.",
   "settings.config.openFailed": "Fehler beim Öffnen der {{scope}} CannonBolt-Konfigurationsdatei: {{message}}",
   "settings.config.source.xdg": "Globale XDG-Konfiguration",
-  "settings.config.source.homeKilo": "Home .kilo-Konfiguration",
+
   "settings.config.source.homeKilocode": "Home .kilocode-Konfiguration",
   "settings.config.source.homeOpencode": "Home .opencode-Konfiguration",
   "settings.config.source.envFile": "KILO_CONFIG Umgebungsdatei",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Inline-Umgebungskonfiguration",
-  "settings.config.source.projectKilo": "Projekt .kilo-Konfiguration",
+
   "settings.config.source.projectRoot": "Projektstamm-Konfiguration",
   "settings.config.source.projectKilocode": "Veraltete .kilocode-Konfiguration",
   "settings.config.source.projectOpencode": "Veraltete .opencode-Konfiguration",
@@ -672,7 +674,7 @@ export const dict = {
   "workStyle.choice.autonomous.bash": "Kann Terminalbefehle im Arbeitsbereich ohne Genehmigung ausführen.",
   "workStyle.choice.autonomous.visibility": "Klappt Tool-Details ein, mit einer kompakten Vorschau der Überlegungen.",
   "session.cloud.import.title": "Aus der Cloud importieren",
-  "session.cloud.import.placeholder": "Sitzungs-ID, URL oder kilo import-Befehl",
+
   "session.cloud.import.button": "Importieren",
   "session.cloud.import.invalid": "Ungültiges Sitzungs-ID-Format",
   "session.cloud.import.legacy": "Dies scheint eine veraltete Sitzung zu sein, die nicht mehr unterstützt wird.",
@@ -1277,7 +1279,8 @@ export const dict = {
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "Prüfen",
   "chat.memory.project.disabled": "Projektspeicher deaktiviert",
-  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
+  "chat.memory.project.empty":
+    "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
   "chat.memory.command.failed": "Speicherbefehl fehlgeschlagen",
   "chat.memory.updated": "Memory updated",
   "chat.memory.rebuild": "Memory index rebuilt",
@@ -1314,7 +1317,8 @@ export const dict = {
   "settings.display.username.title": "Benutzername",
   "settings.display.username.description": "Benutzerdefinierter Benutzername in Gesprächen",
   "settings.display.fontSize.title": "Schriftgröße",
-  "settings.display.fontSize.description": "Passen Sie die Schriftgröße der CannonBolt webview UI unabhängig von VS Code an.",
+  "settings.display.fontSize.description":
+    "Passen Sie die Schriftgröße der CannonBolt webview UI unabhängig von VS Code an.",
   "settings.display.reasoningDisplay.title": "Reasoning-Blöcke",
   "settings.display.reasoningDisplay.description":
     "Wählen Sie, wie Reasoning-Blöcke starten. Ausgeklappt zeigt den vollständigen Text, Vorschau begrenzt ihn auf eine kurze scrollbare Vorschau, und Überschrift zeigt nur den Titel und den Streaming-Indikator, bis Sie den Block öffnen.",

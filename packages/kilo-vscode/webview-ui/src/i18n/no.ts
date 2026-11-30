@@ -545,13 +545,13 @@ export const dict = {
   "settings.config.noWorkspace": "Åpne en arbeidsområdemappe for å redigere den lokale CannonBolt-konfigurasjonsfilen.",
   "settings.config.openFailed": "Klarte ikke å åpne {{scope}} CannonBolt-konfigurasjonsfil: {{message}}",
   "settings.config.source.xdg": "XDG global konfigurasjon",
-  "settings.config.source.homeKilo": "Home .kilo-konfigurasjon",
+
   "settings.config.source.homeKilocode": "Home .kilocode-konfigurasjon",
   "settings.config.source.homeOpencode": "Home .opencode-konfigurasjon",
   "settings.config.source.envFile": "KILO_CONFIG miljøfil",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Innebygd miljøkonfigurasjon",
-  "settings.config.source.projectKilo": "Prosjekt .kilo-konfigurasjon",
+
   "settings.config.source.projectRoot": "Prosjektets rotkonfigurasjon",
   "settings.config.source.projectKilocode": "Eldre .kilocode-konfigurasjon",
   "settings.config.source.projectOpencode": "Eldre .opencode-konfigurasjon",
@@ -622,7 +622,7 @@ export const dict = {
   "workStyle.choice.autonomous.visibility":
     "Slår sammen verktøydetaljer, med en kompakt forhåndsvisning av resonneringen.",
   "session.cloud.import.title": "Importer fra skyen",
-  "session.cloud.import.placeholder": "Økt-ID, URL eller kilo import-kommando",
+
   "session.cloud.import.button": "Importer",
   "session.cloud.import.invalid": "Ugyldig økt-ID-format",
   "session.cloud.import.legacy": "Dette ser ut til å være en eldre økt som ikke lenger støttes.",
@@ -656,7 +656,8 @@ export const dict = {
   "profile.title": "Profil",
   "profile.notLoggedIn": "Ikke pålogget",
   "profile.expired": "CannonBolt-påloggingen din har utløpt eller blitt tilbakekalt. Logg på igjen for å fortsette.",
-  "profile.unavailable": "Kunne ikke laste inn CannonBolt-profilen din. CannonBolt er kanskje ikke tilgjengelig akkurat nå.",
+  "profile.unavailable":
+    "Kunne ikke laste inn CannonBolt-profilen din. CannonBolt er kanskje ikke tilgjengelig akkurat nå.",
   "profile.stale": "Kunne ikke oppdatere profilen din. Viser de sist innlastede opplysningene.",
   "profile.action.login": "Logg inn med CannonBolt AI",
   "profile.balance.title": "Saldo",
@@ -850,7 +851,8 @@ export const dict = {
   "settings.browser.headless.title": "Headless-modus",
   "settings.browser.headless.description": "Kjør i headless-modus (uten synlig nettleservindu).",
 
-  "settings.language.description": 'Velg språket for CannonBolt AI-grensesnittet. "Auto" bruker VS Codes visningsspråk.',
+  "settings.language.description":
+    'Velg språket for CannonBolt AI-grensesnittet. "Auto" bruker VS Codes visningsspråk.',
   "settings.language.auto": "Auto (VS Code-språk)",
   "settings.language.current": "Nåværende:",
 
@@ -1248,7 +1250,8 @@ export const dict = {
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "Inspiser",
   "chat.memory.project.disabled": "Prosjektminne deaktivert",
-  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
+  "chat.memory.project.empty":
+    "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
   "chat.memory.command.failed": "Minnekommando mislyktes",
   "chat.memory.updated": "Memory updated",
   "chat.memory.rebuild": "Memory index rebuilt",
@@ -1484,5 +1487,6 @@ export const dict = {
   "chat.search.searchingHistory": "Søker i tidligere meldinger…",
   "browserTab.noSession":
     "Åpne nettleseren fra en økt for å forhåndsvise en lokal applikasjon eller en offentlig HTTPS-side.",
-  "browserTab.disabled": "Den integrerte nettleseren er deaktivert. Aktiver den i CannonBolt-innstillinger > Eksperimentelt.",
+  "browserTab.disabled":
+    "Den integrerte nettleseren er deaktivert. Aktiver den i CannonBolt-innstillinger > Eksperimentelt.",
 } satisfies Partial<Record<Keys, string>>

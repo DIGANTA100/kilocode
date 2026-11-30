@@ -142,7 +142,8 @@ export const dict = {
   "provider.connect.azure.resourceName.placeholder": "örn. my-models",
   "provider.connect.azure.baseURL.label": "Azure OpenAI uç nokta URL'si",
   "provider.connect.azure.baseURL.placeholder": "örn. https://my-models.openai.azure.com/openai",
-  "provider.connect.oauth.code.visit.prefix": "Hesabınızı bağlamak ve CannonBolt'da {{provider}} modellerini kullanmak için ",
+  "provider.connect.oauth.code.visit.prefix":
+    "Hesabınızı bağlamak ve CannonBolt'da {{provider}} modellerini kullanmak için ",
   "provider.connect.oauth.code.visit.link": "bu bağlantıya",
   "provider.connect.oauth.code.visit.suffix": " tıklayarak yetkilendirme kodunuzu alın.",
   "provider.connect.oauth.code.label": "{{method}} yetkilendirme kodu",
@@ -528,16 +529,17 @@ export const dict = {
   "settings.config.title": "{{scope}} CannonBolt yapılandırma dosyasını aç",
   "settings.config.placeholder":
     "Yapılandırma dosyaları sırayla birleştirilir; yüklendi olarak işaretlenen dosyalar şu anda ayarları etkiler.",
-  "settings.config.noWorkspace": "Yerel CannonBolt yapılandırma dosyasını düzenlemek için bir çalışma alanı klasörü açın.",
+  "settings.config.noWorkspace":
+    "Yerel CannonBolt yapılandırma dosyasını düzenlemek için bir çalışma alanı klasörü açın.",
   "settings.config.openFailed": "{{scope}} CannonBolt yapılandırma dosyası açılamadı: {{message}}",
   "settings.config.source.xdg": "XDG küresel yapılandırma",
-  "settings.config.source.homeKilo": "Home .kilo yapılandırması",
+
   "settings.config.source.homeKilocode": "Home .kilocode yapılandırması",
   "settings.config.source.homeOpencode": "Home .opencode yapılandırması",
   "settings.config.source.envFile": "KILO_CONFIG ortam dosyası",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Satır içi ortam yapılandırması",
-  "settings.config.source.projectKilo": "Proje .kilo yapılandırması",
+
   "settings.config.source.projectRoot": "Proje kök yapılandırması",
   "settings.config.source.projectKilocode": "Eski .kilocode yapılandırması",
   "settings.config.source.projectOpencode": "Eski .opencode yapılandırması",
@@ -610,7 +612,7 @@ export const dict = {
   "workStyle.choice.autonomous.visibility":
     "Araç ayrıntılarını daraltır, akıl yürütmeyi kompakt bir önizleme olarak gösterir.",
   "session.cloud.import.title": "Buluttan içe aktar",
-  "session.cloud.import.placeholder": "Oturum kimliği, URL veya kilo import komutu",
+
   "session.cloud.import.button": "İçe Aktar",
   "session.cloud.import.invalid": "Geçersiz oturum kimliği biçimi",
   "session.cloud.import.legacy": "Bu, artık desteklenmeyen eski bir oturum gibi görünüyor.",
@@ -1207,7 +1209,8 @@ export const dict = {
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "İncele",
   "chat.memory.project.disabled": "Proje belleği devre dışı",
-  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
+  "chat.memory.project.empty":
+    "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
   "chat.memory.command.failed": "Bellek komutu başarısız oldu",
   "chat.memory.updated": "Memory updated",
   "chat.memory.rebuild": "Memory index rebuilt",
@@ -1244,7 +1247,8 @@ export const dict = {
   "settings.display.username.title": "Kullanıcı Adı",
   "settings.display.username.description": "Sohbetlerde görüntülenen özel kullanıcı adı",
   "settings.display.fontSize.title": "Yazı Tipi Boyutu",
-  "settings.display.fontSize.description": "CannonBolt webview UI yazı tipi boyutunu VS Code'dan bağımsız olarak ayarlayın.",
+  "settings.display.fontSize.description":
+    "CannonBolt webview UI yazı tipi boyutunu VS Code'dan bağımsız olarak ayarlayın.",
   "settings.display.reasoningDisplay.title": "Akıl Yürütme Blokları",
   "settings.display.reasoningDisplay.description":
     "Akıl yürütme bloklarının nasıl başlayacağını seçin. Genişletilmiş tam metni gösterir, Önizleme kısa ve kaydırılabilir bir önizlemeyle sınırlar, Başlık ise siz açana kadar yalnızca başlığı ve akış göstergesini gösterir.",

@@ -193,6 +193,13 @@ const AboutKiloCodeTab: Component<AboutKiloCodeTabProps> = (props) => {
         </div>
       </div>
 
+      <div style={sectionStyle}>
+        <h4 style={headingStyle}>Agent engine</h4>
+        <p style={{ "font-size": "var(--kilo-font-size-12)", color: "var(--vscode-descriptionForeground)", margin: 0 }}>
+          Powered by Kilo Code.
+        </p>
+      </div>
+
       {/* CLI Server */}
       <div style={sectionStyle}>
         <h4 style={headingStyle}>{language.t("settings.aboutKiloCode.cliServer")}</h4>

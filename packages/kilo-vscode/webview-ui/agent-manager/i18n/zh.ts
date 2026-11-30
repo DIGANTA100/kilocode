@@ -471,7 +471,7 @@ export const dict = {
   "agentManager.intro.graph.pr": "Pull request",
   "agentManager.intro.updateTitle": "使用 CannonBolt 解决冲突",
   "agentManager.intro.updateText":
-    "将更改应用到 Local 或合并 pull request 前，请在该 worktree 的会话中运行 /update-from-base。Kilo 会先在该 worktree 中合并基础分支的最新更改并解决冲突。",
+    "将更改应用到 Local 或合并 pull request 前，请在该 worktree 的会话中运行 /update-from-base。CannonBolt 会先在该 worktree 中合并基础分支的最新更改并解决冲突。",
   "agentManager.intro.stage1.title": "你的仓库",
   "agentManager.intro.stage1.text": "本地文件保持不变",
   "agentManager.intro.stage2.title": "示例：两个任务并行",

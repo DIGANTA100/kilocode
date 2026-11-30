@@ -539,16 +539,17 @@ export const dict = {
   "settings.config.title": "Otwórz plik konfiguracyjny CannonBolt ({{scope}})",
   "settings.config.placeholder":
     "Pliki konfiguracyjne są scalane po kolei; pliki oznaczone jako wczytane mają obecnie wpływ na ustawienia.",
-  "settings.config.noWorkspace": "Otwórz folder obszaru roboczego, aby edytować lokalny plik konfiguracyjny CannonBolt.",
+  "settings.config.noWorkspace":
+    "Otwórz folder obszaru roboczego, aby edytować lokalny plik konfiguracyjny CannonBolt.",
   "settings.config.openFailed": "Nie udało się otworzyć pliku konfiguracyjnego CannonBolt ({{scope}}): {{message}}",
   "settings.config.source.xdg": "Globalna konfiguracja XDG",
-  "settings.config.source.homeKilo": "Konfiguracja .kilo (Home)",
+
   "settings.config.source.homeKilocode": "Konfiguracja .kilocode (Home)",
   "settings.config.source.homeOpencode": "Konfiguracja .opencode (Home)",
   "settings.config.source.envFile": "Plik środowiskowy KILO_CONFIG",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Wbudowana konfiguracja środowiska",
-  "settings.config.source.projectKilo": "Konfiguracja .kilo projektu",
+
   "settings.config.source.projectRoot": "Konfiguracja główna projektu",
   "settings.config.source.projectKilocode": "Przestarzała konfiguracja .kilocode",
   "settings.config.source.projectOpencode": "Przestarzała konfiguracja .opencode",
@@ -606,7 +607,8 @@ export const dict = {
   "workStyle.choice.visibility": "Widoczność",
   "workStyle.choice.human-in-the-loop.eyebrow": "Człowiek w pętli",
   "workStyle.choice.human-in-the-loop.title": "Najpierw przejrzyj",
-  "workStyle.choice.human-in-the-loop.description": "CannonBolt wstrzymuje pracę i pokazuje swój plan w trakcie działania.",
+  "workStyle.choice.human-in-the-loop.description":
+    "CannonBolt wstrzymuje pracę i pokazuje swój plan w trakcie działania.",
   "workStyle.choice.human-in-the-loop.permissions": "Prosi o zgodę przed edycją plików lub uruchomieniem poleceń.",
   "workStyle.choice.human-in-the-loop.bash": "Prosi o pozwolenie na każde polecenie terminala.",
   "workStyle.choice.human-in-the-loop.visibility": "Rozwija rozumowanie, polecenia i zmiany do przeglądu.",
@@ -618,7 +620,7 @@ export const dict = {
   "workStyle.choice.autonomous.bash": "Może uruchamiać polecenia terminala w przestrzeni roboczej bez zatwierdzenia.",
   "workStyle.choice.autonomous.visibility": "Zwieja szczegóły narzędzi, z kompaktowym podglądem rozumowania.",
   "session.cloud.import.title": "Importuj z chmury",
-  "session.cloud.import.placeholder": "ID sesji, URL lub polecenie kilo import",
+
   "session.cloud.import.button": "Importuj",
   "session.cloud.import.invalid": "Nieprawidłowy format ID sesji",
   "session.cloud.import.legacy": "Wygląda na to, że jest to starsza sesja, która nie jest już obsługiwana.",
@@ -651,7 +653,8 @@ export const dict = {
 
   "profile.title": "Profil",
   "profile.notLoggedIn": "Nie zalogowano",
-  "profile.expired": "Twoje logowanie do CannonBolt wygasło lub zostało unieważnione. Zaloguj się ponownie, aby kontynuować.",
+  "profile.expired":
+    "Twoje logowanie do CannonBolt wygasło lub zostało unieważnione. Zaloguj się ponownie, aby kontynuować.",
   "profile.unavailable": "Nie udało się wczytać Twojego profilu CannonBolt. CannonBolt może być teraz niedostępne.",
   "profile.stale": "Nie udało się odświeżyć Twojego profilu. Wyświetlane są ostatnio wczytane dane.",
   "profile.action.login": "Zaloguj się przez CannonBolt AI",
@@ -1254,7 +1257,8 @@ export const dict = {
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "Sprawdź",
   "chat.memory.project.disabled": "Pamięć projektu wyłączona",
-  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
+  "chat.memory.project.empty":
+    "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
   "chat.memory.command.failed": "Polecenie pamięci nie powiodło się",
   "chat.memory.updated": "Memory updated",
   "chat.memory.rebuild": "Memory index rebuilt",
@@ -1494,5 +1498,6 @@ export const dict = {
   "chat.search.searchingHistory": "Wyszukiwanie we wcześniejszych wiadomościach…",
   "browserTab.noSession":
     "Otwórz przeglądarkę z sesji, aby wyświetlić podgląd lokalnej aplikacji lub publicznej strony HTTPS.",
-  "browserTab.disabled": "Zintegrowana przeglądarka jest wyłączona. Włącz ją w Ustawieniach CannonBolt > Eksperymentalne.",
+  "browserTab.disabled":
+    "Zintegrowana przeglądarka jest wyłączona. Włącz ją w Ustawieniach CannonBolt > Eksperymentalne.",
 }

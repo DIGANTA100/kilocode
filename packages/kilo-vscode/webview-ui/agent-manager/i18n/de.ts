@@ -563,7 +563,8 @@ export const dict = {
   "agentManager.splash.examples.compare.feature1.text":
     "Führe dieselbe Aufgabe gleichzeitig als mehrere Versionen aus.",
   "agentManager.splash.examples.compare.feature2.name": "Modelle mischen",
-  "agentManager.splash.examples.compare.feature2.text": "Vergleiche CannonBolt Auto, Claude und GPT bei identischer Arbeit.",
+  "agentManager.splash.examples.compare.feature2.text":
+    "Vergleiche CannonBolt Auto, Claude und GPT bei identischer Arbeit.",
   "agentManager.splash.examples.compare.feature3.name": "Den besten behalten",
   "agentManager.splash.examples.compare.feature3.text":
     "Prüfe echte Diffs nebeneinander, behalte eine und verwirf den Rest.",

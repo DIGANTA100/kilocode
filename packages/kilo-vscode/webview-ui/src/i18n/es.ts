@@ -48,7 +48,8 @@ export const anacondaDesktopDict = {
   "provider.anaconda.action.continue": "Continuar de todos modos",
   "provider.anaconda.action.manage": "Administrar / Actualizar",
   "provider.anaconda.toast.refreshed.title": "Anaconda Desktop actualizado",
-  "provider.anaconda.toast.refreshed.description": "El servidor local activo y los modelos están actualizados en CannonBolt.",
+  "provider.anaconda.toast.refreshed.description":
+    "El servidor local activo y los modelos están actualizados en CannonBolt.",
   "settings.providers.note.anacondaDesktop": "Ejecuta un modelo servido localmente por Anaconda Desktop.",
   "settings.providers.tag.local": "Local",
 } as const
@@ -248,7 +249,8 @@ export const dict = {
   "prompt.action.sandbox.network.blocked": "Bloqueada",
   "prompt.action.sandbox.network.allowed": "Permitida",
   "prompt.action.sandbox.unrestricted": "Sin restricciones",
-  "prompt.action.sandbox.description.enabled": "Las escrituras se limitan a los directorios del proyecto y de CannonBolt.",
+  "prompt.action.sandbox.description.enabled":
+    "Las escrituras se limitan a los directorios del proyecto y de CannonBolt.",
   "prompt.action.sandbox.description.escalation":
     "Las reglas de permisos y la aprobación automática se aplican dentro de la sandbox. Los comandos que deben salir de ella siempre preguntan.",
   "prompt.action.sandbox.description.disabled":
@@ -587,13 +589,13 @@ export const dict = {
     "Abre una carpeta de espacio de trabajo para editar el archivo de configuración CannonBolt local.",
   "settings.config.openFailed": "Error al abrir el archivo de configuración CannonBolt {{scope}}: {{message}}",
   "settings.config.source.xdg": "Configuración global XDG",
-  "settings.config.source.homeKilo": "Configuración .kilo de Home",
+
   "settings.config.source.homeKilocode": "Configuración .kilocode de Home",
   "settings.config.source.homeOpencode": "Configuración .opencode de Home",
   "settings.config.source.envFile": "Archivo de entorno KILO_CONFIG",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Configuración de entorno en línea",
-  "settings.config.source.projectKilo": "Configuración .kilo del proyecto",
+
   "settings.config.source.projectRoot": "Configuración raíz del proyecto",
   "settings.config.source.projectKilocode": "Configuración heredada .kilocode",
   "settings.config.source.projectOpencode": "Configuración heredada .opencode",
@@ -666,7 +668,7 @@ export const dict = {
   "workStyle.choice.autonomous.visibility":
     "Contrae los detalles de las herramientas, con una vista previa compacta del razonamiento.",
   "session.cloud.import.title": "Importar desde la nube",
-  "session.cloud.import.placeholder": "ID de sesión, URL o comando kilo import",
+
   "session.cloud.import.button": "Importar",
   "session.cloud.import.invalid": "Formato de ID de sesión no válido",
   "session.cloud.import.legacy": "Esta parece ser una sesión heredada que ya no es compatible.",
@@ -701,7 +703,8 @@ export const dict = {
   "profile.notLoggedIn": "No conectado",
   "profile.expired":
     "Tu inicio de sesión en CannonBolt ha caducado o se ha revocado. Vuelve a iniciar sesión para continuar.",
-  "profile.unavailable": "No se pudo cargar tu perfil de CannonBolt. Es posible que CannonBolt no esté disponible en este momento.",
+  "profile.unavailable":
+    "No se pudo cargar tu perfil de CannonBolt. Es posible que CannonBolt no esté disponible en este momento.",
   "profile.stale": "No se pudo actualizar tu perfil. Se muestran los últimos datos cargados.",
   "profile.action.login": "Iniciar sesión con CannonBolt AI",
   "profile.balance.title": "Saldo",
@@ -1267,7 +1270,8 @@ export const dict = {
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "Inspeccionar",
   "chat.memory.project.disabled": "Memoria del proyecto desactivada",
-  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
+  "chat.memory.project.empty":
+    "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
   "chat.memory.command.failed": "Error en el comando de memoria",
   "chat.memory.updated": "Memory updated",
   "chat.memory.rebuild": "Memory index rebuilt",

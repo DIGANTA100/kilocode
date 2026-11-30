@@ -48,7 +48,8 @@ export const anacondaDesktopDict = {
   "provider.anaconda.action.continue": "Toch doorgaan",
   "provider.anaconda.action.manage": "Beheren / Vernieuwen",
   "provider.anaconda.toast.refreshed.title": "Anaconda Desktop vernieuwd",
-  "provider.anaconda.toast.refreshed.description": "De actieve lokale server en modellen zijn up-to-date in CannonBolt.",
+  "provider.anaconda.toast.refreshed.description":
+    "De actieve lokale server en modellen zijn up-to-date in CannonBolt.",
   "settings.providers.note.anacondaDesktop": "Voer een model uit dat lokaal door Anaconda Desktop wordt aangeboden.",
   "settings.providers.tag.local": "Lokaal",
 } as const
@@ -97,7 +98,8 @@ export const dict = {
     "Gesprek teruggedraaid. De herstelstatus van de werkruimte is niet beschikbaar voor deze eerdere terugdraaiing.",
   "revert.banner.workspace.enableSnapshots": "Snapshots inschakelen",
   "revert.disabled.agentBusy": "Wacht tot de agent klaar is",
-  "revert.error.body": "De repository is mogelijk in gebruik. Probeer het opnieuw of bekijk de CannonBolt-logs voor details.",
+  "revert.error.body":
+    "De repository is mogelijk in gebruik. Probeer het opnieuw of bekijk de CannonBolt-logs voor details.",
   "command.session.compact": "Sessie comprimeren",
   "command.session.export": "Sessietranscript exporteren",
 
@@ -535,13 +537,13 @@ export const dict = {
   "settings.config.noWorkspace": "Open een werkruimtemap om het lokale CannonBolt-configuratiebestand te bewerken.",
   "settings.config.openFailed": "Kan {{scope}} CannonBolt-configuratiebestand niet openen: {{message}}",
   "settings.config.source.xdg": "XDG globale configuratie",
-  "settings.config.source.homeKilo": "Home .kilo-configuratie",
+
   "settings.config.source.homeKilocode": "Home .kilocode-configuratie",
   "settings.config.source.homeOpencode": "Home .opencode-configuratie",
   "settings.config.source.envFile": "KILO_CONFIG omgevingsbestand",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Inline omgevingsconfiguratie",
-  "settings.config.source.projectKilo": "Project .kilo-configuratie",
+
   "settings.config.source.projectRoot": "Project root configuratie",
   "settings.config.source.projectKilocode": "Verouderde .kilocode-configuratie",
   "settings.config.source.projectOpencode": "Verouderde .opencode-configuratie",
@@ -613,7 +615,7 @@ export const dict = {
   "workStyle.choice.autonomous.bash": "Kan terminalopdrachten in de werkruimte zonder goedkeuring uitvoeren.",
   "workStyle.choice.autonomous.visibility": "Vouwt tool-details in, met een compacte preview van de redenering.",
   "session.cloud.import.title": "Importeer uit de cloud",
-  "session.cloud.import.placeholder": "Sessie-ID, URL, of kilo import commando",
+
   "session.cloud.import.button": "Importeren",
   "session.cloud.import.invalid": "Ongeldig formaat van sessie-ID",
   "session.cloud.import.legacy": "Dit lijkt een oude sessie te zijn die niet langer wordt ondersteund.",
@@ -647,7 +649,8 @@ export const dict = {
   "profile.title": "Profiel",
   "profile.notLoggedIn": "Niet ingelogd",
   "profile.expired": "Je CannonBolt-aanmelding is verlopen of ingetrokken. Meld je opnieuw aan om door te gaan.",
-  "profile.unavailable": "Je CannonBolt-profiel kon niet worden geladen. CannonBolt is mogelijk tijdelijk onbereikbaar.",
+  "profile.unavailable":
+    "Je CannonBolt-profiel kon niet worden geladen. CannonBolt is mogelijk tijdelijk onbereikbaar.",
   "profile.stale": "Je profiel kon niet worden vernieuwd. De laatst geladen gegevens worden getoond.",
   "profile.action.login": "Inloggen met CannonBolt AI",
   "profile.balance.title": "Saldo",
@@ -758,7 +761,8 @@ export const dict = {
 
   "session.messages.welcome":
     "CannonBolt AI is een AI-codeerassistent. Vraag het om features te bouwen, bugs op te lossen of je codebase uit te leggen.",
-  "session.workspaceScope.description": "De CannonBolt-chat gebruikt alleen ‘{{folder}}’, de eerste map in deze werkruimte.",
+  "session.workspaceScope.description":
+    "De CannonBolt-chat gebruikt alleen ‘{{folder}}’, de eerste map in deze werkruimte.",
   "session.workspaceScope.alternatives":
     "Om met een andere map te werken, open je deze in een eigen venster of voeg je deze als project toe in Agent Manager.",
   "session.workspaceScope.dismiss": "Hint over het bereik van de werkruimte verbergen",
@@ -1220,7 +1224,8 @@ export const dict = {
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "Inspecteren",
   "chat.memory.project.disabled": "Projectgeheugen uitgeschakeld",
-  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
+  "chat.memory.project.empty":
+    "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
   "chat.memory.command.failed": "Geheugenopdracht mislukt",
   "chat.memory.updated": "Memory updated",
   "chat.memory.rebuild": "Memory index rebuilt",
@@ -1257,7 +1262,8 @@ export const dict = {
   "settings.display.username.title": "Gebruikersnaam",
   "settings.display.username.description": "Aangepaste gebruikersnaam weergegeven in gesprekken",
   "settings.display.fontSize.title": "Lettergrootte",
-  "settings.display.fontSize.description": "Pas de lettergrootte van de CannonBolt webview UI onafhankelijk van VS Code aan.",
+  "settings.display.fontSize.description":
+    "Pas de lettergrootte van de CannonBolt webview UI onafhankelijk van VS Code aan.",
   "settings.display.reasoningDisplay.title": "Redeneringsblokken",
   "settings.display.reasoningDisplay.description":
     "Kies hoe redeneringsblokken starten. Uitgeklapt toont de volledige tekst, Voorbeeld beperkt het tot een kort, scrollbaar voorbeeld, en Kop toont alleen de titel en streamingindicator totdat je het opent.",

@@ -582,16 +582,17 @@ export const dict = {
   "settings.config.title": "Otvori {{scope}} CannonBolt konfiguracijsku datoteku",
   "settings.config.placeholder":
     "Konfiguracijske datoteke se spajaju po redu; datoteke označene kao učitane trenutno utiču na postavke.",
-  "settings.config.noWorkspace": "Otvorite fasciklu radnog prostora da uredite lokalnu CannonBolt konfiguracijsku datoteku.",
+  "settings.config.noWorkspace":
+    "Otvorite fasciklu radnog prostora da uredite lokalnu CannonBolt konfiguracijsku datoteku.",
   "settings.config.openFailed": "Nije uspjelo otvaranje {{scope}} CannonBolt konfiguracijske datoteke: {{message}}",
   "settings.config.source.xdg": "XDG globalna konfiguracija",
-  "settings.config.source.homeKilo": "Home .kilo konfiguracija",
+
   "settings.config.source.homeKilocode": "Home .kilocode konfiguracija",
   "settings.config.source.homeOpencode": "Home .opencode konfiguracija",
   "settings.config.source.envFile": "KILO_CONFIG datoteka okruženja",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Ugrađena konfiguracija okruženja",
-  "settings.config.source.projectKilo": "Projektna .kilo konfiguracija",
+
   "settings.config.source.projectRoot": "Konfiguracija korijena projekta",
   "settings.config.source.projectKilocode": "Zastarjela .kilocode konfiguracija",
   "settings.config.source.projectOpencode": "Zastarjela .opencode konfiguracija",
@@ -661,7 +662,7 @@ export const dict = {
   "workStyle.choice.autonomous.bash": "Može pokretati terminalske komande u radnom prostoru bez odobrenja.",
   "workStyle.choice.autonomous.visibility": "Sažima detalje alata, uz kompaktan pregled zaključivanja.",
   "session.cloud.import.title": "Uvezi iz oblaka",
-  "session.cloud.import.placeholder": "ID sesije, URL ili kilo import naredba",
+
   "session.cloud.import.button": "Uvezi",
   "session.cloud.import.invalid": "Neispravan format ID-a sesije",
   "session.cloud.import.legacy": "Čini se da je ovo zastarjela sesija koja više nije podržana.",
@@ -769,7 +770,8 @@ export const dict = {
 
   "session.messages.welcome":
     "CannonBolt AI je AI asistent za programiranje. Zatražite da gradi funkcionalnosti, ispravlja greške ili objasni vašu bazu koda.",
-  "session.workspaceScope.description": "CannonBolt razgovor koristi samo „{{folder}}“, prvi folder u ovom radnom prostoru.",
+  "session.workspaceScope.description":
+    "CannonBolt razgovor koristi samo „{{folder}}“, prvi folder u ovom radnom prostoru.",
   "session.workspaceScope.alternatives":
     "Za rad s drugim folderom, otvorite ga u zasebnom prozoru ili ga dodajte kao projekt u Agent Manager.",
   "session.workspaceScope.dismiss": "Zatvori savjet o opsegu radnog prostora",
@@ -957,7 +959,8 @@ export const dict = {
   "settings.models.speechToText.remoteDescription":
     "Glasovni unos nije dostupan u udaljenim prozorima. Otvorite CannonBolt u lokalnom prozoru da biste koristili mikrofon.",
   "settings.models.speechToTextModel.title": "Model govora u tekst",
-  "settings.models.speechToTextModel.description": "Odaberite CannonBolt Gateway model za transkripciju za glasovni unos.",
+  "settings.models.speechToTextModel.description":
+    "Odaberite CannonBolt Gateway model za transkripciju za glasovni unos.",
   "settings.experimental.nativeNotebookTools.title": "Izvorni alati za bilježnice",
   "settings.experimental.nativeNotebookTools.description":
     "Omogući eksperimentalne alate za čitanje, uređivanje i izvršavanje VS Code bilježnica",
@@ -1253,7 +1256,8 @@ export const dict = {
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "Pregledaj",
   "chat.memory.project.disabled": "Memorija projekta onemogućena",
-  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
+  "chat.memory.project.empty":
+    "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
   "chat.memory.command.failed": "Komanda memorije nije uspjela",
   "chat.memory.updated": "Memory updated",
   "chat.memory.rebuild": "Memory index rebuilt",
@@ -1287,7 +1291,8 @@ export const dict = {
   "settings.display.username.title": "Korisničko ime",
   "settings.display.username.description": "Prilagođeno korisničko ime u razgovorima",
   "settings.display.fontSize.title": "Veličina fonta",
-  "settings.display.fontSize.description": "Prilagodite veličinu fonta za CannonBolt webview UI nezavisno od VS Code-a.",
+  "settings.display.fontSize.description":
+    "Prilagodite veličinu fonta za CannonBolt webview UI nezavisno od VS Code-a.",
   "settings.display.reasoningDisplay.title": "Blokovi razmišljanja",
   "settings.display.reasoningDisplay.description":
     "Odaberite kako blokovi razmišljanja počinju. Prošireni prikazuje cijeli tekst, Pregled ga ograničava na kratak pregled s pomicanjem, a Naslov prikazuje samo naslov i indikator strujanja dok ga ne otvorite.",
@@ -1491,5 +1496,6 @@ export const dict = {
   "settings.experimental.browserLinks.integrated": "Integrirani preglednik",
   "chat.search.searchingHistory": "Pretraživanje ranijih poruka…",
   "browserTab.noSession": "Otvorite preglednik iz sesije da pregledate lokalnu aplikaciju ili javnu HTTPS stranicu.",
-  "browserTab.disabled": "Integrirani preglednik je onemogućen. Omogućite ga u CannonBolt postavkama > Eksperimentalno.",
+  "browserTab.disabled":
+    "Integrirani preglednik je onemogućen. Omogućite ga u CannonBolt postavkama > Eksperimentalno.",
 }

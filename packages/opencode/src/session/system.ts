@@ -26,6 +26,7 @@ import { PermissionV1 } from "@opencode-ai/core/v1/permission"
 
 // kilocode_change start
 import SOUL from "../kilocode/soul.txt"
+import CANNONBOLT_IDENTITY from "../kilocode/identity.txt"
 import type { EditorContext } from "../kilocode/editor-context"
 import { KilocodeSystemPrompt } from "../kilocode/system-prompt"
 import { isLing } from "../kilocode/model-match"
@@ -40,6 +41,10 @@ export function instructions() {
 
 export function soul() {
   return SOUL.trim()
+}
+
+export function identity() {
+  return CANNONBOLT_IDENTITY.trim()
 }
 // kilocode_change end
 

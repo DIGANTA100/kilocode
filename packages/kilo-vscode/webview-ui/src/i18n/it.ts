@@ -420,13 +420,13 @@ export const dict = {
   "settings.config.noWorkspace": "Apri una cartella workspace per modificare il file config CannonBolt locale.",
   "settings.config.openFailed": "Apertura file config CannonBolt {{scope}} non riuscita: {{message}}",
   "settings.config.source.xdg": "Config globale XDG",
-  "settings.config.source.homeKilo": "Config home .kilo",
+
   "settings.config.source.homeKilocode": "Config home .kilocode",
   "settings.config.source.homeOpencode": "Config home .opencode",
   "settings.config.source.envFile": "File ambiente KILO_CONFIG",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Config ambiente inline",
-  "settings.config.source.projectKilo": "Config progetto .kilo",
+
   "settings.config.source.projectRoot": "Config root progetto",
   "settings.config.source.projectKilocode": "Config legacy progetto .kilocode",
   "settings.config.source.projectOpencode": "Config legacy progetto .opencode",
@@ -481,7 +481,8 @@ export const dict = {
   "workStyle.choice.visibility": "Visibilità",
   "workStyle.choice.human-in-the-loop.eyebrow": "Supervisione umana",
   "workStyle.choice.human-in-the-loop.title": "Prima la revisione",
-  "workStyle.choice.human-in-the-loop.description": "CannonBolt si mette in pausa e ti mostra il suo piano mentre lavora.",
+  "workStyle.choice.human-in-the-loop.description":
+    "CannonBolt si mette in pausa e ti mostra il suo piano mentre lavora.",
   "workStyle.choice.human-in-the-loop.permissions": "Chiede conferma prima di modificare file o eseguire comandi.",
   "workStyle.choice.human-in-the-loop.bash": "Chiede l'autorizzazione per ogni comando del terminale.",
   "workStyle.choice.human-in-the-loop.visibility": "Espande ragionamento, comandi e modifiche per la revisione.",
@@ -493,7 +494,7 @@ export const dict = {
   "workStyle.choice.autonomous.visibility":
     "Comprime i dettagli degli strumenti, con un'anteprima compatta del ragionamento.",
   "session.cloud.import.title": "Importa sessione",
-  "session.cloud.import.placeholder": "ID sessione, URL o comando kilo import",
+
   "session.cloud.import.button": "Importa",
   "session.cloud.import.invalid": "Formato ID sessione non valido",
   "session.cloud.import.legacy": "Questa sembra essere una sessione legacy non più supportata.",
@@ -524,7 +525,8 @@ export const dict = {
   "profile.title": "Profilo",
   "profile.notLoggedIn": "Accesso non effettuato",
   "profile.expired": "Il tuo accesso a CannonBolt è scaduto o è stato revocato. Accedi di nuovo per continuare.",
-  "profile.unavailable": "Impossibile caricare il tuo profilo CannonBolt. CannonBolt potrebbe non essere raggiungibile al momento.",
+  "profile.unavailable":
+    "Impossibile caricare il tuo profilo CannonBolt. CannonBolt potrebbe non essere raggiungibile al momento.",
   "profile.stale": "Impossibile aggiornare il tuo profilo. Vengono mostrati gli ultimi dati caricati.",
   "profile.action.login": "Accedi con CannonBolt AI",
   "profile.balance.title": "Saldo",
@@ -542,7 +544,8 @@ export const dict = {
   "profile.usage.plan.unknown": "Piano: Stato sconosciuto",
   "profile.usage.action.manage": "Gestisci",
   "profile.usage.action.managePlan": "Gestisci {{plan}}",
-  "profile.usage.routing": "La fatturazione del piano è attiva. L'instradamento tramite CannonBolt Gateway è {{state}}.",
+  "profile.usage.routing":
+    "La fatturazione del piano è attiva. L'instradamento tramite CannonBolt Gateway è {{state}}.",
   "profile.usage.routingState.disabled": "disabilitato",
   "profile.usage.routingState.missing": "mancante",
   "profile.usage.routingState.replaced": "sostituito",
@@ -624,7 +627,8 @@ export const dict = {
   "settings.aboutKiloCode.title": "Informazioni su CannonBolt AI",
   "session.messages.welcome":
     "CannonBolt AI è un assistente AI per il coding. Chiedigli di creare feature, correggere bug o spiegare il codebase.",
-  "session.workspaceScope.description": "La chat di CannonBolt usa solo «{{folder}}», la prima cartella di questo workspace.",
+  "session.workspaceScope.description":
+    "La chat di CannonBolt usa solo «{{folder}}», la prima cartella di questo workspace.",
   "session.workspaceScope.alternatives":
     "Per lavorare con un'altra cartella, aprila in una finestra separata o aggiungila come progetto in Agent Manager.",
   "session.workspaceScope.dismiss": "Nascondi il suggerimento sull'ambito del workspace",
@@ -875,7 +879,8 @@ export const dict = {
   "prompt.action.sandbox.network.blocked": "Bloccata",
   "prompt.action.sandbox.network.allowed": "Consentita",
   "prompt.action.sandbox.unrestricted": "Senza restrizioni",
-  "prompt.action.sandbox.description.enabled": "Le scritture sono limitate alle directory del progetto e di CannonBolt.",
+  "prompt.action.sandbox.description.enabled":
+    "Le scritture sono limitate alle directory del progetto e di CannonBolt.",
   "prompt.action.sandbox.description.escalation":
     "Le regole di autorizzazione e l'approvazione automatica si applicano all'interno della sandbox. I comandi che devono uscirne chiedono sempre.",
   "prompt.action.sandbox.description.disabled":
@@ -1103,7 +1108,8 @@ export const dict = {
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "Ispeziona",
   "chat.memory.project.disabled": "Memoria del progetto disattivata",
-  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
+  "chat.memory.project.empty":
+    "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
   "chat.memory.command.failed": "Comando memoria non riuscito",
   "chat.memory.updated": "Memory updated",
   "chat.memory.rebuild": "Memory index rebuilt",
@@ -1365,7 +1371,8 @@ export const dict = {
   "settings.models.speechToText.remoteDescription":
     "L'input vocale non è disponibile nelle finestre remote. Apri CannonBolt in una finestra locale per usare il microfono.",
   "settings.models.speechToTextModel.title": "Modello Da voce a testo",
-  "settings.models.speechToTextModel.description": "Scegli il modello di trascrizione CannonBolt Gateway per l'input vocale.",
+  "settings.models.speechToTextModel.description":
+    "Scegli il modello di trascrizione CannonBolt Gateway per l'input vocale.",
 
   // Compaction limit
   "settings.context.compactionLimit.title": "Limite compattazione automatica",
