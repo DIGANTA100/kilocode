@@ -105,7 +105,7 @@ export const TaskHeader: Component<TaskHeaderProps> = (props) => {
   })
 
   const vscode = useVSCode()
-  const [expanded, setExpanded] = createSignal(true)
+  const [expanded, setExpanded] = createSignal(false)
 
   // Read initial value from VS Code settings
   onMount(() => vscode.postMessage({ type: "requestTimelineSetting" }))
