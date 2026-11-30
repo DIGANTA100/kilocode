@@ -18,14 +18,17 @@ export async function authenticateWithDeviceAuthTUI(inputs?: Record<string, stri
   const authData = await initiateDeviceAuth()
   const { code, verificationUrl, expiresIn } = authData
 
-  // Step 2: Open browser (windowsHide: true prevents cmd.exe flash on Windows)
-  const [cmd, ...args] =
-    process.platform === "darwin"
-      ? ["open", verificationUrl]
-      : process.platform === "win32"
-        ? ["cmd", "/c", "start", "", verificationUrl]
-        : ["xdg-open", verificationUrl]
-  execFile(cmd, args, { windowsHide: true })
+  // Step 2: Open browser for CLI clients. Editor clients opt out and open the
+  // URL through their host API, which is reliable across remote VS Code hosts.
+  if (inputs?.openBrowser !== "false") {
+    const [cmd, ...args] =
+      process.platform === "darwin"
+        ? ["open", verificationUrl]
+        : process.platform === "win32"
+          ? ["cmd", "/c", "start", "", verificationUrl]
+          : ["xdg-open", verificationUrl]
+    execFile(cmd, args, { windowsHide: true })
+  }
 
   // Step 3: Return instructions and callback for TUI to handle
   return {

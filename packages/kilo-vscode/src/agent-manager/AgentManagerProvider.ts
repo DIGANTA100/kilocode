@@ -173,7 +173,7 @@ export class AgentManagerProvider implements Disposable {
       openPanel: () => this.openPanel(true),
       log: (...args) => this.log(...args),
     })
-    this.outputChannel = host.createOutput("Kilo Agent Manager")
+    this.outputChannel = host.createOutput("CannonBolt Agent Manager")
     this.terminalManager = new SessionTerminalManager(
       (msg) => this.outputChannel.appendLine(`[SessionTerminal] ${msg}`),
       createTerminalHost(),
@@ -559,6 +559,9 @@ export class AgentManagerProvider implements Disposable {
 
   private async onMessage(msg: Record<string, unknown>): Promise<Record<string, unknown> | null> {
     if (this.prBridge.handleMessage(msg)) return null
+    // Account actions belong to the embedded KiloProvider, not a project. Let
+    // them pass through even when the Agent Manager has no project selected.
+    if (msg.type === "openProfilePanel") return msg
     if (msg.type === "requestFileSearch" && typeof msg.sessionID !== "string" && this.activeSessionId) {
       return { ...msg, sessionID: this.activeSessionId }
     }

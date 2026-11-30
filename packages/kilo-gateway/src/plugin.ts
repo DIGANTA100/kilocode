@@ -45,11 +45,13 @@ export const KiloAuthPlugin: Plugin = async (ctx) => {
       methods: [
         {
           type: "oauth",
-          label: "Kilo Gateway (Device Authorization)",
-          async authorize() {
-            // Use the TUI-compatible version that returns immediately
-            // This works with both TUI dialogs and Web UI
-            return await authenticateWithDeviceAuthTUI()
+          label: "CannonBolt Gateway (Device Authorization)",
+          async authorize(inputs) {
+            // Editor clients open the returned URL through their host API. CLI
+            // clients keep the default behavior and open it from the process.
+            return await authenticateWithDeviceAuthTUI({
+              openBrowser: inputs?.openBrowser ?? "true",
+            })
           },
         },
       ],

@@ -1046,14 +1046,14 @@ export class WorktreeManager {
     const target = await this.excludeTarget()
     const items = [
       [".kilo/worktrees/", "CannonBolt AI agent worktrees"],
-      [".kilo/agent-manager.json", "Kilo Agent Manager state"],
+      [".kilo/agent-manager.json", "CannonBolt Agent Manager state"],
       [".kilo/setup-script", "CannonBolt AI worktree setup script"],
       [".kilo/setup-script.sh", "CannonBolt AI worktree setup script"],
       [".kilo/setup-script.ps1", "CannonBolt AI worktree setup script"],
       [".kilo/setup-script.cmd", "CannonBolt AI worktree setup script"],
       [".kilo/setup-script.bat", "CannonBolt AI worktree setup script"],
       [".kilocode/worktrees/", "CannonBolt AI legacy agent worktrees"],
-      [".kilocode/agent-manager.json", "Kilo Agent Manager legacy state"],
+      [".kilocode/agent-manager.json", "CannonBolt Agent Manager legacy state"],
       [".kilocode/setup-script", "CannonBolt AI legacy worktree setup script"],
       [".kilocode/setup-script.sh", "CannonBolt AI legacy worktree setup script"],
       [".kilocode/setup-script.ps1", "CannonBolt AI legacy worktree setup script"],

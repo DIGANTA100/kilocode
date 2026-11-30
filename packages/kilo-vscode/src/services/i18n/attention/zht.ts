@@ -1,8 +1,8 @@
 export const dict = {
-  "kilocode:attention.done": "Kilo 已完成工作。",
-  "kilocode:attention.question": "Kilo 需要你的輸入。",
-  "kilocode:attention.permission": "Kilo 需要授權。",
-  "kilocode:attention.error": "Kilo 因錯誤停止了工作。",
+  "kilocode:attention.done": "CannonBolt 已完成工作。",
+  "kilocode:attention.question": "CannonBolt 需要你的輸入。",
+  "kilocode:attention.permission": "CannonBolt 需要授權。",
+  "kilocode:attention.error": "CannonBolt 因錯誤停止了工作。",
   "kilocode:attention.show": "檢視",
   "kilocode:attention.workspace": "工作區",
   "kilocode:attention.session": "工作階段",

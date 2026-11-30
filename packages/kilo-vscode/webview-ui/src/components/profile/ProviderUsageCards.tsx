@@ -203,9 +203,9 @@ const KiloPassCard: Component<{
       <CardHeader>
         <div>
           <CardTitle icon={false} role="heading" aria-level={4}>
-            Kilo
+            CannonBolt
           </CardTitle>
-          <CardDescription>Kilo Pass</CardDescription>
+          <CardDescription>CannonBolt Pass</CardDescription>
         </div>
         <Tag>CannonBolt Gateway</Tag>
       </CardHeader>

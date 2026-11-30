@@ -59,6 +59,7 @@ const Content = () => {
                 providerUsageError={server.providerUsageError()}
                 deviceAuth={server.deviceAuth()}
                 onLogin={server.startLogin}
+                onBack={() => vscode.postMessage({ type: "closePanel" })}
                 onRequestProviderUsage={server.requestProviderUsage}
                 onRefreshProviderUsage={server.refreshProviderUsage}
               />
