@@ -556,7 +556,7 @@ function InjectedStory(props: { text: string; title?: string }) {
 }
 
 const REVIEW_TEMPLATE_BODY = [
-  "You are Kilo Code, an expert code reviewer focused on high-confidence security, performance, business logic, deploy safety, duplication, and dead-code findings.",
+  "You are CannonBolt AI, an expert code reviewer focused on high-confidence security, performance, business logic, deploy safety, duplication, and dead-code findings.",
   "",
   "During the initial review phase, your role is advisory: provide clear, actionable feedback but DO NOT modify any files.",
   "",
@@ -1631,7 +1631,7 @@ const usageData = {
 const usageProviders = {
   kilo: {
     id: "kilo",
-    name: "Kilo Gateway",
+    name: "CannonBolt Gateway",
     models: {
       "qwen/qwen3.7-plus": { id: "qwen/qwen3.7-plus", name: "Qwen: Qwen3.7 Plus (20% off)" },
     },
@@ -1697,8 +1697,8 @@ export const TaskUsageExpanded200: Story = {
 
 const MOCK_NOTIFICATION = {
   id: "notif-1",
-  title: "Try BYOK for Kilo Gateway",
-  message: "Bring your own API key for even more flexibility with Kilo Gateway models.",
+  title: "Try BYOK for CannonBolt Gateway",
+  message: "Bring your own API key for even more flexibility with CannonBolt Gateway models.",
   action: { actionText: "Learn more", actionURL: "https://kilo.ai/docs" },
 }
 

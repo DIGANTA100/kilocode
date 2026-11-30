@@ -12,14 +12,14 @@ export const anacondaDesktopDict = {
   "provider.anaconda.status.unavailable": "Utilgængelig",
   "provider.anaconda.state.unsupported": "Anaconda Desktop understøttes ikke på {{platform}}.",
   "provider.anaconda.state.notInstalled":
-    "Installer Anaconda Desktop på denne maskine, og vend derefter tilbage hertil. Kilo kører ikke installationsprogrammet for dig.",
+    "Installer Anaconda Desktop på denne maskine, og vend derefter tilbage hertil. CannonBolt kører ikke installationsprogrammet for dig.",
   "provider.anaconda.state.notRunning":
     "Åbn Anaconda Desktop, færdiggør opsætningen og log ind, og vælg derefter Tjek igen.",
   "provider.anaconda.state.invalidConfig":
     "Opsætningen af Anaconda Desktop er ufuldstændig. Åbn Desktop, færdiggør opsætningen, og genstart den om nødvendigt.",
-  "provider.anaconda.state.signedOut": "Åbn Anaconda Desktop og log ind, før du forbinder Kilo.",
+  "provider.anaconda.state.signedOut": "Åbn Anaconda Desktop og log ind, før du forbinder CannonBolt.",
   "provider.anaconda.state.unauthorized":
-    "Kilo kunne ikke få adgang til Anaconda Desktop. Åbn Desktop, log ind igen, og genstart den om nødvendigt.",
+    "CannonBolt kunne ikke få adgang til Anaconda Desktop. Åbn Desktop, log ind igen, og genstart den om nødvendigt.",
   "provider.anaconda.state.unavailable":
     "Anaconda Desktop svarer ikke endnu. Åbn den, og vent på, at applikationen er færdig med at starte.",
   "provider.anaconda.state.noModel":
@@ -31,7 +31,7 @@ export const anacondaDesktopDict = {
   "provider.anaconda.state.unhealthy":
     "Den aktive inferensserver er ikke sund endnu. Tjek den i Anaconda Desktop, og genstart serveren om nødvendigt.",
   "provider.anaconda.state.ready":
-    "Kilo fandt en sund lokal tekstgenereringsserver og kan importere dens aktuelle forbindelsesindstillinger.",
+    "CannonBolt fandt en sund lokal tekstgenereringsserver og kan importere dens aktuelle forbindelsesindstillinger.",
   "provider.anaconda.server": "Aktiv inferensserver",
   "provider.anaconda.context": "Kontekstvindue",
   "provider.anaconda.contextValue": "{{count}} tokens",
@@ -48,7 +48,7 @@ export const anacondaDesktopDict = {
   "provider.anaconda.action.continue": "Fortsæt alligevel",
   "provider.anaconda.action.manage": "Administrer / Opdater",
   "provider.anaconda.toast.refreshed.title": "Anaconda Desktop opdateret",
-  "provider.anaconda.toast.refreshed.description": "Den aktive lokale server og modeller er opdaterede i Kilo.",
+  "provider.anaconda.toast.refreshed.description": "Den aktive lokale server og modeller er opdaterede i CannonBolt.",
   "settings.providers.note.anacondaDesktop": "Kør en model, der serveres lokalt af Anaconda Desktop.",
   "settings.providers.tag.local": "Lokal",
 } as const
@@ -97,7 +97,7 @@ export const dict = {
     "Samtalen blev gendannet. Status for gendannelse af arbejdsområdet er ikke tilgængelig for denne tidligere gendannelse.",
   "revert.banner.workspace.enableSnapshots": "Aktivér snapshots",
   "revert.disabled.agentBusy": "Vent på at agenten er færdig",
-  "revert.error.body": "Lageret er muligvis i brug. Prøv igen, eller se Kilo-loggene for detaljer.",
+  "revert.error.body": "Lageret er muligvis i brug. Prøv igen, eller se CannonBolt-loggene for detaljer.",
   "command.session.compact": "Komprimér session",
   "command.session.export": "Eksporter sessionsudskrift",
 
@@ -122,7 +122,7 @@ export const dict = {
   "provider.connect.status.waiting": "Venter på godkendelse...",
   "provider.connect.status.failed": "Godkendelse mislykkedes: {{error}}",
   "provider.connect.apiKey.description":
-    "Indtast din {{provider}} API-nøgle for at forbinde din konto og bruge {{provider}} modeller i Kilo.",
+    "Indtast din {{provider}} API-nøgle for at forbinde din konto og bruge {{provider}} modeller i CannonBolt.",
   "provider.connect.apiKey.description.local":
     "Connect to your local {{provider}} server. Leave the API key empty if the server does not require one (default for localhost).",
   "provider.connect.atomicChat.description":
@@ -145,14 +145,14 @@ export const dict = {
   "provider.connect.oauth.code.visit.prefix": "Besøg ",
   "provider.connect.oauth.code.visit.link": "dette link",
   "provider.connect.oauth.code.visit.suffix":
-    " for at hente din godkendelseskode for at forbinde din konto og bruge {{provider}} modeller i Kilo.",
+    " for at hente din godkendelseskode for at forbinde din konto og bruge {{provider}} modeller i CannonBolt.",
   "provider.connect.oauth.code.label": "{{method}} godkendelseskode",
   "provider.connect.oauth.code.placeholder": "Godkendelseskode",
   "provider.connect.oauth.code.required": "Godkendelseskode er påkrævet",
   "provider.connect.oauth.auto.visit.prefix": "Besøg ",
   "provider.connect.oauth.auto.visit.link": "dette link",
   "provider.connect.oauth.auto.visit.suffix":
-    " og indtast koden nedenfor for at forbinde din konto og bruge {{provider}} modeller i Kilo.",
+    " og indtast koden nedenfor for at forbinde din konto og bruge {{provider}} modeller i CannonBolt.",
   "provider.connect.oauth.auto.confirmationCode": "Bekræftelseskode",
   "provider.connect.toast.connected.title": "{{provider}} forbundet",
   "provider.connect.toast.connected.description": "{{provider}} modeller er nu tilgængelige.",
@@ -234,9 +234,9 @@ export const dict = {
   "prompt.action.sandbox.enable": "Aktivér sandbox",
   "prompt.action.sandbox.disable": "Deaktivér sandbox",
   "prompt.action.sandbox.enabled":
-    "Sandbox er aktiveret. Shell-kommandoer for agenten er begrænset til projekt- og Kilo-mapperne.",
+    "Sandbox er aktiveret. Shell-kommandoer for agenten er begrænset til projekt- og CannonBolt-mapperne.",
   "prompt.action.sandbox.disabled":
-    "Sandbox er deaktiveret. Klik for at begrænse skrivning af shell-kommandoer for agenten til projekt- og Kilo-mapperne.",
+    "Sandbox er deaktiveret. Klik for at begrænse skrivning af shell-kommandoer for agenten til projekt- og CannonBolt-mapperne.",
   "prompt.action.sandbox.status.enabled": "Sandbox aktiveret",
   "prompt.action.sandbox.status.disabled": "Sandbox deaktiveret",
   "prompt.action.sandbox.filesystem": "Filsystem",
@@ -245,7 +245,7 @@ export const dict = {
   "prompt.action.sandbox.network.blocked": "Blokeret",
   "prompt.action.sandbox.network.allowed": "Tilladt",
   "prompt.action.sandbox.unrestricted": "Ubegrænset",
-  "prompt.action.sandbox.description.enabled": "Skrivning er begrænset til projekt- og Kilo-mapperne.",
+  "prompt.action.sandbox.description.enabled": "Skrivning er begrænset til projekt- og CannonBolt-mapperne.",
   "prompt.action.sandbox.description.escalation":
     "Tilladelsesregler og automatisk godkendelse gælder i sandkassen. Kommandoer, der skal forlade den, spørger altid.",
   "prompt.action.sandbox.description.disabled": "Klik for at begrænse skriveadgang til filsystemet og netværksadgang.",
@@ -260,7 +260,7 @@ export const dict = {
   "speechToText.tooltip.transcribing": "Transskriberer... Klik for at annullere.",
   "speechToText.tooltip.error": "Stemmeinput mislykkedes. Klik for at rydde.",
   "speechToText.error.title": "Stemmeinput mislykkedes",
-  "speechToText.error.loginRequired": "Log ind på Kilo for at bruge stemmeinput.",
+  "speechToText.error.loginRequired": "Log ind på CannonBolt for at bruge stemmeinput.",
   "speechToText.error.emptyTranscript": "Ingen tale blev registreret.",
 
   "prompt.toast.promptSendFailed.title": "Kunne ikke sende forespørgsel",
@@ -305,7 +305,7 @@ export const dict = {
     "Dette kører hele kommandoen uden begrænsninger for filsystem og netværk, kun for denne kommando. Git skal skrive til .git, som er skrivebeskyttet i sandkassen og ligger uden for worktreet i et linket worktree. Bash-tilladelsesregler og automatisk godkendelse godkender aldrig denne anmodning automatisk.",
   "ui.permission.manageAutoApprove": "Administrer regler for automatisk godkendelse",
   "ui.permission.reject": "Afvis",
-  "ui.permission.feedbackPlaceholder": "Fortæl Kilo, hvad den skal gøre anderledes",
+  "ui.permission.feedbackPlaceholder": "Fortæl CannonBolt, hvad den skal gøre anderledes",
   "ui.permission.feedbackHint": "Enter for at afvise, Esc for at annullere",
   "ui.permission.doomLoop.prompt": "Der blev registreret en mulig løkke for værktøjet {{tool}}. Fortsæt kørslen?",
   "ui.permission.doomLoop.rule": "Fortsæt {{tool}}-kald",
@@ -458,10 +458,10 @@ export const dict = {
   "settings.indexing.provider.title": "Embedding-udbyder",
   "settings.indexing.provider.description":
     "Vælg udbyderen, der bruges til at generere embeddings til semantisk søgning.",
-  "settings.indexing.kiloModel.title": "Kilo-modelpreset",
-  "settings.indexing.kiloModel.description": "Vælg en understøttet Kilo-hostet embedding-model.",
-  "settings.indexing.kiloSignIn.title": "Kilo-login kræves",
-  "settings.indexing.kiloSignIn.description": "Log ind på Kilo for at bruge hostede embeddings.",
+  "settings.indexing.kiloModel.title": "CannonBolt-modelpreset",
+  "settings.indexing.kiloModel.description": "Vælg en understøttet CannonBolt-hostet embedding-model.",
+  "settings.indexing.kiloSignIn.title": "CannonBolt-login kræves",
+  "settings.indexing.kiloSignIn.description": "Log ind på CannonBolt for at bruge hostede embeddings.",
   "settings.indexing.model.title": "Embedding-model",
   "settings.indexing.model.description": "Overskriv standard embedding-modellen for den valgte udbyder.",
   "settings.indexing.providerField.description": "Udbyderspecifik forbindelsesindstilling.",
@@ -576,11 +576,11 @@ export const dict = {
   "settings.config.status.loadedLegacy": "indlæst forældet konfiguration",
   "settings.config.status.notLoaded": "ikke indlæst",
   "settings.config.status.create": "ikke fundet - opret denne fil",
-  "settings.config.title": "Åbn {{scope}} Kilo konfigurationsfil",
+  "settings.config.title": "Åbn {{scope}} CannonBolt konfigurationsfil",
   "settings.config.placeholder":
     "Konfigurationsfiler flettes i rækkefølge; filer markeret som indlæst påvirker i øjeblikket indstillingerne.",
-  "settings.config.noWorkspace": "Åbn en arbejdsområdemappe for at redigere den lokale Kilo konfigurationsfil.",
-  "settings.config.openFailed": "Kunne ikke åbne {{scope}} Kilo konfigurationsfil: {{message}}",
+  "settings.config.noWorkspace": "Åbn en arbejdsområdemappe for at redigere den lokale CannonBolt konfigurationsfil.",
+  "settings.config.openFailed": "Kunne ikke åbne {{scope}} CannonBolt konfigurationsfil: {{message}}",
   "settings.config.source.xdg": "XDG global konfiguration",
   "settings.config.source.homeKilo": "Home .kilo konfiguration",
   "settings.config.source.homeKilocode": "Home .kilocode konfiguration",
@@ -637,7 +637,7 @@ export const dict = {
   "session.tab.worktree": "Arbejdstræ",
   "session.cloud.repoOnly": "Kun dette repository",
   "session.cloud.import": "Importér fra skyen",
-  "workStyle.onboarding.welcome": "Velkommen til Kilo",
+  "workStyle.onboarding.welcome": "Velkommen til CannonBolt",
   "workStyle.onboarding.title": "Vælg, hvordan du vil arbejde",
   "workStyle.onboarding.settingsNote": "Du kan til enhver tid ændre disse valg under",
   "workStyle.onboarding.settings": "Indstillinger.",
@@ -647,7 +647,7 @@ export const dict = {
   "workStyle.choice.visibility": "Synlighed",
   "workStyle.choice.human-in-the-loop.eyebrow": "Menneskelig kontrol",
   "workStyle.choice.human-in-the-loop.title": "Gennemgå først",
-  "workStyle.choice.human-in-the-loop.description": "Kilo holder pause og viser dig sin plan undervejs.",
+  "workStyle.choice.human-in-the-loop.description": "CannonBolt holder pause og viser dig sin plan undervejs.",
   "workStyle.choice.human-in-the-loop.permissions":
     "Spørger om tilladelse, før filer redigeres eller kommandoer køres.",
   "workStyle.choice.human-in-the-loop.bash": "Spørger om tilladelse til alle terminalkommandoer.",
@@ -693,8 +693,8 @@ export const dict = {
 
   "profile.title": "Profil",
   "profile.notLoggedIn": "Ikke logget ind",
-  "profile.expired": "Dit Kilo-login er udløbet eller tilbagekaldt. Log ind igen for at fortsætte.",
-  "profile.unavailable": "Din Kilo-profil kunne ikke indlæses. Kilo er muligvis ikke tilgængelig lige nu.",
+  "profile.expired": "Dit CannonBolt-login er udløbet eller tilbagekaldt. Log ind igen for at fortsætte.",
+  "profile.unavailable": "Din CannonBolt-profil kunne ikke indlæses. CannonBolt er muligvis ikke tilgængelig lige nu.",
   "profile.stale": "Din profil kunne ikke opdateres. Viser de senest indlæste oplysninger.",
   "profile.action.login": "Log ind med CannonBolt AI",
   "profile.balance.title": "Saldo",
@@ -738,11 +738,11 @@ export const dict = {
   "profile.usage.status.exhausted": "Opbrugt",
   "profile.action.dashboard": "Dashboard",
   "profile.action.topUp": "Fyld op",
-  "profile.pass.subscribe": "Få Kilo Pass for at tilføje kredit og optjene bonusser",
+  "profile.pass.subscribe": "Få CannonBolt Pass for at tilføje kredit og optjene bonusser",
   "profile.pass.bonus": "Bonus",
   "profile.pass.usage": "Denne måneds forbrug",
   "profile.pass.paid": "Betalt",
-  "profile.pass.meter": "Månedligt Kilo Pass-forbrug",
+  "profile.pass.meter": "Månedligt CannonBolt Pass-forbrug",
   "profile.pass.renews": "Fornyes",
   "profile.action.logout": "Log ud",
 
@@ -768,7 +768,7 @@ export const dict = {
 
   "session.messages.welcome":
     "CannonBolt AI er en AI-kodningsassistent. Bed den om at bygge funktioner, rette fejl eller forklare din kodebase.",
-  "session.workspaceScope.description": "Kilo-chatten bruger kun “{{folder}}”, den første mappe i dette arbejdsområde.",
+  "session.workspaceScope.description": "CannonBolt-chatten bruger kun “{{folder}}”, den første mappe i dette arbejdsområde.",
   "session.workspaceScope.alternatives":
     "Hvis du vil arbejde med en anden mappe, skal du åbne den i sit eget vindue eller tilføje den som et projekt i Agent Manager.",
   "session.workspaceScope.dismiss": "Skjul oplysningen om arbejdsområdets afgrænsning",
@@ -814,7 +814,7 @@ export const dict = {
   "ui.sessionTurn.status.consideringNextSteps": "Overvejer næste trin...",
 
   "dialog.model.noProviders": "Ingen udbydere",
-  "dialog.model.unavailable": "Kilo-modeller er ikke tilgængelige",
+  "dialog.model.unavailable": "CannonBolt-modeller er ikke tilgængelige",
   "dialog.model.loadFailed": "Kunne ikke indlæse udbydere for dette projekt.",
 
   "prompt.placeholder.connecting": "Opretter forbindelse til server...",
@@ -858,16 +858,16 @@ export const dict = {
   "settings.aboutKiloCode.exportSettings": "Eksportér",
   "settings.aboutKiloCode.importSettings": "Importér",
   "settings.aboutKiloCode.importSettings.invalidJson": "Ugyldig JSON-fil. Vælg venligst en gyldig indstillingsfil.",
-  "settings.aboutKiloCode.importSettings.invalidConfig": "Filen indeholder ikke gyldige Kilo-indstillinger.",
+  "settings.aboutKiloCode.importSettings.invalidConfig": "Filen indeholder ikke gyldige CannonBolt-indstillinger.",
   "settings.aboutKiloCode.importSettings.tooLarge": "Filen er for stor. Indstillingsfiler skal være under 1 MB.",
   "settings.aboutKiloCode.importSettings.newerVersion":
-    "Denne fil blev eksporteret fra en nyere version af Kilo. Nogle indstillinger kan blive ignoreret.",
+    "Denne fil blev eksporteret fra en nyere version af CannonBolt. Nogle indstillinger kan blive ignoreret.",
   "settings.aboutKiloCode.importSettings.success":
     "Indstillinger importeret. Gennemgå ændringerne ovenfor, og klik derefter på Gem.",
 
   "settings.aboutKiloCode.telemetry.title": "Telemetri",
   "settings.aboutKiloCode.telemetry.description":
-    "Brug denne til/fra-knap til at ændre din telemetriindstilling i Kilo. Telemetri forbliver slået fra, hvis VS Code eller miljøet deaktiverer den.",
+    "Brug denne til/fra-knap til at ændre din telemetriindstilling i CannonBolt. Telemetri forbliver slået fra, hvis VS Code eller miljøet deaktiverer den.",
   "settings.aboutKiloCode.telemetry.toggle": "Aktivér telemetri",
   "settings.aboutKiloCode.telemetry.saveFailed": "Telemetriindstillingen kunne ikke opdateres",
 
@@ -878,7 +878,7 @@ export const dict = {
   "settings.agentBehaviour.subtab.skills": "Færdigheder",
 
   "settings.browser.description":
-    "Konfigurér indbygget browserautomatisering drevet af Playwright. Kilo kan navigere, interagere med og tage skærmbilleder af websider i dine sessioner.",
+    "Konfigurér indbygget browserautomatisering drevet af Playwright. CannonBolt kan navigere, interagere med og tage skærmbilleder af websider i dine sessioner.",
   "settings.browser.enable.title": "Aktivér browserautomatisering",
   "settings.browser.enable.description":
     "Aktivér den sessionsspecifikke browser i Agent Manager til lokale applikationer og offentlige HTTPS-sider.",
@@ -908,10 +908,10 @@ export const dict = {
     "Afspil lyde, når sessioner fuldføres, der opstår en fejl, eller der er brug for input fra dig",
   "settings.notifications.workbench.title": "Aktivér VS Code-notifikationer",
   "settings.notifications.workbench.description":
-    "Vis VS Code-notifikationer, når Kilo fuldfører en opgave eller har brug for input fra dig",
+    "Vis VS Code-notifikationer, når CannonBolt fuldfører en opgave eller har brug for input fra dig",
   "settings.notifications.os.title": "Aktivér OS-notifikationer",
   "settings.notifications.os.description":
-    "Vis oprindelige OS-notifikationsadvarsler, når Kilo fuldfører en opgave eller har brug for input fra dig, mens VS Code ikke er aktiv.",
+    "Vis oprindelige OS-notifikationsadvarsler, når CannonBolt fuldfører en opgave eller har brug for input fra dig, mens VS Code ikke er aktiv.",
   "settings.notifications.testSound": "Test",
   "settings.notifications.testOS": "Test",
   "settings.notifications.testOS.testing": "Sender testnotifikation…",
@@ -934,7 +934,7 @@ export const dict = {
   "settings.experimental.batch.description": "Aktiver batchbehandling af flere værktøjskald",
   "settings.experimental.imageGeneration.title": "Billedgenerering",
   "settings.experimental.imageGeneration.description": "Aktiver AI-billedgenerering",
-  "settings.agentBehaviour.sharedAgentBoard.title": "Kilo Swarm",
+  "settings.agentBehaviour.sharedAgentBoard.title": "CannonBolt Swarm",
   "settings.agentBehaviour.sharedAgentBoard.description":
     "Del et board mellem en hovedsession og dens underagenter til opgaveløsning, herunder indlejrede underagenter. Brug det til parallelle løsningsforsøg eller arbejdsopgaver, der supplerer hinanden, ikke til alle opgaver.",
   "settings.experimental.imageGenerationModel.title": "Billedmodel",
@@ -950,12 +950,12 @@ export const dict = {
   "settings.models.speechToTextBaseUrl.placeholder": "https://api.openai.com/v1",
   "settings.models.speechToTextApiKey.title": "Tale til tekst-API-nøgle",
   "settings.models.speechToTextApiKey.description":
-    "Bearer-token, der sendes til den egne transskriptions-basis-URL. Gemmes i din Kilo-konfigurationsfil.",
+    "Bearer-token, der sendes til den egne transskriptions-basis-URL. Gemmes i din CannonBolt-konfigurationsfil.",
   "settings.models.speechToTextApiKey.placeholder": "sk-...",
   "settings.models.speechToText.disabledDescription":
-    "Aktivér og log ind på Kilo-udbyderen for at bruge Speech to Text, eller angiv en egen transskriptions-basis-URL nedenfor.",
+    "Aktivér og log ind på CannonBolt-udbyderen for at bruge Speech to Text, eller angiv en egen transskriptions-basis-URL nedenfor.",
   "settings.models.speechToText.remoteDescription":
-    "Stemmeinput er ikke tilgængelig i fjernvinduer. Åbn Kilo i et lokalt vindue for at bruge mikrofonen.",
+    "Stemmeinput er ikke tilgængelig i fjernvinduer. Åbn CannonBolt i et lokalt vindue for at bruge mikrofonen.",
   "settings.models.speechToTextModel.title": "Model til tale til tekst",
   "settings.models.speechToTextModel.description": "Vælg CannonBolt Gateway-transskriptionsmodellen til stemmeinput.",
   "settings.experimental.nativeNotebookTools.title": "Indbyggede notebook-værktøjer",
@@ -990,7 +990,7 @@ export const dict = {
   "settings.experimental.mcpTimeout.description": "Timeout for MCP-serveranmodninger i millisekunder",
   "settings.experimental.remote.title": "Remote-styring",
   "settings.experimental.remote.description":
-    "Aktivér Remote-styring af sessioner via Kilo Cloud. Dette vil også påvirke CLI'er på denne maskine.",
+    "Aktivér Remote-styring af sessioner via CannonBolt Cloud. Dette vil også påvirke CLI'er på denne maskine.",
   "settings.experimental.remote.current": "Nuværende status:",
   "settings.experimental.remote.startup": "Aktivér automatisk ved opstart:",
   "settings.experimental.remote.active": "Aktiv",
@@ -1083,7 +1083,7 @@ export const dict = {
   "settings.agentBehaviour.editMcp.env.help": "Variabler der sendes til MCP-serverprocessen.",
   "settings.agentBehaviour.editMcp.oauth": "OAuth",
   "settings.agentBehaviour.editMcp.oauth.help":
-    "Lad stå på Automatisk, med mindre serveren kræver en forudregistreret klient. En klienthemmelighed gemmes i din Kilo-konfigurationsfil.",
+    "Lad stå på Automatisk, med mindre serveren kræver en forudregistreret klient. En klienthemmelighed gemmes i din CannonBolt-konfigurationsfil.",
   "settings.agentBehaviour.editMcp.oauth.mode": "Tilstand",
   "settings.agentBehaviour.editMcp.oauth.mode.automatic": "Automatisk",
   "settings.agentBehaviour.editMcp.oauth.mode.disabled": "Deaktiveret",
@@ -1123,7 +1123,7 @@ export const dict = {
   "settings.agentBehaviour.claudeCompat.heading": "Claude Code-kompatibilitet",
   "settings.agentBehaviour.claudeCompat.title": "Indlæs Claude Code-filer",
   "settings.agentBehaviour.claudeCompat.description":
-    "Indlæs CLAUDE.md-instruktioner og -færdigheder fra din Claude Code-konfigurationsmappe i sessioner. Aktivér dette, hvis du vil have Kilo til at bruge dine Claude Code-instruktioner og -færdigheder. Kræver genstart.",
+    "Indlæs CLAUDE.md-instruktioner og -færdigheder fra din Claude Code-konfigurationsmappe i sessioner. Aktivér dette, hvis du vil have CannonBolt til at bruge dine Claude Code-instruktioner og -færdigheder. Kræver genstart.",
   "settings.agentBehaviour.mcpDetail.command": "Kommando",
   "settings.agentBehaviour.mcpDetail.args": "Argumenter",
   "settings.agentBehaviour.mcpDetail.env": "Miljø",
@@ -1149,7 +1149,7 @@ export const dict = {
     "Ruter MCP-værktøjskald gennem en afgrænset JavaScript-runtime med behovsbaseret værktøjsregistrering i stedet for at eksponere hvert MCP-værktøj direkte. Sparer kontekst, når mange MCP-værktøjer er forbundet.",
   "settings.sandboxing.enabled.title": "Sandbox",
   "settings.sandboxing.enabled.description":
-    "Kør shell-kommandoer for agenten i en sandbox på operativsystemniveau, der begrænser skrivning til projekt- og Kilo-tilstandsmapperne",
+    "Kør shell-kommandoer for agenten i en sandbox på operativsystemniveau, der begrænser skrivning til projekt- og CannonBolt-tilstandsmapperne",
 
   "settings.autoApprove.description":
     "Definer, hvordan værktøjer må køre. De fleste værktøjer er som standard indstillet til Tillad. doom_loop og external_directory er som standard indstillet til Spørg.",
@@ -1195,7 +1195,7 @@ export const dict = {
   "settings.checkpoints.enable.description": "Opret kontrolpunkter før filredigeringer",
   "settings.autoCleanup.enable.title": "Aktivér automatisk oprydning af sessioner",
   "settings.autoCleanup.enable.description":
-    "Sletter automatisk gammel sessionshistorik efter et fast antal dage, på tværs af alle projekter og alle Kilo-klienter på denne maskine, ikke kun i dette vindue. Kørende sessioner og sessioner med en nylig forgrening slettes aldrig. Sletning er permanent.",
+    "Sletter automatisk gammel sessionshistorik efter et fast antal dage, på tværs af alle projekter og alle CannonBolt-klienter på denne maskine, ikke kun i dette vindue. Kørende sessioner og sessioner med en nylig forgrening slettes aldrig. Sletning er permanent.",
   "settings.autoCleanup.defaultRetention.title": "Behold sessioner i (dage)",
   "settings.autoCleanup.defaultRetention.description":
     "Hvor længe sessionshistorik bevares, før automatisk oprydning sletter den.",
@@ -1213,7 +1213,7 @@ export const dict = {
     "Sletter sessioner: {{processed}}/{{total}} behandlet ({{deleted}} slettet, {{failed}} fejlede)",
   "settings.autoCleanup.runNow": "Kør oprydning nu",
   "settings.autoCleanup.runNow.confirm":
-    "Slet udløbne sessioner permanent på tværs af alle projekter og alle Kilo-klienter på denne maskine?",
+    "Slet udløbne sessioner permanent på tværs af alle projekter og alle CannonBolt-klienter på denne maskine?",
   "settings.autoCleanup.stop": "Stop oprydning",
   "settings.autoCleanup.progress.cancelling": "Stopper oprydning af sessioner...",
   "settings.autoCleanup.lastRun.cancelled": "afbrudt",
@@ -1247,7 +1247,7 @@ export const dict = {
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "Inspicér",
   "chat.memory.project.disabled": "Projekthukommelse deaktiveret",
-  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use Kilo.",
+  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
   "chat.memory.command.failed": "Hukommelseskommando mislykkedes",
   "chat.memory.updated": "Memory updated",
   "chat.memory.rebuild": "Memory index rebuilt",
@@ -1283,7 +1283,7 @@ export const dict = {
   "settings.display.username.title": "Brugernavn",
   "settings.display.username.description": "Brugerdefineret brugernavn i samtaler",
   "settings.display.fontSize.title": "Skriftstørrelse",
-  "settings.display.fontSize.description": "Juster skriftstørrelsen for Kilo webview UI uafhængigt af VS Code.",
+  "settings.display.fontSize.description": "Juster skriftstørrelsen for CannonBolt webview UI uafhængigt af VS Code.",
   "settings.display.reasoningDisplay.title": "Ræsonnementsblokke",
   "settings.display.reasoningDisplay.description":
     "Vælg, hvordan ræsonnementsblokke starter. Foldet ud viser hele teksten, Forhåndsvisning begrænser den til en kort rulbar forhåndsvisning, og Overskrift viser kun titlen og streamingindikatoren, indtil du åbner den.",
@@ -1438,7 +1438,7 @@ export const dict = {
     "Filer ændret i dit arbejdsbibliotek, men ikke stagede endnu, samt ikke-sporede (nye) filer.",
   "diffViewer.source.session.label": "Session",
   "diffViewer.source.session.tooltip":
-    "Filer ændret af Kilo i den aktuelle session, baseret på snapshots pr. tur. Nulstilles, når du starter en ny session.",
+    "Filer ændret af CannonBolt i den aktuelle session, baseret på snapshots pr. tur. Nulstilles, når du starter en ny session.",
   "diffViewer.group.session": "Session",
   "diffViewer.group.git": "Git",
   "diffViewer.comment.postToGithub": "Udgiv på GitHub",
@@ -1448,7 +1448,7 @@ export const dict = {
   "diffViewer.comment.openPR": "Åbn PR",
   "diffViewer.comment.localChanges": "Lokale ændringer",
   "diffViewer.comment.prChanges": "PR-ændringer",
-  "diffViewer.comment.sendToKilo": "Send til Kilo",
+  "diffViewer.comment.sendToKilo": "Send til CannonBolt",
   "diffViewer.comment.sendToGithub": "Send til GitHub #{{number}}",
   "diffViewer.comment.chooseDestination": "Vælg destination",
   "diffViewer.notice.snapshotsDisabled":
@@ -1480,11 +1480,11 @@ export const dict = {
     "Brug den installerede Google Chrome til den integrerede browser. Deaktivér kun, når en kompatibel Playwright Chromium-browser allerede er installeret.",
   "settings.experimental.browserLinks.title": "Åbn links i",
   "settings.experimental.browserLinks.description":
-    "Vælg, hvor web-links åbnes fra Kilo-chats. Kræver den integrerede browser.",
+    "Vælg, hvor web-links åbnes fra CannonBolt-chats. Kræver den integrerede browser.",
   "settings.experimental.browserLinks.external": "Systembrowser",
   "settings.experimental.browserLinks.integrated": "Integreret browser",
   "chat.search.searchingHistory": "Søger i tidligere beskeder…",
   "browserTab.noSession":
     "Åbn browseren fra en session for at forhåndsvise en lokal applikation eller en offentlig HTTPS-side.",
-  "browserTab.disabled": "Den integrerede browser er deaktiveret. Aktivér den i Kilo-indstillinger > Eksperimentel.",
+  "browserTab.disabled": "Den integrerede browser er deaktiveret. Aktivér den i CannonBolt-indstillinger > Eksperimentel.",
 }

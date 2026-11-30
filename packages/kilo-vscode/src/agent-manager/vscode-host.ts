@@ -19,6 +19,7 @@ import { KiloProvider } from "../KiloProvider"
 import { PLATFORM, SNAPSHOT_INITIALIZATION } from "./constants"
 import { keybindings, watchKeybindings } from "../kilo-provider/shortcut-context"
 import { buildChatSettingsMessage } from "../kilo-provider/chat-settings"
+import { openExternalBrowser } from "../util/external-browser"
 import { DiffVirtualProvider } from "../DiffVirtualProvider"
 import { buildWebviewHtml } from "../utils"
 import { openFileInEditor, getWorkspaceRoot } from "../review-utils"
@@ -566,7 +567,7 @@ export class VscodeHost implements Host {
 
   openExternal(url: string): void {
     if (!isWebLink(url)) return
-    void vscode.env.openExternal(vscode.Uri.parse(url))
+    void openExternalBrowser(url)
   }
 
   openSettings(tab?: string, projectId?: string): void {

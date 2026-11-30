@@ -12,14 +12,14 @@ export const anacondaDesktopDict = {
   "provider.anaconda.status.unavailable": "Nedostupno",
   "provider.anaconda.state.unsupported": "Anaconda Desktop nije podržan na {{platform}}.",
   "provider.anaconda.state.notInstalled":
-    "Instalirajte Anaconda Desktop na ovom računaru, zatim se vratite ovdje. Kilo ne pokreće instalacijski program umjesto vas.",
+    "Instalirajte Anaconda Desktop na ovom računaru, zatim se vratite ovdje. CannonBolt ne pokreće instalacijski program umjesto vas.",
   "provider.anaconda.state.notRunning":
     "Otvorite Anaconda Desktop, dovršite postavljanje i prijavite se, zatim odaberite Provjeri ponovo.",
   "provider.anaconda.state.invalidConfig":
     "Postavljanje Anaconda Desktopa nije dovršeno. Otvorite Desktop, dovršite postavljanje i ponovo ga pokrenite ako je potrebno.",
   "provider.anaconda.state.signedOut": "Otvorite Anaconda Desktop i prijavite se prije povezivanja Kila.",
   "provider.anaconda.state.unauthorized":
-    "Kilo nije mogao pristupiti Anaconda Desktopu. Otvorite Desktop, ponovo se prijavite i ponovo ga pokrenite ako je potrebno.",
+    "CannonBolt nije mogao pristupiti Anaconda Desktopu. Otvorite Desktop, ponovo se prijavite i ponovo ga pokrenite ako je potrebno.",
   "provider.anaconda.state.unavailable":
     "Anaconda Desktop još ne odgovara. Otvorite ga i sačekajte da se aplikacija u potpunosti pokrene.",
   "provider.anaconda.state.noModel":
@@ -31,7 +31,7 @@ export const anacondaDesktopDict = {
   "provider.anaconda.state.unhealthy":
     "Aktivni server za zaključivanje još nije ispravan. Provjerite ga u Anaconda Desktopu i ponovo pokrenite server ako je potrebno.",
   "provider.anaconda.state.ready":
-    "Kilo je pronašao ispravan lokalni server za generisanje teksta i može uvesti njegove trenutne postavke veze.",
+    "CannonBolt je pronašao ispravan lokalni server za generisanje teksta i može uvesti njegove trenutne postavke veze.",
   "provider.anaconda.server": "Aktivni server za zaključivanje",
   "provider.anaconda.context": "Kontekstni prozor",
   "provider.anaconda.contextValue": "{{count}} tokena",
@@ -97,7 +97,7 @@ export const dict = {
     "Razgovor je vraćen. Status vraćanja radnog prostora nije dostupan za ovo ranije vraćanje.",
   "revert.banner.workspace.enableSnapshots": "Omogući snimke stanja",
   "revert.disabled.agentBusy": "Sačekajte da agent završi",
-  "revert.error.body": "Repozitorij je možda u upotrebi. Pokušajte ponovo ili pogledajte Kilo zapise za detalje.",
+  "revert.error.body": "Repozitorij je možda u upotrebi. Pokušajte ponovo ili pogledajte CannonBolt zapise za detalje.",
   "command.session.compact": "Sažmi sesiju",
   "command.session.export": "Izvezi transkript sesije",
 
@@ -122,7 +122,7 @@ export const dict = {
   "provider.connect.status.waiting": "Čekanje na autorizaciju...",
   "provider.connect.status.failed": "Autorizacija nije uspjela: {{error}}",
   "provider.connect.apiKey.description":
-    "Unesi svoj {{provider}} API ključ da povežeš račun i koristiš {{provider}} modele u Kilo-u.",
+    "Unesi svoj {{provider}} API ključ da povežeš račun i koristiš {{provider}} modele u CannonBolt-u.",
   "provider.connect.apiKey.description.local":
     "Connect to your local {{provider}} server. Leave the API key empty if the server does not require one (default for localhost).",
   "provider.connect.atomicChat.description":
@@ -145,14 +145,14 @@ export const dict = {
   "provider.connect.oauth.code.visit.prefix": "Posjeti ",
   "provider.connect.oauth.code.visit.link": "ovaj link",
   "provider.connect.oauth.code.visit.suffix":
-    " da preuzmeš autorizacijski kod i povežeš račun te koristiš {{provider}} modele u Kilo-u.",
+    " da preuzmeš autorizacijski kod i povežeš račun te koristiš {{provider}} modele u CannonBolt-u.",
   "provider.connect.oauth.code.label": "{{method}} autorizacijski kod",
   "provider.connect.oauth.code.placeholder": "Autorizacijski kod",
   "provider.connect.oauth.code.required": "Autorizacijski kod je obavezan",
   "provider.connect.oauth.auto.visit.prefix": "Posjeti ",
   "provider.connect.oauth.auto.visit.link": "ovaj link",
   "provider.connect.oauth.auto.visit.suffix":
-    " i unesi kod ispod da povežeš račun i koristiš {{provider}} modele u Kilo-u.",
+    " i unesi kod ispod da povežeš račun i koristiš {{provider}} modele u CannonBolt-u.",
   "provider.connect.oauth.auto.confirmationCode": "Kod za potvrdu",
   "provider.connect.toast.connected.title": "{{provider}} povezan",
   "provider.connect.toast.connected.description": "{{provider}} modeli su sada dostupni za korištenje.",
@@ -235,9 +235,9 @@ export const dict = {
   "prompt.action.sandbox.enable": "Omogući sandbox",
   "prompt.action.sandbox.disable": "Onemogući sandbox",
   "prompt.action.sandbox.enabled":
-    "Sandbox je omogućen. Shell komande agenta su ograničene na direktorije projekta i Kilo.",
+    "Sandbox je omogućen. Shell komande agenta su ograničene na direktorije projekta i CannonBolt.",
   "prompt.action.sandbox.disabled":
-    "Sandbox je onemogućen. Kliknite da ograničite pisanje shell komandi agenta na direktorije projekta i Kilo.",
+    "Sandbox je onemogućen. Kliknite da ograničite pisanje shell komandi agenta na direktorije projekta i CannonBolt.",
   "prompt.action.sandbox.status.enabled": "Sandbox omogućen",
   "prompt.action.sandbox.status.disabled": "Sandbox onemogućen",
   "prompt.action.sandbox.filesystem": "Datotečni sistem",
@@ -246,7 +246,7 @@ export const dict = {
   "prompt.action.sandbox.network.blocked": "Blokirana",
   "prompt.action.sandbox.network.allowed": "Dozvoljena",
   "prompt.action.sandbox.unrestricted": "Bez ograničenja",
-  "prompt.action.sandbox.description.enabled": "Pisanje je ograničeno na direktorije projekta i Kilo.",
+  "prompt.action.sandbox.description.enabled": "Pisanje je ograničeno na direktorije projekta i CannonBolt.",
   "prompt.action.sandbox.description.escalation":
     "Pravila dozvola i automatsko odobravanje primjenjuju se unutar sandboxa. Komande koje ga moraju napustiti uvijek pitaju.",
   "prompt.action.sandbox.description.disabled": "Kliknite da ograničite pisanje u datotečni sistem i pristup mreži.",
@@ -261,7 +261,7 @@ export const dict = {
   "speechToText.tooltip.transcribing": "Prepisivanje... Kliknite da otkažete.",
   "speechToText.tooltip.error": "Glasovni unos nije uspio. Kliknite da očistite.",
   "speechToText.error.title": "Glasovni unos nije uspio",
-  "speechToText.error.loginRequired": "Prijavite se na Kilo da koristite glasovni unos.",
+  "speechToText.error.loginRequired": "Prijavite se na CannonBolt da koristite glasovni unos.",
   "speechToText.error.emptyTranscript": "Govor nije otkriven.",
 
   "prompt.toast.promptSendFailed.title": "Neuspješno slanje upita",
@@ -466,10 +466,10 @@ export const dict = {
   "settings.indexing.model.title": "Model embeddinga",
   "settings.indexing.provider.description":
     "Odaberite provajdera koji se koristi za generiranje embeddinga za semantičku pretragu.",
-  "settings.indexing.kiloModel.title": "Preset Kilo modela",
-  "settings.indexing.kiloModel.description": "Odaberite podržani model embeddinga hostovan na Kilo.",
-  "settings.indexing.kiloSignIn.title": "Potrebna je prijava na Kilo",
-  "settings.indexing.kiloSignIn.description": "Prijavite se na Kilo za korištenje hostovanih embeddinga.",
+  "settings.indexing.kiloModel.title": "Preset CannonBolt modela",
+  "settings.indexing.kiloModel.description": "Odaberite podržani model embeddinga hostovan na CannonBolt.",
+  "settings.indexing.kiloSignIn.title": "Potrebna je prijava na CannonBolt",
+  "settings.indexing.kiloSignIn.description": "Prijavite se na CannonBolt za korištenje hostovanih embeddinga.",
   "settings.indexing.provider.title": "Provajder embeddinga",
   "settings.indexing.providerField.description": "Postavka veze specifična za provajdera.",
   "settings.indexing.qdrantApiKey.description": "Opcionalni API ključ za Qdrant instancu.",
@@ -579,11 +579,11 @@ export const dict = {
   "settings.config.status.loadedLegacy": "učitana zastarjela konfiguracija",
   "settings.config.status.notLoaded": "nije učitano",
   "settings.config.status.create": "nije pronađeno - kreiraj ovu datoteku",
-  "settings.config.title": "Otvori {{scope}} Kilo konfiguracijsku datoteku",
+  "settings.config.title": "Otvori {{scope}} CannonBolt konfiguracijsku datoteku",
   "settings.config.placeholder":
     "Konfiguracijske datoteke se spajaju po redu; datoteke označene kao učitane trenutno utiču na postavke.",
-  "settings.config.noWorkspace": "Otvorite fasciklu radnog prostora da uredite lokalnu Kilo konfiguracijsku datoteku.",
-  "settings.config.openFailed": "Nije uspjelo otvaranje {{scope}} Kilo konfiguracijske datoteke: {{message}}",
+  "settings.config.noWorkspace": "Otvorite fasciklu radnog prostora da uredite lokalnu CannonBolt konfiguracijsku datoteku.",
+  "settings.config.openFailed": "Nije uspjelo otvaranje {{scope}} CannonBolt konfiguracijske datoteke: {{message}}",
   "settings.config.source.xdg": "XDG globalna konfiguracija",
   "settings.config.source.homeKilo": "Home .kilo konfiguracija",
   "settings.config.source.homeKilocode": "Home .kilocode konfiguracija",
@@ -640,7 +640,7 @@ export const dict = {
   "session.tab.worktree": "Radno stablo",
   "session.cloud.repoOnly": "Samo ovaj repozitorij",
   "session.cloud.import": "Uvezi iz oblaka",
-  "workStyle.onboarding.welcome": "Dobro došli u Kilo",
+  "workStyle.onboarding.welcome": "Dobro došli u CannonBolt",
   "workStyle.onboarding.title": "Odaberite kako želite raditi",
   "workStyle.onboarding.settingsNote": "Ove opcije možete promijeniti bilo kada u",
   "workStyle.onboarding.settings": "Postavkama.",
@@ -650,7 +650,7 @@ export const dict = {
   "workStyle.choice.visibility": "Vidljivost",
   "workStyle.choice.human-in-the-loop.eyebrow": "Čovjek nadzire proces",
   "workStyle.choice.human-in-the-loop.title": "Prvo pregledajte",
-  "workStyle.choice.human-in-the-loop.description": "Kilo zastaje i prikazuje vam svoj plan tokom rada.",
+  "workStyle.choice.human-in-the-loop.description": "CannonBolt zastaje i prikazuje vam svoj plan tokom rada.",
   "workStyle.choice.human-in-the-loop.permissions": "Traži dozvolu prije uređivanja datoteka ili pokretanja komandi.",
   "workStyle.choice.human-in-the-loop.bash": "Traži dozvolu za svaku terminalsku komandu.",
   "workStyle.choice.human-in-the-loop.visibility": "Proširuje zaključivanje, naredbe i izmjene radi pregleda.",
@@ -694,8 +694,8 @@ export const dict = {
 
   "profile.title": "Profil",
   "profile.notLoggedIn": "Niste prijavljeni",
-  "profile.expired": "Vaša Kilo prijava je istekla ili je opozvana. Prijavite se ponovo da nastavite.",
-  "profile.unavailable": "Nije moguće učitati vaš Kilo profil. Kilo trenutno možda nije dostupan.",
+  "profile.expired": "Vaša CannonBolt prijava je istekla ili je opozvana. Prijavite se ponovo da nastavite.",
+  "profile.unavailable": "Nije moguće učitati vaš CannonBolt profil. CannonBolt trenutno možda nije dostupan.",
   "profile.stale": "Nije moguće osvježiti vaš profil. Prikazuju se posljednji učitani podaci.",
   "profile.action.login": "Prijavite se putem CannonBolt AI",
   "profile.balance.title": "Stanje",
@@ -739,11 +739,11 @@ export const dict = {
   "profile.usage.status.exhausted": "Iscrpljeno",
   "profile.action.dashboard": "Kontrolna ploča",
   "profile.action.topUp": "Dopuni",
-  "profile.pass.subscribe": "Nabavite Kilo Pass da dodate kredite i zaradite bonuse",
+  "profile.pass.subscribe": "Nabavite CannonBolt Pass da dodate kredite i zaradite bonuse",
   "profile.pass.bonus": "Bonus",
   "profile.pass.usage": "Potrošnja ovog mjeseca",
   "profile.pass.paid": "Plaćeno",
-  "profile.pass.meter": "Mjesečna potrošnja Kilo Passa",
+  "profile.pass.meter": "Mjesečna potrošnja CannonBolt Passa",
   "profile.pass.renews": "Obnavlja se",
   "profile.action.logout": "Odjava",
 
@@ -769,7 +769,7 @@ export const dict = {
 
   "session.messages.welcome":
     "CannonBolt AI je AI asistent za programiranje. Zatražite da gradi funkcionalnosti, ispravlja greške ili objasni vašu bazu koda.",
-  "session.workspaceScope.description": "Kilo razgovor koristi samo „{{folder}}“, prvi folder u ovom radnom prostoru.",
+  "session.workspaceScope.description": "CannonBolt razgovor koristi samo „{{folder}}“, prvi folder u ovom radnom prostoru.",
   "session.workspaceScope.alternatives":
     "Za rad s drugim folderom, otvorite ga u zasebnom prozoru ili ga dodajte kao projekt u Agent Manager.",
   "session.workspaceScope.dismiss": "Zatvori savjet o opsegu radnog prostora",
@@ -815,7 +815,7 @@ export const dict = {
   "ui.sessionTurn.status.consideringNextSteps": "Razmatram sljedeće korake...",
 
   "dialog.model.noProviders": "Nema pružatelja",
-  "dialog.model.unavailable": "Kilo modeli nisu dostupni",
+  "dialog.model.unavailable": "CannonBolt modeli nisu dostupni",
   "dialog.model.loadFailed": "Nije moguće učitati pružatelje za ovaj projekat.",
 
   "prompt.placeholder.connecting": "Povezivanje na server...",
@@ -858,10 +858,10 @@ export const dict = {
   "settings.aboutKiloCode.exportSettings": "Izvezi",
   "settings.aboutKiloCode.importSettings": "Uvezi",
   "settings.aboutKiloCode.importSettings.invalidJson": "Nevažeći JSON fajl. Odaberite važeći fajl s postavkama.",
-  "settings.aboutKiloCode.importSettings.invalidConfig": "Fajl ne sadrži važeće Kilo postavke.",
+  "settings.aboutKiloCode.importSettings.invalidConfig": "Fajl ne sadrži važeće CannonBolt postavke.",
   "settings.aboutKiloCode.importSettings.tooLarge": "Fajl je prevelik. Fajlovi s postavkama moraju biti manji od 1 MB.",
   "settings.aboutKiloCode.importSettings.newerVersion":
-    "Ovaj fajl je izvezen iz novije verzije Kilo-a. Neke postavke mogu biti zanemarene.",
+    "Ovaj fajl je izvezen iz novije verzije CannonBolt-a. Neke postavke mogu biti zanemarene.",
   "settings.aboutKiloCode.importSettings.success":
     "Postavke su uvezene. Pregledajte promjene iznad, a zatim kliknite Sačuvaj.",
 
@@ -878,7 +878,7 @@ export const dict = {
   "settings.agentBehaviour.subtab.skills": "Vještine",
 
   "settings.browser.description":
-    "Konfigurirajte ugrađenu automatizaciju preglednika koju pokreće Playwright. Kilo može navigirati, komunicirati sa web stranicama i snimati ekran u vašim sesijama.",
+    "Konfigurirajte ugrađenu automatizaciju preglednika koju pokreće Playwright. CannonBolt može navigirati, komunicirati sa web stranicama i snimati ekran u vašim sesijama.",
   "settings.browser.enable.title": "Omogući automatizaciju preglednika",
   "settings.browser.enable.description":
     "Omogući preglednik vezan za sesiju u aplikaciji Agent Manager za lokalne aplikacije i javne HTTPS stranice.",
@@ -908,10 +908,10 @@ export const dict = {
     "Reproduciraj zvukove kada se sesije završe, naiđu na grešku ili trebaju vaš unos",
   "settings.notifications.workbench.title": "Omogući VS Code obavijesti",
   "settings.notifications.workbench.description":
-    "Prikaži VS Code obavijesti kada Kilo završi zadatak ili treba vaš unos",
+    "Prikaži VS Code obavijesti kada CannonBolt završi zadatak ili treba vaš unos",
   "settings.notifications.os.title": "Omogući obavijesti operativnog sistema",
   "settings.notifications.os.description":
-    "Prikaži izvorna obavještenja operativnog sistema kada Kilo završi zadatak ili treba vaš unos dok VS Code nije aktivan.",
+    "Prikaži izvorna obavještenja operativnog sistema kada CannonBolt završi zadatak ili treba vaš unos dok VS Code nije aktivan.",
   "settings.notifications.testSound": "Testiraj",
   "settings.notifications.testOS": "Testiraj",
   "settings.notifications.testOS.testing": "Slanje testnog obavještenja…",
@@ -934,7 +934,7 @@ export const dict = {
   "settings.experimental.batch.description": "Omogući batch obradu poziva alata",
   "settings.experimental.imageGeneration.title": "Generisanje slika",
   "settings.experimental.imageGeneration.description": "Omogući AI generisanje slika",
-  "settings.agentBehaviour.sharedAgentBoard.title": "Kilo Swarm",
+  "settings.agentBehaviour.sharedAgentBoard.title": "CannonBolt Swarm",
   "settings.agentBehaviour.sharedAgentBoard.description":
     "Dijelite ploču između glavne sesije i njenih podagenata za zadatke, uključujući ugniježđene podagente. Koristite je za paralelne pokušaje rješavanja problema ili rad na zadacima koji se međusobno nadopunjuju, a ne za svaki zadatak.",
   "settings.experimental.imageGenerationModel.title": "Model slike",
@@ -950,12 +950,12 @@ export const dict = {
   "settings.models.speechToTextBaseUrl.placeholder": "https://api.openai.com/v1",
   "settings.models.speechToTextApiKey.title": "API ključ za govor u tekst",
   "settings.models.speechToTextApiKey.description":
-    "Bearer token koji se šalje na vlastiti osnovni URL za transkripciju. Čuva se u vašoj Kilo konfiguracijskoj datoteci.",
+    "Bearer token koji se šalje na vlastiti osnovni URL za transkripciju. Čuva se u vašoj CannonBolt konfiguracijskoj datoteci.",
   "settings.models.speechToTextApiKey.placeholder": "sk-...",
   "settings.models.speechToText.disabledDescription":
-    "Omogućite i prijavite se na Kilo provajder da biste koristili Speech to Text ili ispod postavite vlastiti osnovni URL za transkripciju.",
+    "Omogućite i prijavite se na CannonBolt provajder da biste koristili Speech to Text ili ispod postavite vlastiti osnovni URL za transkripciju.",
   "settings.models.speechToText.remoteDescription":
-    "Glasovni unos nije dostupan u udaljenim prozorima. Otvorite Kilo u lokalnom prozoru da biste koristili mikrofon.",
+    "Glasovni unos nije dostupan u udaljenim prozorima. Otvorite CannonBolt u lokalnom prozoru da biste koristili mikrofon.",
   "settings.models.speechToTextModel.title": "Model govora u tekst",
   "settings.models.speechToTextModel.description": "Odaberite CannonBolt Gateway model za transkripciju za glasovni unos.",
   "settings.experimental.nativeNotebookTools.title": "Izvorni alati za bilježnice",
@@ -990,7 +990,7 @@ export const dict = {
   "settings.experimental.mcpTimeout.description": "Istek vremena za MCP server zahtjeve u milisekundama",
   "settings.experimental.remote.title": "Remote kontrola",
   "settings.experimental.remote.description":
-    "Omogućite Remote kontrolu sesija putem Kilo Cloud. Ovo će također utjecati na CLI-jeve na ovoj mašini.",
+    "Omogućite Remote kontrolu sesija putem CannonBolt Cloud. Ovo će također utjecati na CLI-jeve na ovoj mašini.",
   "settings.experimental.remote.current": "Trenutno stanje:",
   "settings.experimental.remote.startup": "Automatsko uključivanje pri pokretanju:",
   "settings.experimental.remote.active": "Aktivno",
@@ -1084,7 +1084,7 @@ export const dict = {
   "settings.agentBehaviour.editMcp.env.help": "Varijable proslijeđene procesu MCP servera.",
   "settings.agentBehaviour.editMcp.oauth": "OAuth",
   "settings.agentBehaviour.editMcp.oauth.help":
-    "Ostavite na Automatski osim ako server ne zahtijeva prethodno registrovanog klijenta. Tajni klijent se čuva u vašoj Kilo konfiguracionoj datoteci.",
+    "Ostavite na Automatski osim ako server ne zahtijeva prethodno registrovanog klijenta. Tajni klijent se čuva u vašoj CannonBolt konfiguracionoj datoteci.",
   "settings.agentBehaviour.editMcp.oauth.mode": "Način rada",
   "settings.agentBehaviour.editMcp.oauth.mode.automatic": "Automatski",
   "settings.agentBehaviour.editMcp.oauth.mode.disabled": "Onemogućeno",
@@ -1124,7 +1124,7 @@ export const dict = {
   "settings.agentBehaviour.claudeCompat.heading": "Claude Code kompatibilnost",
   "settings.agentBehaviour.claudeCompat.title": "Učitaj Claude Code datoteke",
   "settings.agentBehaviour.claudeCompat.description":
-    "Učitajte CLAUDE.md instrukcije i vještine iz vašeg Claude Code konfiguracijskog direktorija u sesije. Omogućite ovo ako želite da Kilo koristi vaše Claude Code instrukcije i vještine. Zahtijeva ponovno pokretanje.",
+    "Učitajte CLAUDE.md instrukcije i vještine iz vašeg Claude Code konfiguracijskog direktorija u sesije. Omogućite ovo ako želite da CannonBolt koristi vaše Claude Code instrukcije i vještine. Zahtijeva ponovno pokretanje.",
   "settings.agentBehaviour.mcpDetail.command": "Naredba",
   "settings.agentBehaviour.mcpDetail.args": "Argumenti",
   "settings.agentBehaviour.mcpDetail.env": "Okruženje",
@@ -1151,7 +1151,7 @@ export const dict = {
     "Usmjerava pozive MCP alata kroz izolirano JavaScript okruženje s otkrivanjem alata na zahtjev umjesto izravnog izlaganja svakog MCP alata. Štedi kontekst kada je povezano mnogo MCP alata.",
   "settings.sandboxing.enabled.title": "Sandbox",
   "settings.sandboxing.enabled.description":
-    "Pokrenite shell komande agenta unutar sandboxa na nivou operativnog sistema koji ograničava pisanje na direktorije stanja projekta i Kilo",
+    "Pokrenite shell komande agenta unutar sandboxa na nivou operativnog sistema koji ograničava pisanje na direktorije stanja projekta i CannonBolt",
 
   "settings.autoApprove.description":
     "Definišite kako je dozvoljeno pokretanje alata. Većina alata je podrazumijevano na Dozvoli. doom_loop i external_directory su podrazumijevano na Pitaj.",
@@ -1200,7 +1200,7 @@ export const dict = {
   "settings.checkpoints.enable.description": "Kreiraj kontrolne točke prije uređivanja datoteka",
   "settings.autoCleanup.enable.title": "Omogući automatsko čišćenje sesija",
   "settings.autoCleanup.enable.description":
-    "Automatski briše staru historiju sesija nakon određenog broja dana, u svim projektima i svim Kilo klijentima na ovom računaru, ne samo u ovom prozoru. Sesije koje su trenutno aktivne i sesije sa nedavnim forkom nikad se ne brišu. Brisanje je trajno.",
+    "Automatski briše staru historiju sesija nakon određenog broja dana, u svim projektima i svim CannonBolt klijentima na ovom računaru, ne samo u ovom prozoru. Sesije koje su trenutno aktivne i sesije sa nedavnim forkom nikad se ne brišu. Brisanje je trajno.",
   "settings.autoCleanup.defaultRetention.title": "Zadrži sesije (dana)",
   "settings.autoCleanup.defaultRetention.description":
     "Koliko dugo se historija sesija čuva prije automatskog brisanja.",
@@ -1219,7 +1219,7 @@ export const dict = {
     "Brisanje sesija: {{processed}}/{{total}} obrađeno ({{deleted}} obrisano, {{failed}} neuspjelo)",
   "settings.autoCleanup.runNow": "Pokreni čišćenje sada",
   "settings.autoCleanup.runNow.confirm":
-    "Trajno obrisati istekle sesije u svim projektima i svim Kilo klijentima na ovom računaru?",
+    "Trajno obrisati istekle sesije u svim projektima i svim CannonBolt klijentima na ovom računaru?",
   "settings.autoCleanup.stop": "Zaustavi čišćenje",
   "settings.autoCleanup.progress.cancelling": "Zaustavljanje čišćenja sesija...",
   "settings.autoCleanup.lastRun.cancelled": "prekinuto",
@@ -1253,7 +1253,7 @@ export const dict = {
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "Pregledaj",
   "chat.memory.project.disabled": "Memorija projekta onemogućena",
-  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use Kilo.",
+  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
   "chat.memory.command.failed": "Komanda memorije nije uspjela",
   "chat.memory.updated": "Memory updated",
   "chat.memory.rebuild": "Memory index rebuilt",
@@ -1287,7 +1287,7 @@ export const dict = {
   "settings.display.username.title": "Korisničko ime",
   "settings.display.username.description": "Prilagođeno korisničko ime u razgovorima",
   "settings.display.fontSize.title": "Veličina fonta",
-  "settings.display.fontSize.description": "Prilagodite veličinu fonta za Kilo webview UI nezavisno od VS Code-a.",
+  "settings.display.fontSize.description": "Prilagodite veličinu fonta za CannonBolt webview UI nezavisno od VS Code-a.",
   "settings.display.reasoningDisplay.title": "Blokovi razmišljanja",
   "settings.display.reasoningDisplay.description":
     "Odaberite kako blokovi razmišljanja počinju. Prošireni prikazuje cijeli tekst, Pregled ga ograničava na kratak pregled s pomicanjem, a Naslov prikazuje samo naslov i indikator strujanja dok ga ne otvorite.",
@@ -1444,7 +1444,7 @@ export const dict = {
     "Datoteke izmijenjene u radnom stablu ali još nisu pripremljene, plus nepraćene (nove) datoteke.",
   "diffViewer.source.session.label": "Sesija",
   "diffViewer.source.session.tooltip":
-    "Datoteke koje je Kilo promijenio tokom trenutne sesije, na osnovu snapshota po koraku. Resetuje se kada pokrenete novu sesiju.",
+    "Datoteke koje je CannonBolt promijenio tokom trenutne sesije, na osnovu snapshota po koraku. Resetuje se kada pokrenete novu sesiju.",
   "diffViewer.group.session": "Sesija",
   "diffViewer.group.git": "Git",
   "diffViewer.comment.postToGithub": "Objavi na GitHubu",
@@ -1486,10 +1486,10 @@ export const dict = {
     "Koristite instalirani Google Chrome za Integrirani preglednik. Onemogućite samo kada je kompatibilni Playwright Chromium preglednik već instaliran.",
   "settings.experimental.browserLinks.title": "Otvori linkove u",
   "settings.experimental.browserLinks.description":
-    "Odaberite gdje se web linkovi otvaraju iz Kilo razgovora. Zahtijeva Integrirani preglednik.",
+    "Odaberite gdje se web linkovi otvaraju iz CannonBolt razgovora. Zahtijeva Integrirani preglednik.",
   "settings.experimental.browserLinks.external": "Sistemski preglednik",
   "settings.experimental.browserLinks.integrated": "Integrirani preglednik",
   "chat.search.searchingHistory": "Pretraživanje ranijih poruka…",
   "browserTab.noSession": "Otvorite preglednik iz sesije da pregledate lokalnu aplikaciju ili javnu HTTPS stranicu.",
-  "browserTab.disabled": "Integrirani preglednik je onemogućen. Omogućite ga u Kilo postavkama > Eksperimentalno.",
+  "browserTab.disabled": "Integrirani preglednik je onemogućen. Omogućite ga u CannonBolt postavkama > Eksperimentalno.",
 }

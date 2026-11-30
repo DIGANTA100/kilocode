@@ -11,6 +11,7 @@ import { createDiffPRPolling, type DiffPRPoller, type DiffPRPollerOptions } from
 import type { DiffSourceCatalog } from "./sources/catalog"
 import { turnSourceId } from "./sources/turn"
 import { WORKSPACE_SOURCE_ID } from "./sources/worktree"
+import { openExternalBrowser } from "../util/external-browser"
 import type { PanelContext } from "./types"
 import { SourceController } from "./SourceController"
 import { addCommentReaction, isPRReactionContent, removeCommentReaction } from "../agent-manager/pr/PRActions"
@@ -357,7 +358,7 @@ export class DiffViewerProvider implements vscode.Disposable {
     "agentManager.commentReaction": (msg) => void this.onCommentReaction(msg),
     openExternal: (msg) => {
       if (typeof msg.url !== "string" || !isHttpsUrl(msg.url)) return
-      void vscode.env.openExternal(vscode.Uri.parse(msg.url))
+      void openExternalBrowser(msg.url)
     },
     "diffViewer.close": () => this.panel?.dispose(),
     "diffViewer.setDiffStyle": (msg) => {

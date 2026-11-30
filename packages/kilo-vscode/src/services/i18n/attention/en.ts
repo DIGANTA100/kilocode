@@ -2,10 +2,10 @@
 // Used by the workbench notification and the native OS toast.
 
 export const dict = {
-  "kilocode:attention.done": "Kilo task completed.",
-  "kilocode:attention.question": "Kilo needs your input.",
-  "kilocode:attention.permission": "Kilo needs permission.",
-  "kilocode:attention.error": "Kilo task stopped due to an error.",
+  "kilocode:attention.done": "CannonBolt task completed.",
+  "kilocode:attention.question": "CannonBolt needs your input.",
+  "kilocode:attention.permission": "CannonBolt needs permission.",
+  "kilocode:attention.error": "CannonBolt task stopped due to an error.",
   "kilocode:attention.show": "Show",
   "kilocode:attention.workspace": "Workspace",
   "kilocode:attention.session": "Session",

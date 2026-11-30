@@ -2,6 +2,7 @@ import type { KiloClient, McpStatus } from "@kilocode/sdk/v2/client"
 import * as vscode from "vscode"
 import type { SSEPayload } from "../cli-backend/sdk-sse-adapter"
 import { needsAuthNames } from "./status"
+import { openExternalBrowser } from "../../util/external-browser"
 
 /**
  * The subset of `KiloConnectionService` the auth service depends on.
@@ -301,7 +302,7 @@ export class McpAuthService {
     if (!this.active.has(busyKey(dir, name))) return
     if (!this.acceptUrl(url)) return
     void Promise.resolve()
-      .then(() => vscode.env.openExternal(vscode.Uri.parse(url)))
+      .then(() => openExternalBrowser(url))
       .then(
         (opened) => {
           if (!opened) this.onUrl?.(name, url)

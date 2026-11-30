@@ -1,5 +1,6 @@
 import * as vscode from "vscode"
 import { integratedBrowserLinkDestination } from "./services/browser-automation/chrome-setting"
+import { openExternalBrowser } from "./util/external-browser"
 
 const BROWSER_AUTOMATION = "cannonbolt.agent.experimental"
 
@@ -33,9 +34,8 @@ export function shouldOpenLinkInIntegratedBrowser(url: string): boolean {
  * reject the opener, so this never opens both.
  */
 export async function openBrowserLink(url: string, openIntegrated?: () => boolean): Promise<void> {
-  const uri = vscode.Uri.parse(url)
   if (shouldOpenLinkInIntegratedBrowser(url) && openerAccepted(openIntegrated)) return
-  await vscode.env.openExternal(uri)
+  await openExternalBrowser(url)
 }
 
 function openerAccepted(openIntegrated?: () => boolean): boolean {

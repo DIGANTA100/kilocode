@@ -101,7 +101,7 @@ export const dict = {
     "대화가 되돌려졌습니다. 이 이전 되돌리기에서는 작업 영역 복원 상태를 확인할 수 없습니다.",
   "revert.banner.workspace.enableSnapshots": "스냅샷 활성화",
   "revert.disabled.agentBusy": "에이전트가 완료될 때까지 기다리세요",
-  "revert.error.body": "저장소가 사용 중일 수 있습니다. 다시 시도하거나 자세한 내용은 Kilo 로그를 확인하세요.",
+  "revert.error.body": "저장소가 사용 중일 수 있습니다. 다시 시도하거나 자세한 내용은 CannonBolt 로그를 확인하세요.",
   "command.session.compact": "세션 압축",
   "command.session.export": "세션 기록 내보내기",
 
@@ -235,9 +235,9 @@ export const dict = {
   "prompt.action.sandbox.enable": "샌드박스 활성화",
   "prompt.action.sandbox.disable": "샌드박스 비활성화",
   "prompt.action.sandbox.enabled":
-    "샌드박스가 활성화되어 있습니다. 에이전트 셸 명령은 프로젝트 및 Kilo 디렉터리로 제한됩니다.",
+    "샌드박스가 활성화되어 있습니다. 에이전트 셸 명령은 프로젝트 및 CannonBolt 디렉터리로 제한됩니다.",
   "prompt.action.sandbox.disabled":
-    "샌드박스가 비활성화되어 있습니다. 클릭하여 에이전트 셸 명령 쓰기를 프로젝트 및 Kilo 디렉터리로 제한합니다.",
+    "샌드박스가 비활성화되어 있습니다. 클릭하여 에이전트 셸 명령 쓰기를 프로젝트 및 CannonBolt 디렉터리로 제한합니다.",
   "prompt.action.sandbox.status.enabled": "샌드박스 활성화됨",
   "prompt.action.sandbox.status.disabled": "샌드박스 비활성화됨",
   "prompt.action.sandbox.filesystem": "파일 시스템",
@@ -246,7 +246,7 @@ export const dict = {
   "prompt.action.sandbox.network.blocked": "차단됨",
   "prompt.action.sandbox.network.allowed": "허용됨",
   "prompt.action.sandbox.unrestricted": "제한 없음",
-  "prompt.action.sandbox.description.enabled": "쓰기는 프로젝트 및 Kilo 디렉터리로 제한됩니다.",
+  "prompt.action.sandbox.description.enabled": "쓰기는 프로젝트 및 CannonBolt 디렉터리로 제한됩니다.",
   "prompt.action.sandbox.description.escalation":
     "권한 규칙과 자동 승인은 샌드박스 안에서 적용됩니다. 샌드박스를 벗어나야 하는 명령은 항상 확인합니다.",
   "prompt.action.sandbox.description.disabled": "클릭하면 파일 시스템 쓰기와 네트워크 액세스를 제한합니다.",
@@ -533,11 +533,11 @@ export const dict = {
   "settings.config.status.loadedLegacy": "레거시 구성 로드됨",
   "settings.config.status.notLoaded": "로드되지 않음",
   "settings.config.status.create": "찾을 수 없음 - 이 파일 만들기",
-  "settings.config.title": "{{scope}} Kilo 구성 파일 열기",
+  "settings.config.title": "{{scope}} CannonBolt 구성 파일 열기",
   "settings.config.placeholder":
     "구성 파일은 순서대로 병합됩니다. 로드됨으로 표시된 파일이 현재 설정에 영향을 미칩니다.",
-  "settings.config.noWorkspace": "로컬 Kilo 구성 파일을 편집하려면 작업 영역 폴더를 엽니다.",
-  "settings.config.openFailed": "{{scope}} Kilo 구성 파일을 열지 못했습니다: {{message}}",
+  "settings.config.noWorkspace": "로컬 CannonBolt 구성 파일을 편집하려면 작업 영역 폴더를 엽니다.",
+  "settings.config.openFailed": "{{scope}} CannonBolt 구성 파일을 열지 못했습니다: {{message}}",
   "settings.config.source.xdg": "XDG 글로벌 구성",
   "settings.config.source.homeKilo": "Home .kilo 구성",
   "settings.config.source.homeKilocode": "Home .kilocode 구성",
@@ -647,8 +647,8 @@ export const dict = {
 
   "profile.title": "프로필",
   "profile.notLoggedIn": "로그인하지 않음",
-  "profile.expired": "Kilo 로그인이 만료되었거나 취소되었습니다. 계속하려면 다시 로그인하세요.",
-  "profile.unavailable": "Kilo 프로필을 불러올 수 없습니다. 지금은 Kilo에 연결할 수 없을 수 있습니다.",
+  "profile.expired": "CannonBolt 로그인이 만료되었거나 취소되었습니다. 계속하려면 다시 로그인하세요.",
+  "profile.unavailable": "CannonBolt 프로필을 불러올 수 없습니다. 지금은 Kilo에 연결할 수 없을 수 있습니다.",
   "profile.stale": "프로필을 새로 고칠 수 없습니다. 마지막으로 불러온 정보를 표시합니다.",
   "profile.action.login": "CannonBolt AI로 로그인",
   "profile.balance.title": "잔액",
@@ -692,11 +692,11 @@ export const dict = {
   "profile.usage.status.exhausted": "소진됨",
   "profile.action.dashboard": "대시보드",
   "profile.action.topUp": "충전",
-  "profile.pass.subscribe": "Kilo Pass를 구독하여 크레딧을 추가하고 보너스를 받으세요",
+  "profile.pass.subscribe": "CannonBolt Pass를 구독하여 크레딧을 추가하고 보너스를 받으세요",
   "profile.pass.bonus": "보너스",
   "profile.pass.usage": "이번 달 사용량",
   "profile.pass.paid": "유료",
-  "profile.pass.meter": "Kilo Pass 월간 사용량",
+  "profile.pass.meter": "CannonBolt Pass 월간 사용량",
   "profile.pass.renews": "갱신",
   "profile.action.logout": "로그아웃",
 
@@ -740,9 +740,9 @@ export const dict = {
   "settings.indexing.model.description": "선택한 공급자의 기본 임베딩 모델을 재정의합니다.",
   "settings.indexing.model.title": "임베딩 모델",
   "settings.indexing.provider.description": "의미 검색을 위한 임베딩 생성에 사용할 공급자를 선택하세요.",
-  "settings.indexing.kiloModel.title": "Kilo 모델 프리셋",
-  "settings.indexing.kiloModel.description": "지원되는 Kilo 호스팅 임베딩 모델을 선택하세요.",
-  "settings.indexing.kiloSignIn.title": "Kilo 로그인이 필요합니다",
+  "settings.indexing.kiloModel.title": "CannonBolt 모델 프리셋",
+  "settings.indexing.kiloModel.description": "지원되는 CannonBolt 호스팅 임베딩 모델을 선택하세요.",
+  "settings.indexing.kiloSignIn.title": "CannonBolt 로그인이 필요합니다",
   "settings.indexing.kiloSignIn.description": "호스팅 임베딩을 사용하려면 Kilo에 로그인하세요.",
   "settings.indexing.provider.title": "임베딩 공급자",
   "settings.indexing.providerField.description": "공급자별 연결 설정.",
@@ -763,7 +763,7 @@ export const dict = {
 
   "session.messages.welcome":
     "CannonBolt AI는 AI 코딩 어시스턴트입니다. 기능 구축, 버그 수정 또는 코드베이스 설명을 요청하세요.",
-  "session.workspaceScope.description": "Kilo 채팅은 이 작업 영역의 첫 번째 폴더인 “{{folder}}”만 사용합니다.",
+  "session.workspaceScope.description": "CannonBolt 채팅은 이 작업 영역의 첫 번째 폴더인 “{{folder}}”만 사용합니다.",
   "session.workspaceScope.alternatives":
     "다른 폴더에서 작업하려면 해당 폴더를 별도 창에서 열거나 Agent Manager에 프로젝트로 추가하세요.",
   "session.workspaceScope.dismiss": "작업 영역 범위 안내 닫기",
@@ -808,7 +808,7 @@ export const dict = {
   "ui.sessionTurn.status.consideringNextSteps": "다음 단계 고려 중...",
 
   "dialog.model.noProviders": "공급자 없음",
-  "dialog.model.unavailable": "Kilo 모델을 사용할 수 없음",
+  "dialog.model.unavailable": "CannonBolt 모델을 사용할 수 없음",
   "dialog.model.loadFailed": "이 프로젝트의 공급자를 불러올 수 없습니다.",
 
   "prompt.placeholder.connecting": "서버에 연결 중...",
@@ -851,7 +851,7 @@ export const dict = {
   "settings.aboutKiloCode.importSettings": "가져오기",
   "settings.aboutKiloCode.importSettings.invalidJson":
     "유효하지 않은 JSON 파일입니다. 올바른 설정 파일을 선택해 주세요.",
-  "settings.aboutKiloCode.importSettings.invalidConfig": "파일에 유효한 Kilo 설정이 포함되어 있지 않습니다.",
+  "settings.aboutKiloCode.importSettings.invalidConfig": "파일에 유효한 CannonBolt 설정이 포함되어 있지 않습니다.",
   "settings.aboutKiloCode.importSettings.tooLarge": "파일이 너무 큽니다. 설정 파일은 1 MB 이하여야 합니다.",
   "settings.aboutKiloCode.importSettings.newerVersion":
     "이 파일은 더 최신 버전의 Kilo에서 내보낸 것입니다. 일부 설정이 무시될 수 있습니다.",
@@ -924,7 +924,7 @@ export const dict = {
   "settings.experimental.batch.description": "여러 도구 호출의 배치 처리 활성화",
   "settings.experimental.imageGeneration.title": "이미지 생성",
   "settings.experimental.imageGeneration.description": "AI 이미지 생성 활성화",
-  "settings.agentBehaviour.sharedAgentBoard.title": "Kilo Swarm",
+  "settings.agentBehaviour.sharedAgentBoard.title": "CannonBolt Swarm",
   "settings.agentBehaviour.sharedAgentBoard.description":
     "메인 세션과 해당 세션의 작업을 맡은 하위 에이전트(중첩된 하위 에이전트 포함)가 보드를 공유합니다. 모든 작업에 사용하지 말고, 해결책을 병렬로 시도하거나 서로 보완하는 작업을 수행할 때 사용하세요.",
   "settings.experimental.imageGenerationModel.title": "이미지 모델",
@@ -940,10 +940,10 @@ export const dict = {
   "settings.models.speechToTextBaseUrl.placeholder": "https://api.openai.com/v1",
   "settings.models.speechToTextApiKey.title": "음성 텍스트 변환 API 키",
   "settings.models.speechToTextApiKey.description":
-    "사용자 지정 변환 기본 URL로 전송되는 베어러 토큰입니다. Kilo 설정 파일에 저장됩니다.",
+    "사용자 지정 변환 기본 URL로 전송되는 베어러 토큰입니다. CannonBolt 설정 파일에 저장됩니다.",
   "settings.models.speechToTextApiKey.placeholder": "sk-...",
   "settings.models.speechToText.disabledDescription":
-    "Speech to Text를 사용하려면 Kilo 제공자를 활성화하고 로그인하거나, 아래에서 사용자 지정 변환 기본 URL을 설정하세요.",
+    "Speech to Text를 사용하려면 CannonBolt 제공자를 활성화하고 로그인하거나, 아래에서 사용자 지정 변환 기본 URL을 설정하세요.",
   "settings.models.speechToText.remoteDescription":
     "음성 입력은 원격 창에서 사용할 수 없습니다. 마이크를 사용하려면 로컬 창에서 Kilo를 여세요.",
   "settings.models.speechToTextModel.title": "음성 텍스트 변환 모델",
@@ -980,7 +980,7 @@ export const dict = {
   "settings.experimental.mcpTimeout.description": "MCP 서버 요청의 타임아웃 시간 (밀리초)",
   "settings.experimental.remote.title": "Remote 제어",
   "settings.experimental.remote.description":
-    "Kilo Cloud를 통한 세션의 Remote 제어를 활성화합니다. 이는 이 컴퓨터의 CLI에도 영향을 미칩니다.",
+    "CannonBolt Cloud를 통한 세션의 Remote 제어를 활성화합니다. 이는 이 컴퓨터의 CLI에도 영향을 미칩니다.",
   "settings.experimental.remote.current": "현재 상태:",
   "settings.experimental.remote.startup": "시작 시 자동 활성화:",
   "settings.experimental.remote.active": "활성",
@@ -1071,7 +1071,7 @@ export const dict = {
   "settings.agentBehaviour.editMcp.env.help": "MCP 서버 프로세스에 전달되는 변수입니다.",
   "settings.agentBehaviour.editMcp.oauth": "OAuth",
   "settings.agentBehaviour.editMcp.oauth.help":
-    "서버가 사전 등록된 클라이언트를 요구하지 않는 한 자동으로 두세요. 클라이언트 시크릿은 Kilo 설정 파일에 저장됩니다.",
+    "서버가 사전 등록된 클라이언트를 요구하지 않는 한 자동으로 두세요. 클라이언트 시크릿은 CannonBolt 설정 파일에 저장됩니다.",
   "settings.agentBehaviour.editMcp.oauth.mode": "모드",
   "settings.agentBehaviour.editMcp.oauth.mode.automatic": "자동",
   "settings.agentBehaviour.editMcp.oauth.mode.disabled": "사용 안 함",
@@ -1138,7 +1138,7 @@ export const dict = {
     "각 MCP 도구를 직접 노출하는 대신 주문형 도구 검색을 지원하는 격리된 JavaScript 런타임을 통해 MCP 도구 호출을 라우팅합니다. 많은 MCP 도구가 연결되어 있을 때 컨텍스트를 절약합니다.",
   "settings.sandboxing.enabled.title": "샌드박스",
   "settings.sandboxing.enabled.description":
-    "에이전트 셸 명령을 프로젝트 및 Kilo 상태 디렉터리에 대한 쓰기를 제한하는 OS 수준의 샌드박스 내에서 실행",
+    "에이전트 셸 명령을 프로젝트 및 CannonBolt 상태 디렉터리에 대한 쓰기를 제한하는 OS 수준의 샌드박스 내에서 실행",
 
   "settings.autoApprove.description":
     "도구 실행 허용 방식을 정의합니다. 대부분의 도구 기본값은 '허용'입니다. doom_loop 및 external_directory의 기본값은 '확인'입니다.",
@@ -1178,7 +1178,7 @@ export const dict = {
   "settings.checkpoints.enable.description": "파일 편집 전 체크포인트를 생성하여 이전 상태를 복원할 수 있습니다",
   "settings.autoCleanup.enable.title": "자동 세션 정리 활성화",
   "settings.autoCleanup.enable.description":
-    "정해진 일 수가 지나면 오래된 세션 기록을 자동으로 삭제합니다. 이 컴퓨터의 모든 프로젝트와 모든 Kilo 클라이언트가 대상이며 이 창만이 아닙니다. 실행 중인 세션과 최근 분기가 있는 세션은 절대 삭제되지 않습니다. 삭제는 영구적입니다.",
+    "정해진 일 수가 지나면 오래된 세션 기록을 자동으로 삭제합니다. 이 컴퓨터의 모든 프로젝트와 모든 CannonBolt 클라이언트가 대상이며 이 창만이 아닙니다. 실행 중인 세션과 최근 분기가 있는 세션은 절대 삭제되지 않습니다. 삭제는 영구적입니다.",
   "settings.autoCleanup.defaultRetention.title": "세션 보관 기간(일)",
   "settings.autoCleanup.defaultRetention.description": "자동 정리가 세션 기록을 삭제하기 전까지 보관하는 기간입니다.",
   "settings.autoCleanup.lastRun.title": "마지막 정리",
@@ -1195,7 +1195,7 @@ export const dict = {
     "세션 삭제 중: {{processed}}/{{total}}개 처리됨({{deleted}}개 삭제, {{failed}}개 실패)",
   "settings.autoCleanup.runNow": "지금 정리 실행",
   "settings.autoCleanup.runNow.confirm":
-    "이 컴퓨터의 모든 프로젝트와 모든 Kilo 클라이언트에 걸쳐 만료된 세션을 영구적으로 삭제할까요?",
+    "이 컴퓨터의 모든 프로젝트와 모든 CannonBolt 클라이언트에 걸쳐 만료된 세션을 영구적으로 삭제할까요?",
   "settings.autoCleanup.stop": "정리 중지",
   "settings.autoCleanup.progress.cancelling": "세션 정리를 중지하는 중...",
   "settings.autoCleanup.lastRun.cancelled": "중단됨",
@@ -1228,7 +1228,7 @@ export const dict = {
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "검사",
   "chat.memory.project.disabled": "프로젝트 메모리 비활성화됨",
-  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use Kilo.",
+  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
   "chat.memory.command.failed": "메모리 명령 실패",
   "chat.memory.updated": "Memory updated",
   "chat.memory.rebuild": "Memory index rebuilt",
@@ -1262,7 +1262,7 @@ export const dict = {
   "settings.display.username.title": "사용자 이름",
   "settings.display.username.description": "대화에 표시되는 사용자 정의 사용자 이름",
   "settings.display.fontSize.title": "글꼴 크기",
-  "settings.display.fontSize.description": "VS Code와 독립적으로 Kilo webview UI 글꼴 크기를 조정합니다.",
+  "settings.display.fontSize.description": "VS Code와 독립적으로 CannonBolt webview UI 글꼴 크기를 조정합니다.",
   "settings.display.reasoningDisplay.title": "추론 블록",
   "settings.display.reasoningDisplay.description":
     "추론 블록의 시작 표시 방식을 선택합니다. 펼침은 전체 텍스트를 표시하고, 미리보기는 짧은 스크롤 미리보기로 제한하며, 헤드라인은 열기 전까지 제목과 스트리밍 표시기만 표시합니다.",
@@ -1457,10 +1457,10 @@ export const dict = {
     "통합 브라우저에 설치된 Google Chrome을 사용합니다. 호환되는 Playwright Chromium 브라우저가 이미 설치된 경우에만 비활성화하세요.",
   "settings.experimental.browserLinks.title": "링크 열기 위치",
   "settings.experimental.browserLinks.description":
-    "Kilo 채팅에서 웹 링크를 여는 위치를 선택합니다. 통합 브라우저가 필요합니다.",
+    "CannonBolt 채팅에서 웹 링크를 여는 위치를 선택합니다. 통합 브라우저가 필요합니다.",
   "settings.experimental.browserLinks.external": "시스템 브라우저",
   "settings.experimental.browserLinks.integrated": "통합 브라우저",
   "chat.search.searchingHistory": "이전 메시지를 검색하는 중…",
   "browserTab.noSession": "세션에서 브라우저를 열어 로컬 애플리케이션이나 공개 HTTPS 페이지를 미리 보세요.",
-  "browserTab.disabled": "통합 브라우저가 비활성화되어 있습니다. Kilo 설정 > 실험에서 활성화하세요.",
+  "browserTab.disabled": "통합 브라우저가 비활성화되어 있습니다. CannonBolt 설정 > 실험에서 활성화하세요.",
 }

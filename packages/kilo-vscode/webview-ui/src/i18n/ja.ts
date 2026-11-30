@@ -17,9 +17,9 @@ export const anacondaDesktopDict = {
     "Anaconda Desktop を開いてセットアップを完了しサインインしてから、再確認を選択してください。",
   "provider.anaconda.state.invalidConfig":
     "Anaconda Desktop のセットアップが完了していません。Desktop を開いてセットアップを完了し、必要に応じて再起動してください。",
-  "provider.anaconda.state.signedOut": "Kilo を接続する前に、Anaconda Desktop を開いてサインインしてください。",
+  "provider.anaconda.state.signedOut": "CannonBolt を接続する前に、Anaconda Desktop を開いてサインインしてください。",
   "provider.anaconda.state.unauthorized":
-    "Kilo は Anaconda Desktop にアクセスできませんでした。Desktop を開いて再度サインインし、必要に応じて再起動してください。",
+    "CannonBolt は Anaconda Desktop にアクセスできませんでした。Desktop を開いて再度サインインし、必要に応じて再起動してください。",
   "provider.anaconda.state.unavailable":
     "Anaconda Desktop はまだ応答していません。開いてアプリケーションの起動が完了するまでお待ちください。",
   "provider.anaconda.state.noModel":
@@ -31,7 +31,7 @@ export const anacondaDesktopDict = {
   "provider.anaconda.state.unhealthy":
     "アクティブな推論サーバーはまだ正常ではありません。Anaconda Desktop で確認し、必要に応じてサーバーを再起動してください。",
   "provider.anaconda.state.ready":
-    "Kilo は正常なローカルのテキスト生成サーバーを見つけ、現在の接続設定をインポートできます。",
+    "CannonBolt は正常なローカルのテキスト生成サーバーを見つけ、現在の接続設定をインポートできます。",
   "provider.anaconda.server": "アクティブな推論サーバー",
   "provider.anaconda.context": "コンテキストウィンドウ",
   "provider.anaconda.contextValue": "{{count}} トークン",
@@ -48,7 +48,7 @@ export const anacondaDesktopDict = {
   "provider.anaconda.action.continue": "このまま続行",
   "provider.anaconda.action.manage": "管理 / 更新",
   "provider.anaconda.toast.refreshed.title": "Anaconda Desktop を更新しました",
-  "provider.anaconda.toast.refreshed.description": "アクティブなローカルサーバーとモデルが Kilo で最新になりました。",
+  "provider.anaconda.toast.refreshed.description": "アクティブなローカルサーバーとモデルが CannonBolt で最新になりました。",
   "settings.providers.note.anacondaDesktop": "Anaconda Desktop によってローカルで提供されるモデルを実行します。",
   "settings.providers.tag.local": "ローカル",
 } as const
@@ -98,7 +98,7 @@ export const dict = {
   "revert.banner.workspace.enableSnapshots": "スナップショットを有効にする",
   "revert.disabled.agentBusy": "エージェントの完了を待ってください",
   "revert.error.body":
-    "リポジトリが使用中の可能性があります。もう一度お試しいただくか、詳細は Kilo のログを確認してください。",
+    "リポジトリが使用中の可能性があります。もう一度お試しいただくか、詳細は CannonBolt のログを確認してください。",
   "command.session.compact": "セッションを圧縮",
   "command.session.export": "セッション記録をエクスポート",
 
@@ -306,7 +306,7 @@ export const dict = {
     "このコマンドに限り、ファイルシステムとネットワークの制限を外してコマンド全体を実行します。Git は .git に書き込む必要があります。.git はサンドボックス内では読み取り専用で、リンクされた worktree では worktree の外にあります。Bash の許可ルールと自動承認がこのプロンプトを自動で承認することはありません。",
   "ui.permission.manageAutoApprove": "自動承認ルールを管理",
   "ui.permission.reject": "拒否",
-  "ui.permission.feedbackPlaceholder": "Kilo にどう変更してほしいか伝える",
+  "ui.permission.feedbackPlaceholder": "CannonBolt にどう変更してほしいか伝える",
   "ui.permission.feedbackHint": "Enter で拒否、Esc でキャンセル",
   "ui.permission.doomLoop.prompt": "{{tool}} ツールでループの可能性が検出されました。実行を続行しますか？",
   "ui.permission.doomLoop.rule": "{{tool}} の呼び出しを続行",
@@ -688,8 +688,8 @@ export const dict = {
 
   "profile.title": "プロフィール",
   "profile.notLoggedIn": "ログインしていません",
-  "profile.expired": "Kilo のログインの有効期限が切れたか、取り消されました。続行するには再度サインインしてください。",
-  "profile.unavailable": "Kilo プロフィールを読み込めませんでした。現在 Kilo に接続できない可能性があります。",
+  "profile.expired": "CannonBolt のログインの有効期限が切れたか、取り消されました。続行するには再度サインインしてください。",
+  "profile.unavailable": "CannonBolt プロフィールを読み込めませんでした。現在 CannonBolt に接続できない可能性があります。",
   "profile.stale": "プロフィールを更新できませんでした。最後に読み込んだ情報を表示しています。",
   "profile.action.login": "CannonBolt AIでログイン",
   "profile.balance.title": "残高",
@@ -733,11 +733,11 @@ export const dict = {
   "profile.usage.status.exhausted": "使い切り",
   "profile.action.dashboard": "ダッシュボード",
   "profile.action.topUp": "チャージ",
-  "profile.pass.subscribe": "Kilo Passに登録してクレジットを追加し、ボーナスを獲得",
+  "profile.pass.subscribe": "CannonBolt Passに登録してクレジットを追加し、ボーナスを獲得",
   "profile.pass.bonus": "ボーナス",
   "profile.pass.usage": "今月の使用量",
   "profile.pass.paid": "有料分",
-  "profile.pass.meter": "Kilo Pass の月間使用量",
+  "profile.pass.meter": "CannonBolt Pass の月間使用量",
   "profile.pass.renews": "更新",
   "profile.action.logout": "ログアウト",
 
@@ -764,7 +764,7 @@ export const dict = {
   "session.messages.welcome":
     "CannonBolt AIはAIコーディングアシスタントです。機能の構築、バグの修正、コードベースの説明を依頼できます。",
   "session.workspaceScope.description":
-    "Kilo チャットは、このワークスペースの最初のフォルダー「{{folder}}」のみを使用します。",
+    "CannonBolt チャットは、このワークスペースの最初のフォルダー「{{folder}}」のみを使用します。",
   "session.workspaceScope.alternatives":
     "別のフォルダーで作業するには、そのフォルダーを別のウィンドウで開くか、Agent Manager にプロジェクトとして追加してください。",
   "session.workspaceScope.dismiss": "ワークスペースの範囲に関するヒントを閉じる",
@@ -810,7 +810,7 @@ export const dict = {
   "ui.sessionTurn.status.consideringNextSteps": "次のステップを検討中...",
 
   "dialog.model.noProviders": "プロバイダーなし",
-  "dialog.model.unavailable": "Kilo モデルを利用できません",
+  "dialog.model.unavailable": "CannonBolt モデルを利用できません",
   "dialog.model.loadFailed": "このプロジェクトのプロバイダーを読み込めませんでした。",
 
   "prompt.placeholder.connecting": "サーバーに接続中...",
@@ -854,16 +854,16 @@ export const dict = {
   "settings.aboutKiloCode.importSettings": "インポート",
   "settings.aboutKiloCode.importSettings.invalidJson":
     "無効な JSON ファイルです。有効な設定ファイルを選択してください。",
-  "settings.aboutKiloCode.importSettings.invalidConfig": "ファイルに有効な Kilo の設定が含まれていません。",
+  "settings.aboutKiloCode.importSettings.invalidConfig": "ファイルに有効な CannonBolt の設定が含まれていません。",
   "settings.aboutKiloCode.importSettings.tooLarge": "ファイルが大きすぎます。設定ファイルは 1 MB 以下にしてください。",
   "settings.aboutKiloCode.importSettings.newerVersion":
-    "このファイルはより新しいバージョンの Kilo からエクスポートされたものです。一部の設定が無視される場合があります。",
+    "このファイルはより新しいバージョンの CannonBolt からエクスポートされたものです。一部の設定が無視される場合があります。",
   "settings.aboutKiloCode.importSettings.success":
     "設定をインポートしました。上記の変更内容を確認してから、保存をクリックしてください。",
 
   "settings.aboutKiloCode.telemetry.title": "テレメトリ",
   "settings.aboutKiloCode.telemetry.description":
-    "このスイッチで Kilo のテレメトリ設定を変更できます。VS Code や実行環境でテレメトリが無効になっている場合は、無効のままです。",
+    "このスイッチで CannonBolt のテレメトリ設定を変更できます。VS Code や実行環境でテレメトリが無効になっている場合は、無効のままです。",
   "settings.aboutKiloCode.telemetry.toggle": "テレメトリを有効にする",
   "settings.aboutKiloCode.telemetry.saveFailed": "テレメトリ設定を更新できませんでした",
 
@@ -903,10 +903,10 @@ export const dict = {
     "セッションの完了時、エラーの発生時、またはユーザー入力が必要なときにサウンドを再生します",
   "settings.notifications.workbench.title": "VS Code 通知を有効にする",
   "settings.notifications.workbench.description":
-    "Kilo がタスクを完了したとき、またはユーザー入力が必要なときに VS Code の通知を表示します",
+    "CannonBolt がタスクを完了したとき、またはユーザー入力が必要なときに VS Code の通知を表示します",
   "settings.notifications.os.title": "OS 通知を有効にする",
   "settings.notifications.os.description":
-    "VS Code が非アクティブのときに Kilo がタスクを完了した場合、またはユーザー入力が必要な場合にネイティブ OS 通知を表示します。",
+    "VS Code が非アクティブのときに CannonBolt がタスクを完了した場合、またはユーザー入力が必要な場合にネイティブ OS 通知を表示します。",
   "settings.notifications.testSound": "テスト",
   "settings.notifications.testOS": "テスト",
   "settings.notifications.testOS.testing": "テスト通知を送信しています…",
@@ -929,7 +929,7 @@ export const dict = {
   "settings.experimental.batch.description": "複数のツール呼び出しのバッチ処理を有効にする",
   "settings.experimental.imageGeneration.title": "画像生成",
   "settings.experimental.imageGeneration.description": "AI画像生成を有効にする",
-  "settings.agentBehaviour.sharedAgentBoard.title": "Kilo Swarm",
+  "settings.agentBehaviour.sharedAgentBoard.title": "CannonBolt Swarm",
   "settings.agentBehaviour.sharedAgentBoard.description":
     "メインセッションと、そのタスクを担当するサブエージェント（ネストされたサブエージェントを含む）の間でボードを共有します。すべてのタスクで使うのではなく、並行して解決策を試す場合や、互いに補完し合う作業に使用してください。",
   "settings.experimental.imageGenerationModel.title": "画像モデル",
@@ -950,7 +950,7 @@ export const dict = {
   "settings.models.speechToText.disabledDescription":
     "Speech to Text を使用するには、Kilo プロバイダーを有効にしてサインインするか、下でカスタム文字起こしベース URL を設定してください。",
   "settings.models.speechToText.remoteDescription":
-    "音声入力はリモートウィンドウでは利用できません。マイクを使用するには、ローカルウィンドウで Kilo を開いてください。",
+    "音声入力はリモートウィンドウでは利用できません。マイクを使用するには、ローカルウィンドウで CannonBolt を開いてください。",
   "settings.models.speechToTextModel.title": "音声認識モデル",
   "settings.models.speechToTextModel.description": "音声入力に使用するCannonBolt Gateway文字起こしモデルを選択します。",
   "settings.experimental.nativeNotebookTools.title": "ネイティブノートブックツール",
@@ -985,7 +985,7 @@ export const dict = {
   "settings.experimental.mcpTimeout.description": "MCPサーバーリクエストのタイムアウト（ミリ秒）",
   "settings.experimental.remote.title": "Remote コントロール",
   "settings.experimental.remote.description":
-    "Kilo Cloud 経由でのセッションの Remote コントロールを有効にします。これはこのマシンの CLI にも影響します。",
+    "CannonBolt Cloud 経由でのセッションの Remote コントロールを有効にします。これはこのマシンの CLI にも影響します。",
   "settings.experimental.remote.current": "現在の状態:",
   "settings.experimental.remote.startup": "起動時の自動有効化:",
   "settings.experimental.remote.active": "アクティブ",
@@ -1191,7 +1191,7 @@ export const dict = {
   "settings.checkpoints.enable.description": "ファイル編集前にチェックポイントを作成して以前の状態を復元可能にする",
   "settings.autoCleanup.enable.title": "自動セッションクリーンアップを有効化",
   "settings.autoCleanup.enable.description":
-    "決まった日数が経過すると古いセッション履歴を自動削除します。対象はこのマシン上のすべてのプロジェクトとすべての Kilo クライアントで、このウィンドウだけではありません。実行中のセッションや最近フォークを持つセッションは決して削除されません。削除は元に戻せません。",
+    "決まった日数が経過すると古いセッション履歴を自動削除します。対象はこのマシン上のすべてのプロジェクトとすべての CannonBolt クライアントで、このウィンドウだけではありません。実行中のセッションや最近フォークを持つセッションは決して削除されません。削除は元に戻せません。",
   "settings.autoCleanup.defaultRetention.title": "セッションを保持する期間（日数）",
   "settings.autoCleanup.defaultRetention.description": "自動クリーンアップがセッション履歴を削除するまでの保持期間。",
   "settings.autoCleanup.lastRun.title": "前回のクリーンアップ",
@@ -1209,7 +1209,7 @@ export const dict = {
     "セッションを削除中: {{processed}}/{{total}} 件を処理済み（{{deleted}} 件削除、{{failed}} 件失敗）",
   "settings.autoCleanup.runNow": "今すぐクリーンアップを実行",
   "settings.autoCleanup.runNow.confirm":
-    "このマシン上のすべてのプロジェクトとすべての Kilo クライアントにわたる、削除対象の古いセッションを完全に削除しますか？",
+    "このマシン上のすべてのプロジェクトとすべての CannonBolt クライアントにわたる、削除対象の古いセッションを完全に削除しますか？",
   "settings.autoCleanup.stop": "クリーンアップを停止",
   "settings.autoCleanup.progress.cancelling": "セッションのクリーンアップを停止しています...",
   "settings.autoCleanup.lastRun.cancelled": "中断されました",
@@ -1242,7 +1242,7 @@ export const dict = {
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "検査",
   "chat.memory.project.disabled": "プロジェクトメモリが無効です",
-  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use Kilo.",
+  "chat.memory.project.empty": "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",
   "chat.memory.command.failed": "メモリコマンドに失敗しました",
   "chat.memory.updated": "Memory updated",
   "chat.memory.rebuild": "Memory index rebuilt",
@@ -1277,7 +1277,7 @@ export const dict = {
   "settings.display.username.title": "ユーザー名",
   "settings.display.username.description": "会話に表示されるカスタムユーザー名",
   "settings.display.fontSize.title": "フォントサイズ",
-  "settings.display.fontSize.description": "VS Code とは独立して Kilo webview UI のフォントサイズを調整します。",
+  "settings.display.fontSize.description": "VS Code とは独立して CannonBolt webview UI のフォントサイズを調整します。",
   "settings.display.reasoningDisplay.title": "推論ブロック",
   "settings.display.reasoningDisplay.description":
     "推論ブロックの開始時の表示方法を選択します。展開では全文を表示し、プレビューでは短いスクロール可能なプレビューに制限し、見出しではブロックを開くまでタイトルとストリーミングインジケーターのみを表示します。",
@@ -1432,7 +1432,7 @@ export const dict = {
     "作業ツリーで変更されたがまだステージングされていないファイルと、追跡されていない（新しい）ファイル。",
   "diffViewer.source.session.label": "セッション",
   "diffViewer.source.session.tooltip":
-    "現在のセッション中に Kilo が変更したファイル。ターンごとのスナップショットに基づきます。新しいセッションを開始するとリセットされます。",
+    "現在のセッション中に CannonBolt が変更したファイル。ターンごとのスナップショットに基づきます。新しいセッションを開始するとリセットされます。",
   "diffViewer.group.session": "セッション",
   "diffViewer.group.git": "Git",
   "diffViewer.comment.postToGithub": "GitHubに投稿",
@@ -1474,7 +1474,7 @@ export const dict = {
     "統合ブラウザーにインストール済みの Google Chrome を使用します。互換性のある Playwright Chromium ブラウザーが既にインストールされている場合にのみ無効にしてください。",
   "settings.experimental.browserLinks.title": "リンクを開く場所",
   "settings.experimental.browserLinks.description":
-    "Kilo のチャットから web リンクを開く場所を選択します。統合ブラウザーが必要です。",
+    "CannonBolt のチャットから web リンクを開く場所を選択します。統合ブラウザーが必要です。",
   "settings.experimental.browserLinks.external": "システムブラウザー",
   "settings.experimental.browserLinks.integrated": "統合ブラウザー",
   "chat.search.searchingHistory": "以前のメッセージを検索しています…",

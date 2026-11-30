@@ -497,6 +497,13 @@ const AppContent: Component = () => {
             </Match>
             <Match when={currentView() === "profile"}>
               <ProfileView
+                onBack={() => {
+                  if (!showTopBar) {
+                    vscode.postMessage({ type: "closePanel" })
+                    return
+                  }
+                  setCurrentView("newTask")
+                }}
                 profileData={server.profileData()}
                 profileStatus={server.profileStatus()}
                 providerUsage={server.providerUsage()}

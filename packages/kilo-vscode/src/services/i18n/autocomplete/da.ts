@@ -16,8 +16,8 @@ export const dict = {
   "kilocode:autocomplete.incompatibilityExtensionPopup.disableCopilot": "Deaktiver Copilot",
   "kilocode:autocomplete.incompatibilityExtensionPopup.disableInlineAssist": "Deaktiver Autocomplete",
   "kilocode:autocomplete.creditsExhausted.message":
-    "CannonBolt AI autofuldførelse er sat på pause. Mulige årsager: din Kilo-konto har ingen resterende credits, eller din konfigurerede API-nøgle (BYOK) har nået sin kvotegrænse. Tilføj Kilo-credits eller kontroller din API-nøglekonfiguration for at genoptage autocomplete.",
+    "CannonBolt AI autofuldførelse er sat på pause. Mulige årsager: din CannonBolt-konto har ingen resterende credits, eller din konfigurerede API-nøgle (BYOK) har nået sin kvotegrænse. Tilføj CannonBolt-credits eller kontroller din API-nøglekonfiguration for at genoptage autocomplete.",
   "kilocode:autocomplete.creditsExhausted.addCredits": "Tilføj credits",
   "kilocode:autocomplete.authError.message":
-    "CannonBolt AI autofuldførelse er sat på pause på grund af et godkendelsesproblem. Mulige årsager: du er ikke logget ind på Kilo, eller din API-nøgle (BYOK) er ugyldig eller mangler. Log ind igen, eller kontroller indstillingerne for udbyderens API-nøgle.",
+    "CannonBolt AI autofuldførelse er sat på pause på grund af et godkendelsesproblem. Mulige årsager: du er ikke logget ind på CannonBolt, eller din API-nøgle (BYOK) er ugyldig eller mangler. Log ind igen, eller kontroller indstillingerne for udbyderens API-nøgle.",
 }

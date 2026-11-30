@@ -19,8 +19,8 @@ export const dict = {
   "kilocode:autocomplete.incompatibilityExtensionPopup.disableCopilot": "Disable Copilot",
   "kilocode:autocomplete.incompatibilityExtensionPopup.disableInlineAssist": "Disable Autocomplete",
   "kilocode:autocomplete.creditsExhausted.message":
-    "CannonBolt AI Autocomplete has been paused. Possible causes: your Kilo account has no remaining credits, or your configured API key (BYOK) has reached its quota limit. Add Kilo credits or check your API key configuration to resume autocomplete.",
+    "CannonBolt AI Autocomplete has been paused. Possible causes: your CannonBolt account has no remaining credits, or your configured API key (BYOK) has reached its quota limit. Add CannonBolt credits or check your API key configuration to resume autocomplete.",
   "kilocode:autocomplete.creditsExhausted.addCredits": "Add Credits",
   "kilocode:autocomplete.authError.message":
-    "CannonBolt AI Autocomplete has been paused due to an authentication issue. Possible causes: you are not signed in to Kilo, or your API key (BYOK) is invalid or missing. Please sign in again or check your provider API key settings.",
+    "CannonBolt AI Autocomplete has been paused due to an authentication issue. Possible causes: you are not signed in to CannonBolt, or your API key (BYOK) is invalid or missing. Please sign in again or check your provider API key settings.",
 }

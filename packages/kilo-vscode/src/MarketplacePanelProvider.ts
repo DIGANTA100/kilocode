@@ -20,6 +20,7 @@ import { TelemetryEventName } from "./services/telemetry/types"
 import { mcpAuth } from "./services/mcp-auth"
 import { mcpRemoval } from "./services/mcp-removal"
 import { notifySignInResult } from "./kilo-provider/mcp-oauth"
+import { openExternalBrowser } from "./util/external-browser"
 
 interface MarketplaceMessage {
   type?: string
@@ -408,7 +409,7 @@ export class MarketplacePanelProvider implements vscode.Disposable {
     if (typeof raw !== "string") return
     const uri = vscode.Uri.parse(raw)
     if (uri.scheme !== "http" && uri.scheme !== "https") return
-    void vscode.env.openExternal(uri)
+    void openExternalBrowser(uri.toString())
   }
 
   private post(msg: unknown): void {

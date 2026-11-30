@@ -1,8 +1,8 @@
 export const dict = {
-  "kilocode:attention.done": "Kilo concluiu a tarefa.",
-  "kilocode:attention.question": "Kilo precisa da sua resposta.",
-  "kilocode:attention.permission": "Kilo precisa de permissão.",
-  "kilocode:attention.error": "Kilo parou a tarefa devido a um erro.",
+  "kilocode:attention.done": "CannonBolt concluiu a tarefa.",
+  "kilocode:attention.question": "CannonBolt precisa da sua resposta.",
+  "kilocode:attention.permission": "CannonBolt precisa de permissão.",
+  "kilocode:attention.error": "CannonBolt parou a tarefa devido a um erro.",
   "kilocode:attention.show": "Mostrar",
   "kilocode:attention.workspace": "Espaço de trabalho",
   "kilocode:attention.session": "Sessão",

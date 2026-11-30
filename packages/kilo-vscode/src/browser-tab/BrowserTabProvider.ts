@@ -1,4 +1,5 @@
 import * as vscode from "vscode"
+import { openExternalBrowser } from "../util/external-browser"
 import {
   BrowserLaunchError,
   diagnostic,
@@ -296,7 +297,7 @@ export class BrowserTabProvider {
       if (!message.url) return
       const uri = vscode.Uri.parse(message.url)
       if (uri.scheme !== "http" && uri.scheme !== "https") return
-      void vscode.env.openExternal(uri)
+      void openExternalBrowser(uri.toString())
       return
     }
     if (message.type === "browserTab.reference") {
@@ -313,7 +314,7 @@ export class BrowserTabProvider {
       controlBrowserFailure(
         control,
         this.surface(entry),
-        "Browser automation is disabled. Enable it in Kilo Settings > Experimental.",
+        "Browser automation is disabled. Enable it in CannonBolt Settings > Experimental.",
       )
       return
     }

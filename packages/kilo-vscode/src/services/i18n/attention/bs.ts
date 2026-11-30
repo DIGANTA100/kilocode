@@ -1,8 +1,8 @@
 export const dict = {
-  "kilocode:attention.done": "Kilo je završio zadatak.",
-  "kilocode:attention.question": "Kilo čeka tvoj unos.",
-  "kilocode:attention.permission": "Kilo treba dozvolu.",
-  "kilocode:attention.error": "Kilo je zaustavio zadatak zbog greške.",
+  "kilocode:attention.done": "CannonBolt je završio zadatak.",
+  "kilocode:attention.question": "CannonBolt čeka tvoj unos.",
+  "kilocode:attention.permission": "CannonBolt treba dozvolu.",
+  "kilocode:attention.error": "CannonBolt je zaustavio zadatak zbog greške.",
   "kilocode:attention.show": "Prikaži",
   "kilocode:attention.workspace": "Radni prostor",
   "kilocode:attention.session": "Sesija",

@@ -1097,7 +1097,7 @@
           "type": "boolean",
           "default": false,
           "scope": "application",
-          "description": "Experimental one-time import of supported global Claude Code instructions, simple skills, and disabled MCP definitions into Kilo. The original Claude files are never changed."
+          "description": "Experimental one-time import of supported global Claude Code instructions, simple skills, and disabled MCP definitions into CannonBolt. The original Claude files are never changed."
         },
         "cannonbolt.agent.agentManager.terminalButtonDestination": {
           "type": "string",
@@ -1122,12 +1122,12 @@
         "cannonbolt.agent.claudeCodeCompat": {
           "type": "boolean",
           "default": false,
-          "description": "Load CLAUDE.md instructions and skills from your Claude Code configuration directory into Kilo sessions. Enable this if you want Kilo to use your Claude Code instructions and skills."
+          "description": "Load CLAUDE.md instructions and skills from your Claude Code configuration directory into CannonBolt sessions. Enable this if you want CannonBolt to use your Claude Code instructions and skills."
         },
         "cannonbolt.agent.extraCaCerts": {
           "type": "string",
           "default": "",
-          "description": "Absolute path to a PEM file containing extra CA certificates to trust when the Kilo backend makes HTTPS requests (sets NODE_EXTRA_CA_CERTS on the CLI process). Use this if you're behind a corporate proxy that performs SSL inspection. Leave empty to rely on the OS trust store."
+          "description": "Absolute path to a PEM file containing extra CA certificates to trust when the CannonBolt backend makes HTTPS requests (sets NODE_EXTRA_CA_CERTS on the CLI process). Use this if you're behind a corporate proxy that performs SSL inspection. Leave empty to rely on the OS trust store."
         },
         "cannonbolt.agent.autoApprove.enabled": {
           "type": "boolean",
@@ -1181,7 +1181,7 @@
           ],
           "default": "integrated",
           "scope": "application",
-          "description": "Choose where web links open from Kilo chats. Requires the experimental Integrated Browser."
+          "description": "Choose where web links open from CannonBolt chats. Requires the experimental Integrated Browser."
         },
         "cannonbolt.agent.attention.enabled": {
           "type": "boolean",
@@ -1191,12 +1191,12 @@
         "cannonbolt.agent.attention.notifications": {
           "type": "boolean",
           "default": false,
-          "description": "Show VS Code notifications when Kilo completes a task or needs input. Notifications are suppressed while a Kilo panel is active."
+          "description": "Show VS Code notifications when CannonBolt completes a task or needs input. Notifications are suppressed while a CannonBolt panel is active."
         },
         "cannonbolt.agent.attention.OSNotifications": {
           "type": "boolean",
           "default": false,
-          "description": "Show native OS notification alerts when Kilo completes a task or needs input while VS Code is not active."
+          "description": "Show native OS notification alerts when CannonBolt completes a task or needs input while VS Code is not active."
         },
         "cannonbolt.agent.attention.sound": {
           "type": "string",
@@ -1295,7 +1295,7 @@
           "enumDescriptions": [
             "Show work style onboarding so you can choose again",
             "Human in the Loop: review agent actions as they happen",
-            "High autonomy: let Kilo take most actions with fewer interruptions",
+            "High autonomy: let CannonBolt take most actions with fewer interruptions",
             "Onboarding was skipped without changing work style settings"
           ],
           "description": "Preferred agent work style. Set to Unset to show the onboarding flow again."
@@ -1303,7 +1303,7 @@
         "cannonbolt.agent.diff.renderMarkdown": {
           "type": "boolean",
           "default": false,
-          "description": "Render Markdown files in Kilo diff viewers by default. Toggle this from a Markdown file header in the diff viewer."
+          "description": "Render Markdown files in CannonBolt diff viewers by default. Toggle this from a Markdown file header in the diff viewer."
         },
         "cannonbolt.agent.diff.style": {
           "type": "string",
@@ -1311,7 +1311,7 @@
             "unified",
             "split"
           ],
-          "description": "Remembered unified/split choice for Kilo diff viewers. Set automatically the first time you toggle the style in a diff viewer."
+          "description": "Remembered unified/split choice for CannonBolt diff viewers. Set automatically the first time you toggle the style in a diff viewer."
         }
       }
     }
