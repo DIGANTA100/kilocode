@@ -626,6 +626,16 @@ html[data-theme="kilo-vscode"]
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
+/* Sign In button — accent tint to distinguish from plain Settings row */
+.am-sidebar-settings-footer .am-sidebar-signin-btn {
+  color: rgba(91, 110, 225, 0.9);
+  font-weight: 500;
+}
+.am-sidebar-settings-footer .am-sidebar-signin-btn:hover {
+  background: rgba(91, 110, 225, 0.12);
+  color: rgba(130, 150, 255, 1);
+}
+
 .am-projects-footer .am-project-label {
   min-width: 0;
   overflow: hidden;

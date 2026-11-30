@@ -50,6 +50,8 @@ interface ProjectsSectionProps {
   body: (project: AgentProjectSnapshot) => JSX.Element
   /** Decorative badge for a project id, used by the splash preview. */
   marker?: (id: string) => JSX.Element | undefined
+  /** Whether the user is currently signed in to the CannonBolt Gateway. */
+  isLoggedIn?: boolean
 }
 
 const ProjectBodySlot: Component<{
@@ -241,6 +243,14 @@ export const ProjectsSection: Component<ProjectsSectionProps> = (props) => {
         <button class="am-sidebar-nav-row" onClick={() => vscode.postMessage({ type: "openSettingsTab", tab: "providers" })}>
           <Icon name="settings-gear" size="small" /><span>Settings</span>
         </button>
+        <Show when={!props.isLoggedIn}>
+          <button
+            class="am-sidebar-nav-row am-sidebar-signin-btn"
+            onClick={() => vscode.postMessage({ type: "openProfilePanel", login: true })}
+          >
+            <Icon name="providers" size="small" /><span>Sign In</span>
+          </button>
+        </Show>
       </div>
     </div>
   )

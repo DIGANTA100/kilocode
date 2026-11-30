@@ -69,6 +69,7 @@ interface Props {
   onNewSession?: () => void
   onToggleSidebar?: () => void
   shortcutMap?: () => Map<string, number>
+  isLoggedIn?: boolean
 }
 
 export const ProjectList: Component<Props> = (props) => {
@@ -287,6 +288,7 @@ export const ProjectList: Component<Props> = (props) => {
       onToggleSidebar={props.onToggleSidebar}
       onCreateProject={newProject}
       onClone={cloneProject}
+      isLoggedIn={props.isLoggedIn}
       onSelect={(projectId) =>
         // Selecting the project itself returns to where the user left off in it;
         // the extension resolves its persisted target authoritatively.

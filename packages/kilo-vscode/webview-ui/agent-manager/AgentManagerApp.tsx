@@ -248,6 +248,9 @@ const AgentManagerContent: Component = () => {
   const [sessionsLoaded, setSessionsLoaded] = createSignal(false)
   const [isGitRepo, setIsGitRepo] = createSignal(true)
   const [repoBranches, setRepoBranches] = createSignal<Record<string, string | undefined>>({})
+  /** undefined = not yet received; null = signed out; object = signed in */
+  const [profileData, setProfileData] = createSignal<Record<string, unknown> | null | undefined>(undefined)
+  const isLoggedIn = () => profileData() !== null && profileData() !== undefined
   const repoDetectedBranch = () => repoBranches()[currentProjectId() ?? "single"]
   const [projectList, setProjectList] = createSignal<AgentProjectSnapshot[]>([])
   const [restricted, setRestricted] = createSignal(false)
@@ -1442,6 +1445,15 @@ const AgentManagerContent: Component = () => {
         setKb(ev.bindings)
       }
 
+      if (msg.type === "profileData") {
+        const ev = msg as { type: string; data: Record<string, unknown> | null }
+        setProfileData(ev.data)
+      }
+      if (msg.type === "profileStatus") {
+        // expired or unavailable → treat as signed out
+        setProfileData(null)
+      }
+
       if (msg.type === "agentManager.focusContextRequested") focusCtl.report()
       if (msg.type === "agentManager.revealSession") {
         if (currentProjectId() !== msg.projectId) return
@@ -1558,6 +1570,8 @@ const AgentManagerContent: Component = () => {
     vscode.postMessage({ type: "agentManager.requestState" })
     // Same race for the project catalog pushed at panel attach
     vscode.postMessage({ type: "agentManager.requestProjects" })
+    // Request current profile/auth state so we know whether user is signed in
+    vscode.postMessage({ type: "refreshProfile" })
     // Open a pending "New Session" tab if there are no persisted local sessions
     if (localSessionIDs().length === 0) {
       addPendingTab()
@@ -2143,6 +2157,7 @@ const AgentManagerContent: Component = () => {
           shortcutMap={projectShortcutMap}
           activityFor={activity.project}
           sessionActivity={session.activityFor}
+          isLoggedIn={isLoggedIn()}
         />
       </div>
 
