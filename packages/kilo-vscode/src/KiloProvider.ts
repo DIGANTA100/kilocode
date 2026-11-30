@@ -2945,9 +2945,9 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         .then((r) => r.data ?? null)
         .catch(() => null)
       if (profile) {
-        // User is signed in to KiloCode — remove any CannonBolt Gateway override on `kilo`
-        // so native KiloCode auto models and endpoints work normally.
-        if (current?.name === "CannonBolt Gateway") {
+        // Respect an explicitly configured Gateway-Lite endpoint even when the user
+        // also has a Kilo account. Keep the default signed-in route unchanged.
+        if (configured === "http://127.0.0.1:20128/v1" && current?.name === "CannonBolt Gateway") {
           const dir = this.settingsDirectory()
           const snapshot = await fetchSnapshot(this.client, dir, () => this.configSettings())
           const globalTarget = snapshot.targets?.global

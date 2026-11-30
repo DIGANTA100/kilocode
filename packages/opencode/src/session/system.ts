@@ -41,6 +41,10 @@ export function instructions() {
 export function soul() {
   return SOUL.trim()
 }
+
+export function identity() {
+  return "You are CannonBolt, an AI-native coding and agentic workspace built on the Kilo Code agent engine."
+}
 // kilocode_change end
 
 export function provider(model: Provider.Model) {
