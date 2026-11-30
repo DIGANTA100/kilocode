@@ -16,8 +16,8 @@ export const dict = {
   "kilocode:autocomplete.incompatibilityExtensionPopup.disableCopilot": "Вимкнути Copilot",
   "kilocode:autocomplete.incompatibilityExtensionPopup.disableInlineAssist": "Вимкнути автодоповнення",
   "kilocode:autocomplete.creditsExhausted.message":
-    "Автодоповнення CannonBolt AI призупинено. Можливі причини: у вашому обліковому записі Kilo не залишилося кредитів або налаштований API-ключ (BYOK) досяг ліміту квоти. Додайте кредити Kilo або перевірте конфігурацію API-ключа, щоб відновити автодоповнення.",
+    "Автодоповнення CannonBolt AI призупинено. Можливі причини: у вашому обліковому записі CannonBolt не залишилося кредитів або налаштований API-ключ (BYOK) досяг ліміту квоти. Додайте кредити CannonBolt або перевірте конфігурацію API-ключа, щоб відновити автодоповнення.",
   "kilocode:autocomplete.creditsExhausted.addCredits": "Додати кредити",
   "kilocode:autocomplete.authError.message":
-    "Автодоповнення CannonBolt AI призупинено через проблему автентифікації. Можливі причини: ви не ввійшли в Kilo або ваш API-ключ (BYOK) недійсний чи відсутній. Увійдіть знову або перевірте налаштування API-ключа постачальника.",
+    "Автодоповнення CannonBolt AI призупинено через проблему автентифікації. Можливі причини: ви не ввійшли в CannonBolt або ваш API-ключ (BYOK) недійсний чи відсутній. Увійдіть знову або перевірте налаштування API-ключа постачальника.",
 }

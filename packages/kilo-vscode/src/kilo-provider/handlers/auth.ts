@@ -11,6 +11,7 @@ import type { ProfileData } from "../../../webview-ui/src/types/messages/profile
 
 export interface AuthContext {
   readonly client: KiloClient | null
+  openExternal(url: string): Promise<boolean>
   postMessage(msg: unknown): void
   getWorkspaceDirectory(): string
   disposeGlobal(): Promise<void>
@@ -29,7 +30,10 @@ export interface AuthContext {
  * @param getAttempt - Returns the latest attempt counter (may have changed if user cancelled).
  */
 export async function handleLogin(ctx: AuthContext, attempt: number, getAttempt: () => number): Promise<void> {
-  if (!ctx.client) return
+  if (!ctx.client) {
+    ctx.postMessage({ type: "deviceAuthFailed", error: "The agent is still connecting. Try signing in again." })
+    return
+  }
 
   console.log("[Kilo New] KiloProvider: 🔐 Starting login flow...")
 
@@ -38,7 +42,7 @@ export async function handleLogin(ctx: AuthContext, attempt: number, getAttempt:
 
     // Step 1: Initiate OAuth authorization
     const { data: auth } = await ctx.client.provider.oauth.authorize(
-      { providerID: "kilo", method: 0, directory: dir },
+      { providerID: "kilo", method: 0, directory: dir, inputs: { openBrowser: "false" } },
       { throwOnError: true },
     )
     console.log("[Kilo New] KiloProvider: 🔐 Got auth URL:", auth.url)
@@ -54,6 +58,9 @@ export async function handleLogin(ctx: AuthContext, attempt: number, getAttempt:
       verificationUrl: auth.url,
       expiresIn: 600, // the Kilo backend expires device codes after 10 minutes
     })
+
+    const opened = await ctx.openExternal(auth.url)
+    if (!opened) throw new Error("Could not open the sign-in page. Open the URL shown here to continue.")
 
     // Step 2: Wait for callback (blocks until polling completes)
     await ctx.client.provider.oauth.callback({ providerID: "kilo", method: 0, directory: dir }, { throwOnError: true })

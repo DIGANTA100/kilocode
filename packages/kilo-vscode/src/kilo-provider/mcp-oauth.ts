@@ -2,6 +2,7 @@ import * as vscode from "vscode"
 import type { KiloClient } from "@kilocode/sdk/v2/client"
 import { t } from "../services/i18n"
 import type { McpAuthResult } from "../services/mcp-auth"
+import { openExternalBrowser } from "../util/external-browser"
 
 /**
  * Shown when the CLI could not open a browser for an in-progress MCP OAuth
@@ -18,7 +19,7 @@ export function showAuthUrl(name: string, url: string): void {
     )
     .then((choice) => {
       if (choice === t("mcp.auth.browserFailed.open")) {
-        void vscode.env.openExternal(vscode.Uri.parse(url))
+        void openExternalBrowser(url)
         return
       }
       if (choice === t("mcp.auth.browserFailed.copy")) {

@@ -9,6 +9,7 @@ import { AutocompleteTelemetry } from "./classic-auto-complete/AutocompleteTelem
 import type { KiloConnectionService } from "../cli-backend"
 import { hasValidCredentials } from "./fim"
 import { DEFAULT_AUTOCOMPLETE_MODEL, getAutocompleteModel } from "../../shared/autocomplete-models"
+import { openExternalBrowser } from "../../util/external-browser"
 
 const CONFIG_SECTION = "cannonbolt.agent.autocomplete"
 
@@ -319,7 +320,7 @@ export class AutocompleteServiceManager {
     if (status === 402) {
       vscode.window.showWarningMessage(msg, t("kilocode:autocomplete.creditsExhausted.addCredits")).then((choice) => {
         if (choice === t("kilocode:autocomplete.creditsExhausted.addCredits")) {
-          vscode.env.openExternal(vscode.Uri.parse("https://app.kilo.ai/credits"))
+          void openExternalBrowser("https://app.kilo.ai/credits")
         }
       })
     } else {

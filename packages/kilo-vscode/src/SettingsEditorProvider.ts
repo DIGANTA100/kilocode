@@ -8,8 +8,8 @@ import type { AgentManagerSettingsHandler } from "./kilo-provider/options"
 type PanelView = "settings" | "profile" | "indexing"
 
 const PANEL_TITLES: Record<PanelView, string> = {
-  settings: "Kilo Settings",
-  profile: "Kilo Profile",
+  settings: "CannonBolt Settings",
+  profile: "CannonBolt Profile",
   indexing: "Codebase Indexing",
 }
 

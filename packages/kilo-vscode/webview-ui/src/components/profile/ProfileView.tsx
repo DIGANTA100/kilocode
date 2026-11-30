@@ -13,6 +13,7 @@ import { ProviderUsageCards } from "./ProviderUsageCards"
 export type { ProfileData }
 
 export interface ProfileViewProps {
+  onBack: () => void
   profileData: ProfileData | null | undefined
   /** Why the latest profile read returned no profile: a rejected login, or a read that could not complete. */
   profileStatus?: "expired" | "unavailable"
@@ -62,6 +63,15 @@ const ProfileView: Component<ProfileViewProps> = (props) => {
   const [attempt, setAttempt] = createSignal<Attempt>({ kind: "idle" })
 
   const personal = createMemo(() => props.profileData?.profile.hasPersonalAccount !== false)
+  const initials = createMemo(() => {
+    const name = props.profileData?.profile.name || props.profileData?.profile.email || "CannonBolt"
+    return name
+      .split(/[\s@._-]+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? "")
+      .join("")
+  })
 
   // Load current profile and usage when navigating to this view.
   onMount(() => {
@@ -205,17 +215,33 @@ const ProfileView: Component<ProfileViewProps> = (props) => {
   )
 
   return (
-    <div style={{ display: "flex", "flex-direction": "column", height: "100%", "min-height": 0, overflow: "hidden" }}>
+    <div
+      style={{
+        display: "flex",
+        "flex-direction": "column",
+        height: "100%",
+        "min-height": 0,
+        overflow: "hidden",
+        color: "var(--vscode-foreground, #e5e7eb)",
+        "font-family": "var(--vscode-font-family, Inter, 'Segoe UI', system-ui, sans-serif)",
+        background: "var(--vscode-editor-background, #0b1018)",
+      }}
+    >
       <div
         style={{
-          padding: "12px 16px",
+          padding: "0 24px",
+          "min-height": "64px",
           "border-bottom": "1px solid var(--border-weak-base)",
+          background: "var(--vscode-sideBar-background, #111827)",
           display: "flex",
           "align-items": "center",
-          gap: "8px",
+          gap: "16px",
         }}
       >
-        <h2 style={{ "font-size": "var(--kilo-font-size-16)", "font-weight": "600", margin: 0 }}>
+        <Button variant="ghost" size="small" icon="arrow-left" onClick={props.onBack}>
+          {language.t("common.goBack")}
+        </Button>
+        <h2 style={{ "font-size": "18px", "font-weight": "700", margin: 0, "letter-spacing": "-0.01em" }}>
           {language.t("profile.title")}
         </h2>
       </div>
@@ -226,8 +252,8 @@ const ProfileView: Component<ProfileViewProps> = (props) => {
           "min-height": 0,
           "overflow-y": "auto",
           "overflow-x": "hidden",
-          padding: "16px",
-          "max-width": "480px",
+          padding: "24px 28px 36px",
+          "max-width": "760px",
           margin: "0 auto",
           width: "100%",
           "box-sizing": "border-box",
@@ -236,7 +262,7 @@ const ProfileView: Component<ProfileViewProps> = (props) => {
         <Show
           when={props.profileData}
           fallback={
-            <div style={{ display: "flex", "flex-direction": "column", gap: "12px" }}>
+            <div style={{ display: "flex", "flex-direction": "column", gap: "16px" }}>
               <Show
                 when={props.deviceAuth.status !== "idle"}
                 fallback={
@@ -292,26 +318,55 @@ const ProfileView: Component<ProfileViewProps> = (props) => {
                 </p>
               </Show>
               {/* User header */}
-              <Card>
-                <p
+              <Card
+                style={{
+                  display: "flex",
+                  "align-items": "center",
+                  gap: "16px",
+                  padding: "18px 20px",
+                  background: "var(--vscode-sideBar-background, #111827)",
+                  border: "1px solid var(--vscode-panel-border, #283244)",
+                }}
+              >
+                <div
+                  aria-hidden="true"
                   style={{
-                    "font-size": "var(--kilo-font-size-14)",
-                    "font-weight": "600",
-                    color: "var(--vscode-foreground)",
-                    margin: "0 0 4px 0",
+                    display: "grid",
+                    "place-items": "center",
+                    width: "48px",
+                    height: "48px",
+                    "flex-shrink": 0,
+                    "border-radius": "12px",
+                    background: "var(--vscode-button-background, #c28a27)",
+                    color: "var(--vscode-button-foreground, #10151d)",
+                    "font-size": "15px",
+                    "font-weight": "800",
+                    "letter-spacing": "0.03em",
                   }}
                 >
-                  {data().profile.name || data().profile.email}
-                </p>
-                <p
-                  style={{
-                    "font-size": "var(--kilo-font-size-12)",
-                    color: "var(--vscode-descriptionForeground)",
-                    margin: 0,
-                  }}
-                >
-                  {data().profile.email}
-                </p>
+                  {initials()}
+                </div>
+                <div style={{ "min-width": 0 }}>
+                  <p
+                    style={{
+                      "font-size": "16px",
+                      "font-weight": "700",
+                      color: "var(--vscode-foreground)",
+                      margin: "0 0 4px 0",
+                    }}
+                  >
+                    {data().profile.name || data().profile.email}
+                  </p>
+                  <p
+                    style={{
+                      "font-size": "13px",
+                      color: "var(--vscode-descriptionForeground)",
+                      margin: 0,
+                    }}
+                  >
+                    {data().profile.email}
+                  </p>
+                </div>
               </Card>
 
               {/* Organization selector */}
@@ -371,7 +426,16 @@ const ProfileView: Component<ProfileViewProps> = (props) => {
               {/* Balance */}
               <Show when={data().balance}>
                 {(balance) => (
-                  <Card style={{ display: "flex", "flex-direction": "column", gap: "12px" }}>
+                  <Card
+                    style={{
+                      display: "flex",
+                      "flex-direction": "column",
+                      gap: "12px",
+                      padding: "18px 20px",
+                      background: "var(--vscode-sideBar-background, #111827)",
+                      border: "1px solid var(--vscode-panel-border, #283244)",
+                    }}
+                  >
                     <div style={{ display: "flex", "align-items": "center", "justify-content": "space-between" }}>
                       <div>
                         <p
@@ -387,8 +451,8 @@ const ProfileView: Component<ProfileViewProps> = (props) => {
                         </p>
                         <p
                           style={{
-                            "font-size": "var(--kilo-font-size-18)",
-                            "font-weight": "600",
+                            "font-size": "24px",
+                            "font-weight": "750",
                             color: "var(--vscode-foreground)",
                             margin: 0,
                           }}
@@ -407,15 +471,16 @@ const ProfileView: Component<ProfileViewProps> = (props) => {
               </Show>
 
               {/* Action buttons */}
-              <div style={{ display: "flex", gap: "8px" }}>
-                <Button variant="secondary" onClick={handleDashboard} style={{ flex: "1" }}>
+              <div style={{ display: "flex", gap: "10px" }}>
+                <Button variant="primary" size="large" onClick={handleDashboard} style={{ flex: "1" }}>
                   {language.t("profile.action.dashboard")}
                 </Button>
-                <Button variant="secondary" onClick={handleTopUp} style={{ flex: "1" }}>
+                <Button variant="secondary" size="large" onClick={handleTopUp} style={{ flex: "1" }}>
                   {language.t("profile.action.topUp")}
                 </Button>
                 <Button
                   variant="ghost"
+                  size="large"
                   onClick={handleLogout}
                   style={{ flex: "1", color: "var(--vscode-errorForeground)" }}
                 >

@@ -24,6 +24,7 @@ import { buildWebviewHtml, getWebviewFontSize, isCursorHost } from "./utils"
 import { saveImage } from "./kilo-provider/save-image"
 import { handleEditorAction } from "./kilo-provider/editor-actions"
 import { exportTranscript } from "./kilo-provider/export-transcript"
+import { openExternalBrowser } from "./util/external-browser"
 import { TelemetryProxy, type TelemetryPropertiesProvider } from "./services/telemetry"
 import {
   sessionToWebview,
@@ -1459,6 +1460,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           void this.fetchAndSendSessionModelUsage(message.sessionID, message.requestID)
           break
         case "login": {
+          if (this.connectionState !== "connected") await this.initializeConnection()
           const attempt = ++this.loginAttempt
           await handleLogin(this.authCtx, attempt, () => this.loginAttempt)
           break
@@ -5336,6 +5338,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   private get authCtx(): AuthContext {
     return {
       client: this.client,
+      openExternal: (url) => openExternalBrowser(url),
       postMessage: (msg) => this.postMessage(msg),
       getWorkspaceDirectory: () => this.getWorkspaceDirectory(),
       disposeGlobal: () => this.disposeGlobal(),

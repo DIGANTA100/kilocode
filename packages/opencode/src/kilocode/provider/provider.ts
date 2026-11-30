@@ -194,7 +194,18 @@ export function patchKiloProviderAuth(
 
 export function publicKiloProvider(provider: Provider.Info): Provider.Info {
   if (provider.id !== "kilo") return provider
-  return { ...provider, key: undefined, options: omit(provider.options, ["apiKey", "kilocodeToken"]) }
+  return {
+    ...provider,
+    name: "CannonBolt Gateway",
+    key: undefined,
+    options: omit(provider.options, ["apiKey", "kilocodeToken"]),
+    models: Object.fromEntries(
+      Object.entries(provider.models).map(([id, model]) => [
+        id,
+        { ...model, name: model.name?.replaceAll("Kilo", "CannonBolt") },
+      ]),
+    ),
+  }
 }
 
 export function kiloCustomLoaders(dep: CustomDep): Record<string, CustomLoader> {

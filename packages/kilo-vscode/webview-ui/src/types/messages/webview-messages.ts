@@ -298,6 +298,10 @@ export interface OpenProfilePanelRequest {
   login?: boolean
 }
 
+export interface ClosePanelRequest {
+  type: "closePanel"
+}
+
 export interface OpenConfigFileRequest {
   type: "openConfigFile"
   scope: "local" | "global"
@@ -1809,6 +1813,7 @@ export type WebviewMessage =
   | SetAgentManagerDefaultBaseBranchMessage
   | ConfigureAgentManagerSetupScriptMessage
   | OpenProfilePanelRequest
+  | ClosePanelRequest
   | OpenConfigFileRequest
   | OpenMarketplacePanelRequest
   | OpenAgentManagerRequest

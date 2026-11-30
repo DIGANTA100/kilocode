@@ -110,6 +110,7 @@ const render = (
         providerUsageError={error}
         deviceAuth={idleAuth}
         onLogin={noop}
+        onBack={noop}
       />
     </div>
   </StoryProviders>

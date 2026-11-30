@@ -5,6 +5,7 @@ import { validateFiles } from "./file-links"
 import type { DiffVirtualFile, DiffVirtualProvider } from "../DiffVirtualProvider"
 import { isPRReviewComment, parseReview, type PRReviewCommentData } from "../shared/review-comments"
 import { isWebLink, openBrowserLink } from "../browser-links"
+import { openExternalBrowser } from "../util/external-browser"
 
 type EditorOpenMessage = {
   type?: string
@@ -21,9 +22,8 @@ function isMarkdownFile(file: string): boolean {
 }
 
 function openExternal(url: unknown): void {
-  if (typeof url !== "string") return
-  if (!isWebLink(url)) return
-  void vscode.env.openExternal(vscode.Uri.parse(url))
+  if (typeof url !== "string" || !isWebLink(url)) return
+  void openExternalBrowser(url)
 }
 
 function openLink(url: unknown, openIntegrated?: (url: string) => boolean): void {

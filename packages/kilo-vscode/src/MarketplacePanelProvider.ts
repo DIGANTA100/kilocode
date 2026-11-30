@@ -20,6 +20,7 @@ import { TelemetryEventName } from "./services/telemetry/types"
 import { mcpAuth } from "./services/mcp-auth"
 import { mcpRemoval } from "./services/mcp-removal"
 import { notifySignInResult } from "./kilo-provider/mcp-oauth"
+import { openExternalBrowser } from "./util/external-browser"
 
 interface MarketplaceMessage {
   type?: string
@@ -76,7 +77,7 @@ export class MarketplacePanelProvider implements vscode.Disposable {
 
     const panel = vscode.window.createWebviewPanel(
       MarketplacePanelProvider.viewType,
-      "Kilo Marketplace",
+      "CannonBolt Marketplace",
       vscode.ViewColumn.One,
       {
         enableScripts: true,
@@ -408,7 +409,7 @@ export class MarketplacePanelProvider implements vscode.Disposable {
     if (typeof raw !== "string") return
     const uri = vscode.Uri.parse(raw)
     if (uri.scheme !== "http" && uri.scheme !== "https") return
-    void vscode.env.openExternal(uri)
+    void openExternalBrowser(uri.toString())
   }
 
   private post(msg: unknown): void {
@@ -424,7 +425,7 @@ export class MarketplacePanelProvider implements vscode.Disposable {
       styleUri: webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, "dist", "marketplace.css")),
       iconsBaseUri: webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, "assets", "icons")),
       workerUri: webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, "dist", "shiki-worker.js")),
-      title: "Kilo Marketplace",
+      title: "CannonBolt Marketplace",
       port: this.connection.getServerInfo()?.port,
     })
   }
