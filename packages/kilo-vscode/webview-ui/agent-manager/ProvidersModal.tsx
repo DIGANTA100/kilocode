@@ -41,7 +41,7 @@ const testStatusText = (result: { category?: string; status?: number; error?: st
   switch (result?.category) {
     case "working": return "Connected · Working"
     case "quota": return "Quota limited · 429/402"
-    case "auth": return "Authentication failed · Check the credential"
+    case "auth": return `Authentication failed (HTTP ${result?.status ?? 401})${result?.message ? ` · ${result.message.slice(0, 180)}` : " · Check the credential"}`
     case "unreachable": return "Could not reach provider"
     default: return result?.status ? `Provider returned HTTP ${result.status}${result.message ? ` · ${result.message.slice(0, 180)}` : ""}` : "Test completed"
   }
