@@ -1372,6 +1372,10 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       if (this.handleMigrationMessage(message)) return
       if (this.handleNotificationSettingsMessage(message)) return
       switch (message.type) {
+        case "registerProviderModel": {
+          await this.handleRegisterProviderModel(message)
+          break
+        }
         case "requestWorkspaceScope":
           this.sendWorkspaceScope()
           break
@@ -3026,6 +3030,44 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       this.gatewayConfigReady = null
     })
     return this.gatewayConfigReady
+  }
+
+  /** Register a newly verified provider model before the webview selects it.
+   * Gateway models can be tested and enabled after the initial Agent config
+   * load, so the Kilo SDK's provider catalog must be refreshed on selection. */
+  private async registerProviderModelForAgent(modelID: string, name: string): Promise<void> {
+    const client = this.client
+    if (!client) throw new Error("The Agent client is not ready.")
+    const baseURL = vscode.workspace.getConfiguration("cannonbolt.gateway").get<string>("baseUrl", "http://127.0.0.1:20128/v1").replace(/\/$/, "")
+    const currentConfig = await client.global.config.get({ throwOnError: true })
+    const root = (currentConfig.data ?? {}) as Record<string, any>
+    const existing = root.provider?.cannonbolt ?? {}
+    const modelsEndpoint = await fetch(`${baseURL}/models`, { signal: AbortSignal.timeout(2500) })
+      .then(async (response) => response.ok ? await response.json() as { data?: Array<{ id?: string; name?: string }> } : {})
+      .catch(() => ({} as { data?: Array<{ id?: string; name?: string }> }))
+    const models = Object.fromEntries((modelsEndpoint.data ?? []).flatMap((model) => typeof model.id === "string" ? [[model.id, { name: model.name || model.id, tool_call: true }]] : []))
+    models[modelID] = { ...(models[modelID] ?? {}), name, tool_call: true }
+    await client.global.config.update({ config: { provider: { cannonbolt: {
+      npm: existing.npm ?? "@ai-sdk/openai-compatible",
+      name: existing.name ?? "CannonBolt Gateway-Lite",
+      options: { ...(existing.options ?? {}), baseURL },
+      models: { ...(existing.models ?? {}), ...models },
+    } } } }, { throwOnError: true })
+  }
+
+  private async handleRegisterProviderModel(message: { requestId?: unknown; providerID?: unknown; gatewayProviderID?: unknown; modelID?: unknown; name?: unknown }): Promise<void> {
+    const requestId = typeof message.requestId === "string" ? message.requestId : ""
+    try {
+      const providerID = typeof message.providerID === "string" ? message.providerID : ""
+      const gatewayProviderID = typeof message.gatewayProviderID === "string" ? message.gatewayProviderID : ""
+      const modelID = typeof message.modelID === "string" ? message.modelID : ""
+      const name = typeof message.name === "string" ? message.name : modelID
+      if (providerID !== "cannonbolt" || !gatewayProviderID || !modelID.startsWith(`${gatewayProviderID}/`)) throw new Error("Invalid Gateway-Lite model selection.")
+      await this.registerProviderModelForAgent(modelID, name)
+      this.postMessage({ type: "providerModelRegistered", requestId, ok: true })
+    } catch (error) {
+      this.postMessage({ type: "providerModelRegistered", requestId, ok: false, error: error instanceof Error ? error.message : String(error) })
+    }
   }
 
   private async fetchAndSendProviders(): Promise<void> {

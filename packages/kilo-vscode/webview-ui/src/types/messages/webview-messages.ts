@@ -664,6 +664,15 @@ export interface CannonBoltGatewayRequest {
   payload?: Record<string, unknown>
 }
 
+export interface RegisterProviderModelRequest {
+  type: "registerProviderModel"
+  requestId: string
+  providerID: string
+  gatewayProviderID: string
+  modelID: string
+  name: string
+}
+
 export interface UpdateConfigMessage {
   type: "updateConfig"
   /** Global config patch written to ~/.config/kilo/kilo.json. */
@@ -1818,6 +1827,7 @@ export type WebviewMessage =
   | OpenWebLinkRequest
   | OpenSettingsPanelRequest
   | CannonBoltGatewayRequest
+  | RegisterProviderModelRequest
   | RequestAgentManagerSettingsMessage
   | RequestAgentManagerSettingsBranchesMessage
   | SetAgentManagerDefaultBaseBranchMessage

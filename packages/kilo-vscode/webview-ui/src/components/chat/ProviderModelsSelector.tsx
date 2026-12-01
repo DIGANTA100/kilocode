@@ -13,12 +13,26 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
   const [providers, setProviders] = createSignal<ProviderEntry[]>([])
   const [open, setOpen] = createSignal(false)
   const [busy, setBusy] = createSignal(false)
+  const [registering, setRegistering] = createSignal(false)
+  const [registerError, setRegisterError] = createSignal("")
   const requestId = `agent-models-list-${Math.random().toString(36).slice(2)}`
+  let selectionRequestId = ""
+  let pendingSelection: { modelID: string; name: string } | undefined
   const load = () => {
     setBusy(true)
     vscode.postMessage({ type: "gateway.request", id: requestId, action: "providers.list" })
   }
   const unsubscribe = vscode.onMessage((message) => {
+    if (message.type === "providerModelRegistered" && message.requestId === selectionRequestId) {
+      setRegistering(false)
+      if (message.ok && pendingSelection) {
+        session.selectModel("cannonbolt", pendingSelection.modelID, props.sessionID)
+        setOpen(false)
+        setRegisterError("")
+      } else setRegisterError(message.error ?? "The selected provider model could not be loaded.")
+      pendingSelection = undefined
+      return
+    }
     if (message.type !== "gateway.result") return
     if (message.id !== requestId) return
     setBusy(false)
@@ -32,6 +46,14 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
   const active = () => isGatewayAgentSelection(selected())
   const rows = () => gatewayAgentModelOptions(providers())
   const chosen = () => rows().find((item) => isGatewayAgentSelection(selected(), item.selection.modelID))
+  const chooseModel = (item: ReturnType<typeof rows>[number]) => {
+    if (registering()) return
+    pendingSelection = { modelID: item.selection.modelID, name: item.model.name ?? item.model.id }
+    selectionRequestId = `provider-model-register-${Math.random().toString(36).slice(2)}`
+    setRegisterError("")
+    setRegistering(true)
+    vscode.postMessage({ type: "registerProviderModel", requestId: selectionRequestId, providerID: item.selection.providerID, gatewayProviderID: item.providerId, modelID: item.selection.modelID, name: pendingSelection.name })
+  }
 
   return <div classList={{ "provider-model-selector": true, "is-active": active() }}>
     <button class="provider-model-trigger" data-slot="popover-trigger" type="button" disabled={props.blocked} aria-expanded={open()} aria-haspopup="listbox" onClick={() => { if (!open()) load(); setOpen(!open()) }}>
@@ -48,12 +70,14 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
             <For each={rows().filter((item) => item.providerId === providerId)}>{(item) => {
               const modelId = item.selection.modelID
               const isSelected = () => isGatewayAgentSelection(selected(), modelId)
-              return <button type="button" role="option" aria-selected={isSelected()} classList={{ "provider-model-option": true, selected: isSelected() }} onClick={() => { session.selectModel("cannonbolt", modelId, props.sessionID); setOpen(false) }}>
+              return <button type="button" role="option" disabled={registering()} aria-selected={isSelected()} classList={{ "provider-model-option": true, selected: isSelected() }} onClick={() => chooseModel(item)}>
                 <span class="provider-model-check">✓</span><span class="provider-model-option-name">{item.model.name ?? item.model.id}</span><small>Verified</small>
               </button>
             }}</For>
           </section>}</For>
         </Show>
+        <Show when={registering()}><p class="provider-model-empty" role="status">Loading model into Agent…</p></Show>
+        <Show when={registerError()}><p class="provider-model-error" role="alert">{registerError()}</p></Show>
       </div>
     </Show>
   </div>

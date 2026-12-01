@@ -1221,4 +1221,5 @@ body.vscode-reduce-motion .prompt-issues-menu {
 .provider-model-option-name{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .provider-model-option small{color:#8ac7a9;font-size:9px}
 .provider-model-empty{margin:0;padding:18px 8px;color:#96969f;font-size:11px;line-height:1.5}
+.provider-model-error{margin:6px 8px;color:#f09a91;font-size:11px;line-height:1.5}
 .prompt-selector[data-part="provider-model"]{min-width:0}
