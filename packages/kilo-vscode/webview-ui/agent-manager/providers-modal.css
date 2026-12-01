@@ -121,6 +121,8 @@
 .am-grok-connect>header,.am-grok-connect>footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .am-grok-connect>header h2{margin:0;font-size:24px;font-weight:650}
 .am-grok-connect>header button{border:0;background:transparent;color:inherit;font-size:22px}
+.am-grok-connect button.primary{padding:10px 20px;border:1px solid #e7b18a;border-radius:999px;background:#e7b18a;color:#191a17;font-weight:650}
+.am-grok-connect button.primary:disabled{opacity:.55}
 .am-grok-tabs{display:flex;gap:4px;margin:20px 0 16px;border-bottom:1px solid #42433d}
 .am-grok-tabs button{padding:9px 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:#aaa99f;font-weight:600}
 .am-grok-tabs button.active{border-color:#e7e5dc;color:#eeeade}
