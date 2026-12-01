@@ -15,7 +15,7 @@ type Account = {
   lastError?: string
   quota?: { remaining?: number; limit?: number }
 }
-type Model = { id: string; name?: string; visible?: boolean; custom?: boolean; free?: boolean; vision?: boolean; reasoning?: boolean; verified?: boolean; verification?: string; agentEnabled?: boolean }
+type Model = { id: string; name?: string; visible?: boolean; custom?: boolean; free?: boolean; vision?: boolean; reasoning?: boolean; verified?: boolean; verification?: string; agentEnabled?: boolean; chatEligible?: boolean; capabilities?: string[]; verifiedAccountIds?: string[] }
 type Provider = {
   id: string
   friendlyName: string
@@ -34,15 +34,23 @@ type GatewayAction = "providers.list" | "provider.patch" | "provider.test" | "pr
 type GatewayResult = { type: "gateway.result"; id: string; ok: boolean; data?: unknown; error?: string }
 type Filter = "all" | "active" | "error" | "banned" | "exhausted"
 const filters: Array<[Filter, string]> = [["all", "All"], ["active", "Active"], ["error", "Error"], ["banned", "Banned"], ["exhausted", "Credits exhausted"]]
-const testStatusText = (result: { category?: string; status?: number } | undefined) => {
+const testStatusText = (result: { category?: string; status?: number; error?: string; message?: string } | undefined) => {
+  if (result?.error) return result.error
   switch (result?.category) {
     case "working": return "Connected · Working"
     case "quota": return "Quota limited · 429/402"
     case "auth": return "Authentication failed · Check the credential"
     case "unreachable": return "Could not reach provider"
-    default: return result?.status ? `Provider returned HTTP ${result.status}` : "Test completed"
+    default: return result?.status ? `Provider returned HTTP ${result.status}${result.message ? ` · ${result.message.slice(0, 180)}` : ""}` : "Test completed"
   }
 }
+const testStatusTone = (result: { category?: string; status?: number; error?: string } | undefined) => result?.category === "working" || result?.category === "quota" || result?.category === "auth" || result?.category === "error" || result?.category === "unreachable" || Boolean(result?.status || result?.error) ? "failed" : "neutral"
+type ModelTestResult = { ok?: boolean; category?: string; status?: number; error?: string; message?: string; accountIds?: string[] }
+const modelTestDisplay = (result?: ModelTestResult, provider?: Provider) => ({
+  text: result?.ok ? `✓ Working${result.accountIds?.length ? ` · ${result.accountIds.map((id) => provider?.accounts.find((account) => account.id === id)?.label ?? id).join(", ")}` : ""}` : testStatusText(result),
+  ok: result?.ok === true,
+  neutral: !result?.ok && testStatusTone(result) === "neutral",
+})
 
 export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
   const vscode = useVSCode()
@@ -60,7 +68,7 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
   const [displayName, setDisplayName] = createSignal("")
   const [notice, setNotice] = createSignal("")
   const [busy, setBusy] = createSignal(false)
-  const [testResults, setTestResults] = createSignal<Record<string, { text: string; ok: boolean }>>({})
+  const [testResults, setTestResults] = createSignal<Record<string, { text: string; ok: boolean; neutral?: boolean }>>({})
   const pending = new Map<string, { action: GatewayAction; providerId?: string; accountId?: string; payload?: Record<string, unknown> }>()
   const selected = createMemo(() => providers().find((provider) => provider.id === selectedId()))
 
@@ -73,27 +81,32 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
   const refresh = () => request("providers.list")
   const handleTestResult = (result: GatewayResult, action: GatewayAction, providerId?: string, accountId?: string, payload?: Record<string, unknown>) => {
     if (!action.includes("test")) return
-    const value = result.data as { ok?: boolean; category?: string; status?: number; message?: string } | undefined
+    const value = result.data as ModelTestResult | undefined
     const statusText = testStatusText(value)
     if (action === "account.test" && accountId) {
       setTestResults((current) => ({ ...current, [`${providerId}:${accountId}`]: { text: statusText, ok: value?.ok === true } }))
       setNotice(statusText)
       refresh()
-    } else if (action === "provider.test" && typeof payload?.modelId === "string" && providerId) {
-      setTestResults((current) => ({ ...current, [`${providerId}:model:${payload.modelId}`]: { text: value?.ok ? "✓ Working" : statusText, ok: value?.ok === true } }))
+      return
+    }
+    if (action === "provider.test" && typeof payload?.modelId === "string" && providerId) {
+      const currentProvider = providers().find((provider) => provider.id === providerId)
+      setTestResults((current) => ({ ...current, [`${providerId}:model:${payload.modelId}`]: modelTestDisplay(value, currentProvider) }))
       setNotice(statusText)
       refresh()
-    } else if (action === "models.testAll" && providerId && Array.isArray(result.data)) {
-      const updates: Record<string, { text: string; ok: boolean }> = {}
-      for (const item of result.data as Array<{ modelId: string; result?: { ok?: boolean; category?: string; status?: number } }>) {
-        updates[`${providerId}:model:${item.modelId}`] = { text: item.result?.ok ? "✓ Working" : testStatusText(item.result), ok: item.result?.ok === true }
+      return
+    }
+    if (action === "models.testAll" && providerId && Array.isArray(result.data)) {
+      const updates: Record<string, { text: string; ok: boolean; neutral?: boolean }> = {}
+      for (const item of result.data as Array<{ modelId: string; result?: ModelTestResult }>) {
+        updates[`${providerId}:model:${item.modelId}`] = modelTestDisplay(item.result, providers().find((provider) => provider.id === providerId))
       }
       setTestResults((current) => ({ ...current, ...updates }))
       setNotice("Model tests completed.")
       refresh()
-    } else {
-      setNotice(statusText)
+      return
     }
+    setNotice(statusText)
   }
   const unsubscribe = vscode.onMessage((message) => {
     if (message.type !== "gateway.result") return
@@ -124,6 +137,7 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
     return matchesFilter && `${account.label} ${account.id} ${account.identifier ?? ""}`.toLowerCase().includes(search().toLowerCase())
   }
   const visibleModels = () => (selected()?.models ?? []).filter((model) => `${model.id} ${model.name ?? ""}`.toLowerCase().includes(search().toLowerCase()) && (modelFilter() === "all" || (modelFilter() === "visible" && model.visible !== false) || (modelFilter() === "hidden" && model.visible === false) || (modelFilter() === "free" && model.free)))
+  const verifiedAccountLabels = (provider: Provider, model: Model) => (model.verifiedAccountIds ?? []).map((id) => provider.accounts.find((account) => account.id === id)?.label ?? id).join(", ")
   const saveAccount = () => {
     const provider = selected()
     if (!provider || !label().trim() || !secret().trim()) { setNotice("Enter an account label and credential to continue."); return }
@@ -168,7 +182,7 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
                 <Show when={accountForm()}><div class="am-providers-add-form"><strong>Add provider account</strong><p>Credentials go to Gateway-Lite and are excluded from metadata files.</p><div class="am-providers-form-grid"><label>Account label<input value={label()} onInput={(event) => setLabel(event.currentTarget.value)} placeholder="Work account"/></label><label>Identifier (optional)<input value={identifier()} onInput={(event) => setIdentifier(event.currentTarget.value)} placeholder="name@example.com"/></label><label>API key / credential<input type="password" autocomplete="new-password" value={secret()} onInput={(event) => setSecret(event.currentTarget.value)} placeholder="Paste credential"/></label><label>Priority<input inputmode="numeric" value={priority()} onInput={(event) => setPriority(event.currentTarget.value)} placeholder={`${provider.accounts.length}`}/></label></div><div class="am-providers-actions"><button onClick={() => { setAccountForm(false); setSecret("") }}>Cancel</button><button class="primary" onClick={saveAccount}>Save connection</button></div></div></Show>
                 <div class="am-providers-account-list"><For each={provider.accounts.filter(accountMatches)}>{(account, index) => <div class="am-providers-account"><div class="am-providers-order"><button aria-label="Move account up" onClick={() => reorder(account.id, -1)}>⌃</button><button aria-label="Move account down" onClick={() => reorder(account.id, 1)}>⌄</button></div><i classList={{ ready: account.hasKey, error: account.state === "error", cooling: account.state === "cooling" }}/><div class="am-providers-account-label"><strong>{account.label}</strong><span>{account.identifier ?? `${account.id.slice(0, 5)}••••`} · Priority {account.priority}</span></div><span class="am-providers-status">{account.state === "cooling" ? `Cooling · ${account.cooldownSecondsLeft ?? 0}s` : account.hasKey ? "Connected" : "Needs key"}</span><Show when={account.quota?.remaining !== undefined}><span class="am-providers-quota">{account.quota?.remaining}{account.quota?.limit ? ` / ${account.quota.limit}` : ""} remaining</span></Show><Show when={testResults()[`${provider.id}:${account.id}`]}>{(test) => <span classList={{ "am-providers-status": true, "am-providers-test-ok": test().ok, "am-providers-test-error": !test().ok }}>{test().text}</span>}</Show><button class="am-providers-toggle" aria-label={`${account.enabled ? "Disable" : "Enable"} ${account.label}`} aria-pressed={account.enabled} onClick={() => request("account.patch", provider.id, account.id, { enabled: !account.enabled })}><i classList={{ on: account.enabled }}/></button><button aria-label={`Test ${account.label}`} onClick={() => request("account.test", provider.id, account.id)}>▷ Test</button><button class="danger" aria-label={`Remove ${account.label}`} onClick={() => { if (window.confirm(`Remove ${account.label}?`)) request("account.remove", provider.id, account.id) }}>×</button></div>}</For><Show when={!provider.accounts.filter(accountMatches).length}><div class="am-providers-empty-small">No accounts match this filter.</div></Show></div>
               </section>
-              <section class="am-providers-card"><div class="am-providers-section-heading am-providers-section-toolbar"><div><h3>Available models</h3><p>{provider.models.length} available · {provider.liveModelCount ?? 0} discovered from connected credentials</p></div><div class="am-providers-actions"><button onClick={() => request("models.testAll", provider.id)}>▷ Test models</button><button onClick={() => request("models.patch", provider.id, undefined, { visibility: false })}>Hide all</button></div></div><div class="am-providers-filters"><input aria-label="Filter models" value={search()} onInput={(event) => setSearch(event.currentTarget.value)} placeholder="Filter models"/><For each={[["all", "All"], ["visible", "Visible only"], ["hidden", "Hidden only"], ["free", "Free only"]]}>{([key, title]) => <button classList={{ selected: modelFilter() === key }} onClick={() => setModelFilter(key)}>{title}</button>}</For></div><div class="am-providers-model-grid"><For each={visibleModels()}>{(model) => <article><strong title={model.id}>{model.name ?? model.id}</strong><code>{model.id}</code><span>{model.custom ? "Custom" : model.free ? "Free" : "Model"}</span><Show when={model.verified}><span class="am-providers-model-verified">✓ Working</span></Show><Show when={model.verification && model.verification !== "working"}><span class="am-providers-model-failed">{model.verification === "quota" ? "Quota limited" : model.verification === "auth" ? "Auth error" : "Test failed"}</span></Show><Show when={testResults()[`${provider.id}:model:${model.id}`]}>{(test) => <span classList={{ "am-providers-model-verified": test().ok, "am-providers-model-failed": !test().ok }}>{test().text}</span>}</Show><div><button aria-label={`Test ${model.id}`} onClick={() => request("provider.test", provider.id, undefined, { modelId: model.id })}>▷ Test</button><button classList={{ "am-providers-agent-enabled": model.agentEnabled }} disabled={!model.verified} aria-label={`${model.agentEnabled ? "Remove from" : "Add to"} Agent ${model.id}`} onClick={() => request("models.patch", provider.id, undefined, { modelId: model.id, agentEnabled: !model.agentEnabled })}>{model.agentEnabled ? "Shown in Agent" : "Add to Agent"}</button><button aria-label={`${model.visible === false ? "Show" : "Hide"} ${model.id}`} onClick={() => request("models.patch", provider.id, undefined, { modelId: model.id, visible: model.visible === false })}>{model.visible === false ? "◌" : "◉"}</button><Show when={model.custom}><button aria-label={`Remove ${model.id}`} onClick={() => request("models.remove", provider.id, undefined, { modelId: model.id })}>×</button></Show></div></article>}</For><Show when={!visibleModels().length}><div class="am-providers-empty-small">No models are listed yet. Add a provider credential and refresh models, or add a custom model ID below.</div></Show></div><div class="am-providers-custom"><div><strong>Custom models</strong><p>Add a model ID that is not included in the upstream list.</p></div><label>Model ID<input value={customModel()} onInput={(event) => setCustomModel(event.currentTarget.value)} placeholder="e.g. gpt-4.1-mini"/></label><label>Display name<input value={displayName()} onInput={(event) => setDisplayName(event.currentTarget.value)} placeholder="Optional"/></label><button class="primary" onClick={() => { if (!customModel().trim()) return; request("models.add", provider.id, undefined, { id: customModel().trim(), name: displayName().trim() }); setCustomModel(""); setDisplayName("") }}>＋ Add model</button></div></section>
+              <section class="am-providers-card"><div class="am-providers-section-heading am-providers-section-toolbar"><div><h3>Available models</h3><p>{provider.models.length} available · {provider.liveModelCount ?? 0} discovered from connected credentials</p></div><div class="am-providers-actions"><button onClick={() => request("models.testAll", provider.id)}>▷ Test models</button><button onClick={() => request("models.patch", provider.id, undefined, { visibility: false })}>Hide all</button></div></div><div class="am-providers-filters"><input aria-label="Filter models" value={search()} onInput={(event) => setSearch(event.currentTarget.value)} placeholder="Filter models"/><For each={[["all", "All"], ["visible", "Visible only"], ["hidden", "Hidden only"], ["free", "Free only"]]}>{([key, title]) => <button classList={{ selected: modelFilter() === key }} onClick={() => setModelFilter(key)}>{title}</button>}</For></div><div class="am-providers-model-grid"><For each={visibleModels()}>{(model) => <article><strong title={model.id}>{model.name ?? model.id}</strong><code>{model.id}</code><For each={model.capabilities?.length ? model.capabilities : [model.chatEligible === false ? "Non-chat" : model.custom ? "Custom" : model.free ? "Free" : "Model"]}>{(capability) => <span class="am-providers-model-capability">{capability}</span>}</For><Show when={model.verified}><span class="am-providers-model-verified">✓ Working{model.verifiedAccountIds?.length ? ` · ${verifiedAccountLabels(provider, model)}` : ""}</span></Show><Show when={model.verification && model.verification !== "working"}><span class="am-providers-model-failed">{model.verification === "quota" ? "Quota limited" : model.verification === "auth" ? "Auth error" : "Test failed"}</span></Show><Show when={testResults()[`${provider.id}:model:${model.id}`]}>{(test) => <span classList={{ "am-providers-model-verified": test().ok, "am-providers-model-failed": !test().ok && !test().neutral, "am-providers-model-neutral": !test().ok && test().neutral }}>{test().text}</span>}</Show><div><button aria-label={`Test ${model.id}`} onClick={() => request("provider.test", provider.id, undefined, { modelId: model.id })}>▷ Test</button><button classList={{ "am-providers-agent-enabled": model.agentEnabled }} disabled={!model.verified || model.chatEligible === false} title={model.chatEligible === false ? "This model does not support Agent chat." : undefined} aria-label={`${model.agentEnabled ? "Remove from" : "Add to"} Agent ${model.id}`} onClick={() => request("models.patch", provider.id, undefined, { modelId: model.id, agentEnabled: !model.agentEnabled })}>{model.agentEnabled ? "Shown in Agent" : "Add to Agent"}</button><button aria-label={`${model.visible === false ? "Show" : "Hide"} ${model.id}`} onClick={() => request("models.patch", provider.id, undefined, { modelId: model.id, visible: model.visible === false })}>{model.visible === false ? "◌" : "◉"}</button><Show when={model.custom}><button aria-label={`Remove ${model.id}`} onClick={() => request("models.remove", provider.id, undefined, { modelId: model.id })}>×</button></Show></div></article>}</For><Show when={!visibleModels().length}><div class="am-providers-empty-small">No models are listed yet. Add a provider credential and refresh models, or add a custom model ID below.</div></Show></div><div class="am-providers-custom"><div><strong>Custom models</strong><p>Add a model ID that is not included in the upstream list.</p></div><label>Model ID<input value={customModel()} onInput={(event) => setCustomModel(event.currentTarget.value)} placeholder="e.g. gpt-4.1-mini"/></label><label>Display name<input value={displayName()} onInput={(event) => setDisplayName(event.currentTarget.value)} placeholder="Optional"/></label><button class="primary" onClick={() => { if (!customModel().trim()) return; request("models.add", provider.id, undefined, { id: customModel().trim(), name: displayName().trim() }); setCustomModel(""); setDisplayName("") }}>＋ Add model</button></div></section>
             </div>
 
               )
