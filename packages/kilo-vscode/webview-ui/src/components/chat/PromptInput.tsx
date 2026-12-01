@@ -52,6 +52,7 @@ import { SPEECH_TO_TEXT_ENABLED } from "../../speech-feature"
 import { SpeechToTextButton } from "../speech-to-text/SpeechToTextButton"
 import { canUseSpeechToText, selectedSpeechToTextModel } from "../speech-to-text/availability"
 import { PromptSelectors } from "./PromptSelectors"
+import { ProviderModelsSelector } from "./ProviderModelsSelector"
 import { PromptOverflow, type OverflowItem } from "./PromptOverflow"
 import { fold, reserve } from "./prompt-fold"
 import { useFileMention } from "../../hooks/useFileMention"
@@ -2382,6 +2383,7 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
         <PromptSelectors
           agent={<ModeSwitcher sessionID={sid} blocked={props.blocked?.() ?? false} hint={modeHint()} />}
           model={<ModelSelector sessionID={sid} blocked={props.blocked?.() ?? false} />}
+          provider={<ProviderModelsSelector sessionID={sid()} blocked={props.blocked?.() ?? false} />}
           variant={<ThinkingSelector sessionID={sid} blocked={props.blocked?.() ?? false} />}
         />
         <div class="prompt-input-hint-actions">

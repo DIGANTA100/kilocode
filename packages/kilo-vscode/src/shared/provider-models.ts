@@ -1,0 +1,42 @@
+export interface GatewayModelForAgent {
+  id: string
+  name?: string
+  verified?: boolean
+  agentEnabled?: boolean
+  visible?: boolean
+}
+
+export interface GatewayProviderForAgent {
+  id: string
+  friendlyName: string
+  accounts: Array<{ enabled: boolean; hasKey: boolean }>
+  models: GatewayModelForAgent[]
+}
+
+export interface GatewayAgentModelOption {
+  providerId: string
+  providerName: string
+  connectedAccounts: number
+  model: GatewayModelForAgent
+  selection: { providerID: "cannonbolt"; modelID: string }
+}
+
+export function gatewayAgentModelOptions(providers: GatewayProviderForAgent[]): GatewayAgentModelOption[] {
+  return providers.flatMap((provider) => {
+    const connectedAccounts = provider.accounts.filter((account) => account.enabled && account.hasKey).length
+    if (!connectedAccounts) return []
+    return provider.models
+      .filter((model) => model.verified === true && model.agentEnabled === true && model.visible !== false)
+      .map((model) => ({
+        providerId: provider.id,
+        providerName: provider.friendlyName,
+        connectedAccounts,
+        model,
+        selection: { providerID: "cannonbolt" as const, modelID: `${provider.id}/${model.id}` },
+      }))
+  })
+}
+
+export function isGatewayAgentSelection(selection: { providerID: string; modelID: string } | null, modelID?: string): boolean {
+  return selection?.providerID === "cannonbolt" && (!modelID || selection.modelID === modelID)
+}

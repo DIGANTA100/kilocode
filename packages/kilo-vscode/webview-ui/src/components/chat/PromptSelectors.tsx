@@ -18,6 +18,7 @@ import { reserve } from "./prompt-fold"
 interface Props {
   agent?: JSX.Element
   model?: JSX.Element
+  provider?: JSX.Element
   variant?: JSX.Element
 }
 
@@ -171,6 +172,9 @@ export const PromptSelectors: Component<Props> = (props) => {
       </div>
       <div class="prompt-selector" data-part="model">
         {props.model}
+      </div>
+      <div class="prompt-selector" data-part="provider-model">
+        {props.provider}
       </div>
       <div class="prompt-selector" data-part="variant">
         {props.variant}
