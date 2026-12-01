@@ -4,7 +4,7 @@ import { useSession } from "../../context/session"
 import { useVSCode } from "../../context/vscode"
 import { gatewayAgentModelOptions, isGatewayAgentSelection } from "../../../../src/shared/provider-models"
 
-type ProviderModel = { id: string; name?: string; verified?: boolean; agentEnabled?: boolean; visible?: boolean }
+type ProviderModel = { id: string; name?: string; verified?: boolean; agentEnabled?: boolean; visible?: boolean; chatEligible?: boolean }
 type ProviderEntry = { id: string; friendlyName: string; accounts: Array<{ id: string; enabled: boolean; hasKey: boolean }>; models: ProviderModel[] }
 
 export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: boolean }> = (props) => {
@@ -36,7 +36,7 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
   return <div classList={{ "provider-model-selector": true, "is-active": active() }}>
     <button class="provider-model-trigger" data-slot="popover-trigger" type="button" disabled={props.blocked} aria-expanded={open()} aria-haspopup="listbox" onClick={() => { if (!open()) load(); setOpen(!open()) }}>
       <span class="provider-model-trigger-mark">◈</span>
-      <span>{chosen()?.model.name ?? (active() ? "Provider model" : "Providers")}</span>
+      <span>{chosen() ? `${chosen()!.providerName} · ${chosen()!.model.name ?? chosen()!.model.id.replace(/^(?:models\/)+/, "")}` : active() ? "Provider model" : "Providers"}</span>
       <span class="provider-model-trigger-chevron">⌃</span>
     </button>
     <Show when={open()}>

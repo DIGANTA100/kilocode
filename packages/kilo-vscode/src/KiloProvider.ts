@@ -1259,6 +1259,14 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     return true
   }
 
+  private async openSettingsMessage(message: { tab?: string; subtab?: string; focus?: unknown }): Promise<void> {
+    if (message.tab === "indexing") {
+      await vscode.commands.executeCommand("cannonbolt.agent.openIndexingSettings")
+    } else if (message.tab === "agentBehaviour" && message.subtab === "mcpServers") {
+      await vscode.commands.executeCommand("cannonbolt.agent.openMcpSettings", message.focus)
+    }
+  }
+
   private setupWebviewMessageHandler(webview: vscode.Webview): void {
     this.webviewMessageDisposable?.dispose()
     this.unsubscribeAcknowledged?.()
@@ -1634,11 +1642,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           )
           break
         case "openSettingsTab":
-          if (message.tab === "indexing") {
-            await vscode.commands.executeCommand("cannonbolt.agent.openIndexingSettings")
-          } else if (message.tab === "agentBehaviour" && message.subtab === "mcpServers") {
-            await vscode.commands.executeCommand("cannonbolt.agent.openMcpSettings", message.focus)
-          }
+          await this.openSettingsMessage(message)
           break
         case "gateway.request": {
           try {
@@ -2965,27 +2969,25 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         .then((result) => Object.fromEntries((result.data ?? []).flatMap((model) => typeof model.id === "string" ? [[model.id, { name: model.name || model.id }]] : [])))
         .catch(() => ({} as Record<string, { name: string }>))
       if (profile) {
-        // Respect an explicitly configured Gateway-Lite endpoint even when the user
-        // also has a Kilo account. Keep the default signed-in route unchanged.
-        if (configured === "http://127.0.0.1:20128/v1") {
-          if (current?.name === "CannonBolt Gateway") {
-            const dir = this.settingsDirectory()
-            const snapshot = await fetchSnapshot(this.client, dir, () => this.configSettings())
-            const globalTarget = snapshot.targets?.global
-            if (globalTarget) {
-              await this.client.config.overlayUpdate(
-                {
-                  scope: "global",
-                  set: {},
-                  unset: [["provider", "kilo"]],
-                  directory: dir,
-                  expected: { path: globalTarget.path, revision: globalTarget.revision },
-                },
-                { throwOnError: true },
-              )
-            }
+        // A signed-in Kilo account must use the native Kilo model route so
+        // Auto models, account quota, and Kilo's failover logic are respected.
+        // The local Gateway-Lite route is only the unauthenticated dev fallback.
+        if (current?.name === "CannonBolt Gateway") {
+          const dir = this.settingsDirectory()
+          const snapshot = await fetchSnapshot(this.client, dir, () => this.configSettings())
+          const globalTarget = snapshot.targets?.global
+          if (globalTarget) {
+            await this.client.config.overlayUpdate(
+              {
+                scope: "global",
+                set: {},
+                unset: [["provider", "kilo"]],
+                directory: dir,
+                expected: { path: globalTarget.path, revision: globalTarget.revision },
+              },
+              { throwOnError: true },
+            )
           }
-          return
         }
         await this.client.global.config.update({ config: { provider: { cannonbolt: {
           npm: "@ai-sdk/openai-compatible",
@@ -3017,8 +3019,11 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         { throwOnError: true },
       )
     })().catch((error) => {
-      this.gatewayConfigReady = null
       throw error
+    }).finally(() => {
+      // Re-check after sign-in. A previous anonymous fallback must not remain
+      // cached and keep an authenticated account routed through Gateway-Lite.
+      this.gatewayConfigReady = null
     })
     return this.gatewayConfigReady
   }

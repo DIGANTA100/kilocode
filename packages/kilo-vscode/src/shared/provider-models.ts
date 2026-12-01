@@ -4,6 +4,7 @@ export interface GatewayModelForAgent {
   verified?: boolean
   agentEnabled?: boolean
   visible?: boolean
+  chatEligible?: boolean
 }
 
 export interface GatewayProviderForAgent {
@@ -26,7 +27,7 @@ export function gatewayAgentModelOptions(providers: GatewayProviderForAgent[]): 
     const connectedAccounts = provider.accounts.filter((account) => account.enabled && account.hasKey).length
     if (!connectedAccounts) return []
     return provider.models
-      .filter((model) => model.verified === true && model.agentEnabled === true && model.visible !== false)
+      .filter((model) => model.verified === true && model.agentEnabled === true && model.visible !== false && model.chatEligible === true)
       .map((model) => ({
         providerId: provider.id,
         providerName: provider.friendlyName,

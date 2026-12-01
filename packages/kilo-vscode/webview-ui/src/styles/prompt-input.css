@@ -1203,6 +1203,8 @@ body.vscode-reduce-motion .prompt-issues-menu {
 .provider-model-selector{position:relative;display:flex;align-items:center;flex:0 0 auto}
 .provider-model-trigger{height:24px;max-width:190px;display:inline-flex;align-items:center;gap:5px;padding:0 8px;border:1px solid var(--cb-sep,rgba(255,255,255,.09));border-radius:7px;background:rgba(255,255,255,.035);color:var(--vscode-descriptionForeground);font:inherit;font-size:11px;white-space:nowrap;cursor:pointer;transition:background 120ms ease,border-color 120ms ease,color 120ms ease}
 .provider-model-trigger:hover,.provider-model-selector.is-active .provider-model-trigger{border-color:rgba(217,158,114,.44);background:rgba(217,158,114,.11);color:var(--vscode-foreground)}
+.prompt-selectors:has(.provider-model-selector.is-active) .prompt-selector[data-part="model"]{opacity:.58}
+.prompt-selector[data-part="model"]{transition:opacity 120ms ease}
 .provider-model-trigger:disabled{opacity:.55;cursor:not-allowed}
 .provider-model-trigger-mark{color:#d99e72}
 .provider-model-trigger-chevron{font-size:10px;transform:rotate(180deg)}

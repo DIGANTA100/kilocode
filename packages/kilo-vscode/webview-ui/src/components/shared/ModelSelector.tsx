@@ -29,6 +29,7 @@ import { Tooltip } from "@kilocode/kilo-ui/tooltip"
 import { useProvider } from "../../context/provider"
 import type { EnrichedModel } from "../../context/provider"
 import { useSession, SessionContext } from "../../context/session"
+import { isGatewayAgentSelection } from "../../../../src/shared/provider-models"
 import { useLanguage } from "../../context/language"
 import { useVSCode } from "../../context/vscode"
 import type { ModelSelection } from "../../types/messages"
@@ -1215,10 +1216,11 @@ interface ModelSelectorProps {
 export const ModelSelector: Component<ModelSelectorProps> = (props) => {
   const session = useSession()
   const id = () => props.sessionID?.()
+  const selection = () => session.selected(id())
 
   return (
     <ModelSelectorBase
-      value={session.selected(id())}
+      value={isGatewayAgentSelection(selection()) ? null : selection()}
       blocked={props.blocked}
       onSelect={(providerID, modelID) => {
         session.selectModel(providerID, modelID, id())

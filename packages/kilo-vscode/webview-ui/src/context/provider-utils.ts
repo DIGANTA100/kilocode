@@ -39,6 +39,10 @@ export function isModelValid(
   selection: ModelSelection | null,
 ): boolean {
   if (!selection) return false
+  // Provider models are discovered and verified by Gateway-Lite rather than
+  // Kilo's native provider catalog. The Gateway enforces opt-in and chat
+  // eligibility again when the completion request is routed.
+  if (selection.providerID === "cannonbolt") return /^[^/]+\/.+$/.test(selection.modelID)
   const provider = providers[selection.providerID]
   if (!provider) return false
   if (selection.providerID !== "kilo" && !connected.includes(selection.providerID)) return false

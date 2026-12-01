@@ -71,6 +71,30 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
     vscode.postMessage({ type: "gateway.request", id, action, providerId, accountId, payload })
   }
   const refresh = () => request("providers.list")
+  const handleTestResult = (result: GatewayResult, action: GatewayAction, providerId?: string, accountId?: string, payload?: Record<string, unknown>) => {
+    if (!action.includes("test")) return
+    const value = result.data as { ok?: boolean; category?: string; status?: number; message?: string } | undefined
+    const statusText = testStatusText(value)
+    if (action === "account.test" && accountId) {
+      setTestResults((current) => ({ ...current, [`${providerId}:${accountId}`]: { text: statusText, ok: value?.ok === true } }))
+      setNotice(statusText)
+      refresh()
+    } else if (action === "provider.test" && typeof payload?.modelId === "string" && providerId) {
+      setTestResults((current) => ({ ...current, [`${providerId}:model:${payload.modelId}`]: { text: value?.ok ? "✓ Working" : statusText, ok: value?.ok === true } }))
+      setNotice(statusText)
+      refresh()
+    } else if (action === "models.testAll" && providerId && Array.isArray(result.data)) {
+      const updates: Record<string, { text: string; ok: boolean }> = {}
+      for (const item of result.data as Array<{ modelId: string; result?: { ok?: boolean; category?: string; status?: number } }>) {
+        updates[`${providerId}:model:${item.modelId}`] = { text: item.result?.ok ? "✓ Working" : testStatusText(item.result), ok: item.result?.ok === true }
+      }
+      setTestResults((current) => ({ ...current, ...updates }))
+      setNotice("Model tests completed.")
+      refresh()
+    } else {
+      setNotice(statusText)
+    }
+  }
   const unsubscribe = vscode.onMessage((message) => {
     if (message.type !== "gateway.result") return
     const result = message as GatewayResult
@@ -86,29 +110,7 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
     } else if (["account.add", "account.patch", "account.remove", "account.reorder", "provider.patch", "provider.refreshModels", "models.patch", "models.add", "models.remove"].includes(action)) {
       setNotice("Changes saved.")
       refresh()
-    } else if (action.includes("test")) {
-      const value = result.data as { ok?: boolean; category?: string; status?: number; message?: string } | undefined
-      const statusText = testStatusText(value)
-      if (action === "account.test" && accountId) {
-        setTestResults((current) => ({ ...current, [`${providerId}:${accountId}`]: { text: statusText, ok: value?.ok === true } }))
-        setNotice(statusText)
-        refresh()
-      } else if (action === "provider.test" && typeof payload?.modelId === "string" && providerId) {
-        setTestResults((current) => ({ ...current, [`${providerId}:model:${payload.modelId}`]: { text: value?.ok ? "✓ Working" : statusText, ok: value?.ok === true } }))
-        setNotice(statusText)
-        refresh()
-      } else if (action === "models.testAll" && providerId && Array.isArray(result.data)) {
-        const updates: Record<string, { text: string; ok: boolean }> = {}
-        for (const item of result.data as Array<{ modelId: string; result?: { ok?: boolean; category?: string; status?: number } }>) {
-          updates[`${providerId}:model:${item.modelId}`] = { text: item.result?.ok ? "✓ Working" : testStatusText(item.result), ok: item.result?.ok === true }
-        }
-        setTestResults((current) => ({ ...current, ...updates }))
-        setNotice("Model tests completed.")
-        refresh()
-      } else {
-        setNotice(statusText)
-      }
-    }
+    } else handleTestResult(result, action, providerId, accountId, payload)
   })
   const onEscape = (event: KeyboardEvent) => { if (event.key === "Escape") props.onClose() }
   onMount(() => { window.addEventListener("keydown", onEscape); refresh() })
