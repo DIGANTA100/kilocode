@@ -1,6 +1,6 @@
 /** @jsxImportSource solid-js */
 
-import { For, Show, createMemo, createSignal, onCleanup, onMount, type Component } from "solid-js"
+import { For, Show, createEffect, createMemo, createSignal, onCleanup, onMount, type Component } from "solid-js"
 import { useVSCode } from "../src/context/vscode"
 
 type Account = {
@@ -13,7 +13,9 @@ type Account = {
   state?: string
   cooldownSecondsLeft?: number
   lastError?: string
-  quota?: { remaining?: number; limit?: number }
+  quota?: { remaining?: number; limit?: number; resetAt?: string; observedAt?: string }
+  tier?: string
+  usageWindow?: string
 }
 type Model = { id: string; name?: string; visible?: boolean; custom?: boolean; free?: boolean; vision?: boolean; reasoning?: boolean; verified?: boolean; verification?: string; agentEnabled?: boolean; chatEligible?: boolean; capabilities?: string[]; verifiedAccountIds?: string[] }
 type Provider = {
@@ -30,7 +32,7 @@ type Provider = {
   liveModelCount?: number
   riskClass?: string
 }
-type GatewayAction = "providers.list" | "provider.patch" | "provider.test" | "provider.testAll" | "provider.refreshModels" | "account.add" | "account.patch" | "account.remove" | "account.reorder" | "account.test" | "account.testAll" | "models.patch" | "models.add" | "models.remove" | "models.testAll"
+type GatewayAction = "providers.list" | "provider.patch" | "provider.test" | "provider.testAll" | "provider.refreshModels" | "account.add" | "account.patch" | "account.remove" | "account.reorder" | "account.test" | "account.testAll" | "models.patch" | "models.add" | "models.remove" | "models.testAll" | "grok.device.start" | "grok.device.poll" | "grok.browser.open" | "grok.auth.discover" | "account.sync"
 type GatewayResult = { type: "gateway.result"; id: string; ok: boolean; data?: unknown; error?: string }
 type Filter = "all" | "active" | "error" | "banned" | "exhausted"
 const filters: Array<[Filter, string]> = [["all", "All"], ["active", "Active"], ["error", "Error"], ["banned", "Banned"], ["exhausted", "Credits exhausted"]]
@@ -46,6 +48,8 @@ const testStatusText = (result: { category?: string; status?: number; error?: st
 }
 const testStatusTone = (result: { category?: string; status?: number; error?: string } | undefined) => result?.category === "working" || result?.category === "quota" || result?.category === "auth" || result?.category === "error" || result?.category === "unreachable" || Boolean(result?.status || result?.error) ? "failed" : "neutral"
 type ModelTestResult = { ok?: boolean; category?: string; status?: number; error?: string; message?: string; accountIds?: string[] }
+type DeviceSession = { sessionId: string; userCode: string; verificationUrl: string; expiresIn: number; interval: number }
+const maskedIdentifier = (value: string) => value.includes("@") ? value.replace(/^(.).+(@.*)$/, "$1••••$2") : value.length > 10 ? `${value.slice(0, 5)}••••${value.slice(-4)}` : value
 const modelTestDisplay = (result?: ModelTestResult, provider?: Provider) => ({
   text: result?.ok ? `✓ Working${result.accountIds?.length ? ` · ${result.accountIds.map((id) => provider?.accounts.find((account) => account.id === id)?.label ?? id).join(", ")}` : ""}` : testStatusText(result),
   ok: result?.ok === true,
@@ -60,6 +64,13 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
   const [filter, setFilter] = createSignal<Filter>("all")
   const [modelFilter, setModelFilter] = createSignal("all")
   const [accountForm, setAccountForm] = createSignal(false)
+  const [grokConnect, setGrokConnect] = createSignal(false)
+  const [grokTab, setGrokTab] = createSignal<"device" | "browser" | "import">("device")
+  const [deviceSession, setDeviceSession] = createSignal<DeviceSession>()
+  const [deviceWait, setDeviceWait] = createSignal(false)
+  const [deviceRemaining, setDeviceRemaining] = createSignal(0)
+  const [deviceDeadline, setDeviceDeadline] = createSignal(0)
+  const [authJson, setAuthJson] = createSignal("")
   const [label, setLabel] = createSignal("")
   const [identifier, setIdentifier] = createSignal("")
   const [secret, setSecret] = createSignal("")
@@ -110,6 +121,33 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
     }
     setNotice(statusText)
   }
+  const handleGrokResult = (action: GatewayAction, result: GatewayResult) => {
+    if (action === "grok.device.start") {
+      const session = result.data as DeviceSession
+      setDeviceSession(session)
+      setDeviceRemaining(session.expiresIn)
+      setDeviceDeadline(Date.now() + session.expiresIn * 1000)
+      setDeviceWait(true)
+      setNotice("Waiting for authorization…")
+    } else if (action === "grok.device.poll") {
+      const value = result.data as { pending?: boolean; interval?: number; authorized?: boolean; credential?: string; email?: string; accountId?: string }
+      if (value.pending) {
+        if (value.interval && deviceSession()) setDeviceSession({ ...deviceSession()!, interval: value.interval })
+      } else if (value.authorized && value.credential) {
+        setDeviceWait(false)
+        const provider = providers().find((item) => item.id === "grok-build")
+        void request("account.add", "grok-build", undefined, { key: value.credential, label: value.email ? maskedIdentifier(value.email) : `Grok Build account ${(provider?.accounts.length ?? 0) + 1}`, identifier: value.email ?? value.accountId ?? "", priority: provider?.accounts.length ?? 0 }).then((saved) => {
+          if (saved.ok) { setGrokConnect(false); setDeviceSession(undefined); refresh() }
+        })
+      }
+    } else if (action === "grok.auth.discover") {
+      const found = result.data as { credential?: string }
+      if (found.credential) setAuthJson(found.credential)
+    } else if (action === "account.sync") {
+      setNotice("Quota and credentials synced.")
+      refresh()
+    }
+  }
   const unsubscribe = vscode.onMessage((message) => {
     if (message.type !== "gateway.result") return
     const result = message as GatewayResult
@@ -120,6 +158,10 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
     setBusy(pending.size > 0)
     resolve(result)
     if (!result.ok) { setNotice(result.error ?? "The request could not be completed."); return }
+    if (["grok.device.start", "grok.device.poll", "grok.auth.discover", "account.sync"].includes(action)) {
+      handleGrokResult(action, result)
+      return
+    }
     if (action === "providers.list" && Array.isArray(result.data)) {
       setProviders(result.data as Provider[])
       setNotice("")
@@ -131,6 +173,25 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
   const onEscape = (event: KeyboardEvent) => { if (event.key === "Escape") props.onClose() }
   onMount(() => { window.addEventListener("keydown", onEscape); refresh() })
   onCleanup(() => { window.removeEventListener("keydown", onEscape); unsubscribe(); pending.clear() })
+  createEffect(() => {
+    const session = deviceSession()
+    if (!session || !deviceWait()) return
+    const deadline = deviceDeadline() || Date.now() + session.expiresIn * 1000
+    let stopped = false
+    const tick = async () => {
+      if (stopped) return
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+      setDeviceRemaining(remaining)
+      if (!remaining) { setDeviceWait(false); setNotice("Device code expired. Start a new connection."); return }
+      const result = await request("grok.device.poll", "grok-build", undefined, { sessionId: session.sessionId })
+      if (!result.ok) { setDeviceWait(false); setNotice(result.error ?? "Grok Build authorization failed."); return }
+      const value = result.data as { pending?: boolean }
+      if (value.pending && !stopped) timer = setTimeout(() => void tick(), (deviceSession()?.interval ?? session.interval) * 1000)
+    }
+    let timer = setTimeout(() => void tick(), session.interval * 1000)
+    const countdown = window.setInterval(() => setDeviceRemaining(Math.max(0, Math.ceil((deadline - Date.now()) / 1000))), 1000)
+    onCleanup(() => { stopped = true; clearTimeout(timer); clearInterval(countdown) })
+  })
 
   const connectedCount = () => providers().reduce((sum, provider) => sum + provider.accounts.filter((account) => account.hasKey).length, 0)
   const visibleProviders = () => providers().filter((provider) => `${provider.friendlyName} ${provider.id}`.toLowerCase().includes(search().toLowerCase()))
@@ -176,6 +237,27 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
     request("account.add", provider.id, undefined, { label: label().trim(), identifier: identifier().trim(), key: secret(), priority: Number(priority()) || provider.accounts.length })
     setSecret(""); setLabel(""); setIdentifier(""); setPriority(""); setAccountForm(false)
   }
+  const startGrokAuth = async (openBrowser: boolean) => {
+    setDeviceSession(undefined); setDeviceWait(false)
+    const result = await request("grok.device.start", "grok-build")
+    if (!result.ok) { setNotice(result.error ?? "Could not start Grok Build authorization."); return }
+    const session = result.data as DeviceSession
+    setDeviceSession(session); setDeviceRemaining(session.expiresIn); setDeviceDeadline(Date.now() + session.expiresIn * 1000); setDeviceWait(true)
+    if (openBrowser) {
+      const opened = await request("grok.browser.open", "grok-build", undefined, { url: session.verificationUrl })
+      if (!opened.ok) setNotice(opened.error ?? "Could not open the verification page.")
+    }
+  }
+  const importGrokAuth = async () => {
+    const provider = providers().find((item) => item.id === "grok-build")
+    if (!authJson().trim()) { setNotice("Paste the full ~/.grok/auth.json contents first."); return }
+    try {
+      const record = JSON.parse(authJson())
+      if (!record || typeof record !== "object" || !JSON.stringify(record).includes("refresh_token")) throw new Error("The full auth.json must include refresh_token.")
+    } catch (error) { setNotice(error instanceof Error ? error.message : "Invalid auth.json."); return }
+    const result = await request("account.add", "grok-build", undefined, { key: authJson().trim(), label: `Grok Build account ${(provider?.accounts.length ?? 0) + 1}`, priority: provider?.accounts.length ?? 0 })
+    if (result.ok) { setAuthJson(""); setGrokConnect(false); refresh() }
+  }
   const reorder = (accountId: string, direction: -1 | 1) => {
     const provider = selected()
     if (!provider) return
@@ -197,7 +279,7 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
         <div class="am-providers-body">
           <Show when={notice()}><div class="am-providers-notice" role="status">{notice()}</div></Show>
           <Show when={selected()} fallback={<>
-            <div class="am-providers-content"><div class="am-providers-grid-head"><div><span>{connectedCount()} connected account{connectedCount() === 1 ? "" : "s"}</span><p>Credentials are held by Gateway-Lite and excluded from metadata files.</p></div><div class="am-providers-actions"><button onClick={refresh} disabled={busy()}>↻ Refresh</button><button class="primary" onClick={() => request("provider.testAll")}>▷ Test all</button></div></div><div class="am-providers-search"><input aria-label="Search providers" value={search()} onInput={(event) => setSearch(event.currentTarget.value)} placeholder="Search providers"/></div><Show when={providers().length} fallback={<div class="am-providers-loading"><strong>Loading providers</strong><span>Connecting to Gateway-Lite…</span><button onClick={refresh}>Retry</button></div>}><div class="am-providers-grid"><For each={visibleProviders()}>{(provider) => <article class="am-providers-provider" onClick={() => { setSelectedId(provider.id); setNotice(""); }}><div class="am-providers-provider-head"><div class="am-providers-icon">{provider.friendlyName.slice(0, 1).toUpperCase()}</div><div><strong>{provider.friendlyName}</strong><span>{provider.limits?.scope ?? provider.limitScope ?? "unknown"} limit scope</span></div><button class="am-providers-toggle" aria-label={`${provider.enabled ? "Disable" : "Enable"} ${provider.friendlyName}`} aria-pressed={provider.enabled} onClick={(event) => { event.stopPropagation(); request("provider.patch", provider.id, undefined, { enabled: !provider.enabled }) }}><i classList={{ on: provider.enabled }}/></button></div><div class="am-providers-capabilities"><For each={provider.capabilities?.length ? provider.capabilities : ["Chat"]}>{(capability) => <span>{capability}</span>}</For></div><div class="am-providers-card-foot"><span>{provider.accounts.filter((account) => account.enabled && account.hasKey).length ? `${provider.accounts.filter((account) => account.enabled && account.hasKey).length} Connected` : "No connections"}</span><button onClick={(event) => { event.stopPropagation(); request("provider.test", provider.id) }}>▷ Test</button></div></article>}</For></div></Show></div>
+            <div class="am-providers-content"><div class="am-providers-grid-head"><div><span>{connectedCount()} connected account{connectedCount() === 1 ? "" : "s"}</span><p>Credentials are held by Gateway-Lite and excluded from metadata files.</p></div><div class="am-providers-actions"><button onClick={refresh} disabled={busy()}>↻ Refresh</button><button class="primary" onClick={() => request("provider.testAll")}>▷ Test all</button></div></div><div class="am-providers-search"><input aria-label="Search providers" value={search()} onInput={(event) => setSearch(event.currentTarget.value)} placeholder="Search providers"/></div><Show when={providers().length} fallback={<div class="am-providers-loading"><strong>Loading providers</strong><span>Connecting to Gateway-Lite…</span><button onClick={refresh}>Retry</button></div>}><div class="am-providers-grid"><For each={visibleProviders()}>{(provider) => <article class="am-providers-provider" onClick={() => { setSelectedId(provider.id); setNotice(""); }}><div class="am-providers-provider-head"><div classList={{ "am-providers-icon": true, "am-providers-grok-icon": provider.id === "grok-build" }}>{provider.id === "grok-build" ? "◉" : provider.friendlyName.slice(0, 1).toUpperCase()}</div><div><strong>{provider.friendlyName}</strong><span>{provider.limits?.scope ?? provider.limitScope ?? "unknown"} limit scope</span></div><button class="am-providers-toggle" aria-label={`${provider.enabled ? "Disable" : "Enable"} ${provider.friendlyName}`} aria-pressed={provider.enabled} onClick={(event) => { event.stopPropagation(); request("provider.patch", provider.id, undefined, { enabled: !provider.enabled }) }}><i classList={{ on: provider.enabled }}/></button></div><div class="am-providers-capabilities"><For each={provider.capabilities?.length ? provider.capabilities : ["Chat"]}>{(capability) => <span>{capability}</span>}</For></div><div class="am-providers-card-foot"><span>{provider.accounts.filter((account) => account.enabled && account.hasKey).length ? `${provider.accounts.filter((account) => account.enabled && account.hasKey).length} Connected` : "No connections"}</span><button onClick={(event) => { event.stopPropagation(); request("provider.test", provider.id) }}>▷ Test</button></div></article>}</For></div></Show></div>
 
           </>}>
             {(providerAccessor) => {
@@ -206,19 +288,35 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
               return (
 <div class="am-providers-content">
               <button class="am-providers-back" onClick={() => { setSelectedId(undefined); setSearch(""); setFilter("all") }}>← All providers</button>
-              <div class="am-providers-detail-head"><div class="am-providers-icon">{provider.friendlyName.slice(0, 1).toUpperCase()}</div><div><span class="am-providers-eyebrow">PROVIDER</span><h2>{provider.friendlyName}</h2><p>{provider.accounts.filter((account) => account.hasKey).length} connected account{provider.accounts.filter((account) => account.hasKey).length === 1 ? "" : "s"} · {provider.limits?.scope ?? provider.limitScope ?? "unknown"} limits</p></div><div class="am-providers-actions"><button disabled={busy()} onClick={() => request("provider.refreshModels", provider.id)}>↻ Refresh models</button></div></div>
+              <div class="am-providers-detail-head"><div classList={{ "am-providers-icon": true, "am-providers-grok-icon": provider.id === "grok-build" }}>{provider.id === "grok-build" ? "◉" : provider.friendlyName.slice(0, 1).toUpperCase()}</div><div><span class="am-providers-eyebrow">PROVIDER</span><h2>{provider.friendlyName}</h2><p>{provider.accounts.filter((account) => account.hasKey).length} connected account{provider.accounts.filter((account) => account.hasKey).length === 1 ? "" : "s"} · {provider.limits?.scope ?? provider.limitScope ?? "unknown"} limits</p></div><div class="am-providers-actions"><button disabled={busy()} onClick={() => request("provider.refreshModels", provider.id)}>↻ Refresh models</button></div></div>
               <section class="am-providers-card am-providers-retry"><div><strong>Retry delay</strong><span>Provider Retry-After values take precedence over this delay.</span></div><select value={provider.retryDelaySeconds ?? 60} onChange={(event) => request("provider.patch", provider.id, undefined, { retryDelaySeconds: Number(event.currentTarget.value) })}><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option></select></section>
               <section class="am-providers-card"><div class="am-providers-section-heading"><div><h3>Multi-account routing</h3><p>Choose how Gateway-Lite selects an eligible credential.</p></div></div><label class="am-providers-strategy"><span>Account strategy</span><select value={provider.accountStrategy ?? "quota-aware"} onChange={(event) => request("provider.patch", provider.id, undefined, { accountStrategy: event.currentTarget.value })}><option value="quota-aware">Quota-aware</option><option value="round-robin">Round-robin</option><option value="least-used">Least-used</option><option value="sticky">Sticky session</option><option value="inherit">Inherit global default</option></select></label>
-                <div class="am-providers-section-heading am-providers-section-toolbar"><div><h3>Connections</h3><p>{provider.accounts.length} saved account{provider.accounts.length === 1 ? "" : "s"}</p></div><div class="am-providers-actions"><button onClick={() => request("account.testAll", provider.id)}>▷ Test all</button><button onClick={() => request("account.reorder", provider.id, undefined, { ids: ordered().reverse().map((account) => account.id) })}>↕ Reorder</button><button class="primary" onClick={() => setAccountForm(!accountForm())}>＋ Add account</button></div></div>
+                <div class="am-providers-section-heading am-providers-section-toolbar"><div><h3>Connections</h3><p>{provider.accounts.length} saved account{provider.accounts.length === 1 ? "" : "s"}</p></div><div class="am-providers-actions"><button onClick={() => request("account.testAll", provider.id)}>▷ Test all</button><button onClick={() => request("account.reorder", provider.id, undefined, { ids: ordered().reverse().map((account) => account.id) })}>↕ Reorder</button><button class="primary" onClick={() => provider.id === "grok-build" ? (setGrokConnect(true), setGrokTab("device")) : setAccountForm(!accountForm())}>＋ Add account</button></div></div>
                 <div class="am-providers-filters"><input aria-label="Search accounts" value={search()} onInput={(event) => setSearch(event.currentTarget.value)} placeholder="Search accounts"/><For each={filters}>{([key, title]) => <button classList={{ selected: filter() === key }} onClick={() => setFilter(key)}>{title}</button>}</For></div>
                 <Show when={accountForm()}><div class="am-providers-add-form"><strong>Add provider account</strong><p>Credentials go to Gateway-Lite and are excluded from metadata files.</p><div class="am-providers-form-grid"><label>Account label<input value={label()} onInput={(event) => setLabel(event.currentTarget.value)} placeholder="Work account"/></label><label>Identifier (optional)<input value={identifier()} onInput={(event) => setIdentifier(event.currentTarget.value)} placeholder="name@example.com"/></label><label>API key / credential<input type="password" autocomplete="new-password" value={secret()} onInput={(event) => setSecret(event.currentTarget.value)} placeholder="Paste credential"/></label><label>Priority<input inputmode="numeric" value={priority()} onInput={(event) => setPriority(event.currentTarget.value)} placeholder={`${provider.accounts.length}`}/></label></div><div class="am-providers-actions"><button onClick={() => { setAccountForm(false); setSecret("") }}>Cancel</button><button class="primary" onClick={saveAccount}>Save connection</button></div></div></Show>
-                <div class="am-providers-account-list"><For each={provider.accounts.filter(accountMatches)}>{(account, index) => <div class="am-providers-account"><div class="am-providers-order"><button aria-label="Move account up" onClick={() => reorder(account.id, -1)}>⌃</button><button aria-label="Move account down" onClick={() => reorder(account.id, 1)}>⌄</button></div><i classList={{ ready: account.hasKey, error: account.state === "error", cooling: account.state === "cooling" }}/><div class="am-providers-account-label"><strong>{account.label}</strong><span>{account.identifier ?? `${account.id.slice(0, 5)}••••`} · Priority {account.priority}</span></div><span class="am-providers-status">{account.state === "cooling" ? `Cooling · ${account.cooldownSecondsLeft ?? 0}s` : account.hasKey ? "Connected" : "Needs key"}</span><Show when={account.quota?.remaining !== undefined}><span class="am-providers-quota">{account.quota?.remaining}{account.quota?.limit ? ` / ${account.quota.limit}` : ""} remaining</span></Show><Show when={testResults()[`${provider.id}:${account.id}`]}>{(test) => <span classList={{ "am-providers-status": true, "am-providers-test-ok": test().ok, "am-providers-test-error": !test().ok }}>{test().text}</span>}</Show><button class="am-providers-toggle" aria-label={`${account.enabled ? "Disable" : "Enable"} ${account.label}`} aria-pressed={account.enabled} onClick={() => request("account.patch", provider.id, account.id, { enabled: !account.enabled })}><i classList={{ on: account.enabled }}/></button><button aria-label={`Test ${account.label}`} onClick={() => request("account.test", provider.id, account.id)}>▷ Test</button><button class="danger" aria-label={`Remove ${account.label}`} onClick={() => { if (window.confirm(`Remove ${account.label}?`)) request("account.remove", provider.id, account.id) }}>×</button></div>}</For><Show when={!provider.accounts.filter(accountMatches).length}><div class="am-providers-empty-small">No accounts match this filter.</div></Show></div>
+                <div class="am-providers-account-list"><For each={provider.accounts.filter(accountMatches)}>{(account, index) => <div class="am-providers-account"><div class="am-providers-order"><button aria-label="Move account up" onClick={() => reorder(account.id, -1)}>⌃</button><button aria-label="Move account down" onClick={() => reorder(account.id, 1)}>⌄</button></div><i classList={{ ready: account.hasKey, error: account.state === "error", cooling: account.state === "cooling" }}/><div class="am-providers-account-label"><strong>{account.identifier ? maskedIdentifier(account.identifier) : account.label}</strong><span>{account.id.slice(0, 8)} · Priority {account.priority}</span></div><span class="am-providers-status">{account.state === "cooling" ? `Cooling · ${account.cooldownSecondsLeft ?? 0}s` : account.hasKey ? "Connected" : "Needs key"}</span><Show when={account.quota?.remaining !== undefined}><span class="am-providers-quota">{account.usageWindow ?? "7d"} {account.quota?.remaining}% remaining</span></Show><Show when={account.tier}><span class="am-providers-quota">{account.tier}</span></Show><Show when={testResults()[`${provider.id}:${account.id}`]}>{(test) => <span classList={{ "am-providers-status": true, "am-providers-test-ok": test().ok, "am-providers-test-error": !test().ok }}>{test().text}</span>}</Show><button class="am-providers-toggle" aria-label={`${account.enabled ? "Disable" : "Enable"} ${account.label}`} aria-pressed={account.enabled} onClick={() => request("account.patch", provider.id, account.id, { enabled: !account.enabled })}><i classList={{ on: account.enabled }}/></button><Show when={provider.id === "grok-build"}><button aria-label={`Sync ${account.label}`} onClick={() => request("account.sync", provider.id, account.id)}>↻ Sync</button></Show><button aria-label={`Test ${account.label}`} onClick={() => request("account.test", provider.id, account.id)}>▷ Retest</button><button class="danger" aria-label={`Remove ${account.label}`} onClick={() => { if (window.confirm(`Remove ${account.label}?`)) request("account.remove", provider.id, account.id) }}>×</button></div>}</For><Show when={!provider.accounts.filter(accountMatches).length}><div class="am-providers-empty-small">No accounts match this filter.</div></Show></div>
               </section>
               <section class="am-providers-card"><div class="am-providers-section-heading am-providers-section-toolbar"><div><h3>Available models</h3><p>{provider.models.length} available · {provider.liveModelCount ?? 0} discovered from connected credentials</p></div><div class="am-providers-actions"><button disabled={batchState().running} onClick={() => void testAllModels(provider)}><Show when={batchState().running}><span class="am-providers-spinner" aria-hidden="true"/>Testing {batchState().done}/{batchState().total}…</Show><Show when={!batchState().running}>▷ Test models</Show></button><button onClick={() => request("models.patch", provider.id, undefined, { visibility: false })}>Hide all</button></div></div><div class="am-providers-filters"><input aria-label="Filter models" value={search()} onInput={(event) => setSearch(event.currentTarget.value)} placeholder="Filter models"/><For each={[["all", "All"], ["visible", "Visible only"], ["hidden", "Hidden only"], ["free", "Free only"]]}>{([key, title]) => <button classList={{ selected: modelFilter() === key }} onClick={() => setModelFilter(key)}>{title}</button>}</For></div><div class="am-providers-model-grid"><For each={visibleModels()}>{(model) => <article><strong title={model.id}>{model.name ?? model.id}</strong><code>{model.id}</code><For each={model.capabilities?.length ? model.capabilities : [model.chatEligible === false ? "Non-chat" : model.custom ? "Custom" : model.free ? "Free" : "Model"]}>{(capability) => <span class="am-providers-model-capability">{capability}</span>}</For><Show when={model.verified}><span class="am-providers-model-verified">✓ Working{model.verifiedAccountIds?.length ? ` · ${verifiedAccountLabels(provider, model)}` : ""}</span></Show><Show when={model.verification && model.verification !== "working"}><span class="am-providers-model-failed">{model.verification === "quota" ? "Quota limited" : model.verification === "auth" ? "Auth error" : "Test failed"}</span></Show><Show when={testResults()[`${provider.id}:model:${model.id}`]}>{(test) => <span classList={{ "am-providers-model-verified": test().ok, "am-providers-model-failed": !test().ok && !test().neutral, "am-providers-model-neutral": !test().ok && test().neutral }}>{test().text}</span>}</Show><div><button disabled={testingModels()[modelTestKey(provider.id, model.id)]} aria-label={`Test ${model.id}`} onClick={() => void testModel(provider, model.id)}><Show when={testingModels()[modelTestKey(provider.id, model.id)]}><span class="am-providers-spinner" aria-hidden="true"/>Testing…</Show><Show when={!testingModels()[modelTestKey(provider.id, model.id)]}>▷ Test</Show></button><button classList={{ "am-providers-agent-enabled": model.agentEnabled }} disabled={!model.verified || model.chatEligible === false} title={model.chatEligible === false ? "This model does not support Agent chat." : undefined} aria-label={`${model.agentEnabled ? "Remove from" : "Add to"} Agent ${model.id}`} onClick={() => request("models.patch", provider.id, undefined, { modelId: model.id, agentEnabled: !model.agentEnabled })}>{model.agentEnabled ? "Shown in Agent" : "Add to Agent"}</button><button aria-label={`${model.visible === false ? "Show" : "Hide"} ${model.id}`} onClick={() => request("models.patch", provider.id, undefined, { modelId: model.id, visible: model.visible === false })}>{model.visible === false ? "◌" : "◉"}</button><Show when={model.custom}><button aria-label={`Remove ${model.id}`} onClick={() => request("models.remove", provider.id, undefined, { modelId: model.id })}>×</button></Show></div></article>}</For><Show when={!visibleModels().length}><div class="am-providers-empty-small">No models are listed yet. Add a provider credential and refresh models, or add a custom model ID below.</div></Show></div><div class="am-providers-custom"><div><strong>Custom models</strong><p>Add a model ID that is not included in the upstream list.</p></div><label>Model ID<input value={customModel()} onInput={(event) => setCustomModel(event.currentTarget.value)} placeholder="e.g. gpt-4.1-mini"/></label><label>Display name<input value={displayName()} onInput={(event) => setDisplayName(event.currentTarget.value)} placeholder="Optional"/></label><button class="primary" onClick={() => { if (!customModel().trim()) return; request("models.add", provider.id, undefined, { id: customModel().trim(), name: displayName().trim() }); setCustomModel(""); setDisplayName("") }}>＋ Add model</button></div></section>
             </div>
 
               )
             }}
+          </Show>
+          <Show when={grokConnect()}>
+            <div class="am-grok-connect-scrim" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setGrokConnect(false); setDeviceWait(false) } }}>
+              <section class="am-grok-connect" role="dialog" aria-modal="true" aria-labelledby="am-grok-connect-title">
+                <header><h2 id="am-grok-connect-title">Connect Grok Build</h2><button aria-label="Close" onClick={() => { setGrokConnect(false); setDeviceWait(false) }}>×</button></header>
+                <nav class="am-grok-tabs" aria-label="Connection method"><button classList={{ active: grokTab() === "device" }} onClick={() => setGrokTab("device")}>Device Code</button><button classList={{ active: grokTab() === "browser" }} onClick={() => setGrokTab("browser")}>Browser Login</button><button classList={{ active: grokTab() === "import" }} onClick={() => setGrokTab("import")}>Import auth.json</button></nav>
+                <Show when={grokTab() === "device"}>
+                  <div class="am-grok-device"><p>Authorize this device with your Grok Build account.</p><Show when={deviceSession()} fallback={<button class="primary" disabled={busy()} onClick={() => void startGrokAuth(false)}>Generate device code</button>}>
+                    {(session) => <><span class="am-grok-label">Verification URL</span><div class="am-grok-url"><a href={session().verificationUrl} target="_blank" rel="noreferrer">{session().verificationUrl}</a><button aria-label="Copy verification URL" onClick={() => void navigator.clipboard?.writeText(session().verificationUrl)}>▢</button></div><div class="am-grok-code"><span>Your code</span><strong>{session().userCode}</strong><button aria-label="Copy user code" onClick={() => void navigator.clipboard?.writeText(session().userCode)}>▢</button><small>{Math.floor(deviceRemaining() / 60)}:{String(deviceRemaining() % 60).padStart(2, "0")}</small></div><div class="am-grok-wait"><Show when={deviceWait()}><span class="am-providers-spinner" aria-hidden="true"/>Waiting for authorization…</Show><Show when={!deviceWait() && deviceRemaining() === 0}><span>Code expired</span><button onClick={() => void startGrokAuth(false)}>Generate a new code</button></Show></div></>}
+                  </Show></div>
+                </Show>
+                <Show when={grokTab() === "browser"}><div class="am-grok-device"><p>Start a device authorization and open the verification page in your default browser. This window will save the account when authorization completes.</p><button class="primary" disabled={deviceWait() || busy()} onClick={() => void startGrokAuth(true)}>{deviceWait() ? "Waiting for authorization…" : "Open browser and connect"}</button><Show when={deviceSession()}>{(session) => <p class="am-grok-inline-url">Code <strong>{session().userCode}</strong> · {Math.floor(deviceRemaining() / 60)}:{String(deviceRemaining() % 60).padStart(2, "0")}</p>}</Show></div></Show>
+                <Show when={grokTab() === "import"}><div class="am-grok-import"><p>Paste the full contents of <code>~/.grok/auth.json</code>, including both the access key and <code>refresh_token</code>. The credential is saved through secure storage.</p><button onClick={() => request("grok.auth.discover")}>Import from ~/.grok/auth.json</button><textarea aria-label="Full auth.json contents" value={authJson()} onInput={(event) => setAuthJson(event.currentTarget.value)} placeholder={'{"https://auth.x.ai:clientId": {"key": "…", "refresh_token": "…"}}'} /><div class="am-providers-actions"><button onClick={() => setGrokConnect(false)}>Cancel</button><button class="primary" disabled={busy()} onClick={() => void importGrokAuth()}>Save connection</button></div></div></Show>
+                <footer><span class="am-grok-auth-note">Grok Build connects through OAuth. Import the full auth.json to keep refresh credentials.</span><button onClick={() => { setGrokConnect(false); setDeviceWait(false) }}>Cancel</button></footer>
+              </section>
+            </div>
           </Show>
         </div>
       </section>
