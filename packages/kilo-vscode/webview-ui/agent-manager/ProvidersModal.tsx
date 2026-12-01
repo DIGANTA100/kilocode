@@ -32,7 +32,7 @@ type Provider = {
   liveModelCount?: number
   riskClass?: string
 }
-type GatewayAction = "providers.list" | "provider.patch" | "provider.test" | "provider.testAll" | "provider.refreshModels" | "account.add" | "account.patch" | "account.remove" | "account.reorder" | "account.test" | "account.testAll" | "models.patch" | "models.add" | "models.remove" | "models.testAll" | "grok.device.start" | "grok.device.poll" | "grok.browser.start" | "grok.browser.poll" | "grok.browser.open" | "grok.auth.discover" | "account.sync"
+type GatewayAction = "providers.list" | "provider.patch" | "provider.test" | "provider.testAll" | "provider.refreshModels" | "account.add" | "account.patch" | "account.remove" | "account.reorder" | "account.test" | "account.testAll" | "models.patch" | "models.add" | "models.remove" | "models.testAll" | "grok.device.start" | "grok.device.poll" | "grok.browser.start" | "grok.browser.poll" | "grok.browser.exchange" | "grok.browser.open" | "grok.auth.discover" | "account.sync"
 type GatewayResult = { type: "gateway.result"; id: string; ok: boolean; data?: unknown; error?: string }
 type Filter = "all" | "active" | "error" | "banned" | "exhausted"
 const filters: Array<[Filter, string]> = [["all", "All"], ["active", "Active"], ["error", "Error"], ["banned", "Banned"], ["exhausted", "Credits exhausted"]]
@@ -71,6 +71,7 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
   const [deviceRemaining, setDeviceRemaining] = createSignal(0)
   const [deviceDeadline, setDeviceDeadline] = createSignal(0)
   const [authJson, setAuthJson] = createSignal("")
+  const [browserCode, setBrowserCode] = createSignal("")
   const [label, setLabel] = createSignal("")
   const [identifier, setIdentifier] = createSignal("")
   const [secret, setSecret] = createSignal("")
@@ -131,7 +132,8 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
     setDeviceRemaining(session.expiresIn)
     setDeviceDeadline(Date.now() + session.expiresIn * 1000)
     setDeviceWait(true)
-    setNotice(browser ? "Browser login opened. Waiting for the secure callback…" : "Waiting for authorization…")
+    setBrowserCode("")
+    setNotice(browser ? "Browser login opened. Complete sign-in there, then paste xAI’s code here if it asks you to return a code to Grok Build." : "Waiting for authorization…")
     if (browser) void request("grok.browser.open", "grok-build", undefined, { url: session.verificationUrl })
   }
   const saveAuthorizedAccount = (result: GatewayResult) => {
@@ -152,7 +154,7 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
   }
   const handleGrokResult = (action: GatewayAction, result: GatewayResult) => {
     if (action === "grok.device.start" || action === "grok.browser.start") handleAuthStart(action, result)
-    else if (action === "grok.device.poll" || action === "grok.browser.poll") handleAuthPoll(result)
+    else if (action === "grok.device.poll" || action === "grok.browser.poll" || action === "grok.browser.exchange") handleAuthPoll(result)
     else if (action === "grok.auth.discover") {
       const found = result.data as { credential?: string }
       if (found.credential) setAuthJson(found.credential)
@@ -178,7 +180,7 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
       setNotice(result.error ?? "The request could not be completed.")
       return
     }
-    if (["grok.device.start", "grok.device.poll", "grok.browser.start", "grok.browser.poll", "grok.auth.discover", "account.sync"].includes(action)) {
+    if (["grok.device.start", "grok.device.poll", "grok.browser.start", "grok.browser.poll", "grok.browser.exchange", "grok.auth.discover", "account.sync"].includes(action)) {
       handleGrokResult(action, result)
       return
     }
@@ -263,6 +265,16 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
     const result = await request(browserLogin ? "grok.browser.start" : "grok.device.start", "grok-build")
     if (!result.ok) setNotice(result.error ?? "Could not start Grok Build authorization.")
   }
+  const completeBrowserCode = async () => {
+    const session = deviceSession()
+    const code = browserCode().trim()
+    if (!session || session.flow !== "browser" || !code) { setNotice("Paste the code displayed by xAI first."); return }
+    setDeviceWait(false)
+    const result = await request("grok.browser.exchange", "grok-build", undefined, { sessionId: session.sessionId, code })
+    if (!result.ok) { setNotice(result.error ?? "Grok Build sign-in could not be completed. Check the code and try again."); return }
+    setDeviceWait(false)
+    handleAuthPoll(result)
+  }
   const selectGrokTab = (tab: "device" | "browser" | "import") => {
     if (deviceWait() && deviceSession()?.flow !== tab) {
       setDeviceWait(false)
@@ -334,7 +346,7 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
                     {(session) => <><span class="am-grok-label">Verification URL</span><div class="am-grok-url"><a href={session().verificationUrl} target="_blank" rel="noreferrer">{session().verificationUrl}</a><button aria-label="Copy verification URL" onClick={() => void navigator.clipboard?.writeText(session().verificationUrl)}>▢</button></div><div class="am-grok-code"><span>Your code</span><strong>{session().userCode ?? ""}</strong><button aria-label="Copy user code" onClick={() => void navigator.clipboard?.writeText(session().userCode ?? "")}>▢</button><small>{Math.floor(deviceRemaining() / 60)}:{String(deviceRemaining() % 60).padStart(2, "0")}</small></div><div class="am-grok-wait"><Show when={deviceWait()}><span class="am-providers-spinner" aria-hidden="true"/>Waiting for authorization…</Show><Show when={!deviceWait() && deviceRemaining() === 0}><span>Code expired</span><button onClick={() => void startGrokAuth(false)}>Generate a new code</button></Show></div></>}
                   </Show></div>
                 </Show>
-                <Show when={grokTab() === "browser"}><div class="am-grok-device"><p>Sign in to Grok Build in your browser. CannonBolt will finish the connection after xAI redirects back to this device.</p><Show when={!deviceWait()} fallback={<div class="am-grok-wait"><span class="am-providers-spinner" aria-hidden="true"/>Waiting for Grok Build authorization… <small>{Math.floor(deviceRemaining() / 60)}:{String(deviceRemaining() % 60).padStart(2, "0")}</small></div>}><button class="primary" disabled={busy()} onClick={() => void startGrokAuth(true)}>{deviceSession()?.flow === "browser" ? "Start again" : "Sign in with Grok Build"}</button><Show when={deviceSession()?.flow === "browser"}><button onClick={() => void request("grok.browser.open", "grok-build", undefined, { url: deviceSession()!.verificationUrl })}>Open sign-in page</button></Show></Show></div></Show>
+                <Show when={grokTab() === "browser"}><div class="am-grok-device"><p>Sign in to Grok Build in your browser. If xAI shows “Enter this code to finish signing in,” copy that code and paste it below. CannonBolt exchanges it securely and saves the account.</p><Show when={!deviceSession() || deviceSession()?.flow !== "browser"}><button class="primary" disabled={busy()} onClick={() => void startGrokAuth(true)}>Sign in with Grok Build</button></Show><Show when={deviceSession()?.flow === "browser"}><Show when={deviceWait()}><div class="am-grok-wait"><span class="am-providers-spinner" aria-hidden="true"/>Waiting for authorization… <small>{Math.floor(deviceRemaining() / 60)}:{String(deviceRemaining() % 60).padStart(2, "0")}</small></div></Show><label class="am-grok-label" for="am-grok-browser-code">Code from xAI</label><input id="am-grok-browser-code" autocomplete="one-time-code" value={browserCode()} onInput={(event) => setBrowserCode(event.currentTarget.value)} placeholder="Paste the code shown in your browser"/><button class="primary" disabled={busy() || !browserCode().trim()} onClick={() => void completeBrowserCode()}>Complete sign-in and connect</button><button disabled={busy()} onClick={() => void request("grok.browser.open", "grok-build", undefined, { url: deviceSession()!.verificationUrl })}>Open sign-in page again</button></Show></div></Show>
                 <Show when={grokTab() === "import"}><div class="am-grok-import"><p>Paste the full contents of <code>~/.grok/auth.json</code>, including both the access key and <code>refresh_token</code>. The credential is saved through secure storage.</p><button onClick={() => request("grok.auth.discover")}>Import from ~/.grok/auth.json</button><textarea aria-label="Full auth.json contents" value={authJson()} onInput={(event) => setAuthJson(event.currentTarget.value)} placeholder={'{"https://auth.x.ai:clientId": {"key": "…", "refresh_token": "…"}}'} /><div class="am-providers-actions"><button onClick={() => setGrokConnect(false)}>Cancel</button><button class="primary" disabled={busy()} onClick={() => void importGrokAuth()}>Save connection</button></div></div></Show>
                 <footer><span class="am-grok-auth-note">Grok Build connects through OAuth. Import the full auth.json to keep refresh credentials.</span><button onClick={() => { setGrokConnect(false); setDeviceWait(false) }}>Cancel</button></footer>
               </section>
