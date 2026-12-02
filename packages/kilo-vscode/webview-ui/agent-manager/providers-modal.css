@@ -116,6 +116,20 @@
 .am-providers-spinner{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-2px;border:1.5px solid rgba(255,255,255,.28);border-top-color:#e4b083;border-radius:50%;animation:am-providers-spin .72s linear infinite}
 
 .am-providers-grok-icon{background:#22251f;color:#e7e9df;font-size:21px}
+.am-providers-codex-icon{background:linear-gradient(145deg,#30205e,#5d42a4);color:#f1eaff;font-size:21px;text-shadow:0 0 12px #b59cff}
+.am-codex-connect-scrim{position:fixed;inset:0;z-index:10003;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.76);backdrop-filter:blur(6px)}
+.am-codex-connect{width:min(760px,calc(100vw - 40px));max-height:85vh;overflow:auto;padding:24px 26px;background:#191a17;color:#eeeade;border:1px solid #55564f;border-radius:14px;box-shadow:0 24px 80px rgba(0,0,0,.55)}
+.am-codex-connect>header,.am-codex-connect>footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.am-codex-connect>header h2{margin:0;font-size:24px;font-weight:650}
+.am-codex-connect>header button{border:0;background:transparent;color:inherit;font-size:22px}
+.am-codex-connect button.primary{padding:10px 20px;border:1px solid #e7b18a;border-radius:999px;background:#e7b18a;color:#191a17;font-weight:650}
+.am-codex-wait{display:flex;flex-direction:column;align-items:center;gap:12px;min-height:230px;color:#eeeade;text-align:center}
+.am-codex-wait>strong{font-size:16px}
+.am-codex-wait>p{margin:0;color:#aaa99f;font-size:13px}
+.am-codex-wait label{width:min(520px,100%);display:flex;flex-direction:column;gap:7px;margin-top:8px;color:#c8c6bb;text-align:left;font-size:12px}
+.am-codex-wait input{height:38px;padding:8px 10px;border:1px solid #484942;border-radius:8px;background:#171814;color:#eeeade}
+.am-codex-wait .am-providers-actions{justify-content:center}
+.am-codex-connect>footer{justify-content:flex-end;margin-top:18px;padding-top:12px;border-top:1px solid #3b3c36}
 .am-grok-connect-scrim{position:fixed;inset:0;z-index:10002;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
 .am-grok-connect{width:min(760px,calc(100vw - 40px));max-height:85vh;overflow:auto;padding:24px 26px;background:#191a17;color:#eeeade;border:1px solid #55564f;border-radius:14px;box-shadow:0 24px 80px rgba(0,0,0,.55)}
 .am-grok-connect>header,.am-grok-connect>footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
