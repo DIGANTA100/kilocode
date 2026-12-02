@@ -33,37 +33,46 @@ type Provider = {
   liveModelCount?: number
   riskClass?: string
 }
-type GatewayAction = "providers.list" | "provider.patch" | "provider.test" | "provider.testAll" | "provider.refreshModels" | "account.add" | "account.patch" | "account.remove" | "account.reorder" | "account.test" | "account.testAll" | "models.patch" | "models.add" | "models.remove" | "models.testAll" | "grok.device.start" | "grok.device.poll" | "grok.browser.start" | "grok.browser.poll" | "grok.browser.exchange" | "grok.browser.open" | "grok.auth.discover" | "account.sync" | "antigravity.oauth.start" | "antigravity.oauth.poll" | "antigravity.oauth.exchange" | "codex.oauth.start" | "codex.oauth.poll" | "codex.oauth.exchange" | "codex.auth.discover"
+type GatewayAction = "providers.list" | "provider.patch" | "provider.test" | "provider.testAll" | "provider.refreshModels" | "account.add" | "account.patch" | "account.remove" | "account.reorder" | "account.test" | "account.testAll" | "models.patch" | "models.add" | "models.remove" | "models.testAll" | "grok.device.start" | "grok.device.poll" | "grok.browser.start" | "grok.browser.poll" | "grok.browser.exchange" | "grok.browser.open" | "grok.auth.discover" | "account.sync" | "antigravity.oauth.start" | "antigravity.oauth.poll" | "antigravity.oauth.exchange" | "codex.oauth.start" | "codex.oauth.poll" | "codex.oauth.exchange" | "codex.auth.discover" | "copilot.oauth.start" | "copilot.oauth.poll"
 type GatewayResult = { type: "gateway.result"; id: string; ok: boolean; data?: unknown; error?: string }
 type Filter = "all" | "active" | "error" | "banned" | "exhausted"
 const filters: Array<[Filter, string]> = [["all", "All"], ["active", "Active"], ["error", "Error"], ["banned", "Banned"], ["exhausted", "Credits exhausted"]]
-const testStatusText = (result: { category?: string; status?: number; error?: string; message?: string } | undefined) => {
+type TestTextResult = { category?: string; status?: number; error?: string; message?: string }
+const authTestText = (result: TestTextResult) => /missing required scope:\s*api:access/i.test(result.message ?? "")
+  ? "xAI requires api:access. Click Reconnect for this account and approve the requested permission."
+  : `Authentication failed (HTTP ${result.status ?? 401})${result.message ? ` · ${result.message.slice(0, 180)}` : " · Check the credential"}`
+const fixedTestText: Record<string, string> = { working: "Connected · Working", quota: "Quota exhausted · HTTP 402", rate_limited: "Rate/capacity limited · HTTP 429; retry later", unreachable: "Could not reach provider" }
+const testStatusText = (result: TestTextResult | undefined) => {
   if (result?.error) return result.error
-  switch (result?.category) {
-    case "working": return "Connected · Working"
-    case "quota": return "Quota limited · 429/402"
-    case "auth": return /missing required scope:\s*api:access/i.test(result?.message ?? "")
-      ? "xAI requires api:access. Click Reconnect for this account and approve the requested permission."
-      : `Authentication failed (HTTP ${result?.status ?? 401})${result?.message ? ` · ${result.message.slice(0, 180)}` : " · Check the credential"}`
-    case "unreachable": return "Could not reach provider"
-    default: return result?.status ? `Provider returned HTTP ${result.status}${result.message ? ` · ${result.message.slice(0, 180)}` : ""}` : "Test completed"
-  }
+  if (result?.category === "auth") return authTestText(result)
+  if (result?.category === "quota") return `Quota exhausted · HTTP ${result.status ?? 402}`
+  if (result?.category === "rate_limited") return `Rate/capacity limited · HTTP ${result.status ?? 429}; retry later`
+  if (result?.category && fixedTestText[result.category]) return fixedTestText[result.category]
+  return result?.status ? `Provider returned HTTP ${result.status}${result.message ? ` · ${result.message.slice(0, 180)}` : ""}` : "Test completed"
 }
-const testStatusTone = (result: { category?: string; status?: number; error?: string } | undefined) => result?.category === "working" || result?.category === "quota" || result?.category === "auth" || result?.category === "error" || result?.category === "unreachable" || Boolean(result?.status || result?.error) ? "failed" : "neutral"
+const failedTestCategories = new Set(["working", "quota", "auth", "error", "unreachable"])
+const testStatusTone = (result: { category?: string; status?: number; error?: string } | undefined) => {
+  if (result?.category === "rate_limited") return "neutral"
+  if (failedTestCategories.has(result?.category ?? "") || result?.status || result?.error) return "failed"
+  return "neutral"
+}
+const savedVerificationText = (verification?: string) => verification === "quota" ? "Quota exhausted" : verification === "rate_limited" ? "Rate/capacity limited · retry later" : verification === "auth" ? "Auth error" : "Test failed"
+const savedVerificationClasses = (verification?: string) => ({ "am-providers-model-failed": verification !== "rate_limited", "am-providers-model-neutral": verification === "rate_limited" })
 type ModelTestResult = { ok?: boolean; category?: string; status?: number; error?: string; message?: string; accountIds?: string[] }
 type DeviceSession = { sessionId: string; userCode?: string; verificationUrl: string; expiresIn: number; interval: number; flow: "device" | "browser"; accountId?: string }
+type AntigravitySession = { sessionId: string; authorizationUrl: string; expiresIn: number; interval: number }
+type CodexOAuthSession = { sessionId: string; authorizationUrl: string; expiresIn: number; redirectUri: string }
+type CopilotOAuthSession = { sessionId: string; userCode: string; verificationUrl: string; expiresIn: number; interval: number }
 const maskedIdentifier = (value: string) => value.includes("@") ? value.replace(/^(.).+(@.*)$/, "$1••••$2") : value.length > 10 ? `${value.slice(0, 5)}••••${value.slice(-4)}` : value
+const accountTierLabel = (tier?: string) => tier ? ({ free: "Free", plus: "Plus", pro: "Pro" }[tier.toLowerCase()] ?? tier) : ""
 const modelTestDisplay = (result?: ModelTestResult, provider?: Provider) => ({
-  text: result?.ok ? `✓ Working${result.accountIds?.length ? ` · ${result.accountIds.map((id) => provider?.accounts.find((account) => account.id === id)?.label ?? id).join(", ")}` : ""}` : provider?.id === "openai-codex" ? "Test completed" : testStatusText(result),
+  text: result?.ok ? `✓ Working${result.accountIds?.length ? ` · ${result.accountIds.map((id) => provider?.accounts.find((account) => account.id === id)?.label ?? id).join(", ")}` : ""}` : provider?.id === "openai-codex" || provider?.id === "github-copilot" ? "Test completed" : testStatusText(result),
   ok: result?.ok === true,
-  neutral: !result?.ok && (provider?.id === "openai-codex" || testStatusTone(result) === "neutral"),
+  neutral: !result?.ok && (provider?.id === "openai-codex" || provider?.id === "github-copilot" || testStatusTone(result) === "neutral"),
 })
 
 export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
-type AntigravitySession = { sessionId: string; authorizationUrl: string; expiresIn: number; interval: number }
-type CodexOAuthSession = { sessionId: string; authorizationUrl: string; expiresIn: number; redirectUri: string }
   const vscode = useVSCode()
-const accountTierLabel = (tier?: string) => tier ? ({ free: "Free", plus: "Plus", pro: "Pro" }[tier.toLowerCase()] ?? tier) : ""
   const [providers, setProviders] = createSignal<Provider[]>([])
   const [selectedId, setSelectedId] = createSignal<string>()
   const [search, setSearch] = createSignal("")
@@ -71,14 +80,6 @@ const accountTierLabel = (tier?: string) => tier ? ({ free: "Free", plus: "Plus"
   const [modelFilter, setModelFilter] = createSignal("all")
   const [accountForm, setAccountForm] = createSignal(false)
   const [grokConnect, setGrokConnect] = createSignal(false)
-  const [grokTab, setGrokTab] = createSignal<"device" | "browser" | "import">("device")
-  const [deviceSession, setDeviceSession] = createSignal<DeviceSession>()
-  const [reconnectAccountId, setReconnectAccountId] = createSignal<string>()
-  const [deviceWait, setDeviceWait] = createSignal(false)
-  const [deviceRemaining, setDeviceRemaining] = createSignal(0)
-  const [deviceDeadline, setDeviceDeadline] = createSignal(0)
-  const [authJson, setAuthJson] = createSignal("")
-  const [browserCode, setBrowserCode] = createSignal("")
   const [antigravitySession, setAntigravitySession] = createSignal<AntigravitySession>()
   const [antigravityWait, setAntigravityWait] = createSignal(false)
   const [antigravityCallback, setAntigravityCallback] = createSignal("")
@@ -88,6 +89,18 @@ const accountTierLabel = (tier?: string) => tier ? ({ free: "Free", plus: "Plus"
   const [codexAuthJson, setCodexAuthJson] = createSignal("")
   const [codexTab, setCodexTab] = createSignal<"browser" | "import">("browser")
   const [codexWait, setCodexWait] = createSignal(false)
+  const [copilotConnect, setCopilotConnect] = createSignal(false)
+  const [copilotSession, setCopilotSession] = createSignal<CopilotOAuthSession>()
+  const [copilotWait, setCopilotWait] = createSignal(false)
+  const [copilotRemaining, setCopilotRemaining] = createSignal(0)
+  const [grokTab, setGrokTab] = createSignal<"device" | "browser" | "import">("device")
+  const [deviceSession, setDeviceSession] = createSignal<DeviceSession>()
+  const [reconnectAccountId, setReconnectAccountId] = createSignal<string>()
+  const [deviceWait, setDeviceWait] = createSignal(false)
+  const [deviceRemaining, setDeviceRemaining] = createSignal(0)
+  const [deviceDeadline, setDeviceDeadline] = createSignal(0)
+  const [authJson, setAuthJson] = createSignal("")
+  const [browserCode, setBrowserCode] = createSignal("")
   const [label, setLabel] = createSignal("")
   const [identifier, setIdentifier] = createSignal("")
   const [secret, setSecret] = createSignal("")
@@ -178,18 +191,10 @@ const accountTierLabel = (tier?: string) => tier ? ({ free: "Free", plus: "Plus"
       const found = result.data as { credential?: string }
       if (found.credential) setAuthJson(found.credential)
     } else if (action === "account.sync") {
-      setNotice("Quota and credentials synced.")
+      setNotice((result.data as { available?: boolean })?.available === false ? "Quota unavailable. The account remains connected." : "Quota and credentials synced.")
       refresh()
     }
   }
-  const unsubscribe = vscode.onMessage((message) => {
-    if (message.type !== "gateway.result") return
-    const result = message as GatewayResult
-    const requestInfo = pending.get(result.id)
-    if (!requestInfo) return
-    const { action, providerId, accountId, payload, resolve } = requestInfo
-    pending.delete(result.id)
-    setBusy(pending.size > 0)
   const saveAntigravityAccount = async (value: { credential: string; email?: string; accountId?: string }) => {
     const provider = providers().find((item) => item.id === "antigravity")
     const identifier = value.email ?? value.accountId ?? ""
@@ -243,6 +248,7 @@ const accountTierLabel = (tier?: string) => tier ? ({ free: "Free", plus: "Plus"
       if (action === "grok.device.poll") setDeviceSession(undefined)
     }
     if (action.startsWith("antigravity.oauth.")) setAntigravityWait(false)
+    if (action.startsWith("copilot.oauth.")) setCopilotWait(false)
     setNotice(result.error ?? "The request could not be completed.")
   }
   const isGrokAction = (action: GatewayAction) => [
@@ -261,6 +267,23 @@ const accountTierLabel = (tier?: string) => tier ? ({ free: "Free", plus: "Plus"
     payload?: Record<string, unknown>,
   ) => {
     if (!result.ok) { handleGatewayFailure(action, result); return }
+    if (action === "copilot.oauth.start") {
+      const session = result.data as CopilotOAuthSession
+      setCopilotSession(session)
+      setCopilotWait(true)
+      setCopilotRemaining(session.expiresIn)
+      setNotice("Enter the GitHub device code in your browser. Tokens stay inside Gateway-Lite.")
+      return
+    }
+    if (action === "copilot.oauth.poll") {
+      const value = result.data as { pending?: boolean; authorized?: boolean; account?: { label?: string } }
+      if (value.authorized) {
+        setCopilotWait(false); setCopilotConnect(false); setCopilotSession(undefined)
+        setNotice(`Connected ${value.account?.label ?? "GitHub Copilot account"}.`)
+        refresh()
+      }
+      return
+    }
     if (handleAntigravityResult(action, result)) return
     if (handleCodexResult(action, result)) return
     if (isGrokAction(action)) { handleGrokResult(action, result); return }
@@ -276,26 +299,16 @@ const accountTierLabel = (tier?: string) => tier ? ({ free: "Free", plus: "Plus"
     }
     handleTestResult(result, action, providerId, accountId, payload)
   }
+  const unsubscribe = vscode.onMessage((message) => {
+    if (message.type !== "gateway.result") return
+    const result = message as GatewayResult
+    const requestInfo = pending.get(result.id)
+    if (!requestInfo) return
+    const { action, providerId, accountId, payload, resolve } = requestInfo
+    pending.delete(result.id)
+    setBusy(pending.size > 0)
     resolve(result)
-    if (!result.ok) {
-      if (action === "grok.device.poll" || action === "grok.browser.poll") {
-        setDeviceWait(false)
-        if (action === "grok.device.poll") setDeviceSession(undefined)
-      }
-      setNotice(result.error ?? "The request could not be completed.")
-      return
-    }
-    if (["grok.device.start", "grok.device.poll", "grok.browser.start", "grok.browser.poll", "grok.browser.exchange", "grok.auth.discover", "account.sync"].includes(action)) {
-      handleGrokResult(action, result)
-      return
-    }
-    if (action === "providers.list" && Array.isArray(result.data)) {
-      setProviders(result.data as Provider[])
-      setNotice("")
-    } else if (["account.add", "account.patch", "account.remove", "account.reorder", "provider.patch", "provider.refreshModels", "models.patch", "models.add", "models.remove"].includes(action)) {
-      setNotice("Changes saved.")
-      refresh()
-    } else handleTestResult(result, action, providerId, accountId, payload)
+    handleGatewayResult(result, action, providerId, accountId, payload)
   })
   const onEscape = (event: KeyboardEvent) => { if (event.key === "Escape") props.onClose() }
   onMount(() => { window.addEventListener("keydown", onEscape); refresh() })
@@ -310,6 +323,16 @@ const accountTierLabel = (tier?: string) => tier ? ({ free: "Free", plus: "Plus"
       const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
       setDeviceRemaining(remaining)
       if (!remaining) { setDeviceWait(false); setNotice("Device code expired. Start a new connection."); return }
+      const action = session.flow === "browser" ? "grok.browser.poll" : "grok.device.poll"
+      const result = await request(action, "grok-build", undefined, { sessionId: session.sessionId })
+      if (!result.ok) { setDeviceWait(false); setNotice(result.error ?? "Grok Build authorization failed."); return }
+      const value = result.data as { pending?: boolean }
+      if (value.pending && !stopped) timer = setTimeout(() => void tick(), (deviceSession()?.interval ?? session.interval) * 1000)
+    }
+    let timer = setTimeout(() => void tick(), session.interval * 1000)
+    const countdown = window.setInterval(() => setDeviceRemaining(Math.max(0, Math.ceil((deadline - Date.now()) / 1000))), 1000)
+    onCleanup(() => { stopped = true; clearTimeout(timer); clearInterval(countdown) })
+  })
   createEffect(() => {
     const session = antigravitySession()
     if (!session || !antigravityWait()) return
@@ -336,14 +359,23 @@ const accountTierLabel = (tier?: string) => tier ? ({ free: "Free", plus: "Plus"
     timer = setTimeout(() => void poll(), 1500)
     onCleanup(() => { stopped = true; clearTimeout(timer) })
   })
-      const action = session.flow === "browser" ? "grok.browser.poll" : "grok.device.poll"
-      const result = await request(action, "grok-build", undefined, { sessionId: session.sessionId })
-      if (!result.ok) { setDeviceWait(false); setNotice(result.error ?? "Grok Build authorization failed."); return }
-      const value = result.data as { pending?: boolean }
-      if (value.pending && !stopped) timer = setTimeout(() => void tick(), (deviceSession()?.interval ?? session.interval) * 1000)
+
+  createEffect(() => {
+    const session = copilotSession()
+    if (!session || !copilotWait()) return
+    const deadline = Date.now() + session.expiresIn * 1000
+    let stopped = false
+    let timer: ReturnType<typeof setTimeout>
+    const poll = async () => {
+      if (stopped) return
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+      setCopilotRemaining(remaining)
+      if (!remaining) { setCopilotWait(false); setNotice("GitHub device code expired. Start a new connection."); return }
+      const result = await request("copilot.oauth.poll", "github-copilot", undefined, { sessionId: session.sessionId })
+      if (!stopped && result.ok && (result.data as { pending?: boolean }).pending) timer = setTimeout(() => void poll(), Math.max(2, session.interval) * 1000)
     }
-    let timer = setTimeout(() => void tick(), session.interval * 1000)
-    const countdown = window.setInterval(() => setDeviceRemaining(Math.max(0, Math.ceil((deadline - Date.now()) / 1000))), 1000)
+    timer = setTimeout(() => void poll(), Math.max(2, session.interval) * 1000)
+    const countdown = window.setInterval(() => setCopilotRemaining(Math.max(0, Math.ceil((deadline - Date.now()) / 1000))), 1000)
     onCleanup(() => { stopped = true; clearTimeout(timer); clearInterval(countdown) })
   })
 
@@ -354,19 +386,22 @@ const accountTierLabel = (tier?: string) => tier ? ({ free: "Free", plus: "Plus"
     const matchesFilter = filter() === "all" || (filter() === "active" && account.enabled && account.hasKey && state !== "cooling") || (filter() === "error" && state === "error") || (filter() === "banned" && /banned/i.test(account.lastError ?? "")) || (filter() === "exhausted" && state === "cooling")
     return matchesFilter && `${account.label} ${account.id} ${account.identifier ?? ""}`.toLowerCase().includes(search().toLowerCase())
   }
-  const visibleModels = () => (selected()?.models ?? []).filter((model) => `${model.id} ${model.name ?? ""}`.toLowerCase().includes(search().toLowerCase()) && (modelFilter() === "all" || (modelFilter() === "visible" && model.visible !== false) || (modelFilter() === "hidden" && model.visible === false) || (modelFilter() === "free" && model.free)))
+  const modelIsWorking = (provider: Provider, model: Model) => testResults()[`${provider.id}:model:${model.id}`]?.ok === true || model.verified === true
+  const visibleModels = () => (selected()?.models ?? []).filter((model) => `${model.id} ${model.name ?? ""}`.toLowerCase().includes(search().toLowerCase()) && (modelFilter() === "all" || (modelFilter() === "visible" && model.visible !== false) || (modelFilter() === "hidden" && model.visible === false) || (modelFilter() === "free" && model.free) || (modelFilter() === "working" && selected() && modelIsWorking(selected()!, model))))
   const verifiedAccountLabels = (provider: Provider, model: Model) => (model.verifiedAccountIds ?? []).map((id) => provider.accounts.find((account) => account.id === id)?.label ?? id).join(", ")
   const modelTestKey = (providerId: string, modelId: string) => `${providerId}:${modelId}`
   const testModel = async (provider: Provider, modelId: string) => {
     const key = modelTestKey(provider.id, modelId)
     if (testingModels()[key]) return
+    setTestResults((current) => { const next = { ...current }; delete next[`${provider.id}:model:${modelId}`]; return next })
     setTestingModels((current) => ({ ...current, [key]: true }))
     try { await request("provider.test", provider.id, undefined, { modelId }) }
     finally { setTestingModels((current) => ({ ...current, [key]: false })) }
   }
   const testAllModels = async (provider: Provider) => {
-    const models = provider.models.filter((model) => model.chatEligible !== false)
+    const models = provider.models.filter((model) => model.chatEligible !== false && (provider.id !== "antigravity" || !/^gemini-4-hydrogen(?:-(?:xhigh|high|medium|low))?$/.test(model.id) || model.id === "gemini-4-hydrogen-high"))
     if (!models.length || batchState().running) return
+    setTestResults((current) => { const next = { ...current }; for (const model of models) delete next[`${provider.id}:model:${model.id}`]; return next })
     let cursor = 0
     setBatchState({ running: true, total: models.length, done: 0 })
     const worker = async () => {
@@ -379,10 +414,10 @@ const accountTierLabel = (tier?: string) => tier ? ({ free: "Free", plus: "Plus"
           setTestingModels((current) => ({ ...current, [key]: false }))
           setBatchState((current) => ({ ...current, done: current.done + 1 }))
         }
-        if (cursor < models.length) await new Promise((resolve) => setTimeout(resolve, 140))
+        if (cursor < models.length) await new Promise((resolve) => setTimeout(resolve, provider.id === "antigravity" ? 600 : 140))
       }
     }
-    try { await Promise.all(Array.from({ length: Math.min(2, models.length) }, worker)) }
+    try { await Promise.all(Array.from({ length: Math.min(provider.id === "antigravity" ? 1 : 2, models.length) }, worker)) }
     finally { setBatchState((current) => ({ ...current, running: false })) }
   }
   const saveAccount = () => {
@@ -390,8 +425,16 @@ const accountTierLabel = (tier?: string) => tier ? ({ free: "Free", plus: "Plus"
     if (!provider || !label().trim() || !secret().trim()) { setNotice("Enter an account label and credential to continue."); return }
     request("account.add", provider.id, undefined, { label: label().trim(), identifier: identifier().trim(), key: secret(), priority: Number(priority()) || provider.accounts.length })
     setSecret(""); setLabel(""); setIdentifier(""); setPriority(""); setAccountForm(false)
+  }
+  const startGrokAuth = async (browserLogin: boolean, accountId?: string) => {
+    setDeviceSession(undefined); setDeviceWait(false)
+    setReconnectAccountId(accountId)
+    const result = await request(browserLogin ? "grok.browser.start" : "grok.device.start", "grok-build")
+    if (!result.ok) setNotice(result.error ?? "Could not start Grok Build authorization.")
+  }
   const startAntigravityAuth = () => { setAntigravityWait(true); setAntigravitySession(undefined); setAntigravityCallback(""); void request("antigravity.oauth.start", "antigravity") }
   const startCodexAuth = () => { setCodexConnect(true); setCodexTab("browser"); setCodexWait(true); setCodexSession(undefined); setCodexAuthJson(""); void request("codex.oauth.start", "openai-codex") }
+  const startCopilotAuth = () => { setCopilotConnect(true); setCopilotSession(undefined); setCopilotWait(false); setNotice(""); void request("copilot.oauth.start", "github-copilot") }
   const submitCodexCallback = () => { const session = codexSession(); if (session && codexCallback().trim()) void request("codex.oauth.exchange", "openai-codex", undefined, { sessionId: session.sessionId, url: codexCallback().trim() }) }
   const importCodexAuth = async () => {
     if (!codexAuthJson().trim()) { setNotice("Paste the full ~/.codex/auth.json contents first."); return }
@@ -401,13 +444,6 @@ const accountTierLabel = (tier?: string) => tier ? ({ free: "Free", plus: "Plus"
   const submitAntigravityCallback = () => {
     const session = antigravitySession()
     if (session && antigravityCallback().trim()) void request("antigravity.oauth.exchange", "antigravity", undefined, { sessionId: session.sessionId, url: antigravityCallback().trim() })
-  }
-  }
-  const startGrokAuth = async (browserLogin: boolean, accountId?: string) => {
-    setDeviceSession(undefined); setDeviceWait(false)
-    setReconnectAccountId(accountId)
-    const result = await request(browserLogin ? "grok.browser.start" : "grok.device.start", "grok-build")
-    if (!result.ok) setNotice(result.error ?? "Could not start Grok Build authorization.")
   }
   const completeBrowserCode = async () => {
     const session = deviceSession()
@@ -457,7 +493,7 @@ const accountTierLabel = (tier?: string) => tier ? ({ free: "Free", plus: "Plus"
         <div class="am-providers-body">
           <Show when={notice()}><div class="am-providers-notice" role="status">{notice()}</div></Show>
           <Show when={selected()} fallback={<>
-            <div class="am-providers-content"><div class="am-providers-grid-head"><div><span>{connectedCount()} connected account{connectedCount() === 1 ? "" : "s"}</span><p>Credentials are held by Gateway-Lite and excluded from metadata files.</p></div><div class="am-providers-actions"><button onClick={refresh} disabled={busy()}>↻ Refresh</button><button class="primary" onClick={() => request("provider.testAll")}>▷ Test all</button></div></div><div class="am-providers-search"><input aria-label="Search providers" value={search()} onInput={(event) => setSearch(event.currentTarget.value)} placeholder="Search providers"/></div><Show when={providers().length} fallback={<div class="am-providers-loading"><strong>Loading providers</strong><span>Connecting to Gateway-Lite…</span><button onClick={refresh}>Retry</button></div>}><div class="am-providers-grid"><For each={visibleProviders()}>{(provider) => <article class="am-providers-provider" onClick={() => { setSelectedId(provider.id); setNotice(""); }}><div class="am-providers-provider-head"><div classList={{ "am-providers-icon": true, "am-providers-grok-icon": provider.id === "grok-build", "am-providers-antigravity-icon": provider.id === "antigravity", "am-providers-codex-icon": provider.id === "openai-codex" }}>{provider.id === "grok-build" ? "◉" : provider.id === "antigravity" ? "A" : provider.id === "openai-codex" ? "⌘" : provider.friendlyName.slice(0, 1).toUpperCase()}</div><div><strong>{provider.friendlyName}</strong><span>{provider.limits?.scope ?? provider.limitScope ?? "unknown"} limit scope</span></div><button class="am-providers-toggle" aria-label={`${provider.enabled ? "Disable" : "Enable"} ${provider.friendlyName}`} aria-pressed={provider.enabled} onClick={(event) => { event.stopPropagation(); request("provider.patch", provider.id, undefined, { enabled: !provider.enabled }) }}><i classList={{ on: provider.enabled }}/></button></div><div class="am-providers-capabilities"><For each={provider.capabilities?.length ? provider.capabilities : ["Chat"]}>{(capability) => <span>{capability}</span>}</For></div><div class="am-providers-card-foot"><span>{provider.accounts.filter((account) => account.enabled && account.hasKey).length ? `${provider.accounts.filter((account) => account.enabled && account.hasKey).length} Connected` : "No connections"}</span><button onClick={(event) => { event.stopPropagation(); request("provider.test", provider.id) }}>▷ Test</button></div></article>}</For></div></Show></div>
+            <div class="am-providers-content"><div class="am-providers-grid-head"><div><span>{connectedCount()} connected account{connectedCount() === 1 ? "" : "s"}</span><p>Credentials are held by Gateway-Lite and excluded from metadata files.</p></div><div class="am-providers-actions"><button onClick={refresh} disabled={busy()}>↻ Refresh</button><button class="primary" onClick={() => request("provider.testAll")}>▷ Test all</button></div></div><div class="am-providers-search"><input aria-label="Search providers" value={search()} onInput={(event) => setSearch(event.currentTarget.value)} placeholder="Search providers"/></div><Show when={providers().length} fallback={<div class="am-providers-loading"><strong>Loading providers</strong><span>Connecting to Gateway-Lite…</span><button onClick={refresh}>Retry</button></div>}><div class="am-providers-grid"><For each={visibleProviders()}>{(provider) => <article class="am-providers-provider" onClick={() => { setSelectedId(provider.id); setNotice(""); }}><div class="am-providers-provider-head"><div classList={{ "am-providers-icon": true, "am-providers-grok-icon": provider.id === "grok-build", "am-providers-antigravity-icon": provider.id === "antigravity", "am-providers-codex-icon": provider.id === "openai-codex", "am-providers-copilot-icon": provider.id === "github-copilot" }}>{provider.id === "grok-build" ? "◉" : provider.id === "antigravity" ? "A" : provider.id === "openai-codex" ? "⌘" : provider.id === "github-copilot" ? "◉" : provider.friendlyName.slice(0, 1).toUpperCase()}</div><div><strong>{provider.friendlyName}</strong><span>{provider.limits?.scope ?? provider.limitScope ?? "unknown"} limit scope</span></div><button class="am-providers-toggle" aria-label={`${provider.enabled ? "Disable" : "Enable"} ${provider.friendlyName}`} aria-pressed={provider.enabled} onClick={(event) => { event.stopPropagation(); request("provider.patch", provider.id, undefined, { enabled: !provider.enabled }) }}><i classList={{ on: provider.enabled }}/></button></div><div class="am-providers-capabilities"><For each={provider.capabilities?.length ? provider.capabilities : ["Chat"]}>{(capability) => <span>{capability}</span>}</For></div><div class="am-providers-card-foot"><span>{provider.accounts.filter((account) => account.enabled && account.hasKey).length ? `${provider.accounts.filter((account) => account.enabled && account.hasKey).length} Connected` : "No connections"}</span><button onClick={(event) => { event.stopPropagation(); request("provider.test", provider.id) }}>▷ Test</button></div></article>}</For></div></Show></div>
 
           </>}>
             {(providerAccessor) => {
@@ -466,13 +502,32 @@ const accountTierLabel = (tier?: string) => tier ? ({ free: "Free", plus: "Plus"
               return (
 <div class="am-providers-content">
               <button class="am-providers-back" onClick={() => { setSelectedId(undefined); setSearch(""); setFilter("all") }}>← All providers</button>
-              <div class="am-providers-detail-head"><div classList={{ "am-providers-icon": true, "am-providers-grok-icon": provider.id === "grok-build", "am-providers-antigravity-icon": provider.id === "antigravity", "am-providers-codex-icon": provider.id === "openai-codex" }}>{provider.id === "grok-build" ? "◉" : provider.id === "antigravity" ? "A" : provider.id === "openai-codex" ? "⌘" : provider.friendlyName.slice(0, 1).toUpperCase()}</div><div><span class="am-providers-eyebrow">PROVIDER</span><h2>{provider.friendlyName}</h2><p>{provider.accounts.filter((account) => account.hasKey).length} connected account{provider.accounts.filter((account) => account.hasKey).length === 1 ? "" : "s"} · {provider.limits?.scope ?? provider.limitScope ?? "unknown"} limits</p></div><div class="am-providers-actions"><button disabled={busy()} onClick={() => request("provider.refreshModels", provider.id)}>↻ Refresh models</button></div></div>
+              <div class="am-providers-detail-head"><div classList={{ "am-providers-icon": true, "am-providers-grok-icon": provider.id === "grok-build", "am-providers-antigravity-icon": provider.id === "antigravity", "am-providers-codex-icon": provider.id === "openai-codex", "am-providers-copilot-icon": provider.id === "github-copilot" }}>{provider.id === "grok-build" ? "◉" : provider.id === "antigravity" ? "A" : provider.id === "openai-codex" ? "⌘" : provider.id === "github-copilot" ? "◉" : provider.friendlyName.slice(0, 1).toUpperCase()}</div><div><span class="am-providers-eyebrow">PROVIDER</span><h2>{provider.friendlyName}</h2><p>{provider.accounts.filter((account) => account.hasKey).length} connected account{provider.accounts.filter((account) => account.hasKey).length === 1 ? "" : "s"} · {provider.limits?.scope ?? provider.limitScope ?? "unknown"} limits</p></div><div class="am-providers-actions"><button disabled={busy()} onClick={() => request("provider.refreshModels", provider.id)}>↻ Refresh models</button></div></div>
               <section class="am-providers-card am-providers-retry"><div><strong>Retry delay</strong><span>Provider Retry-After values take precedence over this delay.</span></div><select value={provider.retryDelaySeconds ?? 60} onChange={(event) => request("provider.patch", provider.id, undefined, { retryDelaySeconds: Number(event.currentTarget.value) })}><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option></select></section>
               <section class="am-providers-card"><div class="am-providers-section-heading"><div><h3>Multi-account routing</h3><p>Choose how Gateway-Lite selects an eligible credential.</p></div></div><label class="am-providers-strategy"><span>Account strategy</span><select value={provider.accountStrategy ?? "quota-aware"} onChange={(event) => request("provider.patch", provider.id, undefined, { accountStrategy: event.currentTarget.value })}><option value="quota-aware">Quota-aware</option><option value="round-robin">Round-robin</option><option value="least-used">Least-used</option><option value="sticky">Sticky session</option><option value="inherit">Inherit global default</option></select></label>
-                <div class="am-providers-section-heading am-providers-section-toolbar"><div><h3>Connections</h3><p>{provider.accounts.length} saved account{provider.accounts.length === 1 ? "" : "s"}</p></div><div class="am-providers-actions"><button onClick={() => request("account.testAll", provider.id)}>▷ Test all</button><button onClick={() => request("account.reorder", provider.id, undefined, { ids: ordered().reverse().map((account) => account.id) })}>↕ Reorder</button><button class="primary" onClick={() => provider.id === "grok-build" ? (setReconnectAccountId(undefined), setGrokConnect(true), setGrokTab("browser")) : provider.id === "antigravity" ? startAntigravityAuth() : provider.id === "openai-codex" ? startCodexAuth() : setAccountForm(!accountForm())}>＋ Add account</button></div></div>
+                <div class="am-providers-section-heading am-providers-section-toolbar"><div><h3>Connections</h3><p>{provider.accounts.length} saved account{provider.accounts.length === 1 ? "" : "s"}</p></div><div class="am-providers-actions"><button onClick={() => request("account.testAll", provider.id)}>▷ Test all</button><button onClick={() => request("account.reorder", provider.id, undefined, { ids: ordered().reverse().map((account) => account.id) })}>↕ Reorder</button><button class="primary" onClick={() => provider.id === "grok-build" ? (setReconnectAccountId(undefined), setGrokConnect(true), setGrokTab("browser")) : provider.id === "antigravity" ? startAntigravityAuth() : provider.id === "openai-codex" ? startCodexAuth() : provider.id === "github-copilot" ? startCopilotAuth() : setAccountForm(!accountForm())}>＋ Add account</button></div></div>
                 <div class="am-providers-filters"><input aria-label="Search accounts" value={search()} onInput={(event) => setSearch(event.currentTarget.value)} placeholder="Search accounts"/><For each={filters}>{([key, title]) => <button classList={{ selected: filter() === key }} onClick={() => setFilter(key)}>{title}</button>}</For></div>
                 <Show when={accountForm()}><div class="am-providers-add-form"><strong>Add provider account</strong><p>Credentials go to Gateway-Lite and are excluded from metadata files.</p><div class="am-providers-form-grid"><label>Account label<input value={label()} onInput={(event) => setLabel(event.currentTarget.value)} placeholder="Work account"/></label><label>Identifier (optional)<input value={identifier()} onInput={(event) => setIdentifier(event.currentTarget.value)} placeholder="name@example.com"/></label><label>API key / credential<input type="password" autocomplete="new-password" value={secret()} onInput={(event) => setSecret(event.currentTarget.value)} placeholder="Paste credential"/></label><label>Priority<input inputmode="numeric" value={priority()} onInput={(event) => setPriority(event.currentTarget.value)} placeholder={`${provider.accounts.length}`}/></label></div><div class="am-providers-actions"><button onClick={() => { setAccountForm(false); setSecret("") }}>Cancel</button><button class="primary" onClick={saveAccount}>Save connection</button></div></div></Show>
-                <div class="am-providers-account-list"><For each={provider.accounts.filter(accountMatches)}>{(account, index) => <div class="am-providers-account"><div class="am-providers-order"><button aria-label="Move account up" onClick={() => reorder(account.id, -1)}>⌃</button><button aria-label="Move account down" onClick={() => reorder(account.id, 1)}>⌄</button></div><i classList={{ ready: account.hasKey, error: account.state === "error", cooling: account.state === "cooling" }}/><div class="am-providers-account-label"><strong>{account.identifier ? maskedIdentifier(account.identifier) : account.label}</strong><span>{account.id.slice(0, 8)} · Priority {account.priority}</span></div><span class="am-providers-status">{account.state === "cooling" ? `Cooling · ${account.cooldownSecondsLeft ?? 0}s` : account.hasKey ? "Connected" : "Needs key"}</span><Show when={account.quota?.remaining !== undefined}><span class="am-providers-quota">{account.usageWindow ?? "7d"} {account.quota?.remaining}% remaining</span></Show><Show when={account.tier}><span class="am-providers-quota">{accountTierLabel(account.tier)}</span></Show><Show when={provider.id === "openai-codex" && account.quotaByModel}>{["5h", "7d", "Monthly"].map((window) => account.quotaByModel?.[window] !== undefined ? <span class="am-providers-quota">{window} {account.quotaByModel[window]}% left</span> : null)}</Show><Show when={provider.id === "antigravity" && account.quotaByModel}>{Object.entries(account.quotaByModel ?? {}).slice(0, 3).map(([model, remaining]) => <span class="am-providers-quota">{model} · {remaining}%</span>)}</Show><Show when={testResults()[`${provider.id}:${account.id}`]}>{(test) => <span classList={{ "am-providers-status": true, "am-providers-test-ok": test().ok, "am-providers-test-error": !test().ok }}>{test().text}</span>}</Show><button class="am-providers-toggle" aria-label={`${account.enabled ? "Disable" : "Enable"} ${account.label}`} aria-pressed={account.enabled} onClick={() => request("account.patch", provider.id, account.id, { enabled: !account.enabled })}><i classList={{ on: account.enabled }}/></button><Show when={provider.id === "grok-build" || provider.id === "openai-codex"}><button aria-label={`Sync ${account.label}`} onClick={() => request("account.sync", provider.id, account.id)}>↻ Sync</button></Show><Show when={provider.id === "grok-build"}><button aria-label={`Reconnect ${account.label}`} onClick={() => { setGrokConnect(true); setGrokTab("browser"); void startGrokAuth(true, account.id) }}>Reconnect</button></Show><Show when={provider.id === "antigravity"}><button aria-label={`Sync ${account.label}`} onClick={() => request("account.sync", provider.id, account.id)}>↻ Sync</button></Show><button aria-label={`Test ${account.label}`} onClick={() => request("account.test", provider.id, account.id)}>▷ Retest</button><button class="danger" aria-label={`Remove ${account.label}`} onClick={() => { if (window.confirm(`Remove ${account.label}?`)) request("account.remove", provider.id, account.id) }}>×</button></div>}</For><Show when={!provider.accounts.filter(accountMatches).length}><div class="am-providers-empty-small">No accounts match this filter.</div></Show></div>
+                <div class="am-providers-account-list"><For each={provider.accounts.filter(accountMatches)}>{(account, index) => <div class="am-providers-account"><div class="am-providers-order"><button aria-label="Move account up" onClick={() => reorder(account.id, -1)}>⌃</button><button aria-label="Move account down" onClick={() => reorder(account.id, 1)}>⌄</button></div><i classList={{ ready: account.hasKey, error: account.state === "error", cooling: account.state === "cooling" }}/><div class="am-providers-account-label"><strong>{account.identifier ? maskedIdentifier(account.identifier) : account.label}</strong><span>{account.id.slice(0, 8)} · Priority {account.priority}</span></div><span class="am-providers-status">{account.state === "cooling" ? `Cooling · ${account.cooldownSecondsLeft ?? 0}s` : account.hasKey ? "Connected" : "Needs key"}</span><Show when={account.quota?.remaining !== undefined}><span class="am-providers-quota">{provider.id === "github-copilot" && account.usageWindow === "credits" ? `${account.quota?.remaining} credits remaining` : `${account.usageWindow ?? "7d"} ${account.quota?.remaining}% remaining`}</span></Show><Show when={account.tier}><span class="am-providers-quota">{accountTierLabel(account.tier)}</span></Show><Show when={provider.id === "github-copilot" && account.lastError}><span class="am-providers-model-neutral">{account.lastError}</span></Show><Show when={provider.id === "github-copilot" && account.usageWindow === undefined}><span class="am-providers-quota">Quota unavailable</span></Show><Show when={provider.id === "openai-codex" && account.quotaByModel}>{["5h", "7d", "Monthly"].map((window) => account.quotaByModel?.[window] !== undefined ? <span class="am-providers-quota">{window} {account.quotaByModel[window]}% left</span> : null)}</Show><Show when={provider.id === "antigravity" && account.quotaByModel}>{Object.entries(account.quotaByModel ?? {}).slice(0, 3).map(([model, remaining]) => <span class="am-providers-quota">{model} · {remaining}%</span>)}</Show><Show when={testResults()[`${provider.id}:${account.id}`]}>{(test) => <span classList={{ "am-providers-status": true, "am-providers-test-ok": test().ok, "am-providers-test-error": !test().ok }}>{test().text}</span>}</Show><button class="am-providers-toggle" aria-label={`${account.enabled ? "Disable" : "Enable"} ${account.label}`} aria-pressed={account.enabled} onClick={() => request("account.patch", provider.id, account.id, { enabled: !account.enabled })}><i classList={{ on: account.enabled }}/></button><Show when={provider.id === "grok-build" || provider.id === "openai-codex"}><button aria-label={`Sync ${account.label}`} onClick={() => request("account.sync", provider.id, account.id)}>↻ Sync</button></Show><Show when={provider.id === "grok-build"}><button aria-label={`Reconnect ${account.label}`} onClick={() => { setGrokConnect(true); setGrokTab("browser"); void startGrokAuth(true, account.id) }}>Reconnect</button></Show><Show when={provider.id === "antigravity" || provider.id === "github-copilot"}><button aria-label={`Sync ${account.label}`} onClick={() => request("account.sync", provider.id, account.id)}>↻ Sync</button></Show><button aria-label={`Test ${account.label}`} onClick={() => request("account.test", provider.id, account.id)}>▷ Retest</button><button class="danger" aria-label={`Remove ${account.label}`} onClick={() => { if (window.confirm(`Remove ${account.label}?`)) request("account.remove", provider.id, account.id) }}>×</button></div>}</For><Show when={!provider.accounts.filter(accountMatches).length}><div class="am-providers-empty-small">No accounts match this filter.</div></Show></div>
+              </section>
+              <section class="am-providers-card"><div class="am-providers-section-heading am-providers-section-toolbar"><div><h3>Available models</h3><p>{provider.models.length} model options · {provider.models.filter((model) => modelIsWorking(provider, model)).length} working on connected accounts</p></div><div class="am-providers-actions"><button disabled={batchState().running} onClick={() => void testAllModels(provider)}><Show when={batchState().running}><span class="am-providers-spinner" aria-hidden="true"/>Testing {batchState().done}/{batchState().total}…</Show><Show when={!batchState().running}>▷ Test models</Show></button><button onClick={() => request("models.patch", provider.id, undefined, { visibility: false })}>Hide all</button></div></div><div class="am-providers-filters"><input aria-label="Filter models" value={search()} onInput={(event) => setSearch(event.currentTarget.value)} placeholder="Filter models"/><For each={[["all", "All"], ["visible", "Visible only"], ["hidden", "Hidden only"], ["free", "Free only"], ["working", "Working only"]]}>{([key, title]) => <button classList={{ selected: modelFilter() === key }} onClick={() => setModelFilter(key)}>{title}</button>}</For></div><div class="am-providers-model-grid"><For each={visibleModels()}>{(model) => <article><strong title={model.id}>{model.name ?? model.id}</strong><code>{model.id}</code><For each={model.capabilities?.length ? model.capabilities : [model.chatEligible === false ? "Non-chat" : model.custom ? "Custom" : model.free ? "Free" : "Model"]}>{(capability) => <span class="am-providers-model-capability">{capability}</span>}</For><Show when={!testResults()[`${provider.id}:model:${model.id}`] && model.verified}><span class="am-providers-model-verified">✓ Working{model.verifiedAccountIds?.length ? ` · ${verifiedAccountLabels(provider, model)}` : ""}</span></Show><Show when={!testResults()[`${provider.id}:model:${model.id}`] && model.verification && model.verification !== "working"}><span classList={savedVerificationClasses(model.verification)}>{savedVerificationText(model.verification)}</span></Show><Show when={testResults()[`${provider.id}:model:${model.id}`]}>{(test) => <span classList={{ "am-providers-model-verified": test().ok, "am-providers-model-failed": !test().ok && !test().neutral, "am-providers-model-neutral": !test().ok && test().neutral }}>{test().text}</span>}</Show><div><button disabled={testingModels()[modelTestKey(provider.id, model.id)]} aria-label={`Test ${model.id}`} onClick={() => void testModel(provider, model.id)}><Show when={testingModels()[modelTestKey(provider.id, model.id)]}><span class="am-providers-spinner" aria-hidden="true"/>Testing…</Show><Show when={!testingModels()[modelTestKey(provider.id, model.id)]}>▷ Test</Show></button><button classList={{ "am-providers-agent-enabled": model.agentEnabled }} disabled={!model.verified || model.chatEligible === false} title={model.chatEligible === false ? "This model does not support Agent chat." : undefined} aria-label={`${model.agentEnabled ? "Remove from" : "Add to"} Agent ${model.id}`} onClick={() => request("models.patch", provider.id, undefined, { modelId: model.id, agentEnabled: !model.agentEnabled })}>{model.agentEnabled ? "Shown in Agent" : "Add to Agent"}</button><button aria-label={`${model.visible === false ? "Show" : "Hide"} ${model.id}`} onClick={() => request("models.patch", provider.id, undefined, { modelId: model.id, visible: model.visible === false })}>{model.visible === false ? "◌" : "◉"}</button><Show when={model.custom}><button aria-label={`Remove ${model.id}`} onClick={() => request("models.remove", provider.id, undefined, { modelId: model.id })}>×</button></Show></div></article>}</For><Show when={!visibleModels().length}><div class="am-providers-empty-small">No models are listed yet. Add a provider credential and refresh models, or add a custom model ID below.</div></Show></div><div class="am-providers-custom"><div><strong>Custom models</strong><p>Add a model ID that is not included in the upstream list.</p></div><label>Model ID<input value={customModel()} onInput={(event) => setCustomModel(event.currentTarget.value)} placeholder="e.g. gpt-4.1-mini"/></label><label>Display name<input value={displayName()} onInput={(event) => setDisplayName(event.currentTarget.value)} placeholder="Optional"/></label><button class="primary" onClick={() => { if (!customModel().trim()) return; request("models.add", provider.id, undefined, { id: customModel().trim(), name: displayName().trim() }); setCustomModel(""); setDisplayName("") }}>＋ Add model</button></div></section>
+            </div>
+
+              )
+            }}
+          </Show>
+          <Show when={copilotConnect()}>
+            <div class="am-copilot-connect-scrim" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setCopilotConnect(false); setCopilotWait(false) } }}>
+              <section class="am-copilot-connect" role="dialog" aria-modal="true" aria-labelledby="am-copilot-connect-title">
+                <header><h2 id="am-copilot-connect-title">Connect GitHub Copilot</h2><button aria-label="Close" onClick={() => { setCopilotConnect(false); setCopilotWait(false) }}>×</button></header>
+                <p>GitHub device authorization keeps OAuth and Copilot session tokens inside Gateway-Lite.</p>
+                <Show when={copilotSession()} fallback={<button class="primary" disabled={busy()} onClick={startCopilotAuth}>Start GitHub sign-in</button>}>
+                  {(session) => <><a class="am-copilot-verification" href={session().verificationUrl} target="_blank" rel="noreferrer">Open GitHub device activation</a><div class="am-copilot-code"><strong>{session().userCode}</strong><button onClick={() => void navigator.clipboard?.writeText(session().userCode)}>Copy code</button></div><p>Enter this code on GitHub. This window will connect the account automatically.</p><div class="am-grok-wait"><Show when={copilotWait()}><span class="am-providers-spinner" aria-hidden="true"/>Waiting for authorization…</Show><Show when={!copilotWait() && copilotRemaining() === 0}><span>Code expired</span><button onClick={startCopilotAuth}>Generate a new code</button></Show><small>{Math.floor(copilotRemaining() / 60)}:{String(copilotRemaining() % 60).padStart(2, "0")}</small></div></>}
+                </Show>
+                <footer><span class="am-grok-auth-note">OAuth credentials are encrypted by Gateway-Lite and stored via secure credentials storage.</span><button onClick={() => { setCopilotConnect(false); setCopilotWait(false) }}>Cancel</button></footer>
+              </section>
+            </div>
+          </Show>
           <Show when={codexConnect()}>
             <div class="am-codex-connect-scrim" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setCodexConnect(false); setCodexWait(false) } }}>
               <section class="am-codex-connect" role="dialog" aria-modal="true" aria-labelledby="am-codex-connect-title">
@@ -496,13 +551,6 @@ const accountTierLabel = (tier?: string) => tier ? ({ free: "Free", plus: "Plus"
                 <div class="am-providers-actions"><button onClick={() => { setAntigravityWait(false); setAntigravitySession(undefined) }}>Cancel</button><button class="primary" disabled={busy() || !antigravityCallback().trim()} onClick={submitAntigravityCallback}>Complete authorization</button></div>
               </section>
             </div>
-          </Show>
-              </section>
-              <section class="am-providers-card"><div class="am-providers-section-heading am-providers-section-toolbar"><div><h3>Available models</h3><p>{provider.models.length} available · {provider.liveModelCount ?? 0} discovered from connected credentials</p></div><div class="am-providers-actions"><button disabled={batchState().running} onClick={() => void testAllModels(provider)}><Show when={batchState().running}><span class="am-providers-spinner" aria-hidden="true"/>Testing {batchState().done}/{batchState().total}…</Show><Show when={!batchState().running}>▷ Test models</Show></button><button onClick={() => request("models.patch", provider.id, undefined, { visibility: false })}>Hide all</button></div></div><div class="am-providers-filters"><input aria-label="Filter models" value={search()} onInput={(event) => setSearch(event.currentTarget.value)} placeholder="Filter models"/><For each={[["all", "All"], ["visible", "Visible only"], ["hidden", "Hidden only"], ["free", "Free only"]]}>{([key, title]) => <button classList={{ selected: modelFilter() === key }} onClick={() => setModelFilter(key)}>{title}</button>}</For></div><div class="am-providers-model-grid"><For each={visibleModels()}>{(model) => <article><strong title={model.id}>{model.name ?? model.id}</strong><code>{model.id}</code><For each={model.capabilities?.length ? model.capabilities : [model.chatEligible === false ? "Non-chat" : model.custom ? "Custom" : model.free ? "Free" : "Model"]}>{(capability) => <span class="am-providers-model-capability">{capability}</span>}</For><Show when={model.verified}><span class="am-providers-model-verified">✓ Working{model.verifiedAccountIds?.length ? ` · ${verifiedAccountLabels(provider, model)}` : ""}</span></Show><Show when={model.verification && model.verification !== "working"}><span class="am-providers-model-failed">{model.verification === "quota" ? "Quota limited" : model.verification === "auth" ? "Auth error" : "Test failed"}</span></Show><Show when={testResults()[`${provider.id}:model:${model.id}`]}>{(test) => <span classList={{ "am-providers-model-verified": test().ok, "am-providers-model-failed": !test().ok && !test().neutral, "am-providers-model-neutral": !test().ok && test().neutral }}>{test().text}</span>}</Show><div><button disabled={testingModels()[modelTestKey(provider.id, model.id)]} aria-label={`Test ${model.id}`} onClick={() => void testModel(provider, model.id)}><Show when={testingModels()[modelTestKey(provider.id, model.id)]}><span class="am-providers-spinner" aria-hidden="true"/>Testing…</Show><Show when={!testingModels()[modelTestKey(provider.id, model.id)]}>▷ Test</Show></button><button classList={{ "am-providers-agent-enabled": model.agentEnabled }} disabled={!model.verified || model.chatEligible === false} title={model.chatEligible === false ? "This model does not support Agent chat." : undefined} aria-label={`${model.agentEnabled ? "Remove from" : "Add to"} Agent ${model.id}`} onClick={() => request("models.patch", provider.id, undefined, { modelId: model.id, agentEnabled: !model.agentEnabled })}>{model.agentEnabled ? "Shown in Agent" : "Add to Agent"}</button><button aria-label={`${model.visible === false ? "Show" : "Hide"} ${model.id}`} onClick={() => request("models.patch", provider.id, undefined, { modelId: model.id, visible: model.visible === false })}>{model.visible === false ? "◌" : "◉"}</button><Show when={model.custom}><button aria-label={`Remove ${model.id}`} onClick={() => request("models.remove", provider.id, undefined, { modelId: model.id })}>×</button></Show></div></article>}</For><Show when={!visibleModels().length}><div class="am-providers-empty-small">No models are listed yet. Add a provider credential and refresh models, or add a custom model ID below.</div></Show></div><div class="am-providers-custom"><div><strong>Custom models</strong><p>Add a model ID that is not included in the upstream list.</p></div><label>Model ID<input value={customModel()} onInput={(event) => setCustomModel(event.currentTarget.value)} placeholder="e.g. gpt-4.1-mini"/></label><label>Display name<input value={displayName()} onInput={(event) => setDisplayName(event.currentTarget.value)} placeholder="Optional"/></label><button class="primary" onClick={() => { if (!customModel().trim()) return; request("models.add", provider.id, undefined, { id: customModel().trim(), name: displayName().trim() }); setCustomModel(""); setDisplayName("") }}>＋ Add model</button></div></section>
-            </div>
-
-              )
-            }}
           </Show>
           <Show when={grokConnect()}>
             <div class="am-grok-connect-scrim" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setGrokConnect(false); setDeviceWait(false) } }}>

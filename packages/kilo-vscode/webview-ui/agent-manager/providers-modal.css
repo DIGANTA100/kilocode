@@ -117,6 +117,20 @@
 
 .am-providers-grok-icon{background:#22251f;color:#e7e9df;font-size:21px}
 .am-providers-codex-icon{background:linear-gradient(145deg,#30205e,#5d42a4);color:#f1eaff;font-size:21px;text-shadow:0 0 12px #b59cff}
+.am-providers-copilot-icon{background:linear-gradient(145deg,#17191b,#282d31);color:#f5f5f3;font-size:18px;position:relative}
+.am-providers-copilot-icon:after{content:"";position:absolute;width:20px;height:8px;border:2px solid currentColor;border-radius:8px;top:16px;left:9px;box-shadow:inset 7px 0 transparent}
+.am-copilot-connect-scrim{position:fixed;inset:0;z-index:1005;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.68);backdrop-filter:blur(5px)}
+.am-copilot-connect{width:min(460px,100%);padding:22px;border:1px solid rgba(255,255,255,.13);border-radius:16px;background:#141416;color:#ececef;box-shadow:0 24px 80px rgba(0,0,0,.55)}
+.am-copilot-connect header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.am-copilot-connect header h2{font-size:18px}
+.am-copilot-connect header button{border:0;background:transparent;color:#c5c5c8;font-size:22px;cursor:pointer}
+.am-copilot-connect p{margin:10px 0;color:#a1a1aa}
+.am-copilot-verification{display:inline-flex;margin:12px 0;color:#e7a877;text-decoration:none}
+.am-copilot-code{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#1d1d20}
+.am-copilot-code strong{font:700 24px/1.2 ui-monospace,monospace;letter-spacing:3px;color:#f4f4f5}
+.am-copilot-code button{padding:6px 10px;border:1px solid rgba(255,255,255,.15);border-radius:8px;background:#28282c;color:#ececef;cursor:pointer}
+.am-copilot-connect footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px}
+.am-copilot-connect footer button{padding:7px 12px;border:1px solid rgba(255,255,255,.15);border-radius:8px;background:#202024;color:#ececef;cursor:pointer}
 .am-codex-connect-scrim{position:fixed;inset:0;z-index:10003;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.76);backdrop-filter:blur(6px)}
 .am-codex-connect{width:min(760px,calc(100vw - 40px));max-height:85vh;overflow:auto;padding:24px 26px;background:#191a17;color:#eeeade;border:1px solid #55564f;border-radius:14px;box-shadow:0 24px 80px rgba(0,0,0,.55)}
 .am-codex-connect>header,.am-codex-connect>footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
