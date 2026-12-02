@@ -276,11 +276,11 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
       return
     }
     if (action === "copilot.oauth.poll") {
-      const value = result.data as { pending?: boolean; authorized?: boolean; account?: { label?: string } }
+      const value = result.data as { pending?: boolean; authorized?: boolean; warning?: string; account?: { label?: string } }
       if (value.authorized) {
         setCopilotWait(false); setCopilotConnect(false); setCopilotSession(undefined)
-        setNotice(`Connected ${value.account?.label ?? "GitHub Copilot account"}.`)
-        refresh()
+        const notice = value.warning ?? `Connected ${value.account?.label ?? "GitHub Copilot account"}.`
+        void refresh().then(() => setNotice(notice))
       }
       return
     }
