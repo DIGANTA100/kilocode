@@ -66,9 +66,9 @@ type CopilotOAuthSession = { sessionId: string; userCode: string; verificationUr
 const maskedIdentifier = (value: string) => value.includes("@") ? value.replace(/^(.).+(@.*)$/, "$1••••$2") : value.length > 10 ? `${value.slice(0, 5)}••••${value.slice(-4)}` : value
 const accountTierLabel = (tier?: string) => tier ? ({ free: "Free", plus: "Plus", pro: "Pro" }[tier.toLowerCase()] ?? tier) : ""
 const modelTestDisplay = (result?: ModelTestResult, provider?: Provider) => ({
-  text: result?.ok ? `✓ Working${result.accountIds?.length ? ` · ${result.accountIds.map((id) => provider?.accounts.find((account) => account.id === id)?.label ?? id).join(", ")}` : ""}` : provider?.id === "openai-codex" || provider?.id === "github-copilot" ? "Test completed" : testStatusText(result),
+  text: result?.ok ? `✓ Working${result.accountIds?.length ? ` · ${result.accountIds.map((id) => provider?.accounts.find((account) => account.id === id)?.label ?? id).join(", ")}` : ""}` : provider?.id === "openai-codex" ? "Test completed" : testStatusText(result),
   ok: result?.ok === true,
-  neutral: !result?.ok && (provider?.id === "openai-codex" || provider?.id === "github-copilot" || testStatusTone(result) === "neutral"),
+  neutral: !result?.ok && (provider?.id === "openai-codex" || testStatusTone(result) === "neutral"),
 })
 
 export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
