@@ -2,40 +2,36 @@
 
 /* ── Root palette tokens ───────────────────────────────────────────────── */
 :root {
-  --cb-sidebar-bg: #0d0f14;
-  --cb-canvas-bg:  #11141a;
-  --cb-nav-text:   rgba(188, 198, 214, 0.78);
-  --cb-nav-active: rgba(220, 228, 240, 0.96);
-  --cb-sep:        rgba(255, 255, 255, 0.055);
-  --cb-hover-bg:   rgba(255, 255, 255, 0.055);
-  --cb-active-bg:  rgba(255, 255, 255, 0.075);
+  --cb-sidebar-bg: #0c0c0e;
+  --cb-canvas-bg: #111113;
+  --cb-surface: #17171a;
+  --cb-elevated: #1e1e22;
+  --cb-sep: rgba(255, 255, 255, 0.07);
+  --cb-hover-bg: rgba(255, 255, 255, 0.05);
+  --cb-active-bg: rgba(255, 255, 255, 0.08);
+  --cb-nav-text: rgba(212, 212, 216, 0.75);
+  --cb-nav-active: #f4f4f5;
 }
 
 .am-layout {
   display: flex;
   height: 100vh;
   font-size: 12.5px;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
   overflow: hidden;
   background: var(--cb-canvas-bg);
+  --surface-base: #111113;
+  --surface-inset-base: #161619;
+  --surface-inset-base-hover: #1e1e22;
+  --surface-interactive-base: #232328;
+  --border-weak-base: rgba(255, 255, 255, 0.07);
+  --border-base: rgba(255, 255, 255, 0.11);
 }
 
 .am-layout .am-detail {
   position: relative;
   background: var(--cb-canvas-bg);
-}
-
-.am-layout .am-detail::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    radial-gradient(ellipse at 50% 35%, rgba(74, 96, 163, 0.13) 0%, transparent 62%),
-    linear-gradient(to right, rgba(153, 173, 216, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(153, 173, 216, 0.045) 1px, transparent 1px);
-  background-size: auto, 32px 32px, 32px 32px;
-  background-position: center center, center center, center center;
-  z-index: 0;
 }
 
 .am-layout .am-detail > * {
@@ -59,7 +55,7 @@
   padding: 0 24px 24px;
 }
 
-/* CannonBolt emblem: crisp badge that remains legible against the working grid. */
+/* CannonBolt emblem: crisp badge on the neutral canvas. */
 .am-layout .kilo-logo {
   position: relative;
   z-index: 1;
@@ -68,11 +64,11 @@
   margin-bottom: 24px;
   padding: 15px;
   box-sizing: border-box;
-  border: 1px solid rgba(156, 178, 224, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 18px;
   opacity: 0.72;
   overflow: visible;
-  background: linear-gradient(145deg, rgba(36, 45, 66, 0.76), rgba(18, 22, 31, 0.82));
+  background: linear-gradient(145deg, #1e1e22, #151518);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2), inset 0 1px rgba(255, 255, 255, 0.045);
   mix-blend-mode: screen;
   filter: brightness(0.9) contrast(1.3);
@@ -88,32 +84,200 @@
 }
 
 /* Conversation lane and messages */
-.am-layout .chat-view:not(.chat-view--empty) .chat-messages-wrapper {
-  background: radial-gradient(ellipse at 50% 0%, rgba(71, 91, 151, 0.055), transparent 68%);
+.am-layout .chat-view [data-component="user-message"] {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  width: fit-content;
+  min-width: 44px;
+  max-width: min(640px, 82%);
+  min-height: unset;
+  height: auto;
+  margin-left: auto;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: #202024;
+  color: #f4f4f5;
+  font-size: 13.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 
-.am-layout .chat-view [data-component="user-message"] {
-  max-width: min(760px, 92%);
-  margin-left: auto;
-  padding: 12px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.085);
-  border-radius: 16px 16px 5px 16px;
-  background: linear-gradient(145deg, rgba(36, 42, 54, 0.92), rgba(27, 32, 42, 0.92));
+/* The UI message component uses a full-width animated GrowBox. In Agent Manager
+   let that wrapper size to the bubble while retaining the full-width turn row. */
+.am-layout .vscode-session-turn-user {
+  display: flex;
+  min-height: unset;
+  justify-content: flex-end;
+}
+
+.am-layout .vscode-session-turn-user > .w-full {
+  /* GrowBox stays full width; its measured body lays out the single bubble at
+     the trailing edge so short prompts keep their intrinsic width. */
+  width: 100% !important;
+  max-width: 100%;
+  min-width: 0;
+  min-height: unset;
+  flex: 1 1 100%;
+  align-self: stretch;
+}
+
+.am-layout .vscode-session-turn-user > .w-full > div:first-child {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  min-width: 0;
+}
+
+/* The upstream text span has a soft queued-state fill even after sending. Keep
+   all text inside the single outer user bubble. */
+.am-layout .chat-view [data-component="user-message"] [data-slot="user-message-body"] {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+}
+
+.am-layout .chat-view [data-component="user-message"] [data-slot="user-message-text"] {
+  width: auto;
+  min-width: max-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.am-layout .chat-view [data-component="user-message"] [data-slot="user-message-body"] p {
+  width: auto;
+  min-width: max-content;
+  max-width: 100%;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+/* Keep the copy/time controls available on hover without reserving a blank row. */
+.am-layout .chat-view [data-component="user-message"] [data-slot="user-message-copy-wrapper"] {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 0;
+  width: max-content;
+  height: 20px;
+  margin: 0;
+}
+
+.am-layout .chat-view [data-component="text-part"] {
+  min-height: unset;
+  padding: 4px 0 !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #ececef;
+  font-size: 13.5px;
   line-height: 1.65;
 }
 
-.am-layout .chat-view [data-component="tool-part-wrapper"] {
-  border: 1px solid rgba(255, 255, 255, 0.075);
+.am-layout .chat-view [data-component="text-part"] [data-slot="text-part-body"] {
+  color: #ececef;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.am-layout .chat-view [data-component="text-part"] [data-component="markdown"] :not(pre) > code {
+  padding: 1px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 5px;
+  background: #1d1d21;
+  color: #e4e4e7;
+  font-size: 12.5px;
+}
+
+.am-layout .vscode-session-turn-assistant {
+  min-height: unset;
+  gap: 2px;
+  color: #ececef;
+}
+
+.am-layout .chat-view [data-component="tool-part-wrapper"],
+.am-layout .chat-view [data-component="reasoning-part"] {
+  border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 12px;
-  background: rgba(18, 21, 28, 0.76);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  background: #151518;
+  box-shadow: none;
 }
 
 .am-layout .chat-view [data-component="reasoning-part"] {
-  border-color: rgba(142, 160, 205, 0.13);
-  border-radius: 10px;
-  background: rgba(20, 24, 33, 0.64);
-  color: rgba(190, 200, 220, 0.78);
+  margin-bottom: 10px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+  color: #8e8e98;
+  font-size: 12.5px;
+  overflow: hidden;
+}
+
+.am-layout .chat-view [data-component="reasoning-part"] :is([data-slot="collapsible-trigger"], [data-slot="reasoning-part-trigger"]) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 32px;
+  height: auto;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 7px;
+  background: transparent;
+  color: #8e8e98;
+  font-size: 12.5px;
+}
+
+.am-layout .chat-view [data-component="reasoning-part"] [data-slot="reasoning-header"] {
+  color: #8e8e98;
+  font-size: 12.5px;
+}
+
+.am-layout .chat-view [data-component="reasoning-part"] [data-slot="reasoning-content"] {
+  padding: 0 12px 10px;
+  background: transparent;
+}
+
+.am-layout .chat-view [data-component="reasoning-part"] [data-slot="reasoning-details"]::before {
+  height: 0;
+}
+
+.am-layout .chat-view:not(.chat-view--empty) .message-list-content {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 20px 24px;
+  justify-content: flex-start;
+  gap: 0;
+}
+
+.am-layout .chat-view:not(.chat-view--empty) .message-list {
+  padding-top: 0;
+}
+
+.am-layout .chat-view:not(.chat-view--empty) .vscode-session-turn {
+  padding-bottom: 16px;
+}
+
+.am-layout .chat-view:not(.chat-view--empty) .chat-input {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0 24px 16px;
+  background: transparent;
+  border-top: none;
 }
 
 .am-layout .kilo-logo:hover {
@@ -199,21 +363,79 @@
 /* ── Composer box styling ──────────────────────────────────────────────── */
 
 .am-layout .chat-input .prompt-input-container {
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  background: #171b23;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #18181c;
   box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.45),
-    0 2px 8px rgba(0, 0, 0, 0.28);
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+    0 10px 30px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
 }
 
 .am-layout .chat-input .prompt-input-container:focus-within {
-  border-color: rgba(91, 110, 225, 0.5);
+  border-color: rgba(255, 255, 255, 0.2);
   box-shadow:
-    0 0 0 1px rgba(91, 110, 225, 0.2),
-    0 2px 8px rgba(0, 0, 0, 0.3),
-    0 20px 48px rgba(0, 0, 0, 0.52);
+    0 8px 32px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Compact neutral pills make the agent/model selectors read as controls. */
+.am-layout .prompt-selectors .prompt-selector [data-slot="popover-trigger"] {
+  height: 26px;
+  min-height: 26px;
+  padding: 3px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #d4d4d8;
+  font-size: 12px;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.am-layout .prompt-selectors .prompt-selector [data-slot="popover-trigger"]:hover:not(:disabled),
+.am-layout .prompt-selectors .prompt-selector [data-slot="popover-trigger"][data-expanded]:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.am-layout .prompt-input-hint-pinned [data-component="icon-button"][data-icon="send"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
+  min-height: 26px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: #27272a;
+  color: #a1a1aa;
+  transition: background-color 120ms ease, color 120ms ease, transform 120ms ease;
+}
+
+.am-layout .prompt-input-hint-pinned [data-component="icon-button"][data-icon="send"]:not(:disabled) {
+  background: #f4f4f5;
+  color: #09090b;
+}
+
+.am-layout .prompt-input-hint-pinned [data-component="icon-button"][data-icon="send"]:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.am-layout :is(button, [role="button"], a, [data-component="icon-button"]) {
+  transition-duration: 120ms;
+  transition-timing-function: ease;
+}
+
+.am-layout .chat-view :is([data-slot="assistant-copy-wrapper"], [data-slot="message-part-meta-line"]) {
+  color: #71717a;
+  font-size: 11.5px;
+}
+
+.am-layout .chat-view [data-slot="assistant-throughput-inline"] {
+  color: #71717a;
+  font-size: 11.5px;
 }
 
 /* Textarea min-height */
@@ -627,13 +849,54 @@ html[data-theme="kilo-vscode"]
 
 /* Active / selected state for New Session — pill card style */
 .am-projects-footer .am-sidebar-action-primary {
-  background: #181c24;
+  background: #17171a;
   border: 1px solid rgba(255, 255, 255, 0.07) !important;
   border-radius: 8px;
-  height: 36px;
+  height: 32px;
   color: rgba(228, 233, 242, 0.95);
   font-weight: 500;
   margin-bottom: 4px;
+}
+
+/* Compact native-feeling conversation header and readable transcript lane. */
+.am-layout [data-component="task-header"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 100%;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: #111113;
+  font-size: 12.5px;
+}
+
+.am-layout .chat-view:not(.chat-view--empty) .session-actions-row .session-new-button,
+.am-layout .chat-view:not(.chat-view--empty) .session-actions-row .session-fork-button {
+  display: none;
+}
+
+.am-layout [data-component="task-header"] [data-slot="task-header-stats"] {
+  color: #71717a;
+}
+
+.am-layout [data-component="task-header-graph"] {
+  display: none;
+}
+
+.am-layout [data-component="task-header"] [data-slot="task-header-expand"] {
+  display: none;
+}
+
+.am-layout [data-component="task-header"] [data-slot="task-header-stats"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 1;
 }
 
 .am-projects-footer .am-sidebar-action-primary:hover:not(:disabled) {
@@ -643,6 +906,7 @@ html[data-theme="kilo-vscode"]
 }
 
 /* ── ADE-style sidebar nav rows (Providers / Combos / Usage / Settings) ───── */
+
 .am-sidebar-nav-section {
   display: flex;
   flex-direction: column;
@@ -693,14 +957,14 @@ html[data-theme="kilo-vscode"]
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-/* Sign In button — accent tint to distinguish from plain Settings row */
+/* Sign In uses the same understated neutral accent as the rest of the sidebar. */
 .am-sidebar-settings-footer .am-sidebar-signin-btn {
-  color: rgba(91, 110, 225, 0.9);
+  color: var(--cb-nav-text);
   font-weight: 500;
 }
 .am-sidebar-settings-footer .am-sidebar-signin-btn:hover {
-  background: rgba(91, 110, 225, 0.12);
-  color: rgba(130, 150, 255, 1);
+  background: var(--cb-hover-bg);
+  color: var(--cb-nav-active);
 }
 
 .am-projects-footer .am-project-label {
@@ -6597,3 +6861,46 @@ body.vscode-high-contrast-light {
 .am-terminal-host [class~="xterm-viewport"] {
   background: transparent !important;
 }
+
+.am-providers-antigravity-icon {
+  color: transparent !important;
+  background: linear-gradient(180deg, #fbbc04 0 32%, #ea4335 32% 60%, #4285f4 60% 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  font-weight: 800;
+}
+
+.am-antigravity-connect-scrim {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 58%);
+  backdrop-filter: blur(3px);
+}
+
+.am-antigravity-connect {
+  position: relative;
+  display: grid;
+  width: min(480px, 100%);
+  gap: 14px;
+  padding: 32px;
+  border: 1px solid var(--border-weak-base);
+  border-radius: 12px;
+  background: var(--surface-base);
+  color: var(--text-base);
+  box-shadow: 0 18px 60px rgb(0 0 0 / 34%);
+}
+
+.am-antigravity-connect h2,
+.am-antigravity-connect p { margin: 0; }
+.am-antigravity-connect h2 { font-size: 18px; }
+.am-antigravity-connect p { color: var(--text-weak); }
+.am-antigravity-close { position: absolute; top: 10px; right: 12px; border: 0; background: transparent; color: inherit; font-size: 20px; }
+.am-antigravity-spinner { width: 32px; height: 32px; border: 3px solid var(--border-weak-base); border-top-color: #e9a676; border-radius: 50%; animation: am-antigravity-spin 800ms linear infinite; }
+.am-antigravity-url { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.am-antigravity-connect label { display: grid; gap: 7px; color: var(--text-weak); font-size: 12px; }
+.am-antigravity-connect input { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid var(--border-weak-base); border-radius: 6px; background: var(--surface-raised-base); color: var(--text-base); }
+@keyframes am-antigravity-spin { to { transform: rotate(360deg); } }

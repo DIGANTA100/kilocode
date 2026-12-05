@@ -4592,6 +4592,9 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         }
 
         const result = await fn()
+        // The request itself cannot always be aborted by the provider SDK. If
+        // it resolves after the user cancels, never publish another retry state.
+        if (abortController.signal.aborted) return
         if (!result.error) return
         if (this.confirmations.has(messageID)) return
 
@@ -4623,18 +4626,26 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
 
         // Wait for delay or until aborted
         await new Promise<void>((resolve) => {
+          let settled = false
+          let timer: ReturnType<typeof setTimeout> | undefined
           const done = () => {
-            clearTimeout(timer)
+            if (settled) return
+            settled = true
+            if (timer) clearTimeout(timer)
             abortController.signal.removeEventListener("abort", done)
             resolve()
           }
-          const timer = setTimeout(done, delay)
+          if (abortController.signal.aborted) {
+            done()
+            return
+          }
+          timer = setTimeout(done, delay)
           abortController.signal.addEventListener("abort", done, { once: true })
         })
-        if (this.confirmations.has(messageID)) return
+        if (abortController.signal.aborted || this.confirmations.has(messageID)) return
       }
     } finally {
-      this.retryAbortControllers.delete(sid)
+      if (this.retryAbortControllers.get(sid) === abortController) this.retryAbortControllers.delete(sid)
     }
   }
 

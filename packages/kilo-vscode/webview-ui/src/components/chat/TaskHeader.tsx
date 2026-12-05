@@ -285,6 +285,7 @@ export const TaskHeader: Component<TaskHeaderProps> = (props) => {
               aria-label="Toggle timeline"
             />
           </Show>
+          <Show when={tokens()}>{(tk) => <TaskUsage tokens={tk()} usage={session.modelUsage()} />}</Show>
         </div>
       </div>
       {/* Standalone search bar, directly under the header, so it has room for
@@ -324,7 +325,6 @@ export const TaskHeader: Component<TaskHeaderProps> = (props) => {
           <div data-slot="task-header-graph-row">
             <ContextProgress />
           </div>
-          <Show when={tokens()}>{(tk) => <TaskUsage tokens={tk()} usage={session.modelUsage()} />}</Show>
           <Show when={!tokens()}>
             <div class="task-header-tokens" aria-hidden="true">
               <Show when={busy()}>

@@ -280,7 +280,7 @@ export const ChatView: Component<ChatViewProps> = (props) => {
     vscode.postMessage({ type: "agentManager.requestRepoInfo" })
   })
 
-  const canStartSession = (hasChat: boolean) => hasChat
+  const canStartSession = (hasChat: boolean) => !hasChat
 
   // Deliberately status-independent so the row keeps one stable layout across
   // turns. The dock hides it and makes it non-interactive while a turn runs.
@@ -316,6 +316,7 @@ export const ChatView: Component<ChatViewProps> = (props) => {
               <Button
                 variant="ghost"
                 size="small"
+                class="session-fork-button"
                 onClick={fork}
                 aria-label={language.t("agentManager.tab.forkSession")}
               >
