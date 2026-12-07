@@ -153,9 +153,10 @@ describe("Agent Manager CSS Prefix", () => {
     const matches = [...css.matchAll(/--([a-z][a-z0-9-]*)\s*:/gi)]
     const names = [...new Set(matches.map((m) => m[1]))]
 
-    // Allow kilo-ui design tokens, vscode theme variables, and third-party
-    // library tokens (@pierre/diffs, kilo-ui sticky-accordion) used as fallbacks
-    const allowed = ["am-", "vscode-", "surface-", "text-", "border-", "diffs-", "sticky-", "syntax-"]
+    // Allow kilo-ui design tokens, vscode theme variables, third-party library
+    // tokens (@pierre/diffs, kilo-ui sticky-accordion) used as fallbacks, and the
+    // CannonBolt palette tokens (cb-), which are scoped to this stylesheet too.
+    const allowed = ["am-", "cb-", "vscode-", "surface-", "text-", "border-", "diffs-", "sticky-", "syntax-"]
     const invalid = names.filter((n) => !allowed.some((p) => n!.startsWith(p)))
 
     expect(invalid, `CSS properties missing allowed prefix: ${invalid.join(", ")}`).toEqual([])
@@ -166,7 +167,8 @@ describe("Agent Manager CSS Prefix", () => {
     const matches = [...css.matchAll(/@keyframes\s+([a-z][a-z0-9-]*)/gi)]
     const names = matches.map((m) => m[1])
 
-    const invalid = names.filter((n) => !n!.startsWith("am-"))
+    // cb- is the CannonBolt namespace, as for the custom properties above.
+    const invalid = names.filter((n) => !n!.startsWith("am-") && !n!.startsWith("cb-"))
 
     expect(invalid, `Keyframes missing "am-" prefix: ${invalid.join(", ")}`).toEqual([])
   })
