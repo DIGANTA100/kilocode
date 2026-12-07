@@ -1,6 +1,7 @@
 import { describe, it, expect } from "bun:test"
 import {
   sessionToWebview,
+  displaySessionTitle,
   indexProvidersById,
   filterVisibleAgents,
   buildSettingPath,
@@ -148,6 +149,15 @@ describe("sessionToWebview", () => {
     const result = sessionToWebview(makeSession())
     expect(result.createdAt).toBe(new Date(1700000000000).toISOString())
     expect(result.updatedAt).toBe(new Date(1700001000000).toISOString())
+  })
+
+  it("shows a placeholder title as a readable date instead of the raw timestamp", () => {
+    const result = sessionToWebview(makeSession({ title: "New session - 2026-12-04T11:41:55.622Z" }))
+    // The local time zone decides the day and hour; the readable shape is what matters.
+    expect(result.title).toMatch(/^New session · Dec \d{1,2}, \d{1,2}:\d{2}\s?[AP]M$/)
+    expect(displaySessionTitle("Child session - 2026-01-15T12:05:00.000Z")).toMatch(/^Child session · Jan \d{1,2}, /)
+    expect(displaySessionTitle("New session - not a timestamp")).toBe("New session - not a timestamp")
+    expect(displaySessionTitle("Refactor the parser")).toBe("Refactor the parser")
   })
 
   it("preserves id and title", () => {

@@ -202,6 +202,20 @@ export async function runWithMessageConfirmation<T>(
   }
 }
 
+// The backend names a session "New session - <ISO timestamp>" until the agent gives it a
+// title, and without a small model configured that never happens. Every list, tab and header
+// showed the raw timestamp, so present it as "New session · Dec 4, 11:41 AM" instead.
+const DEFAULT_SESSION_TITLE = /^(New session|Child session) - (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)$/
+
+export function displaySessionTitle(title: string): string {
+  const match = DEFAULT_SESSION_TITLE.exec(title?.trim() ?? "")
+  if (!match) return title
+  const created = new Date(match[2])
+  if (Number.isNaN(created.getTime())) return title
+  const when = created.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
+  return `${match[1]} · ${when}`
+}
+
 export function sessionToWebview(
   session: Pick<Session, "id" | "parentID" | "title" | "time" | "summary" | "revert" | "metadata" | "agent" | "model">,
 ) {
@@ -209,7 +223,7 @@ export function sessionToWebview(
   return {
     id: session.id,
     parentID: session.parentID ?? null,
-    title: session.title,
+    title: displaySessionTitle(session.title),
     createdAt: new Date(session.time.created).toISOString(),
     updatedAt: new Date(session.time.updated).toISOString(),
     // The agent and model the server last ran, so a reopened session shows
