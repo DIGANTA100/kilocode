@@ -5,7 +5,7 @@ import { Button } from "@kilocode/kilo-ui/button"
 import { DropdownMenu } from "@kilocode/kilo-ui/dropdown-menu"
 import { Icon } from "@kilocode/kilo-ui/icon"
 import type { LanguageContextValue } from "../src/context/language"
-import { useVSCode } from "../src/context/vscode"
+import { openControlCenter } from "./control-center/open"
 
 interface ProjectsFooterProps {
   t: LanguageContextValue["t"]
@@ -18,12 +18,6 @@ interface ProjectsFooterProps {
 /** Stacked primary sidebar actions: New Session, nav rows, project actions, settings footer. */
 export const ProjectsFooter: Component<ProjectsFooterProps> = (props) => {
   let footer: HTMLDivElement | undefined
-  const vscode = useVSCode()
-
-  const openSettings = (tab?: string) => {
-    vscode.postMessage({ type: "openSettingsTab", tab: tab ?? "providers" })
-  }
-
   return (
     <div class="am-projects-footer" ref={(el) => (footer = el)}>
       {props.onNewSession && (
@@ -38,16 +32,16 @@ export const ProjectsFooter: Component<ProjectsFooterProps> = (props) => {
         </Button>
       )}
 
-      {/* ADE-style nav rows: Providers, Combos, Usage */}
+      {/* Control Center sections: Providers, Combos, Usage */}
       <div class="am-sidebar-nav-section">
-        <button class="am-sidebar-nav-row" onClick={() => window.dispatchEvent(new Event("cannonbolt:providers:open"))}>
+        <button class="am-sidebar-nav-row" onClick={() => openControlCenter("providers")}>
           <Icon name="providers" size="small" /><span>Providers</span>
         </button>
-        <button class="am-sidebar-nav-row" onClick={() => openSettings("combos")}>
+        <button class="am-sidebar-nav-row" onClick={() => openControlCenter("combos")}>
           <Icon name="layers" size="small" /><span>Combos</span>
         </button>
-        <button class="am-sidebar-nav-row" onClick={() => openSettings("usage")}>
-          <Icon name="clock" size="small" /><span>Usage</span>
+        <button class="am-sidebar-nav-row" onClick={() => openControlCenter("usage")}>
+          <Icon name="gauge" size="small" /><span>Usage</span>
         </button>
       </div>
 
