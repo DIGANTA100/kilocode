@@ -621,7 +621,7 @@ html[data-theme="kilo-vscode"]
 }
 
 .am-local-item-active .am-stat-files {
-  color: rgba(255, 255, 255, 0.7);
+  color: color-mix(in srgb, var(--text-on-interactive-base) 72%, transparent);
 }
 
 .am-local-status {
@@ -805,7 +805,7 @@ html[data-theme="kilo-vscode"]
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: rgba(130, 145, 165, 0.55);
+  color: var(--cb-text-muted);
   /* Block, not flex: a flex container clips its text without an ellipsis when
      the sidebar is narrow. */
   display: block;
@@ -850,7 +850,7 @@ html[data-theme="kilo-vscode"]
   flex-shrink: 0;
   margin: 4px -6px 6px;
   padding: 0 0 8px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  border-bottom: 1px solid var(--cb-sep);
 }
 
 /* Every sidebar nav row: same treatment, no box styling */
@@ -870,7 +870,7 @@ html[data-theme="kilo-vscode"]
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: rgba(203, 213, 225, 0.75);
+  color: var(--cb-nav-text);
   font-size: 12.5px;
   font-weight: 400;
   letter-spacing: 0.005em;
@@ -880,19 +880,25 @@ html[data-theme="kilo-vscode"]
 .am-projects-footer .am-sidebar-action:hover:not(:disabled),
 .am-projects-footer .am-project-create:hover:not(:disabled),
 .am-projects-footer .am-project-add:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.055);
-  color: rgba(228, 233, 242, 0.95);
+  background: var(--cb-hover-bg);
+  color: var(--cb-nav-active);
 }
 
-/* Active / selected state for New Session — pill card style */
+/* New Session: the sidebar's primary action, a raised card with a gold glyph. */
 .am-projects-footer .am-sidebar-action-primary {
-  background: #17171a;
-  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  background: var(--cb-surface);
+  border: 1px solid var(--cb-border) !important;
   border-radius: 8px;
   height: 32px;
-  color: rgba(228, 233, 242, 0.95);
+  color: var(--cb-text-strong);
   font-weight: 500;
   margin-bottom: 4px;
+}
+
+/* Outranks the footer's generic `[data-component="button"] [data-component="icon"]` rule,
+   which makes icons inherit the label colour. */
+.am-projects-footer [data-component="button"].am-sidebar-action-primary [data-component="icon"] {
+  color: var(--cb-gold);
 }
 
 /* Compact native-feeling conversation header and readable transcript lane. */
@@ -905,8 +911,8 @@ html[data-theme="kilo-vscode"]
   height: 38px;
   min-height: 38px;
   padding: 0 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-  background: #111113;
+  border-bottom: 1px solid var(--cb-sep);
+  background: var(--cb-canvas-bg);
   font-size: 12.5px;
 }
 
@@ -916,7 +922,7 @@ html[data-theme="kilo-vscode"]
 }
 
 .am-layout [data-component="task-header"] [data-slot="task-header-stats"] {
-  color: #71717a;
+  color: var(--cb-text-muted);
 }
 
 .am-layout [data-component="task-header-graph"] {
@@ -937,9 +943,9 @@ html[data-theme="kilo-vscode"]
 }
 
 .am-projects-footer .am-sidebar-action-primary:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.12) !important;
-  color: #ffffff;
+  background: var(--cb-elevated);
+  border-color: color-mix(in srgb, var(--cb-gold) 45%, var(--cb-border)) !important;
+  color: var(--cb-text-strong);
 }
 
 /* ── ADE-style sidebar nav rows (Providers / Combos / Usage / Settings) ───── */
@@ -950,7 +956,7 @@ html[data-theme="kilo-vscode"]
   gap: 1px;
   margin: 0 0 2px;
   padding-bottom: 8px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  border-bottom: 1px solid var(--cb-sep);
 }
 
 .am-sidebar-nav-row {
@@ -962,7 +968,7 @@ html[data-theme="kilo-vscode"]
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: rgba(188, 198, 214, 0.72);
+  color: var(--cb-nav-text);
   font-size: 13px;
   font-weight: 400;
   cursor: pointer;
@@ -973,8 +979,8 @@ html[data-theme="kilo-vscode"]
 }
 
 .am-sidebar-nav-row:hover {
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(228, 234, 244, 0.92);
+  background: var(--cb-hover-bg);
+  color: var(--cb-nav-active);
 }
 
 .am-sidebar-nav-row [data-component="icon"],
@@ -991,7 +997,7 @@ html[data-theme="kilo-vscode"]
   flex-shrink: 0;
   margin-top: auto;
   padding: 6px 0 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--cb-sep);
 }
 
 /* Sign In uses the same understated neutral accent as the rest of the sidebar. */
