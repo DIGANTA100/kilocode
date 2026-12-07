@@ -1,0 +1,86 @@
+import { describe, expect, it } from "bun:test"
+import {
+  comboModelId,
+  formatClock,
+  formatCount,
+  formatLatency,
+  formatPercent,
+  formatRelative,
+  pointLabel,
+  rateTone,
+  rowParts,
+  stepStatusLabel,
+  stepTone,
+  strategyLabel,
+} from "../../webview-ui/agent-manager/control-center/format"
+
+describe("Control Center formatting", () => {
+  it("formats counts in full below ten thousand and compactly above", () => {
+    expect(formatCount(0)).toBe("0")
+    expect(formatCount(-3)).toBe("0")
+    expect(formatCount(Number.NaN)).toBe("0")
+    expect(formatCount(950)).toBe("950")
+    expect(formatCount(9_999)).toBe("9,999")
+    expect(formatCount(12_400)).toBe("12.4K")
+    expect(formatCount(3_100_000)).toBe("3.1M")
+  })
+
+  it("never rounds a partial rate up to 100% or a small one down to 0%", () => {
+    expect(formatPercent(0)).toBe("0%")
+    expect(formatPercent(1)).toBe("100%")
+    expect(formatPercent(0.5)).toBe("50%")
+    expect(formatPercent(0.987)).toBe("98.7%")
+    expect(formatPercent(0.99999)).toBe("99.9%")
+    expect(formatPercent(0.0001)).toBe("0.1%")
+  })
+
+  it("formats latency for people", () => {
+    expect(formatLatency(undefined)).toBe("—")
+    expect(formatLatency(0)).toBe("—")
+    expect(formatLatency(840.4)).toBe("840 ms")
+    expect(formatLatency(1_520)).toBe("1.52 s")
+    expect(formatLatency(12_340)).toBe("12.3 s")
+    expect(formatLatency(64_000)).toBe("1 min 4 s")
+    expect(formatLatency(120_000)).toBe("2 min")
+  })
+
+  it("says how long ago something happened", () => {
+    const now = Date.parse("2026-12-07T12:00:00Z")
+    expect(formatRelative(undefined, now)).toBe("Never")
+    expect(formatRelative("not a date", now)).toBe("Never")
+    expect(formatRelative("2026-12-07T11:59:40Z", now)).toBe("just now")
+    expect(formatRelative("2026-12-07T11:48:00Z", now)).toBe("12 min ago")
+    expect(formatRelative("2026-12-07T09:00:00Z", now)).toBe("3 h ago")
+    expect(formatRelative("2026-12-05T12:00:00Z", now)).toBe("2 d ago")
+    expect(formatRelative("2026-10-01T12:00:00Z", now)).toMatch(/Oct/)
+  })
+
+  it("labels chart points and log rows in local time", () => {
+    expect(pointLabel("2026-12-07T09")).toBe("09:00")
+    expect(pointLabel("2026-12-07")).toBe("Dec 7")
+    const at = new Date(2026, 11, 7, 14, 5, 9).toISOString()
+    expect(formatClock(at)).toBe("14:05:09")
+    expect(formatClock("nope")).toBe("")
+  })
+
+  it("names strategies and step states the way the editor shows them", () => {
+    expect(strategyLabel("round-robin")).toBe("Round robin")
+    expect(stepStatusLabel("no-account")).toBe("No account")
+    expect(stepTone("ready")).toBe("good")
+    expect(stepTone("cooling")).toBe("warn")
+    expect(stepTone("duplicate")).toBe("muted")
+    expect(stepTone("missing-provider")).toBe("bad")
+    expect(rateTone(1, 0)).toBe("muted")
+    expect(rateTone(0.97, 10)).toBe("good")
+    expect(rateTone(0.85, 10)).toBe("warn")
+    expect(rateTone(0.4, 10)).toBe("bad")
+  })
+
+  it("splits usage row ids and builds combo model ids", () => {
+    expect(rowParts("gemini/models/gemini-2.5-pro", "model")).toEqual(["gemini", "models/gemini-2.5-pro"])
+    expect(rowParts("groq:Work key", "account")).toEqual(["groq", "Work key"])
+    expect(rowParts("fast#2", "step")).toEqual(["fast", "2"])
+    expect(rowParts("plain", "model")).toEqual(["plain", ""])
+    expect(comboModelId("fast")).toBe("cannonbolt/fast")
+  })
+})

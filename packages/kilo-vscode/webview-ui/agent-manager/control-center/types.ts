@@ -1,0 +1,217 @@
+/**
+ * Shapes the Gateway-Lite admin API returns to the Control Center. They mirror the
+ * gateway's own types (cannonbolt-gateway/src) and list only what the UI reads.
+ */
+
+export type ComboStrategy = "priority" | "round-robin" | "weighted" | "quota-aware" | "fastest"
+export type ToolGrade = "A" | "B" | "C"
+
+export interface ComboRequirements {
+  /** true: any tool-calling model; a grade: at least that grade. */
+  tools?: boolean | ToolGrade
+  vision?: boolean
+  contextK?: number
+}
+
+export interface ComboStep {
+  provider: string
+  model?: string
+  pattern?: string
+  accountIds?: string[]
+  requires?: ComboRequirements
+  /** Relative share of first attempts under the weighted strategy (0 = fallback only). */
+  weight?: number
+}
+
+export interface Combo {
+  id: string
+  name: string
+  description?: string
+  /** Turned-off combos keep their definition but are not offered to agents. */
+  enabled?: boolean
+  strategy: ComboStrategy
+  steps: ComboStep[]
+}
+
+export type UsageRange = "24h" | "7d" | "30d" | "90d"
+
+export interface ComboStats {
+  id: string
+  range: UsageRange
+  requests: number
+  successRate: number
+  failoverRate: number
+  avgLatencyMs: number
+  tokensIn: number
+  tokensOut: number
+  /** Which steps answered, by share of the combo's successful requests. */
+  servedBy: Array<{ step: number; requests: number; share: number }>
+  /** The step the next request starts with, when the strategy keeps one. */
+  activeStep?: number
+  lastUsedAt?: string
+}
+
+export type StepStatus =
+  | "ready"
+  | "cooling"
+  | "error"
+  | "no-account"
+  | "no-model"
+  | "provider-off"
+  | "missing-provider"
+  | "duplicate"
+
+export interface StepAccountPreview {
+  id: string
+  label: string
+  state: "ready" | "cooling" | "needs-key" | "error"
+  cooldownSecondsLeft?: number
+}
+
+export interface StepPreview {
+  index: number
+  provider: string
+  providerName: string
+  model?: string
+  status: StepStatus
+  reason?: string
+  accounts: StepAccountPreview[]
+  share?: number
+}
+
+export interface RoutePreview {
+  step: number
+  provider: string
+  model: string
+  account?: string
+}
+
+export interface ComboPreview {
+  id: string
+  strategy: ComboStrategy
+  steps: StepPreview[]
+  /** What the next request would try, in order. */
+  order: RoutePreview[]
+  /** The first step changes from request to request. */
+  varies: boolean
+}
+
+export interface StepTestResult {
+  index: number
+  provider: string
+  providerName: string
+  model?: string
+  account?: string
+  result: "passed" | "failed" | "skipped"
+  status?: number
+  latencyMs?: number
+  reply?: string
+  reason?: string
+}
+
+export interface ComboTestResult {
+  id: string
+  ok: boolean
+  steps: StepTestResult[]
+}
+
+export interface UsageRow {
+  id: string
+  requests: number
+  successes: number
+  failures: number
+  successRate: number
+  tokensIn: number
+  tokensOut: number
+  failovers: number
+  failoverRate: number
+  avgLatencyMs: number
+  share: number
+}
+
+export interface UsagePoint {
+  /** `YYYY-MM-DDTHH` for the 24 hour range, `YYYY-MM-DD` otherwise, in local time. */
+  at: string
+  requests: number
+  failures: number
+  tokensIn: number
+  tokensOut: number
+}
+
+export interface UsageSummary {
+  range: UsageRange
+  from: string
+  to: string
+  totals: {
+    requests: number
+    successes: number
+    failures: number
+    successRate: number
+    tokensIn: number
+    tokensOut: number
+    failovers: number
+    failoverRate: number
+    avgLatencyMs: number
+    p50LatencyMs: number
+    p95LatencyMs: number
+    estimatedShare: number
+    tokensSaved: number
+  }
+  series: UsagePoint[]
+  byProvider: UsageRow[]
+  byModel: UsageRow[]
+  byCombo: UsageRow[]
+  byComboStep: UsageRow[]
+  byAccount: UsageRow[]
+}
+
+export interface UsageEvent {
+  id: string
+  at: string
+  requested: string
+  combo?: string
+  step?: number
+  provider?: string
+  model?: string
+  account?: string
+  status: number
+  ok: boolean
+  latencyMs: number
+  ttftMs?: number
+  tokensIn: number
+  tokensOut: number
+  estimated: boolean
+  failovers: number
+  tokensSaved?: number
+  stream: boolean
+  error?: string
+  cancelled?: boolean
+}
+
+export interface GatewayAccount {
+  id: string
+  label: string
+  enabled: boolean
+  hasKey: boolean
+  state?: string
+  cooldownSecondsLeft?: number
+}
+
+export interface GatewayModel {
+  id: string
+  name?: string
+  visible?: boolean
+  verified?: boolean
+  agentEnabled?: boolean
+  chatEligible?: boolean
+  vision?: boolean
+  free?: boolean
+}
+
+export interface GatewayProvider {
+  id: string
+  friendlyName: string
+  enabled: boolean
+  accounts: GatewayAccount[]
+  models: GatewayModel[]
+}
