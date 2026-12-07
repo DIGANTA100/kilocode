@@ -50,6 +50,8 @@ interface ChatViewProps {
   continueInWorktree?: boolean
   worktree?: boolean
   onUpdateBase?: () => void
+  /** Shows the session's changes in the host's own diff surface instead of an editor tab. */
+  onShowChanges?: () => void
   promptBoxId?: string
   terminalContext?: () => string | undefined
   worktrees?: () => WorktreeReference[]
@@ -237,7 +239,10 @@ export const ChatView: Component<ChatViewProps> = (props) => {
 
   const openAgentManager = () => vscode.postMessage({ type: "openAgentManager" })
 
-  const openChanges = () => vscode.postMessage({ type: "openChanges" })
+  const openChanges = () => {
+    if (props.onShowChanges) props.onShowChanges()
+    else vscode.postMessage({ type: "openChanges" })
+  }
 
   const moveToWorktree = () => {
     if (transferring()) return

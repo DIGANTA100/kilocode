@@ -2341,6 +2341,7 @@ const AgentManagerContent: Component = () => {
                     continueInWorktree={selection() === LOCAL}
                     worktree={worktrees().some((wt) => wt.id === selection())}
                     onUpdateBase={update}
+                    onShowChanges={diffPanels.toggleToolbar}
                     promptBoxId={`agent-manager:${selection() ?? "unassigned"}`}
                     terminalContext={() => selection() ?? undefined}
                     deferFocusToQuestion={hasQuestionOption}
