@@ -394,19 +394,20 @@
 
 .am-layout .chat-input .prompt-input-container {
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #18181c;
+  border: 1px solid var(--cb-border);
+  background: var(--cb-surface);
   box-shadow:
-    0 10px 30px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    var(--cb-shadow),
+    inset 0 1px 0 color-mix(in srgb, var(--cb-text-strong) 5%, transparent);
   transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
 }
 
 .am-layout .chat-input .prompt-input-container:focus-within {
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: color-mix(in srgb, var(--cb-gold) 55%, var(--cb-border));
   box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    var(--cb-shadow),
+    0 0 0 3px color-mix(in srgb, var(--cb-gold) 12%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--cb-text-strong) 5%, transparent);
 }
 
 /* Compact neutral pills make the agent/model selectors read as controls. */
@@ -414,18 +415,19 @@
   height: 26px;
   min-height: 26px;
   padding: 3px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--cb-sep);
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.05);
-  color: #d4d4d8;
+  background: var(--cb-hover-bg);
+  color: var(--cb-text);
   font-size: 12px;
   transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
 }
 
 .am-layout .prompt-selectors .prompt-selector [data-slot="popover-trigger"]:hover:not(:disabled),
 .am-layout .prompt-selectors .prompt-selector [data-slot="popover-trigger"][data-expanded]:not(:disabled) {
-  border-color: rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--cb-border);
+  background: var(--cb-active-bg);
+  color: var(--cb-text-strong);
 }
 
 .am-layout .prompt-input-hint-pinned [data-component="icon-button"][data-icon="send"] {
@@ -439,14 +441,19 @@
   padding: 0;
   border: 1px solid transparent;
   border-radius: 9999px;
-  background: #27272a;
-  color: #a1a1aa;
+  background: var(--cb-active-bg);
+  color: var(--cb-text-muted);
   transition: background-color 120ms ease, color 120ms ease, transform 120ms ease;
 }
 
+/* Ready to send: the one gold control on screen. */
 .am-layout .prompt-input-hint-pinned [data-component="icon-button"][data-icon="send"]:not(:disabled) {
-  background: #f4f4f5;
-  color: #09090b;
+  background: var(--cb-gold);
+  color: var(--cb-gold-ink);
+}
+
+.am-layout .prompt-input-hint-pinned [data-component="icon-button"][data-icon="send"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--cb-gold) 88%, white);
 }
 
 .am-layout .prompt-input-hint-pinned [data-component="icon-button"][data-icon="send"]:active:not(:disabled) {
@@ -459,12 +466,12 @@
 }
 
 .am-layout .chat-view :is([data-slot="assistant-copy-wrapper"], [data-slot="message-part-meta-line"]) {
-  color: #71717a;
+  color: var(--cb-text-muted);
   font-size: 11.5px;
 }
 
 .am-layout .chat-view [data-slot="assistant-throughput-inline"] {
-  color: #71717a;
+  color: var(--cb-text-muted);
   font-size: 11.5px;
 }
 
