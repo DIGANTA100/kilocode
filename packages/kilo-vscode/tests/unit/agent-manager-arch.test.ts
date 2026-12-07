@@ -25,9 +25,15 @@ const CSS_FILES = [
   path.join(ROOT, "webview-ui/agent-manager/intro/intro.css"),
   path.join(ROOT, "webview-ui/agent-manager/splash/splash.css"),
   path.join(ROOT, "webview-ui/browser/browser.css"),
+  path.join(ROOT, "webview-ui/agent-manager/control-center/control-center.css"),
 ]
 const TSX_FILES = [
   path.join(ROOT, "webview-ui/agent-manager/AgentManagerApp.tsx"),
+  path.join(ROOT, "webview-ui/agent-manager/control-center/ControlCenter.tsx"),
+  path.join(ROOT, "webview-ui/agent-manager/control-center/CombosPanel.tsx"),
+  path.join(ROOT, "webview-ui/agent-manager/control-center/ComboEditor.tsx"),
+  path.join(ROOT, "webview-ui/agent-manager/control-center/UsagePanel.tsx"),
+  path.join(ROOT, "webview-ui/agent-manager/control-center/parts.tsx"),
   path.join(ROOT, "webview-ui/agent-manager/ShortcutsDialog.tsx"),
   path.join(ROOT, "webview-ui/agent-manager/ShortcutHints.tsx"),
   path.join(ROOT, "webview-ui/agent-manager/intro/AgentManagerIntro.tsx"),

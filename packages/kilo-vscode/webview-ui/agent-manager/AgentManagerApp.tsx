@@ -210,10 +210,12 @@ import { createAppDiffPanelFocus } from "./diff-panel-focus"
 import { usePendingCreate } from "./pending-create"
 import { defaultBase as projectDefaultBase } from "./project/default-base"
 import { createBrowserPanel } from "./BrowserPanel"
-import { ProvidersModal } from "./ProvidersModal"
+import { ControlCenter } from "./control-center/ControlCenter"
+import { CONTROL_CENTER_EVENT, CONTROL_CENTER_FLAG, PROVIDERS_EVENT, controlCenterTabOf, type ControlCenterTab } from "./control-center/open"
 import "./agent-manager.css"
 import "./agent-manager-review.css"
 import "./providers-modal.css"
+import "./control-center/control-center.css"
 import { cycleAgent as cycle } from "../src/context/session-agent"
 import { createSidebarScrollPreserver } from "./sidebar-scroll"
 import { PENDING_PREFIX, REVIEW_TAB_ID } from "./tab-ids"
@@ -226,11 +228,19 @@ const AgentManagerContent: Component = () => {
   const { t } = useLanguage()
   const session = useSession()
   const vscode = useVSCode()
-  const [providersModalOpen, setProvidersModalOpen] = createSignal(false)
+  const [controlCenter, setControlCenter] = createSignal<ControlCenterTab>()
   onMount(() => {
-    const openProviders = () => setProvidersModalOpen(true)
-    window.addEventListener("cannonbolt:providers:open", openProviders)
-    onCleanup(() => window.removeEventListener("cannonbolt:providers:open", openProviders))
+    const openProviders = () => setControlCenter("providers")
+    const openCenter = (event: Event) => setControlCenter(controlCenterTabOf(event))
+    window.addEventListener(PROVIDERS_EVENT, openProviders)
+    window.addEventListener(CONTROL_CENTER_EVENT, openCenter)
+    // Lets shared components (the model picker) offer links into the Control Center.
+    document.documentElement.dataset[CONTROL_CENTER_FLAG] = "on"
+    onCleanup(() => {
+      window.removeEventListener(PROVIDERS_EVENT, openProviders)
+      window.removeEventListener(CONTROL_CENTER_EVENT, openCenter)
+      delete document.documentElement.dataset[CONTROL_CENTER_FLAG]
+    })
   })
   const dialog = useDialog()
   const updateBase = useBaseUpdate(session)
@@ -2571,8 +2581,8 @@ const AgentManagerContent: Component = () => {
           </div>
         </Show>
       </div>
-      <Show when={providersModalOpen()}>
-        <ProvidersModal onClose={() => setProvidersModalOpen(false)} />
+      <Show when={controlCenter()}>
+        {(tab) => <ControlCenter tab={tab()} onTab={setControlCenter} onClose={() => setControlCenter(undefined)} />}
       </Show>
     </div>
   )
