@@ -40,6 +40,11 @@
   outline: none;
 }
 
+/* Icons take the colour of the control they sit in (ink on gold buttons). */
+.am-cc [data-component="icon"] {
+  color: inherit;
+}
+
 /* A thin gold line along the top edge: the sheet's signature. */
 .am-cc::before {
   content: "";
