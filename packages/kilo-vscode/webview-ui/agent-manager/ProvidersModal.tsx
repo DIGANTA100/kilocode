@@ -84,7 +84,7 @@ const modelTestDisplay = (result?: ModelTestResult, provider?: Provider) => ({
   neutral: !result?.ok && (provider?.id === "openai-codex" || testStatusTone(result) === "neutral"),
 })
 
-export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
+export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean }> = (props) => {
   const vscode = useVSCode()
   const [providers, setProviders] = createSignal<Provider[]>([])
   const [selectedId, setSelectedId] = createSignal<string>()
@@ -407,7 +407,7 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
     handleGatewayResult(result, action, providerId, accountId, payload)
   })
   const onEscape = (event: KeyboardEvent) => { if (event.key === "Escape") props.onClose() }
-  onMount(() => { window.addEventListener("keydown", onEscape); refresh() })
+  onMount(() => { if (!props.embedded) window.addEventListener("keydown", onEscape); refresh() })
   onCleanup(() => { window.removeEventListener("keydown", onEscape); unsubscribe(); pending.clear() })
   createEffect(() => {
     const session = deviceSession()
@@ -624,13 +624,7 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
     request("account.reorder", provider.id, undefined, { ids: ordered.map((account) => account.id) })
   }
 
-  return (
-    <div class="am-providers-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) props.onClose() }}>
-      <section class="am-providers-dialog" role="dialog" aria-modal="true" aria-labelledby="am-providers-title">
-        <header class="am-providers-header">
-          <div><h1 id="am-providers-title">Providers</h1><p>Manage provider access, account routing, and models.</p></div>
-          <button class="am-providers-close" aria-label="Close providers" title="Close" onClick={props.onClose}>×</button>
-        </header>
+  const body = () => (
         <div class="am-providers-body">
           <Show when={notice()}><div class="am-providers-notice" role="status">{notice()}</div></Show>
           <Show when={selected()} fallback={<>
@@ -742,6 +736,17 @@ export const ProvidersModal: Component<{ onClose: () => void }> = (props) => {
             </div>
           </Show>
         </div>
+  )
+  // Inside the Control Center the sheet supplies the frame, the title and Escape.
+  if (props.embedded) return <div class="am-providers-embedded">{body()}</div>
+  return (
+    <div class="am-providers-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) props.onClose() }}>
+      <section class="am-providers-dialog" role="dialog" aria-modal="true" aria-labelledby="am-providers-title">
+        <header class="am-providers-header">
+          <div><h1 id="am-providers-title">Providers</h1><p>Manage provider access, account routing, and models.</p></div>
+          <button class="am-providers-close" aria-label="Close providers" title="Close" onClick={props.onClose}>×</button>
+        </header>
+        {body()}
       </section>
     </div>
   )

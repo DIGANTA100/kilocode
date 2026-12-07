@@ -8,6 +8,10 @@
 .am-providers-close:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.09);color:#f4f4f5}
 .am-providers-close:focus-visible{outline:2px solid #d99e72;outline-offset:2px}
 .am-providers-body{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;background:#11141a}
+.am-providers-embedded{display:flex;flex:1;flex-direction:column;min-height:0}
+.am-providers-embedded .am-providers-body{background:transparent}
+.am-providers-embedded .am-providers-content{padding:10px 28px 28px}
+.am-providers-embedded .am-providers-notice{margin:6px 28px 0}
 .am-providers-content{padding:18px 20px 24px}
 .am-providers-notice{margin:12px 20px 0;padding:9px 12px;border:1px solid rgba(217,158,114,.25);border-radius:8px;background:rgba(217,158,114,.07);color:#e8bd9d;font-size:12px}
 .am-providers-grid-head,.am-providers-detail-head,.am-providers-section-heading,.am-providers-actions,.am-providers-provider-head,.am-providers-card-foot,.am-providers-filters,.am-providers-strategy,.am-providers-account,.am-providers-custom{display:flex;align-items:center;gap:10px}
