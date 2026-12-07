@@ -1,0 +1,23 @@
+/** Opening the Control Center from anywhere in the Agent Manager webview. */
+
+export type ControlCenterTab = "providers" | "combos" | "usage"
+
+export const CONTROL_CENTER_EVENT = "cannonbolt:control-center:open"
+/** Older entry point that opens the providers tab. */
+export const PROVIDERS_EVENT = "cannonbolt:providers:open"
+/** Set on the document element while a Control Center host is mounted. */
+export const CONTROL_CENTER_FLAG = "cbControlCenter"
+
+const tabs: ControlCenterTab[] = ["providers", "combos", "usage"]
+
+export function controlCenterTabOf(event: Event): ControlCenterTab {
+  const tab = (event as CustomEvent<{ tab?: unknown } | undefined>).detail?.tab
+  return tabs.includes(tab as ControlCenterTab) ? (tab as ControlCenterTab) : "providers"
+}
+
+export function openControlCenter(tab: ControlCenterTab = "providers") {
+  window.dispatchEvent(new CustomEvent(CONTROL_CENTER_EVENT, { detail: { tab } }))
+}
+
+/** Whether this webview hosts a Control Center that `openControlCenter` would open. */
+export const controlCenterAvailable = () => document.documentElement.dataset[CONTROL_CENTER_FLAG] === "on"
