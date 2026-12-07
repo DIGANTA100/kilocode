@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import {
   clampPanelWidth,
+  createFittedPanelWidth,
   createPanelResize,
   maxPanelWidth,
   minPanelWidth,
@@ -131,6 +132,25 @@ test("re-sends dimensions when an optimistic terminal receives its PTY", () => {
   expect(created).toBeDefined()
   expect(created).toContain("fitNow()")
   expect(created!.indexOf("fitNow()")).toBeLessThan(created!.indexOf("open(message.wsUrl)"))
+})
+
+test("refits the inspector width when a panel first loaded in a narrow viewport grows", () => {
+  let viewport = 360
+  const listeners: Array<() => void> = []
+  const target = {
+    addEventListener: (_: string, fn: () => void) => listeners.push(fn),
+    removeEventListener: () => {},
+  } as unknown as Window
+  // A width saved while the panel sat in a narrow, hidden group is not the user's choice.
+  const panel = createFittedPanelWidth(180, () => viewport, target)
+  expect(panel.preferred()).toBeUndefined()
+  expect(panel.width()).toBe(180)
+  viewport = 1536
+  for (const fn of listeners) fn()
+  expect(panel.width()).toBe(768)
+  panel.setPreferred(500)
+  expect(panel.width()).toBe(500)
+  expect(createFittedPanelWidth(640, () => 1536, target).preferred()).toBe(640)
 })
 
 test("clamps the restored inspector width to the shared layout bounds", () => {

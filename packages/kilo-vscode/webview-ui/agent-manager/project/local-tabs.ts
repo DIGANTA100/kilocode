@@ -31,7 +31,8 @@ export function persistLocalTabs(opts: {
   tabs: () => Record<string, string[]>
   key: () => string
   width: () => number
-  panelWidth?: () => number
+  /** The side panel width the user chose; undefined while they have not chosen one. */
+  panelWidth?: () => number | undefined
   get: () => Record<string, unknown> | undefined
   set: (value: Record<string, unknown>) => void
 }): void {
