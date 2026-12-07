@@ -151,7 +151,7 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
                   <div class="am-cc-notice am-cc-notice-bad" role="alert"><Icon name="warning" size="small" /><span>{loadError()} Showing the last figures received.</span></div>
                 </Show>
                 <div class="am-cc-kpis">
-                  <Kpi label="Requests" value={formatCount(data().totals.requests)} detail={data().totals.failures ? `${formatCount(data().totals.failures)} failed` : "No failures"} />
+                  <Kpi label="Requests" value={formatCount(data().totals.requests)} detail={!data().totals.requests ? "Nothing in this range" : data().totals.failures ? `${formatCount(data().totals.failures)} failed` : "No failures"} />
                   <Kpi
                     label="Success rate"
                     value={data().totals.requests ? formatPercent(data().totals.successRate) : "—"}
@@ -167,7 +167,7 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
                   <Kpi
                     label="Failed over"
                     value={data().totals.requests ? formatPercent(data().totals.failoverRate) : "—"}
-                    detail={data().totals.failovers ? `${formatCount(data().totals.failovers)} step changes` : "Every request served first time"}
+                    detail={!data().totals.requests ? "Nothing in this range" : data().totals.failovers ? `${formatCount(data().totals.failovers)} step changes` : "Every request served first time"}
                   />
                   <Show when={data().totals.tokensSaved > 0}>
                     <Kpi label="Tokens saved" value={formatCount(data().totals.tokensSaved)} detail="by prompt compression" tone="good" />
@@ -179,6 +179,12 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
                   </p>
                 </Show>
 
+                <Show
+                  when={!empty()}
+                  fallback={
+                    <EmptyState icon="gauge" title="No requests in this range" body="Usage appears here as soon as an agent sends a request through a provider model or a combo." />
+                  }
+                >
                 <section class="am-cc-card">
                   <header class="am-cc-card-head">
                     <div>
@@ -206,12 +212,6 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
                   <UsageChart series={data().series} metric={metric()} />
                 </section>
 
-                <Show
-                  when={!empty()}
-                  fallback={
-                    <EmptyState icon="gauge" title="No requests in this range" body="Usage appears here as soon as an agent sends a request through a provider model or a combo." />
-                  }
-                >
                   <section class="am-cc-card">
                     <header class="am-cc-card-head">
                       <div>
