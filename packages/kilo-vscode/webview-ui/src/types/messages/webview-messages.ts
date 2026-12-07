@@ -661,6 +661,8 @@ export interface CannonBoltGatewayRequest {
   action: string
   providerId?: string
   accountId?: string
+  /** Combo the action applies to (combos.patch, combos.remove, combos.test). */
+  comboId?: string
   payload?: Record<string, unknown>
 }
 
