@@ -1,16 +1,35 @@
 /* Agent Manager layout — CannonBolt */
 
-/* ── Root palette tokens ───────────────────────────────────────────────── */
+/* ── Root palette tokens ───────────────────────────────────────────────────
+   Agent Manager follows the active CannonBolt theme (Obsidian, Mirage or Daylight)
+   instead of fixed neutral greys, so it reads as part of the same workbench as
+   the editor and the CannonBolt AI tab. Surfaces are the editor background mixed
+   with the theme's steel accent, which every CannonBolt theme defines; that keeps
+   them navy on the dark themes and blue-grey on Daylight. Gold marks focus and
+   the primary action, exactly like the active editor tab. The literal fallbacks
+   are the Obsidian values. */
 :root {
-  --cb-sidebar-bg: #0c0c0e;
-  --cb-canvas-bg: #111113;
-  --cb-surface: #17171a;
-  --cb-elevated: #1e1e22;
-  --cb-sep: rgba(255, 255, 255, 0.07);
-  --cb-hover-bg: rgba(255, 255, 255, 0.05);
-  --cb-active-bg: rgba(255, 255, 255, 0.08);
-  --cb-nav-text: rgba(212, 212, 216, 0.75);
-  --cb-nav-active: #f4f4f5;
+  --cb-steel: var(--vscode-button-background, #485c77);
+  --cb-steel-hover: var(--vscode-button-hoverBackground, #566d8d);
+  --cb-gold: var(--vscode-tab-activeBorderTop, #e3b341);
+  --cb-gold-ink: #14110a;
+  --cb-focus: var(--vscode-focusBorder, #5d7ba3);
+  --cb-text: var(--vscode-foreground, #c9d1de);
+  --cb-text-strong: var(--vscode-editor-foreground, #e6eaf2);
+  --cb-text-muted: var(--vscode-descriptionForeground, #8b97ad);
+  --cb-sidebar-bg: var(--vscode-sideBar-background, #0a0d13);
+  --cb-canvas-bg: var(--vscode-editor-background, #0d1017);
+  --cb-surface: color-mix(in srgb, var(--cb-canvas-bg) 92%, var(--cb-steel));
+  --cb-elevated: color-mix(in srgb, var(--cb-canvas-bg) 84%, var(--cb-steel));
+  --cb-sep: color-mix(in srgb, var(--cb-text-strong) 8%, transparent);
+  --cb-border: color-mix(in srgb, var(--cb-text-strong) 13%, transparent);
+  --cb-border-strong: color-mix(in srgb, var(--cb-text-strong) 22%, transparent);
+  --cb-hover-bg: color-mix(in srgb, var(--cb-text-strong) 5%, transparent);
+  --cb-active-bg: color-mix(in srgb, var(--cb-steel) 24%, transparent);
+  --cb-selected-bg: var(--vscode-list-activeSelectionBackground, #263449);
+  --cb-nav-text: color-mix(in srgb, var(--cb-text) 84%, transparent);
+  --cb-nav-active: var(--cb-text-strong);
+  --cb-shadow: 0 12px 32px rgb(0 0 0 / 28%);
 }
 
 .am-layout {
@@ -21,12 +40,15 @@
   letter-spacing: -0.01em;
   overflow: hidden;
   background: var(--cb-canvas-bg);
-  --surface-base: #111113;
-  --surface-inset-base: #161619;
-  --surface-inset-base-hover: #1e1e22;
-  --surface-interactive-base: #232328;
-  --border-weak-base: rgba(255, 255, 255, 0.07);
-  --border-base: rgba(255, 255, 255, 0.11);
+  color: var(--cb-text);
+  --surface-base: var(--cb-canvas-bg);
+  --surface-inset-base: var(--cb-surface);
+  --surface-inset-base-hover: var(--cb-elevated);
+  --surface-interactive-base: var(--cb-selected-bg);
+  --text-on-interactive-base: var(--vscode-list-activeSelectionForeground, var(--cb-text-strong));
+  --border-weak-base: var(--cb-sep);
+  --border-base: var(--cb-border);
+  --border-focus: var(--cb-focus);
 }
 
 .am-layout .am-detail {
