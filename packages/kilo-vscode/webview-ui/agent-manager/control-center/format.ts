@@ -1,5 +1,5 @@
 /** Display helpers shared by the Control Center panels. Pure, so they are unit tested. */
-import type { ComboStrategy, StepStatus, UsageRange } from "./types"
+import type { ComboStrategy, GatewayProvider, StepStatus, UsageRange } from "./types"
 
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 })
 const whole = new Intl.NumberFormat("en")
@@ -117,6 +117,26 @@ export function rateTone(ratio: number, requests: number): Tone {
 
 /** The model id agents use to select a combo. */
 export const comboModelId = (id: string) => `cannonbolt/${id}`
+
+export type GatewayState = "checking" | "online" | "idle" | "offline"
+
+/**
+ * One line on Gateway-Lite for the sidebar: whether it answers and what is connected.
+ * `providers` is undefined until the first answer; `failed` means the last request failed.
+ */
+export function gatewayStatus(
+  providers: Pick<GatewayProvider, "accounts">[] | undefined,
+  failed: boolean,
+): { state: GatewayState; text: string } {
+  if (failed) return { state: "offline", text: "Not answering yet" }
+  if (!providers) return { state: "checking", text: "Checking…" }
+  const accounts = providers.map((provider) => provider.accounts.filter((account) => account.enabled && account.hasKey).length)
+  const linked = accounts.filter((count) => count > 0).length
+  const total = accounts.reduce((sum, count) => sum + count, 0)
+  if (!linked) return { state: "idle", text: "No provider connected" }
+  const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`
+  return { state: "online", text: `${plural(linked, "provider")} · ${plural(total, "account")}` }
+}
 
 /** Splits a usage row id into its parts: `provider/model`, `provider:account`, `combo#step`. */
 export function rowParts(id: string, kind: "model" | "account" | "step"): [string, string] {

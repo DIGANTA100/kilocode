@@ -6,6 +6,7 @@ import {
   formatLatency,
   formatPercent,
   formatRelative,
+  gatewayStatus,
   pointLabel,
   rateTone,
   rowParts,
@@ -82,5 +83,16 @@ describe("Control Center formatting", () => {
     expect(rowParts("fast#2", "step")).toEqual(["fast", "2"])
     expect(rowParts("plain", "model")).toEqual(["plain", ""])
     expect(comboModelId("fast")).toBe("cannonbolt/fast")
+  })
+
+  it("sums up Gateway-Lite for the sidebar in one line", () => {
+    const account = (enabled: boolean, hasKey: boolean) => ({ id: "a", label: "a", enabled, hasKey })
+    expect(gatewayStatus(undefined, false)).toEqual({ state: "checking", text: "Checking…" })
+    expect(gatewayStatus(undefined, true)).toEqual({ state: "offline", text: "Not answering yet" })
+    expect(gatewayStatus([{ accounts: [account(true, false)] }, { accounts: [] }], false)).toEqual({ state: "idle", text: "No provider connected" })
+    expect(gatewayStatus([{ accounts: [account(true, true)] }], false)).toEqual({ state: "online", text: "1 provider · 1 account" })
+    expect(
+      gatewayStatus([{ accounts: [account(true, true), account(true, true), account(false, true)] }, { accounts: [account(true, true)] }], false),
+    ).toEqual({ state: "online", text: "2 providers · 3 accounts" })
   })
 })
