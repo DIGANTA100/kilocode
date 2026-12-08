@@ -508,3 +508,151 @@
 [data-slot="task-header-expand"][aria-expanded="true"] [data-slot="icon-svg"] {
   transform: rotate(180deg);
 }
+
+/* Context meter: a ring that fills with the share of the model's window in use. Without a known
+   window it stays an empty ring next to the token count. */
+.task-header-context {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.task-header-context-ring {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  transform: rotate(-90deg);
+}
+
+.task-header-context-ring circle {
+  fill: none;
+  stroke-width: 2.25;
+}
+
+.task-header-context-ring circle:first-child {
+  stroke: color-mix(in srgb, currentColor 24%, transparent);
+}
+
+.task-header-context-ring circle + circle {
+  stroke: var(--vscode-charts-green, #89d185);
+  stroke-linecap: round;
+}
+
+.task-header-context[data-level="mid"] .task-header-context-ring circle + circle {
+  stroke: var(--vscode-charts-yellow, #cca700);
+}
+
+.task-header-context[data-level="high"] .task-header-context-ring circle + circle {
+  stroke: var(--vscode-charts-red, #f14c4c);
+}
+
+/* Agent Manager: the header stats sit in one quiet cluster, and the token breakdown opens as a
+   dropdown under it instead of growing inside the fixed-height header. */
+.am-layout [data-component="task-header"] [data-slot="task-header-stats"] {
+  gap: 2px;
+  height: 26px;
+  padding: 0 3px 0 9px;
+  border: 1px solid var(--cb-sep);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--cb-text-strong) 2.5%, transparent);
+}
+
+.am-layout [data-component="task-header"] .task-header-context {
+  margin-right: 3px;
+  color: var(--cb-text);
+}
+
+.am-layout [data-component="task-header"] .task-header-context[data-level="low"] .task-header-context-ring circle + circle {
+  stroke: var(--cb-gold);
+}
+
+.am-layout [data-component="task-header"] [data-slot="task-header-stats"] [data-component="icon-button"] {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.am-layout [data-component="task-header"] .task-header-usage,
+.am-layout [data-component="task-header"] [data-slot="task-header-stats"] > .task-header-tokens {
+  position: relative;
+  margin-left: 3px;
+  padding-left: 4px;
+  border-left: 1px solid var(--cb-sep);
+}
+
+.am-layout [data-component="task-header"] .task-header-usage-trigger {
+  width: auto;
+  height: 22px;
+  min-height: 22px;
+  gap: 4px;
+  margin: 0;
+  padding: 0 3px 0 6px;
+  border-radius: 6px;
+}
+
+.am-layout [data-component="task-header"] .task-header-tokens {
+  flex-wrap: nowrap;
+  gap: 6px;
+  color: var(--cb-text-muted);
+  font-size: 11px;
+}
+
+.am-layout [data-component="task-header"] .task-header-tokens-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.am-layout [data-component="task-header"] .task-header-tokens-value {
+  color: var(--cb-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.am-layout [data-component="task-header"] .task-header-usage [data-slot="collapsible-content"] {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: -4px;
+  z-index: 60;
+  width: max-content;
+  min-width: 240px;
+  max-width: min(340px, 80vw);
+  max-height: min(380px, 60vh);
+  overflow-y: auto;
+  padding: 12px 14px;
+  border: 1px solid var(--cb-border);
+  border-radius: 12px;
+  background: var(--cb-elevated);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  animation: task-header-usage-rise 140ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.am-layout [data-component="task-header"] .task-header-usage-detail {
+  gap: 12px;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border-left: 0;
+}
+
+.am-layout [data-component="task-header"] .task-header-usage-provider h4 {
+  color: var(--cb-text-muted);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.am-layout [data-component="task-header"] .task-header-usage-model-name {
+  color: var(--cb-text-strong);
+  font-size: 12px;
+}
+
+@keyframes task-header-usage-rise {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}

@@ -25,6 +25,7 @@ import { useProvider } from "../../context/provider"
 import { buildTriggerLabel, sanitizeName } from "../shared/model-selector-utils"
 import { SessionRenameEditor } from "../shared/SessionRenameEditor"
 import type { ExtensionMessage } from "../../types/messages"
+import { formatCompactCount } from "../../utils/format"
 
 interface TaskHeaderProps {
   readonly?: boolean
@@ -71,7 +72,11 @@ export const TaskHeader: Component<TaskHeaderProps> = (props) => {
     if (!usage) return undefined
     const tokens = usage.tokens.toLocaleString(language.locale())
     const pct = usage.percentage !== null ? `${usage.percentage}%` : undefined
-    return { tokens, pct }
+    const percent = usage.percentage ?? undefined
+    // How full the context window is, for the ring's colour; unknown when the model has no limit.
+    const level = percent === undefined ? "unknown" : percent >= 85 ? "high" : percent >= 60 ? "mid" : "low"
+    const tooltip = pct ? `${tokens} tokens in context · ${pct} of the window` : `${tokens} tokens in context`
+    return { tokens, pct, percent, level, tooltip, compact: formatCompactCount(usage.tokens) }
   })
 
   const tokens = createMemo(() => {
@@ -242,11 +247,22 @@ export const TaskHeader: Component<TaskHeaderProps> = (props) => {
           </Show>
           <Show when={context()}>
             {(ctx) => (
-              <Tooltip
-                value={ctx().pct ? `${ctx().tokens} tokens (${ctx().pct} of context)` : `${ctx().tokens} tokens`}
-                placement="bottom"
-              >
-                <span>{ctx().pct ?? ctx().tokens}</span>
+              <Tooltip value={ctx().tooltip} placement="bottom">
+                <span class="task-header-context" data-level={ctx().level} aria-label={ctx().tooltip}>
+                  <svg class="task-header-context-ring" viewBox="0 0 16 16" aria-hidden="true">
+                    <circle cx="8" cy="8" r="6" pathLength="100" />
+                    <Show when={ctx().percent !== undefined}>
+                      <circle
+                        cx="8"
+                        cy="8"
+                        r="6"
+                        pathLength="100"
+                        stroke-dasharray={`${Math.min(100, Math.max(3, ctx().percent ?? 0))} 100`}
+                      />
+                    </Show>
+                  </svg>
+                  {ctx().pct ?? ctx().compact}
+                </span>
               </Tooltip>
             )}
           </Show>
