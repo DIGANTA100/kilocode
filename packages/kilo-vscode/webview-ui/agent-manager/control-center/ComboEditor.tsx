@@ -77,7 +77,11 @@ export const ComboEditor: Component<{
     // A fallback is most useful on another provider, so suggest one not yet in the chain.
     const usable = usableProviders(props.providers)
     const next = usable.find((provider) => !used.has(provider.id)) ?? usable[0]
-    setDraft("steps", draft.steps.length, emptyStep(next?.id ?? "", stepModelChoices(next)[0]?.id ?? ""))
+    // On a provider already in the chain, start from a model the chain does not use yet.
+    const taken = new Set(draft.steps.filter((step) => step.provider === next?.id && step.mode === "model").map((step) => step.model))
+    const choices = stepModelChoices(next)
+    const model = choices.find((item) => !taken.has(item.id)) ?? choices[0]
+    setDraft("steps", draft.steps.length, emptyStep(next?.id ?? "", model?.id ?? ""))
   }
   const removeStep = (index: number) => setDraft(produce((state) => void state.steps.splice(index, 1)))
   const setStrategy = (strategy: ComboStrategy) => setDraft("strategy", strategy)
@@ -330,9 +334,13 @@ export const ComboEditor: Component<{
                             {(route, index) => (
                               <li>
                                 <span class="am-cc-order-n">{index() + 1}</span>
-                                <span>{providerName(route.provider)}</span>
-                                <code>{route.model}</code>
-                                <Show when={route.account}><small>{route.account}</small></Show>
+                                <span class="am-cc-order-text">
+                                  <span>
+                                    {providerName(route.provider)}
+                                    <Show when={route.account}><small>{route.account}</small></Show>
+                                  </span>
+                                  <code>{route.model}</code>
+                                </span>
                               </li>
                             )}
                           </For>

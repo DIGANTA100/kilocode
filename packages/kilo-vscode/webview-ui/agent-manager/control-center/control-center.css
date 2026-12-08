@@ -1518,7 +1518,7 @@
 .am-cc-affix > span {
   display: flex;
   align-items: center;
-  padding: 0 4px 0 10px;
+  padding: 0 0 0 10px;
   color: var(--cb-text-muted);
   font-family: var(--cb-mono);
   font-size: 12px;
@@ -1958,13 +1958,30 @@
 
 .am-cc-order-list li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   min-width: 0;
   padding: 6px 8px;
   border-radius: 8px;
   background: var(--cb-surface);
   font-size: 11.5px;
+}
+
+.am-cc-order-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.am-cc-order-text > span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--cb-text-strong);
+  font-weight: 600;
 }
 
 .am-cc-order-list code {
@@ -1976,8 +1993,8 @@
 }
 
 .am-cc-order-list small {
-  margin-left: auto;
   color: var(--cb-text-muted);
+  font-weight: 500;
   font-size: 10.5px;
   white-space: nowrap;
 }
