@@ -150,6 +150,12 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
                 <Show when={loadError()}>
                   <div class="am-cc-notice am-cc-notice-bad" role="alert"><Icon name="warning" size="small" /><span>{loadError()} Showing the last figures received.</span></div>
                 </Show>
+                <Show when={data().recording === false}>
+                  <div class="am-cc-notice" role="status">
+                    <Icon name="circle-ban-sign" size="small" />
+                    <span>Usage recording is switched off for this install, so new requests are not counted. Anything below was recorded before.</span>
+                  </div>
+                </Show>
                 <div class="am-cc-kpis">
                   <Kpi label="Requests" value={formatCount(data().totals.requests)} detail={!data().totals.requests ? "Nothing in this range" : data().totals.failures ? `${formatCount(data().totals.failures)} failed` : "No failures"} />
                   <Kpi

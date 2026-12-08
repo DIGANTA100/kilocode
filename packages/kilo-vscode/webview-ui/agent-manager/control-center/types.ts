@@ -163,6 +163,8 @@ export interface UsageSummary {
   byCombo: UsageRow[]
   byComboStep: UsageRow[]
   byAccount: UsageRow[]
+  /** False when Gateway-Lite runs with usage recording switched off (`CANNONBOLT_USAGE_LEDGER=0`). */
+  recording?: boolean
 }
 
 export interface UsageEvent {
