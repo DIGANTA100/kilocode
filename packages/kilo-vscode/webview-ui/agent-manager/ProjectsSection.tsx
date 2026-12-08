@@ -25,6 +25,7 @@ import { ProjectRowActions } from "./ProjectRowActions"
 import { ProjectAvatar } from "./ProjectAvatar"
 import { ConstrainDragXAxis } from "./constrain-drag-x"
 import { applyProjectOrder, moveProject, projectDrop, type ProjectDrop } from "./project-order"
+import { GatewayStatus } from "./control-center/GatewayStatus"
 
 interface ProjectsSectionProps {
   projects: AgentProjectSnapshot[]
@@ -240,27 +241,26 @@ export const ProjectsSection: Component<ProjectsSectionProps> = (props) => {
         </DragOverlay>
       </DragDropProvider>
       <div class="am-sidebar-settings-footer">
-        <button class="am-sidebar-nav-row" onClick={() => vscode.postMessage({ type: "openSettingsTab", tab: "providers" })}>
-          <Icon name="settings-gear" size="small" /><span>Settings</span>
-        </button>
-        <Show
-          when={!props.isLoggedIn}
-          fallback={
-            <button
-              class="am-sidebar-nav-row am-sidebar-account-btn"
-              onClick={() => vscode.postMessage({ type: "openProfilePanel" })}
-            >
-              <Icon name="providers" size="small" /><span>Account</span>
-            </button>
-          }
-        >
+        <GatewayStatus />
+        <div class="am-sidebar-footer-row">
+          {/* Providers live in the Control Center, so Settings opens the agent's own settings. */}
+          <button
+            class="am-sidebar-nav-row"
+            onClick={() => vscode.postMessage({ type: "openSettingsTab", tab: "agentBehaviour" })}
+          >
+            <Icon name="settings-gear" size="small" />
+            <span>Settings</span>
+          </button>
           <button
             class="am-sidebar-nav-row am-sidebar-signin-btn"
-            onClick={() => vscode.postMessage({ type: "openProfilePanel", login: true })}
+            onClick={() =>
+              vscode.postMessage(props.isLoggedIn ? { type: "openProfilePanel" } : { type: "openProfilePanel", login: true })
+            }
           >
-            <Icon name="providers" size="small" /><span>Sign In</span>
+            <Icon name="user" size="small" />
+            <span>{props.isLoggedIn ? "Account" : "Sign in"}</span>
           </button>
-        </Show>
+        </div>
       </div>
     </div>
   )

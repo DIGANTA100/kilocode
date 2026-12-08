@@ -249,6 +249,89 @@
   border-top: 1px solid var(--cb-sep);
 }
 
+/* Sidebar footer: Gateway-Lite's status as a card that opens the Control Center. */
+.am-gateway-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 8px 7px 11px;
+  border: 1px solid var(--cb-sep);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--cb-text-strong) 2.5%, transparent);
+  color: var(--cb-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.am-gateway-status:hover {
+  border-color: color-mix(in srgb, var(--cb-gold) 38%, var(--cb-border));
+  background: var(--cb-hover-bg);
+}
+
+.am-gateway-status:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+.am-gateway-status-light {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cb-text-muted);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cb-text-muted) 16%, transparent);
+}
+
+.am-gateway-status[data-state="checking"] .am-gateway-status-light {
+  animation: cb-cc-pulse 1.4s ease-in-out infinite;
+}
+
+.am-gateway-status[data-state="online"] .am-gateway-status-light {
+  background: var(--vscode-charts-green, #3fb950);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vscode-charts-green, #3fb950) 18%, transparent);
+}
+
+.am-gateway-status[data-state="idle"] .am-gateway-status-light {
+  background: var(--cb-gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cb-gold) 18%, transparent);
+}
+
+.am-gateway-status[data-state="offline"] .am-gateway-status-light {
+  background: var(--vscode-errorForeground, #f85149);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vscode-errorForeground, #f85149) 18%, transparent);
+}
+
+.am-gateway-status-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.am-gateway-status-text strong {
+  color: var(--cb-text-strong);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.am-gateway-status-text small {
+  overflow: hidden;
+  color: var(--cb-text-muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.am-gateway-status [data-component="icon"] {
+  flex: none;
+  color: var(--cb-text-muted);
+}
+
 .am-cc-status {
   display: inline-flex;
   align-items: center;

@@ -992,12 +992,28 @@ html[data-theme="kilo-vscode"]
   opacity: 0.75;
 }
 
-/* Settings footer pinned to bottom of sidebar */
+/* Footer pinned to the bottom of the sidebar: Gateway-Lite's status, then Settings and the
+   account side by side. */
 .am-sidebar-settings-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   flex-shrink: 0;
   margin-top: auto;
-  padding: 6px 0 0;
+  padding: 8px 0 2px;
   border-top: 1px solid var(--cb-sep);
+}
+
+.am-sidebar-footer-row {
+  display: flex;
+  gap: 2px;
+}
+
+.am-sidebar-footer-row > .am-sidebar-nav-row {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  font-size: 12px;
 }
 
 /* Sign In uses the same understated neutral accent as the rest of the sidebar. */
