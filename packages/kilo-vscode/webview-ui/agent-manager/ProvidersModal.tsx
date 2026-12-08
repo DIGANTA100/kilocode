@@ -38,18 +38,25 @@ type GatewayResult = { type: "gateway.result"; id: string; ok: boolean; data?: u
 type Filter = "all" | "active" | "error" | "banned" | "exhausted"
 const filters: Array<[Filter, string]> = [["all", "All"], ["active", "Active"], ["error", "Error"], ["banned", "Banned"], ["exhausted", "Credits exhausted"]]
 type TestTextResult = { category?: string; status?: number; error?: string; message?: string }
+/** One readable line from a provider's message: JSON and HTML bodies are dropped, never shown. */
+const plainReason = (message?: string) => {
+  const text = (message ?? "").replace(/\s+/g, " ").trim()
+  if (!text || /^[[{<]/.test(text)) return ""
+  return ` · ${text.length > 160 ? `${text.slice(0, 159)}…` : text}`
+}
 const authTestText = (result: TestTextResult) => /missing required scope:\s*api:access/i.test(result.message ?? "")
   ? "xAI requires api:access. Click Reconnect for this account and approve the requested permission."
-  : `Authentication failed (HTTP ${result.status ?? 401})${result.message ? ` · ${result.message.slice(0, 180)}` : " · Check the credential"}`
-const fixedTestText: Record<string, string> = { working: "Connected · Working", quota: "Quota exhausted · HTTP 402", rate_limited: "Rate/capacity limited · HTTP 429; retry later", unreachable: "Could not reach provider" }
+  : `Sign-in failed${plainReason(result.message) || " · Check or reconnect this credential"}`
+const fixedTestText: Record<string, string> = { working: "Connected · Working", quota: "Out of credits or quota for now", rate_limited: "Busy or rate limited · try again in a moment", unreachable: "Could not reach provider" }
 const testStatusText = (result: TestTextResult | undefined) => {
   if (result?.error) return result.error
   if (result?.category === "auth") return authTestText(result)
-  if (result?.category === "quota") return `Quota exhausted · HTTP ${result.status ?? 402}`
-  if (result?.category === "rate_limited") return `Rate/capacity limited · HTTP ${result.status ?? 429}; retry later`
-  if (result?.category === "unreachable") return `${fixedTestText.unreachable}${result.message ? ` · ${result.message.slice(0, 220)}` : ""}`
+  if (result?.category === "unreachable") return `${fixedTestText.unreachable}${plainReason(result.message)}`
   if (result?.category && fixedTestText[result.category]) return fixedTestText[result.category]
-  return result?.status ? `Provider returned HTTP ${result.status}${result.message ? ` · ${result.message.slice(0, 180)}` : ""}` : "Test completed"
+  if (!result?.status) return "Test completed"
+  return result.status >= 500
+    ? `The provider had a problem · try again later${plainReason(result.message)}`
+    : `The provider refused the test${plainReason(result.message)}`
 }
 const failedTestCategories = new Set(["working", "quota", "auth", "error", "unreachable"])
 const testStatusTone = (result: { category?: string; status?: number; error?: string } | undefined) => {
