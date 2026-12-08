@@ -1199,27 +1199,60 @@ body.vscode-reduce-motion .prompt-issues-menu {
   }
 }
 
-/* Explicitly verified and opted-in Gateway-Lite models are kept beside Kilo's native model picker. */
-.provider-model-selector{position:relative;display:flex;align-items:center;flex:0 0 auto}
-.provider-model-trigger{height:24px;max-width:190px;display:inline-flex;align-items:center;gap:5px;padding:0 8px;border:1px solid var(--cb-sep,rgba(255,255,255,.09));border-radius:7px;background:rgba(255,255,255,.035);color:var(--vscode-descriptionForeground);font:inherit;font-size:11px;white-space:nowrap;cursor:pointer;transition:background 120ms ease,border-color 120ms ease,color 120ms ease}
-.provider-model-trigger:hover,.provider-model-selector.is-active .provider-model-trigger{border-color:rgba(217,158,114,.44);background:rgba(217,158,114,.11);color:var(--vscode-foreground)}
-.prompt-selectors:has(.provider-model-selector.is-active) .prompt-selector[data-part="model"]{opacity:.58}
-.prompt-selector[data-part="model"]{transition:opacity 120ms ease}
+/* Gateway-Lite picker: combos and tested provider models. The cb- tokens exist in the Agent
+   Manager; the fallbacks keep it right in the sidebar chat too. */
+.provider-model-selector{--pm-gold:var(--cb-gold,var(--vscode-tab-activeBorderTop,#e3b341));--pm-ink:var(--cb-gold-ink,#14110a);--pm-text:var(--cb-text,var(--vscode-foreground));--pm-strong:var(--cb-text-strong,var(--vscode-editor-foreground));--pm-muted:var(--cb-text-muted,var(--vscode-descriptionForeground));--pm-border:var(--cb-border,color-mix(in srgb,var(--vscode-foreground) 13%,transparent));--pm-sep:var(--cb-sep,color-mix(in srgb,var(--vscode-foreground) 8%,transparent));--pm-hover:var(--cb-hover-bg,color-mix(in srgb,var(--vscode-foreground) 6%,transparent));--pm-surface:var(--cb-elevated,var(--vscode-editorWidget-background,#151518));--pm-warn:var(--vscode-editorWarning-foreground,#d29922);position:relative;display:flex;align-items:center;flex:0 1 auto;min-width:0}
+.provider-model-trigger{height:24px;max-width:240px;min-width:0;display:inline-flex;align-items:center;gap:5px;padding:0 7px 0 6px;border:1px solid var(--pm-sep);border-radius:7px;background:color-mix(in srgb,var(--pm-strong) 3.5%,transparent);color:var(--pm-muted);font:inherit;font-size:11px;white-space:nowrap;cursor:pointer;transition:background 120ms ease,border-color 120ms ease,color 120ms ease}
+.provider-model-trigger:hover{border-color:var(--pm-border);background:var(--pm-hover);color:var(--pm-strong)}
+.provider-model-selector.is-active .provider-model-trigger{border-color:color-mix(in srgb,var(--pm-gold) 42%,transparent);background:color-mix(in srgb,var(--pm-gold) 10%,transparent);color:var(--pm-strong)}
+.provider-model-trigger:focus-visible{outline:1px solid var(--vscode-focusBorder);outline-offset:1px}
 .provider-model-trigger:disabled{opacity:.55;cursor:not-allowed}
-.provider-model-trigger-mark{color:#d99e72}
-.provider-model-trigger-chevron{font-size:10px;transform:rotate(180deg)}
-.provider-model-popover{position:absolute;left:0;bottom:calc(100% + 9px);z-index:10020;width:min(320px,calc(100vw - 40px));max-height:min(420px,65vh);overflow:auto;padding:8px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:#151518;color:#ececef;box-shadow:0 18px 48px rgba(0,0,0,.55)}
-.provider-model-popover>header{display:flex;align-items:center;justify-content:space-between;padding:3px 4px 8px;border-bottom:1px solid rgba(255,255,255,.07);font-size:12px}
-.provider-model-popover>header button{width:25px;height:24px;border:0;border-radius:6px;background:transparent;color:#a1a1aa;cursor:pointer}
-.provider-model-popover>header button:hover{background:rgba(255,255,255,.07);color:#f4f4f5}
-.provider-model-popover section{padding-top:7px}
-.provider-model-popover h4{display:flex;align-items:center;justify-content:space-between;margin:0;padding:4px 5px;color:#aaaab2;font-size:10px;font-weight:650}
-.provider-model-popover h4 span{color:#777780;font-size:9px;font-weight:450}
-.provider-model-option{width:100%;min-height:34px;display:flex;align-items:center;gap:7px;padding:5px 7px;border:1px solid transparent;border-radius:7px;background:transparent;color:#e4e4e7;text-align:left;font-size:11px;cursor:pointer}
-.provider-model-option:hover,.provider-model-option.selected{border-color:rgba(255,255,255,.08);background:rgba(255,255,255,.06)}
-.provider-model-check{color:#8ac7a9;font-weight:750}
-.provider-model-option-name{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.provider-model-option small{color:#8ac7a9;font-size:9px}
-.provider-model-empty{margin:0;padding:18px 8px;color:#96969f;font-size:11px;line-height:1.5}
-.provider-model-error{margin:6px 8px;color:#f09a91;font-size:11px;line-height:1.5}
+.provider-model-trigger [data-component="icon"],.provider-model-popover [data-component="icon"]{color:inherit}
+.provider-model-trigger-mark{display:inline-flex;color:var(--pm-muted)}
+.provider-model-selector.is-active .provider-model-trigger-mark{color:var(--pm-gold)}
+/* The session still holds a combo or model that is gone: say so before a message fails. */
+.provider-model-selector.is-stale .provider-model-trigger{border-style:dashed;border-color:color-mix(in srgb,var(--pm-warn) 60%,transparent);background:color-mix(in srgb,var(--pm-warn) 8%,transparent)}
+.provider-model-selector.is-stale .provider-model-trigger-mark{color:var(--pm-warn)}
+.provider-model-trigger-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.provider-model-trigger-chevron{display:inline-flex;opacity:.7;transform:rotate(180deg)}
+/* One model control at a time: a Gateway-Lite choice stands in for the native selector, which
+   also steps aside while it has nothing chosen and this picker has something to offer, and
+   whenever it has no provider at all (its "No providers" button would lead nowhere). */
+.prompt-selectors:has(.provider-model-selector.is-active) .prompt-selector[data-part="model"],.prompt-selectors:has(.provider-model-selector.has-options) .prompt-selector[data-part="model"]:has([data-unset]),.prompt-selectors:has(.provider-model-selector) .prompt-selector[data-part="model"]:has([data-empty]){display:none}
+.provider-model-popover{position:absolute;left:0;bottom:calc(100% + 9px);z-index:10020;width:min(360px,calc(100vw - 32px));display:flex;flex-direction:column;max-height:min(460px,68vh);overflow:hidden;border:1px solid var(--pm-border);border-radius:12px;background:var(--pm-surface);color:var(--pm-text);box-shadow:0 22px 56px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.2);animation:provider-model-rise 140ms cubic-bezier(.2,.9,.3,1)}
+@keyframes provider-model-rise{from{opacity:0;transform:translateY(4px)}}
+.provider-model-popover>header{display:flex;align-items:center;gap:6px;padding:8px;border-bottom:1px solid var(--pm-sep)}
+.provider-model-search{flex:1;display:flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:1px solid var(--pm-border);border-radius:8px;background:var(--vscode-input-background,transparent);color:var(--pm-muted)}
+.provider-model-search:focus-within{border-color:color-mix(in srgb,var(--pm-gold) 60%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--pm-gold) 13%,transparent)}
+.provider-model-search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:var(--pm-strong);font:inherit;font-size:12px}
+.provider-model-icon{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:var(--pm-muted);cursor:pointer}
+.provider-model-icon:hover{background:var(--pm-hover);color:var(--pm-strong)}
+.provider-model-list{flex:1;min-height:0;overflow:auto;padding:4px 6px 8px}
+.provider-model-list section{padding-top:6px}
+.provider-model-popover h4{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0;padding:6px 6px 4px;color:var(--pm-muted);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.provider-model-popover h4 span{font-size:10px;font-weight:500;letter-spacing:0;text-transform:none;opacity:.8}
+.provider-model-option{width:100%;min-height:38px;display:flex;align-items:center;gap:9px;padding:5px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--pm-text);font:inherit;text-align:left;cursor:pointer}
+.provider-model-option.active{border-color:var(--pm-sep);background:var(--pm-hover)}
+.provider-model-option.selected{color:var(--pm-strong)}
+.provider-model-option.selected .provider-model-option-icon{border-color:color-mix(in srgb,var(--pm-gold) 45%,transparent);background:color-mix(in srgb,var(--pm-gold) 14%,transparent);color:var(--pm-gold)}
+.provider-model-option:disabled{cursor:progress}
+.provider-model-option>[data-component="icon"]{color:var(--pm-gold)}
+.provider-model-option-icon{display:grid;flex:0 0 24px;height:24px;place-items:center;border:1px solid var(--pm-sep);border-radius:7px;color:var(--pm-muted)}
+.provider-model-option-text{display:flex;flex:1;flex-direction:column;min-width:0}
+.provider-model-option-name{overflow:hidden;font-size:12px;font-weight:560;text-overflow:ellipsis;white-space:nowrap}
+.provider-model-option small{overflow:hidden;color:var(--pm-muted);font-family:var(--vscode-editor-font-family,monospace);font-size:10.5px;text-overflow:ellipsis;white-space:nowrap}
+.provider-model-spinner{display:inline-block;width:11px;height:11px;border:2px solid color-mix(in srgb,currentColor 25%,transparent);border-top-color:currentColor;border-radius:50%;animation:provider-model-spin .7s linear infinite}
+@keyframes provider-model-spin{to{transform:rotate(360deg)}}
+.provider-model-empty{margin:0;padding:22px 12px;color:var(--pm-muted);font-size:11.5px;line-height:1.55;text-align:center}
+.provider-model-error{margin:0 8px 8px;padding:7px 9px;border:1px solid color-mix(in srgb,var(--vscode-errorForeground,#f48771) 40%,transparent);border-radius:8px;background:color-mix(in srgb,var(--vscode-errorForeground,#f48771) 9%,transparent);color:var(--pm-strong);font-size:11px;line-height:1.5}
+.provider-model-stale{display:flex;align-items:flex-start;gap:8px;margin:8px 8px 2px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--pm-warn) 35%,transparent);border-radius:9px;background:color-mix(in srgb,var(--pm-warn) 8%,transparent);color:var(--pm-text);font-size:11px;line-height:1.5}
+.provider-model-stale [data-component="icon"]{flex:none;margin-top:1px;color:var(--pm-warn)}
+.provider-model-stale strong{color:var(--pm-strong);font-weight:600}
+.provider-model-option-add{display:inline-flex;flex:none;align-items:center;gap:1px;height:20px;padding:0 8px 0 4px;border:1px solid color-mix(in srgb,var(--pm-gold) 40%,transparent);border-radius:999px;color:var(--pm-gold);font-size:10.5px;font-weight:600}
+.provider-model-option.active .provider-model-option-add{background:color-mix(in srgb,var(--pm-gold) 12%,transparent)}
+.provider-model-popover>footer{display:flex;align-items:center;gap:4px;padding:6px 8px;border-top:1px solid var(--pm-sep)}
+.provider-model-popover>footer button{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--pm-text);font:inherit;font-size:11px;cursor:pointer}
+.provider-model-popover>footer button:hover{background:var(--pm-hover);color:var(--pm-strong)}
+.provider-model-keys{margin-left:auto;color:var(--pm-muted);font-size:10px;white-space:nowrap}
+.provider-model-keys kbd{padding:0 4px;border:1px solid var(--pm-border);border-radius:4px;font-family:inherit;font-size:9.5px}
 .prompt-selector[data-part="provider-model"]{min-width:0}

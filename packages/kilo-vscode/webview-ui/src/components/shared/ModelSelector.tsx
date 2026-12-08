@@ -890,6 +890,14 @@ export const ModelSelectorBase: Component<ModelSelectorBaseProps> = (props) => {
             get ["aria-describedby"]() {
               return describedBy()
             },
+            // Let the Gateway-Lite picker beside it stand in while nothing is chosen, or while
+            // there is no provider to choose from.
+            get ["data-unset"]() {
+              return activeModel() ? undefined : ""
+            },
+            get ["data-empty"]() {
+              return hasProviders() ? undefined : ""
+            },
           }}
           trigger={
             <>
