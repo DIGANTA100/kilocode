@@ -62,8 +62,7 @@ export const ControlCenter: Component<{ tab: ControlCenterTab; onTab: (tab: Cont
   const onKey = (event: KeyboardEvent) => {
     if (event.key !== "Escape" || event.defaultPrevented) return
     // Let an open menu or field inside the providers tab close first.
-    const target = event.target as HTMLElement | null
-    if (target?.closest("select")) return
+    if (event.target instanceof Element && event.target.closest("select")) return
     props.onClose()
   }
   onMount(() => {
