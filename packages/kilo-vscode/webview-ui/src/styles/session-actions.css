@@ -951,3 +951,32 @@
     margin-inline: 0;
   }
 }
+
+/* Agent Manager: the session actions sit at the composer's right edge as small outlined chips,
+   and the changes chip only shows once there is something to review. */
+.am-layout .chat-view:not(.chat-view--empty) .session-actions-row {
+  justify-content: flex-end;
+}
+
+.am-layout .session-actions-row > [data-component="tooltip-trigger"] > .session-move-action,
+.am-layout .session-actions-row > [data-component="tooltip-trigger"] > .session-move-changes {
+  height: 24px;
+  min-height: 24px;
+  padding: 0 9px !important;
+  border: 1px solid var(--cb-sep);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--cb-text-strong) 2.5%, transparent);
+  color: var(--cb-text-muted);
+  font-size: 11.5px;
+}
+
+.am-layout .session-actions-row > [data-component="tooltip-trigger"] > .session-move-action:hover:not(:disabled),
+.am-layout .session-actions-row > [data-component="tooltip-trigger"] > .session-move-changes:hover:not(:disabled) {
+  border-color: var(--cb-border);
+  background: var(--cb-hover-bg);
+  color: var(--cb-text-strong);
+}
+
+.am-layout .session-actions-row > [data-component="tooltip-trigger"]:has(> .session-move-changes--empty) {
+  display: none;
+}
