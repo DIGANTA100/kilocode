@@ -38,6 +38,26 @@ export function gatewayAgentModelOptions(providers: GatewayProviderForAgent[]): 
   })
 }
 
+/**
+ * Models that passed a test on a connected account but were not added to Agent yet. The model
+ * picker offers them so one choice adds the model and selects it.
+ */
+export function gatewayAddableModelOptions(providers: GatewayProviderForAgent[]): GatewayAgentModelOption[] {
+  return providers.flatMap((provider) => {
+    const connectedAccounts = provider.accounts.filter((account) => account.enabled && account.hasKey).length
+    if (!connectedAccounts) return []
+    return provider.models
+      .filter((model) => model.verified === true && model.agentEnabled !== true && model.visible !== false && model.chatEligible === true)
+      .map((model) => ({
+        providerId: provider.id,
+        providerName: provider.friendlyName,
+        connectedAccounts,
+        model,
+        selection: { providerID: "cannonbolt" as const, modelID: `${provider.id}/${model.id}` },
+      }))
+  })
+}
+
 export function isGatewayAgentSelection(selection: { providerID: string; modelID: string } | null, modelID?: string): boolean {
   return selection?.providerID === "cannonbolt" && (!modelID || selection.modelID === modelID)
 }

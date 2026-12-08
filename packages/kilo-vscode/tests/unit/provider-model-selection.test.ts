@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test"
-import { gatewayAgentModelOptions, isGatewayAgentSelection } from "../../src/shared/provider-models"
+import { gatewayAddableModelOptions, gatewayAgentModelOptions, isGatewayAgentSelection } from "../../src/shared/provider-models"
 import { isModelValid } from "../../webview-ui/src/context/provider-utils"
 
 describe("Gateway Agent model selection", () => {
@@ -19,6 +19,12 @@ describe("Gateway Agent model selection", () => {
     const options = gatewayAgentModelOptions(providers)
     expect(options.map((option) => option.model.id)).toEqual(["gemini-flash"])
     expect(options[0]).toMatchObject({ connectedAccounts: 1, selection: { providerID: "cannonbolt", modelID: "google/gemini-flash" } })
+  })
+
+  it("offers tested chat models that were not added to Agent, only with an enabled credential", () => {
+    expect(gatewayAddableModelOptions(providers).map((option) => option.model.id)).toEqual(["gemini-pro"])
+    expect(gatewayAddableModelOptions([{ ...providers[0]!, accounts: [{ enabled: false, hasKey: true }] }])).toEqual([])
+    expect(gatewayAddableModelOptions([{ ...providers[0]!, models: [{ id: "hidden", verified: true, agentEnabled: false, visible: false, chatEligible: true }] }])).toEqual([])
   })
 
   it("switches the active route between Gateway and native Kilo selections", () => {
