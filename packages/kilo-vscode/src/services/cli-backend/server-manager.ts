@@ -7,7 +7,7 @@ import * as vscode from "vscode"
 import { resolveLocalBwrapEnv, resolveTreeSitterEnv } from "./cli-resources"
 import { t } from "./i18n"
 import { ensureServerCwd, scanServerPort } from "./server-utils"
-import { fetchGatewayKey, GATEWAY_KEY_ENV } from "../cannonbolt-gateway-key" // kilocode_change - CannonBolt SC-003
+import { fetchGatewayKey, GATEWAY_KEY_ENV } from "../../cannonbolt/gateway-key" // kilocode_change - CannonBolt SC-003
 
 export interface ServerInstance {
   port: number

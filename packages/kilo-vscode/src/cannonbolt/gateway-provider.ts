@@ -1,0 +1,261 @@
+// kilocode_change - new file (CannonBolt AG-006): the agent's Gateway-Lite provider.
+//
+// CannonBolt routes the agent's models through Gateway-Lite on this computer. This module writes
+// the "cannonbolt" provider into the agent's global config, registers models the user enables
+// later, and relays Control Center requests. KiloProvider.ts only calls it through small hooks,
+// so its diff against upstream Kilo stays small. Nothing here imports vscode: the host supplies
+// the settings and commands, which keeps it testable with bun.
+import type { KiloClient } from "@kilocode/sdk/v2/client"
+import { fetchSnapshot } from "../kilo-provider/config-snapshot"
+import { fetchGatewayKey, gatewayAuthHeaders, GATEWAY_KEY_REF } from "./gateway-key"
+
+export const DEFAULT_GATEWAY_BASE_URL = "http://127.0.0.1:20128/v1"
+export const GATEWAY_PROVIDER_ID = "cannonbolt"
+const GATEWAY_PROVIDER_NAME = "CannonBolt Gateway-Lite"
+/** The name of the old anonymous fallback that pointed the "kilo" provider at Gateway-Lite. */
+const LEGACY_KILO_ROUTE_NAME = "CannonBolt Gateway"
+const PROVIDER_SDK = "@ai-sdk/openai-compatible"
+/** The core extension's command that answers Control Center requests. */
+export const PROVIDERS_REQUEST_COMMAND = "cannonbolt.providers.request"
+
+type GatewayModels = Record<string, { name: string; tool_call?: boolean }>
+type ModelList = { data?: Array<{ id?: string; name?: string }> }
+type GatewayClient = Pick<KiloClient, "global" | "config" | "kilo" | "experimental">
+type SnapshotSettings = Parameters<typeof fetchSnapshot>[2]
+
+/** What the editor supplies: the gateway setting and a way to run commands. */
+export interface GatewayHost {
+  /** The configured Gateway-Lite base URL (cannonbolt.gateway.baseUrl). */
+  baseUrl(): string
+  runCommand<T = unknown>(command: string, ...args: unknown[]): PromiseLike<T>
+  fetch?: typeof fetch
+}
+
+const trimSlash = (url: string) => url.replace(/\/$/, "")
+
+/** The models Gateway-Lite serves to the agent, or none when it cannot be reached in time. */
+export async function fetchGatewayModels(
+  host: GatewayHost,
+  options: { toolCall?: boolean } = {},
+): Promise<GatewayModels> {
+  const key = await fetchGatewayKey((command) => host.runCommand(command))
+  const request = host.fetch ?? fetch
+  const list = await request(`${trimSlash(host.baseUrl())}/models`, {
+    headers: gatewayAuthHeaders(key),
+    signal: AbortSignal.timeout(2500),
+  })
+    .then(async (response) => (response.ok ? ((await response.json()) as ModelList) : {}))
+    .catch((): ModelList => ({}))
+  return Object.fromEntries(
+    (list.data ?? []).flatMap((model) =>
+      typeof model.id === "string"
+        ? [
+            [
+              model.id,
+              options.toolCall ? { name: model.name || model.id, tool_call: true } : { name: model.name || model.id },
+            ],
+          ]
+        : [],
+    ),
+  )
+}
+
+/** The "cannonbolt" provider entry. The config keeps the key's {env:...} reference, never the key. */
+export function gatewayProviderConfig(baseURL: string, models: GatewayModels) {
+  return { npm: PROVIDER_SDK, name: GATEWAY_PROVIDER_NAME, options: { baseURL, apiKey: GATEWAY_KEY_REF }, models }
+}
+
+/**
+ * Keeps the agent's Gateway-Lite provider in its global config. Concurrent calls share one run; the
+ * next call after it settles runs again, so a sign-in never keeps a stale anonymous route.
+ */
+export class GatewayProviderSync {
+  private running: Promise<void> | null = null
+
+  constructor(private readonly host: GatewayHost) {}
+
+  /** Forgets a run in progress, after an auth change. */
+  reset(): void {
+    this.running = null
+  }
+
+  ensure(client: GatewayClient | null, directory: string, settings: SnapshotSettings): Promise<void> {
+    if (this.running) return this.running
+    this.running = this.write(client, directory, settings).finally(() => {
+      this.running = null
+    })
+    return this.running
+  }
+
+  private async write(client: GatewayClient | null, directory: string, settings: SnapshotSettings): Promise<void> {
+    if (!client) return
+    const baseURL = this.host.baseUrl()
+    const { data } = await client.global.config.get({ throwOnError: true })
+    const providers = ((data ?? {}) as Record<string, unknown>).provider as Record<string, unknown> | undefined
+    const current = providers?.kilo as Record<string, unknown> | undefined
+    const profile = await client.kilo
+      .profile()
+      .then((r) => r.data ?? null)
+      .catch(() => null)
+    const models = await fetchGatewayModels(this.host)
+    if (profile) {
+      // A signed-in Kilo account must use the native Kilo model route so Auto models, account
+      // quota, and Kilo's failover logic are respected. The local Gateway-Lite route is only the
+      // unauthenticated fallback, so remove it if an earlier run wrote it.
+      if (current?.name === LEGACY_KILO_ROUTE_NAME) await removeLegacyKiloRoute(client, directory, settings)
+      await client.global.config.update(
+        { config: { provider: { [GATEWAY_PROVIDER_ID]: gatewayProviderConfig(baseURL, models) } } },
+        { throwOnError: true },
+      )
+      return
+    }
+    await client.global.config.update(
+      {
+        config: {
+          provider: {
+            [GATEWAY_PROVIDER_ID]: gatewayProviderConfig(baseURL, models),
+            kilo: {
+              ...gatewayProviderConfig(baseURL, { "auto-max": { name: "auto-max" }, ...models }),
+              name: LEGACY_KILO_ROUTE_NAME,
+            },
+          },
+        },
+      },
+      { throwOnError: true },
+    )
+  }
+}
+
+async function removeLegacyKiloRoute(
+  client: GatewayClient,
+  directory: string,
+  settings: SnapshotSettings,
+): Promise<void> {
+  const snapshot = await fetchSnapshot(client, directory, settings)
+  const target = snapshot.targets?.global
+  if (!target) return
+  await client.config.overlayUpdate(
+    {
+      scope: "global",
+      set: {},
+      unset: [["provider", "kilo"]],
+      directory,
+      expected: { path: target.path, revision: target.revision },
+    },
+    { throwOnError: true },
+  )
+}
+
+/**
+ * Registers a newly enabled Gateway-Lite model before the webview selects it. Models can be
+ * tested and enabled after the agent's config was loaded, so the provider catalog is refreshed.
+ */
+export async function registerGatewayModel(
+  client: GatewayClient | null,
+  host: GatewayHost,
+  modelID: string,
+  name: string,
+): Promise<void> {
+  if (!client) throw new Error("The Agent client is not ready.")
+  const baseURL = trimSlash(host.baseUrl())
+  const current = await client.global.config.get({ throwOnError: true })
+  const existing = ((current.data ?? {}) as Record<string, any>).provider?.[GATEWAY_PROVIDER_ID] ?? {}
+  const models = await fetchGatewayModels(host, { toolCall: true })
+  models[modelID] = { ...(models[modelID] ?? {}), name, tool_call: true }
+  await client.global.config.update(
+    {
+      config: {
+        provider: {
+          [GATEWAY_PROVIDER_ID]: {
+            npm: existing.npm ?? PROVIDER_SDK,
+            name: existing.name ?? GATEWAY_PROVIDER_NAME,
+            // The loaded config has {env:...} already resolved; always store the reference, not the key.
+            options: { ...(existing.options ?? {}), baseURL, apiKey: GATEWAY_KEY_REF },
+            models: { ...(existing.models ?? {}), ...models },
+          },
+        },
+      },
+    },
+    { throwOnError: true },
+  )
+}
+
+type Post = (message: unknown) => void
+
+/** The webview's "registerProviderModel" message: checks it, registers the model, and answers. */
+export async function handleRegisterProviderModel(
+  client: GatewayClient | null,
+  host: GatewayHost,
+  message: {
+    requestId?: unknown
+    providerID?: unknown
+    gatewayProviderID?: unknown
+    modelID?: unknown
+    name?: unknown
+  },
+  post: Post,
+): Promise<void> {
+  const requestId = typeof message.requestId === "string" ? message.requestId : ""
+  try {
+    const providerID = typeof message.providerID === "string" ? message.providerID : ""
+    const gatewayProviderID = typeof message.gatewayProviderID === "string" ? message.gatewayProviderID : ""
+    const modelID = typeof message.modelID === "string" ? message.modelID : ""
+    const name = typeof message.name === "string" ? message.name : modelID
+    if (providerID !== GATEWAY_PROVIDER_ID || !gatewayProviderID || !modelID.startsWith(`${gatewayProviderID}/`)) {
+      throw new Error("Invalid Gateway-Lite model selection.")
+    }
+    await registerGatewayModel(client, host, modelID, name)
+    post({ type: "providerModelRegistered", requestId, ok: true })
+  } catch (error) {
+    post({
+      type: "providerModelRegistered",
+      requestId,
+      ok: false,
+      error: error instanceof Error ? error.message : String(error),
+    })
+  }
+}
+
+type GatewayResult = { type: "gateway.result"; id: string; ok: boolean; data?: unknown; error?: string }
+
+/** Relays a Control Center "gateway.request" to the core extension and posts its answer. */
+export async function relayGatewayRequest(host: GatewayHost, message: { id?: unknown }, post: Post): Promise<void> {
+  try {
+    const result = await host.runCommand<GatewayResult | undefined>(PROVIDERS_REQUEST_COMMAND, message)
+    if (result) post(result)
+  } catch (error) {
+    post({ type: "gateway.result", id: message.id, ok: false, error: String(error) })
+  }
+}
+
+/**
+ * Handles the webview messages that belong to CannonBolt: registering a Gateway-Lite model and
+ * Control Center requests. Returns false for every other message.
+ */
+export async function handleCannonBoltMessage(
+  client: GatewayClient | null,
+  host: GatewayHost,
+  message: { type?: unknown; id?: unknown },
+  post: Post,
+): Promise<boolean> {
+  if (message.type === "registerProviderModel") {
+    // Every field is checked inside, so the loose message type is safe here.
+    await handleRegisterProviderModel(client, host, message as Parameters<typeof handleRegisterProviderModel>[2], post)
+    return true
+  }
+  if (message.type === "gateway.request") {
+    await relayGatewayRequest(host, message, post)
+    return true
+  }
+  return false
+}
+
+/** The connected providers, with Gateway-Lite counted as connected once it serves a model. */
+export function withGatewayConnected(
+  all: Array<{ id: string; models?: Record<string, unknown> }>,
+  connected: string[],
+): string[] {
+  return all.some((provider) => provider.id === GATEWAY_PROVIDER_ID && Object.keys(provider.models ?? {}).length > 0)
+    ? [...new Set([...connected, GATEWAY_PROVIDER_ID])]
+    : connected
+}

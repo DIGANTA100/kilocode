@@ -6,7 +6,7 @@ import {
   GATEWAY_KEY_COMMAND,
   GATEWAY_KEY_ENV,
   GATEWAY_KEY_REF,
-} from "../../src/services/cannonbolt-gateway-key"
+} from "../../src/cannonbolt/gateway-key"
 
 const key = "a".repeat(64)
 
