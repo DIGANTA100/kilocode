@@ -5,6 +5,7 @@ import {
   handleCannonBoltMessage,
   handleRegisterProviderModel,
   relayGatewayRequest,
+  watchGatewayAddress,
   withGatewayConnected,
   type GatewayHost,
 } from "../../src/cannonbolt/gateway-provider"
@@ -253,5 +254,120 @@ describe("handleCannonBoltMessage", () => {
       { type: "gateway.result", id: "g3", ok: true, data: 1 },
       { type: "providerModelRegistered", requestId: "r4", ok: false, error: "Invalid Gateway-Lite model selection." },
     ])
+  })
+})
+
+// AG-007: the agent follows Gateway-Lite to a new address.
+function movableHost(start: string) {
+  let url = start
+  const listeners = new Set<() => void>()
+  let holding = false
+  let release: (() => void) | undefined
+  const fetched: string[] = []
+  const value: GatewayHost = {
+    baseUrl: () => url,
+    runCommand: async <T>() => KEY as T,
+    onBaseUrlChange: (listener) => {
+      listeners.add(listener)
+      return { dispose: () => listeners.delete(listener) }
+    },
+    fetch: (async (target: string) => {
+      fetched.push(target)
+      if (holding) {
+        // Only this one fetch waits; later fetches answer at once.
+        holding = false
+        await new Promise<void>((resolve) => (release = resolve))
+      }
+      return new Response(JSON.stringify({ data: [{ id: "groq/llama" }] }))
+    }) as typeof fetch,
+  }
+  return {
+    host: value,
+    fetched,
+    /** Changes the setting, as the core extension does when Gateway-Lite starts on a new port. */
+    move(next: string) {
+      url = next
+      for (const listener of listeners) listener()
+    },
+    /** Makes the next model fetch, and only that one, wait until resume() is called. */
+    hold() {
+      holding = true
+    },
+    resume() {
+      const done = release
+      release = undefined
+      done?.()
+    },
+    listeners,
+  }
+}
+
+const baseUrlOf = (update: unknown) => (update as { provider: Record<string, any> }).provider.cannonbolt.options.baseURL
+
+describe("watchGatewayAddress", () => {
+  it("rewrites the agent's provider for a new port within a second", async () => {
+    const gateway = movableHost("http://127.0.0.1:20128/v1")
+    const c = client()
+    const sync = new GatewayProviderSync(gateway.host)
+    await sync.ensure(c.client, "/work", settings)
+    expect(baseUrlOf(c.updates.at(-1))).toBe("http://127.0.0.1:20128/v1")
+
+    let reconnected: Promise<void> | undefined
+    const watch = watchGatewayAddress(gateway.host, () => {
+      sync.reset()
+      reconnected = sync.ensure(c.client, "/work", settings)
+    })
+    const movedAt = Date.now()
+    gateway.move("http://127.0.0.1:41234/v1")
+    while (!reconnected && Date.now() - movedAt < 1000) await Bun.sleep(10)
+    expect(reconnected).toBeDefined()
+    await reconnected
+    expect(Date.now() - movedAt).toBeLessThan(1000)
+    expect(baseUrlOf(c.updates.at(-1))).toBe("http://127.0.0.1:41234/v1")
+    expect(gateway.fetched.at(-1)).toBe("http://127.0.0.1:41234/v1/models")
+    watch.dispose()
+  })
+
+  it("reconnects once for a burst of changes, and not for an unchanged address", async () => {
+    const gateway = movableHost("http://127.0.0.1:20128/v1")
+    const seen: string[] = []
+    const watch = watchGatewayAddress(gateway.host, (url) => seen.push(url), 20)
+    gateway.move("http://127.0.0.1:20128/v1")
+    await Bun.sleep(60)
+    expect(seen).toEqual([])
+    gateway.move("http://127.0.0.1:30001/v1")
+    gateway.move("http://127.0.0.1:30002/v1")
+    gateway.move("http://127.0.0.1:30003/v1")
+    await Bun.sleep(60)
+    expect(seen).toEqual(["http://127.0.0.1:30003/v1"])
+    watch.dispose()
+    expect(gateway.listeners.size).toBe(0)
+    gateway.move("http://127.0.0.1:30004/v1")
+    await Bun.sleep(60)
+    expect(seen).toEqual(["http://127.0.0.1:30003/v1"])
+  })
+
+  it("never lets a slow run for the old address overwrite the new one", async () => {
+    const gateway = movableHost("http://127.0.0.1:20128/v1")
+    const c = client()
+    const sync = new GatewayProviderSync(gateway.host)
+    gateway.hold()
+    const old = sync.ensure(c.client, "/work", settings)
+    while (gateway.fetched.length === 0) await Bun.sleep(5)
+    // The old run is now waiting on the old address. Gateway-Lite moves, and the new run finishes first.
+    gateway.move("http://127.0.0.1:41234/v1")
+    sync.reset()
+    await sync.ensure(c.client, "/work", settings)
+    expect(c.updates.map(baseUrlOf)).toEqual(["http://127.0.0.1:41234/v1"])
+    // Then the old run wakes up: it must not write its address over the new one.
+    gateway.resume()
+    await old
+    expect(gateway.fetched).toEqual(["http://127.0.0.1:20128/v1/models", "http://127.0.0.1:41234/v1/models"])
+    expect(c.updates.map(baseUrlOf)).toEqual(["http://127.0.0.1:41234/v1"])
+  })
+
+  it("works without change events", () => {
+    const { host: plain } = host()
+    expect(() => watchGatewayAddress(plain, () => undefined).dispose()).not.toThrow()
   })
 })
