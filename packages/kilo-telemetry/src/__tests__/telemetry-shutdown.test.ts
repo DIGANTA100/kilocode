@@ -1,10 +1,11 @@
 import { describe, test, expect, spyOn } from "bun:test"
-import { Client } from "../client.js"
+import { Client, TELEMETRY_SINK_CONFIGURED } from "../client.js"
 import { Telemetry } from "../telemetry.js"
 
 const timeout = "Timeout while shutting down PostHog. Some events may not have been sent."
 
-describe("Telemetry.shutdown timeout (#9788)", () => {
+// kilocode_change - CannonBolt builds create no PostHog client (SC-001)
+describe.skipIf(!TELEMETRY_SINK_CONFIGURED)("Telemetry.shutdown timeout (#9788)", () => {
   test("passes timeoutMs through to PostHog.shutdown and skips unbounded explicit flush()", async () => {
     // Reproduces the CLI exit hang reported in #9788: when the PostHog endpoint
     // is unreachable (offline, firewall, DNS adblock resolving the host to
