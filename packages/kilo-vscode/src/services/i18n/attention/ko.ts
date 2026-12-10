@@ -1,8 +1,8 @@
 export const dict = {
-  "kilocode:attention.done": "Kilo가 작업을 완료했습니다.",
-  "kilocode:attention.question": "Kilo가 입력을 기다리고 있습니다.",
-  "kilocode:attention.permission": "Kilo에 권한이 필요합니다.",
-  "kilocode:attention.error": "오류로 인해 Kilo가 작업을 중단했습니다.",
+  "kilocode:attention.done": "CannonBolt가 작업을 완료했습니다.",
+  "kilocode:attention.question": "CannonBolt가 입력을 기다리고 있습니다.",
+  "kilocode:attention.permission": "CannonBolt에 권한이 필요합니다.",
+  "kilocode:attention.error": "오류로 인해 CannonBolt가 작업을 중단했습니다.",
   "kilocode:attention.show": "표시",
   "kilocode:attention.workspace": "작업 영역",
   "kilocode:attention.session": "세션",

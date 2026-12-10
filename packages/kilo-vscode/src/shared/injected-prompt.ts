@@ -83,12 +83,12 @@ function scheduled(body: string): InjectedView | undefined {
  */
 export function injectedView(metadata: unknown, text: string): InjectedView | undefined {
   const marked = partInjected(metadata)
-  if (marked) return { label: `Sent by Kilo \u00B7 ${marked.title}`, preview: injectedPreview(text) }
+  if (marked) return { label: `Sent by CannonBolt \u00B7 ${marked.title}`, preview: injectedPreview(text) }
   const body = text.trim()
   const sched = scheduled(body)
   if (sched) return sched
   if (!body.startsWith(PUSH_INSTRUCTION)) return undefined
   const rest = body.slice(PUSH_INSTRUCTION.length).trim()
-  if (!rest) return { label: "Sent by Kilo \u00B7 Fix pull request feedback" }
-  return { label: "Kilo added: push fixes to the pull request", preview: rest }
+  if (!rest) return { label: "Sent by CannonBolt \u00B7 Fix pull request feedback" }
+  return { label: "CannonBolt added: push fixes to the pull request", preview: rest }
 }
