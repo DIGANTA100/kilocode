@@ -7,4 +7,8 @@ export const vscodeGatewayHost: GatewayHost = {
   baseUrl: () =>
     vscode.workspace.getConfiguration("cannonbolt.gateway").get<string>("baseUrl", DEFAULT_GATEWAY_BASE_URL),
   runCommand: (command, ...args) => vscode.commands.executeCommand(command, ...args),
+  onBaseUrlChange: (listener) =>
+    vscode.workspace.onDidChangeConfiguration((event) => {
+      if (event.affectsConfiguration("cannonbolt.gateway.baseUrl")) listener()
+    }),
 }

@@ -28,6 +28,8 @@ export interface GatewayHost {
   /** The configured Gateway-Lite base URL (cannonbolt.gateway.baseUrl). */
   baseUrl(): string
   runCommand<T = unknown>(command: string, ...args: unknown[]): PromiseLike<T>
+  /** Calls the listener when cannonbolt.gateway.baseUrl may have changed (AG-007). */
+  onBaseUrlChange?(listener: () => void): { dispose(): void }
   fetch?: typeof fetch
 }
 
@@ -98,6 +100,8 @@ export class GatewayProviderSync {
       .then((r) => r.data ?? null)
       .catch(() => null)
     const models = await fetchGatewayModels(this.host)
+    // The address changed while this ran (AG-007): the run for the new address writes instead.
+    if (this.host.baseUrl() !== baseURL) return
     if (profile) {
       // A signed-in Kilo account must use the native Kilo model route so Auto models, account
       // quota, and Kilo's failover logic are respected. The local Gateway-Lite route is only the
@@ -123,6 +127,38 @@ export class GatewayProviderSync {
       },
       { throwOnError: true },
     )
+  }
+}
+
+/** How long to wait for a burst of setting changes to settle before reconnecting. */
+export const ADDRESS_SETTLE_MS = 150
+
+/**
+ * Calls onChange once the Gateway-Lite address really changes (AG-007), for example when the core
+ * extension starts Gateway-Lite on a new port. Repeated writes of the same address do nothing.
+ */
+export function watchGatewayAddress(
+  host: GatewayHost,
+  onChange: (baseUrl: string) => void,
+  settleMs = ADDRESS_SETTLE_MS,
+) {
+  let applied = host.baseUrl()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const subscription = host.onBaseUrlChange?.(() => {
+    if (timer) clearTimeout(timer)
+    timer = setTimeout(() => {
+      timer = undefined
+      const next = host.baseUrl()
+      if (next === applied) return
+      applied = next
+      onChange(next)
+    }, settleMs)
+  })
+  return {
+    dispose() {
+      if (timer) clearTimeout(timer)
+      subscription?.dispose()
+    },
   }
 }
 
