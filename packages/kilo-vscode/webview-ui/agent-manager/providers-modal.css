@@ -13,7 +13,11 @@
 .am-providers-embedded .am-providers-content{padding:10px 28px 28px}
 .am-providers-embedded .am-providers-notice{margin:6px 28px 0}
 .am-providers-content{padding:18px 20px 24px}
-.am-providers-notice{margin:12px 20px 0;padding:9px 12px;border:1px solid color-mix(in srgb, var(--cb-gold) 25%, transparent);border-radius:8px;background:color-mix(in srgb, var(--cb-gold) 7%, transparent);color:color-mix(in srgb, var(--cb-gold) 82%, var(--cb-text-strong));font-size:12px}
+.am-providers-notice{display:flex;align-items:center;gap:12px;margin:12px 20px 0;padding:9px 12px;border:1px solid color-mix(in srgb, var(--cb-gold) 25%, transparent);border-radius:8px;background:color-mix(in srgb, var(--cb-gold) 7%, transparent);color:color-mix(in srgb, var(--cb-gold) 82%, var(--cb-text-strong));font-size:12px}
+.am-providers-notice>span{flex:1;min-width:0}
+.am-providers-notice-retry{flex:none;height:26px;padding:0 12px;border:1px solid color-mix(in srgb, var(--cb-gold) 45%, transparent);border-radius:999px;background:color-mix(in srgb, var(--cb-gold) 14%, transparent);color:var(--cb-text-strong);font-size:11px;font-weight:600;cursor:pointer}
+.am-providers-notice-retry:hover{background:color-mix(in srgb, var(--cb-gold) 22%, transparent)}
+.am-providers-notice-retry:focus-visible{outline:2px solid var(--cb-gold);outline-offset:2px}
 .am-providers-grid-head,.am-providers-detail-head,.am-providers-section-heading,.am-providers-actions,.am-providers-provider-head,.am-providers-card-foot,.am-providers-filters,.am-providers-strategy,.am-providers-account,.am-providers-custom{display:flex;align-items:center;gap:10px}
 .am-providers-grid-head,.am-providers-section-toolbar{justify-content:space-between}
 .am-providers-grid-head{margin-bottom:12px;color:var(--cb-text);font-size:12px}

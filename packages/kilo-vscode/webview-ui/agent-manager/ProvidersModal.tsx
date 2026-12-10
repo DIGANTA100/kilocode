@@ -34,7 +34,7 @@ type Provider = {
   riskClass?: string
 }
 type GatewayAction = "providers.list" | "provider.patch" | "provider.test" | "provider.testAll" | "provider.refreshModels" | "account.add" | "account.patch" | "account.remove" | "account.reorder" | "account.test" | "account.testAll" | "models.patch" | "models.add" | "models.remove" | "models.testAll" | "grok.device.start" | "grok.device.poll" | "grok.browser.start" | "grok.browser.poll" | "grok.browser.exchange" | "grok.browser.open" | "grok.auth.discover" | "account.sync" | "antigravity.oauth.start" | "antigravity.oauth.poll" | "antigravity.oauth.exchange" | "codex.oauth.start" | "codex.oauth.poll" | "codex.oauth.exchange" | "codex.auth.discover" | "copilot.oauth.start" | "copilot.oauth.poll" | "cursor.oauth.start" | "cursor.oauth.open" | "cursor.oauth.poll" | "cursor.oauth.import" | "codebuddy.oauth.start" | "codebuddy.oauth.poll"
-type GatewayResult = { type: "gateway.result"; id: string; ok: boolean; data?: unknown; error?: string }
+type GatewayResult = { type: "gateway.result"; id: string; ok: boolean; data?: unknown; error?: string; errorCode?: string }
 type Filter = "all" | "active" | "error" | "banned" | "exhausted"
 const filters: Array<[Filter, string]> = [["all", "All"], ["active", "Active"], ["error", "Error"], ["banned", "Banned"], ["exhausted", "Credits exhausted"]]
 type TestTextResult = { category?: string; status?: number; error?: string; message?: string }
@@ -129,6 +129,8 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
   const [grokTab, setGrokTab] = createSignal<"device" | "browser" | "import">("device")
   const [deviceSession, setDeviceSession] = createSignal<DeviceSession>()
   const [reconnectAccountId, setReconnectAccountId] = createSignal<string>()
+  // A sign-in that failed only because its callback port was busy can be started again from the notice.
+  const [retrySignIn, setRetrySignIn] = createSignal<() => void>()
   const [deviceWait, setDeviceWait] = createSignal(false)
   const [deviceRemaining, setDeviceRemaining] = createSignal(0)
   const [deviceDeadline, setDeviceDeadline] = createSignal(0)
@@ -346,6 +348,13 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
     if (action.startsWith("copilot.oauth.")) setCopilotWait(false)
     if (action === "cursor.oauth.poll") setCursorWait(false)
     if (action === "codebuddy.oauth.poll") setCodebuddyWait(false)
+    if (action.startsWith("codex.oauth.")) setCodexWait(false)
+    const accountId = reconnectAccountId()
+    const retry = result.errorCode !== "callback_port_busy" ? undefined
+      : action === "codex.oauth.start" ? startCodexAuth
+      : action === "grok.browser.start" ? () => void startGrokAuth(true, accountId)
+      : undefined
+    setRetrySignIn(() => retry)
     setNotice(result.error ?? "The request could not be completed.")
   }
   const isGrokAction = (action: GatewayAction) => [
@@ -364,6 +373,7 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
     payload?: Record<string, unknown>,
   ) => {
     if (!result.ok) { handleGatewayFailure(action, result); return }
+    setRetrySignIn(undefined)
     if (action === "copilot.oauth.start") {
       const session = result.data as CopilotOAuthSession
       setCopilotSession(session)
@@ -636,7 +646,7 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
 
   const body = () => (
         <div class="am-providers-body">
-          <Show when={notice()}><div class="am-providers-notice" role="status">{notice()}</div></Show>
+          <Show when={notice()}><div class="am-providers-notice" role="status"><span>{notice()}</span><Show when={retrySignIn()}>{(retry) => <button type="button" class="am-providers-notice-retry" onClick={() => { const run = retry(); setRetrySignIn(undefined); setNotice(""); run() }}>Retry</button>}</Show></div></Show>
           <Show when={selected()} fallback={<>
             <div class="am-providers-content"><div class="am-providers-grid-head"><div><span>{connectedCount()} connected account{connectedCount() === 1 ? "" : "s"}</span><p>Credentials are held by Gateway-Lite and excluded from metadata files.</p></div><div class="am-providers-actions"><button onClick={refresh} disabled={busy()}>↻ Refresh</button><button class="primary" onClick={() => request("provider.testAll")}>▷ Test all</button></div></div><div class="am-providers-search"><input aria-label="Search providers" value={search()} onInput={(event) => setSearch(event.currentTarget.value)} placeholder="Search providers"/></div><Show when={providers().length} fallback={<div class="am-providers-loading"><strong>Loading providers</strong><span>Connecting to Gateway-Lite…</span><button onClick={refresh}>Retry</button></div>}><div class="am-providers-grid"><For each={visibleProviders()}>{(provider) => <article class="am-providers-provider" onClick={() => { setSelectedId(provider.id); setNotice(""); }}><div class="am-providers-provider-head"><div classList={{ "am-providers-icon": true, "am-providers-grok-icon": provider.id === "grok-build", "am-providers-antigravity-icon": provider.id === "antigravity", "am-providers-codex-icon": provider.id === "openai-codex", "am-providers-copilot-icon": provider.id === "github-copilot", "am-providers-cursor-icon": provider.id === "cursor", "am-providers-codebuddy-icon": provider.id === "codebuddy-intl" }}>{provider.id === "codebuddy-intl" ? <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13h10V3h6v10h10l-7 6h-3v10h-6V19H3z" fill="currentColor"/></svg> : provider.id === "grok-build" ? "◉" : provider.id === "antigravity" ? "A" : provider.id === "openai-codex" ? "⌘" : provider.id === "github-copilot" ? "◉" : provider.id === "cursor" ? <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13L16 2Zm0 4L7 11.2v9.6l9 5.2 9-5.2v-9.6L16 6Zm0 3 8 4.6v4.8L16 23l-8-4.6v-4.8L16 9Z" fill="currentColor"/><path d="m16 9 8 4.6-8 4.6-8-4.6L16 9Z" fill="#f4f1e9"/></svg> : provider.friendlyName.slice(0, 1).toUpperCase()}</div><div><strong>{provider.friendlyName}</strong><span>{limitScopeLabel(provider.limits?.scope ?? provider.limitScope)}</span></div><button class="am-providers-toggle" aria-label={`${provider.enabled ? "Disable" : "Enable"} ${provider.friendlyName}`} aria-pressed={provider.enabled} onClick={(event) => { event.stopPropagation(); request("provider.patch", provider.id, undefined, { enabled: !provider.enabled }) }}><i classList={{ on: provider.enabled }}/></button></div><div class="am-providers-capabilities"><For each={provider.capabilities?.length ? provider.capabilities : ["Chat"]}>{(capability) => <span>{capability}</span>}</For></div><div class="am-providers-card-foot"><span>{provider.accounts.filter((account) => account.enabled && account.hasKey).length ? `${provider.accounts.filter((account) => account.enabled && account.hasKey).length} connected` : "No connections"}</span><button onClick={(event) => { event.stopPropagation(); request("provider.test", provider.id) }}>▷ Test</button></div></article>}</For></div></Show></div>
 
