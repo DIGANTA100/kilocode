@@ -18,6 +18,7 @@ import {
   on,
   onCleanup,
 } from "solid-js"
+import { KILO_ACCOUNT_FEATURES } from "../../../../src/cannonbolt/kilo-account"
 import { IconButton } from "@kilocode/kilo-ui/icon-button"
 import { Spinner } from "@kilocode/kilo-ui/spinner"
 import { createAutoScroll } from "@kilocode/kilo-ui/hooks"
@@ -883,7 +884,9 @@ export const MessageList: Component<MessageListProps> = (props) => {
       </Show>
       <Show when={isEmpty()}>
         <div class="welcome-header" data-slot="welcome-header">
-          <AccountSwitcher class="account-switcher-welcome" />
+          <Show when={KILO_ACCOUNT_FEATURES}>
+            <AccountSwitcher class="account-switcher-welcome" />
+          </Show>
           <Show when={!props.introduction || props.readonly}>
             <KiloNotifications sessionID={props.sessionID} />
           </Show>

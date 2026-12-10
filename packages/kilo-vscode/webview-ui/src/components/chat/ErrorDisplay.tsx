@@ -1,4 +1,5 @@
 import { Component, createMemo, Switch, Match } from "solid-js"
+import { KILO_ACCOUNT_FEATURES } from "../../../../src/cannonbolt/kilo-account"
 import { Card } from "@kilocode/kilo-ui/card"
 import { Collapsible } from "@kilocode/kilo-ui/collapsible"
 import { useDialog } from "@kilocode/kilo-ui/context/dialog"
@@ -85,7 +86,7 @@ export const ErrorDisplay: Component<ErrorDisplayProps> = (props) => {
         </Card>
       }
     >
-      <Match when={isUnauthorizedPaidModelError(parsed())}>
+      <Match when={KILO_ACCOUNT_FEATURES && isUnauthorizedPaidModelError(parsed())}>
         <div data-component="auth-prompt">
           <div data-slot="auth-prompt-header">
             <span data-slot="auth-prompt-icon">✨</span>
@@ -97,7 +98,7 @@ export const ErrorDisplay: Component<ErrorDisplayProps> = (props) => {
           </Button>
         </div>
       </Match>
-      <Match when={isUnauthorizedPromotionLimitError(parsed())}>
+      <Match when={KILO_ACCOUNT_FEATURES && isUnauthorizedPromotionLimitError(parsed())}>
         <div data-component="auth-prompt">
           <div data-slot="auth-prompt-header">
             <span data-slot="auth-prompt-icon">🕙</span>
@@ -109,7 +110,7 @@ export const ErrorDisplay: Component<ErrorDisplayProps> = (props) => {
           </Button>
         </div>
       </Match>
-      <Match when={isSignedOutError(parsed())}>
+      <Match when={KILO_ACCOUNT_FEATURES && isSignedOutError(parsed())}>
         <div data-component="auth-prompt">
           <div data-slot="auth-prompt-header">
             <span data-slot="auth-prompt-icon">↻</span>

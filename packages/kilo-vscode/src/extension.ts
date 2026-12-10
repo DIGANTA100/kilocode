@@ -44,6 +44,7 @@ import { isCursorHost } from "./utils"
 import { sameDirectory } from "./kilo-provider-utils"
 import { mcpAuth } from "./services/mcp-auth"
 import { showAuthUrl } from "./kilo-provider/mcp-oauth"
+import { KILO_ACCOUNT_FEATURES } from "./cannonbolt/kilo-account" // kilocode_change
 
 let agentManager: AgentManagerProvider | undefined
 let caffeination: CaffeinationService | undefined
@@ -863,6 +864,7 @@ export async function activate(context: vscode.ExtensionContext) {
       async handleUri(uri: vscode.Uri) {
         const sessionMatch = uri.path.match(/^\/kilocode\/s\/([a-zA-Z0-9_-]+)$/)
         const sessionId = sessionMatch?.[1]
+        if (sessionId && !KILO_ACCOUNT_FEATURES) return // kilocode_change - CannonBolt AG-008: no Kilo cloud sessions
         if (sessionId) {
           console.log("[Kilo New] URI handler: opening cloud session:", sessionId)
           await vscode.commands.executeCommand(`${KiloProvider.viewType}.focus`)

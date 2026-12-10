@@ -4,6 +4,7 @@
  */
 import { Component, For, Match, Show, Switch, createEffect, createSignal, onCleanup, type ParentProps } from "solid-js"
 import type { JSX } from "solid-js"
+import { kiloAccountOnly } from "../../src/cannonbolt/kilo-account"
 import { Icon } from "@kilocode/kilo-ui/icon"
 import { IconButton } from "@kilocode/kilo-ui/icon-button"
 import { Tooltip, TooltipKeybind } from "@kilocode/kilo-ui/tooltip"
@@ -870,7 +871,7 @@ export const WorktreeItem: Component<WorktreeItemProps> = (props) => {
               <Icon name="copy" size="small" />
               <ContextMenu.ItemLabel>{t("agentManager.worktree.copyPath")}</ContextMenu.ItemLabel>
             </ContextMenu.Item>
-            <Show when={props.onContinueInCloud}>
+            <Show when={kiloAccountOnly(props.onContinueInCloud)}>
               <ContextMenu.Item onSelect={() => props.onContinueInCloud?.()}>
                 <Icon name="cloud-upload" size="small" />
                 <ContextMenu.ItemLabel>{t("agentManager.worktree.continueInCloud")}</ContextMenu.ItemLabel>

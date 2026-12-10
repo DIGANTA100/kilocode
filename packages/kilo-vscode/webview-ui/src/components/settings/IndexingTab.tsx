@@ -15,6 +15,7 @@ import { useServer } from "../../context/server"
 import { useVSCode } from "../../context/vscode"
 import type { IndexingConfig, IndexingProvider as ProviderId } from "../../types/messages"
 import { KILO_PROVIDER_ID } from "../../../../src/shared/provider-model"
+import { KILO_ACCOUNT_FEATURES } from "../../../../src/cannonbolt/kilo-account"
 import SettingsRow from "./SettingsRow"
 import {
   indexingConfig,
@@ -220,7 +221,9 @@ const IndexingTab: Component = () => {
   const knownKiloModel = (model: string | null | undefined) =>
     getKiloEmbeddingModel(model ?? undefined, embeds.catalog())?.id
   const kiloValue = () => knownKiloModel(cfg().model) ?? kiloDefault()
-  const kiloAvailable = () => !!server.profileData() || provider.authStates()[KILO_PROVIDER_ID] !== undefined
+  // CannonBolt AG-008: Kilo's cloud embeddings need a Kilo account, which CannonBolt does not offer.
+  const kiloAvailable = () =>
+    KILO_ACCOUNT_FEATURES && (!!server.profileData() || provider.authStates()[KILO_PROVIDER_ID] !== undefined)
   const selectedProvider = () => cfg().provider ?? (kiloAvailable() ? "kilo" : undefined)
   const staleKiloModel = () => selectedProvider() === "kilo" && !!cfg().model && !knownKiloModel(cfg().model)
   const providers = createMemo(() =>

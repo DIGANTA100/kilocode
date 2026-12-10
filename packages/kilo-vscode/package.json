@@ -530,6 +530,10 @@
           "when": "false"
         },
         {
+          "command": "cannonbolt.agent.profileButtonClicked",
+          "when": "false"
+        },
+        {
           "command": "cannonbolt.agent.sidebarTitle.settingsButtonClicked",
           "when": "false"
         }

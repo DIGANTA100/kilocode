@@ -13,6 +13,7 @@ import {
   type Component,
   type JSX,
 } from "solid-js"
+import { KILO_ACCOUNT_FEATURES } from "../../src/cannonbolt/kilo-account"
 import { DragDropProvider, DragDropSensors, DragOverlay, createDraggable, type DragEvent } from "@thisbeyond/solid-dnd"
 import { Icon } from "@kilocode/kilo-ui/icon"
 import type { LanguageContextValue } from "../src/context/language"
@@ -251,15 +252,19 @@ export const ProjectsSection: Component<ProjectsSectionProps> = (props) => {
             <Icon name="settings-gear" size="small" />
             <span>Settings</span>
           </button>
-          <button
-            class="am-sidebar-nav-row am-sidebar-signin-btn"
-            onClick={() =>
-              vscode.postMessage(props.isLoggedIn ? { type: "openProfilePanel" } : { type: "openProfilePanel", login: true })
-            }
-          >
-            <Icon name="user" size="small" />
-            <span>{props.isLoggedIn ? "Account" : "Sign in"}</span>
-          </button>
+          <Show when={KILO_ACCOUNT_FEATURES}>
+            <button
+              class="am-sidebar-nav-row am-sidebar-signin-btn"
+              onClick={() =>
+                vscode.postMessage(
+                  props.isLoggedIn ? { type: "openProfilePanel" } : { type: "openProfilePanel", login: true },
+                )
+              }
+            >
+              <Icon name="user" size="small" />
+              <span>{props.isLoggedIn ? "Account" : "Sign in"}</span>
+            </button>
+          </Show>
         </div>
       </div>
     </div>
