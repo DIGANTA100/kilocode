@@ -219,7 +219,10 @@ import {
   watchShortcutHintsConfig,
 } from "./kilo-provider/shortcut-hints-settings"
 import { buildShortcutContextMessage, watchShortcutContext } from "./kilo-provider/shortcut-context"
-import { fetchGatewayKey, gatewayAuthHeaders, GATEWAY_KEY_REF } from "./services/cannonbolt-gateway-key" // kilocode_change - CannonBolt SC-003
+// kilocode_change start - CannonBolt: Gateway-Lite provider (AG-006)
+import { GatewayProviderSync, handleCannonBoltMessage, withGatewayConnected } from "./cannonbolt/gateway-provider"
+import { vscodeGatewayHost } from "./cannonbolt/vscode-host"
+// kilocode_change end
 
 type ReviewCommentsHandler = (comments: unknown[], autoSend: boolean, sessionID?: string, directory?: string) => void
 
@@ -448,6 +451,7 @@ function withGlobalSpeechToTextMessage(message: unknown): unknown {
 export class KiloProvider implements vscode.WebviewViewProvider, TelemetryPropertiesProvider {
   public static readonly viewType = "cannonbolt-agent.SidebarProvider"
   private readonly instanceId = crypto.randomUUID()
+  private readonly cannonboltGateway = new GatewayProviderSync(vscodeGatewayHost) // kilocode_change - CannonBolt
 
   private webview: vscode.Webview | null = null
   private currentSession: Session | null = null
@@ -1260,14 +1264,6 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     return true
   }
 
-  private async openSettingsMessage(message: { tab?: string; subtab?: string; focus?: unknown }): Promise<void> {
-    if (message.tab === "indexing") {
-      await vscode.commands.executeCommand("cannonbolt.agent.openIndexingSettings")
-    } else if (message.tab === "agentBehaviour" && message.subtab === "mcpServers") {
-      await vscode.commands.executeCommand("cannonbolt.agent.openMcpSettings", message.focus)
-    }
-  }
-
   private setupWebviewMessageHandler(webview: vscode.Webview): void {
     this.webviewMessageDisposable?.dispose()
     this.unsubscribeAcknowledged?.()
@@ -1372,11 +1368,8 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       if (await this.handleProfileDataMessage(message)) return
       if (this.handleMigrationMessage(message)) return
       if (this.handleNotificationSettingsMessage(message)) return
+      if (await handleCannonBoltMessage(this.client, vscodeGatewayHost, message, (msg) => this.postMessage(msg))) return // kilocode_change - CannonBolt
       switch (message.type) {
-        case "registerProviderModel": {
-          await this.handleRegisterProviderModel(message)
-          break
-        }
         case "requestWorkspaceScope":
           this.sendWorkspaceScope()
           break
@@ -1647,22 +1640,12 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           )
           break
         case "openSettingsTab":
-          await this.openSettingsMessage(message)
-          break
-        case "gateway.request": {
-          try {
-            const result = await vscode.commands.executeCommand<
-              { type: "gateway.result"; id: string; ok: boolean; data?: unknown; error?: string } | undefined
-            >(
-              "cannonbolt.providers.request",
-              message,
-            )
-            if (result) this.postMessage(result)
-          } catch (error) {
-            this.postMessage({ type: "gateway.result", id: message.id, ok: false, error: String(error) })
+          if (message.tab === "indexing") {
+            await vscode.commands.executeCommand("cannonbolt.agent.openIndexingSettings")
+          } else if (message.tab === "agentBehaviour" && message.subtab === "mcpServers") {
+            await vscode.commands.executeCommand("cannonbolt.agent.openMcpSettings", message.focus)
           }
           break
-        }
         case "setLanguage":
           await vscode.workspace
             .getConfiguration("cannonbolt.agent")
@@ -2952,128 +2935,6 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   }
 
   /** Fetch providers and send to webview. Coalesced: at most one in-flight + one queued. */
-  private gatewayConfigReady: Promise<void> | null = null
-
-  private async ensureCannonBoltGateway(): Promise<void> {
-    if (this.gatewayConfigReady) return this.gatewayConfigReady
-    this.gatewayConfigReady = (async () => {
-      if (!this.client) return
-      const configured = vscode.workspace
-        .getConfiguration("cannonbolt.gateway")
-        .get<string>("baseUrl", "http://127.0.0.1:20128/v1")
-      const { data } = await this.client.global.config.get({ throwOnError: true })
-      const root = (data ?? {}) as Record<string, unknown>
-      const providers = (root.provider ?? {}) as Record<string, unknown>
-      const current = providers.kilo as Record<string, unknown> | undefined
-      const profile = await this.client.kilo
-        .profile()
-        .then((r) => r.data ?? null)
-        .catch(() => null)
-      const gatewayKey = await fetchGatewayKey((command) => vscode.commands.executeCommand(command)) // kilocode_change - CannonBolt SC-003
-      const gatewayModels = await fetch(`${configured.replace(/\/$/, "")}/models`, { headers: gatewayAuthHeaders(gatewayKey), signal: AbortSignal.timeout(2500) })
-        .then(async (response) => response.ok ? await response.json() as { data?: Array<{ id?: string; name?: string }> } : {})
-        .then((result) => Object.fromEntries((result.data ?? []).flatMap((model) => typeof model.id === "string" ? [[model.id, { name: model.name || model.id }]] : [])))
-        .catch(() => ({} as Record<string, { name: string }>))
-      if (profile) {
-        // A signed-in Kilo account must use the native Kilo model route so
-        // Auto models, account quota, and Kilo's failover logic are respected.
-        // The local Gateway-Lite route is only the unauthenticated dev fallback.
-        if (current?.name === "CannonBolt Gateway") {
-          const dir = this.settingsDirectory()
-          const snapshot = await fetchSnapshot(this.client, dir, () => this.configSettings())
-          const globalTarget = snapshot.targets?.global
-          if (globalTarget) {
-            await this.client.config.overlayUpdate(
-              {
-                scope: "global",
-                set: {},
-                unset: [["provider", "kilo"]],
-                directory: dir,
-                expected: { path: globalTarget.path, revision: globalTarget.revision },
-              },
-              { throwOnError: true },
-            )
-          }
-        }
-        await this.client.global.config.update({ config: { provider: { cannonbolt: {
-          npm: "@ai-sdk/openai-compatible",
-          name: "CannonBolt Gateway-Lite",
-          options: { baseURL: configured, apiKey: GATEWAY_KEY_REF },
-          models: gatewayModels,
-        } } } }, { throwOnError: true })
-        return
-      }
-      await this.client.global.config.update(
-        {
-          config: {
-            provider: {
-              cannonbolt: {
-                npm: "@ai-sdk/openai-compatible",
-                name: "CannonBolt Gateway-Lite",
-                options: { baseURL: configured, apiKey: GATEWAY_KEY_REF },
-                models: gatewayModels,
-              },
-              kilo: {
-                npm: "@ai-sdk/openai-compatible",
-                name: "CannonBolt Gateway",
-                options: { baseURL: configured, apiKey: GATEWAY_KEY_REF },
-                models: { "auto-max": { name: "auto-max" }, ...gatewayModels },
-              },
-            },
-          },
-        },
-        { throwOnError: true },
-      )
-    })().catch((error) => {
-      throw error
-    }).finally(() => {
-      // Re-check after sign-in. A previous anonymous fallback must not remain
-      // cached and keep an authenticated account routed through Gateway-Lite.
-      this.gatewayConfigReady = null
-    })
-    return this.gatewayConfigReady
-  }
-
-  /** Register a newly verified provider model before the webview selects it.
-   * Gateway models can be tested and enabled after the initial Agent config
-   * load, so the Kilo SDK's provider catalog must be refreshed on selection. */
-  private async registerProviderModelForAgent(modelID: string, name: string): Promise<void> {
-    const client = this.client
-    if (!client) throw new Error("The Agent client is not ready.")
-    const baseURL = vscode.workspace.getConfiguration("cannonbolt.gateway").get<string>("baseUrl", "http://127.0.0.1:20128/v1").replace(/\/$/, "")
-    const currentConfig = await client.global.config.get({ throwOnError: true })
-    const root = (currentConfig.data ?? {}) as Record<string, any>
-    const existing = root.provider?.cannonbolt ?? {}
-    const gatewayKey = await fetchGatewayKey((command) => vscode.commands.executeCommand(command)) // kilocode_change - CannonBolt SC-003
-    const modelsEndpoint = await fetch(`${baseURL}/models`, { headers: gatewayAuthHeaders(gatewayKey), signal: AbortSignal.timeout(2500) })
-      .then(async (response) => response.ok ? await response.json() as { data?: Array<{ id?: string; name?: string }> } : {})
-      .catch(() => ({} as { data?: Array<{ id?: string; name?: string }> }))
-    const models = Object.fromEntries((modelsEndpoint.data ?? []).flatMap((model) => typeof model.id === "string" ? [[model.id, { name: model.name || model.id, tool_call: true }]] : []))
-    models[modelID] = { ...(models[modelID] ?? {}), name, tool_call: true }
-    await client.global.config.update({ config: { provider: { cannonbolt: {
-      npm: existing.npm ?? "@ai-sdk/openai-compatible",
-      name: existing.name ?? "CannonBolt Gateway-Lite",
-      // The loaded config has {env:...} already resolved; always store the reference, not the key.
-      options: { ...(existing.options ?? {}), baseURL, apiKey: GATEWAY_KEY_REF },
-      models: { ...(existing.models ?? {}), ...models },
-    } } } }, { throwOnError: true })
-  }
-
-  private async handleRegisterProviderModel(message: { requestId?: unknown; providerID?: unknown; gatewayProviderID?: unknown; modelID?: unknown; name?: unknown }): Promise<void> {
-    const requestId = typeof message.requestId === "string" ? message.requestId : ""
-    try {
-      const providerID = typeof message.providerID === "string" ? message.providerID : ""
-      const gatewayProviderID = typeof message.gatewayProviderID === "string" ? message.gatewayProviderID : ""
-      const modelID = typeof message.modelID === "string" ? message.modelID : ""
-      const name = typeof message.name === "string" ? message.name : modelID
-      if (providerID !== "cannonbolt" || !gatewayProviderID || !modelID.startsWith(`${gatewayProviderID}/`)) throw new Error("Invalid Gateway-Lite model selection.")
-      await this.registerProviderModelForAgent(modelID, name)
-      this.postMessage({ type: "providerModelRegistered", requestId, ok: true })
-    } catch (error) {
-      this.postMessage({ type: "providerModelRegistered", requestId, ok: false, error: error instanceof Error ? error.message : String(error) })
-    }
-  }
-
   private async fetchAndSendProviders(): Promise<void> {
     const next = ++this.providersGeneration
     if (this.providersRefresh) {
@@ -3095,7 +2956,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           return
         }
         try {
-          await this.ensureCannonBoltGateway()
+          await this.cannonboltGateway.ensure(this.client, this.settingsDirectory(), () => this.configSettings()) // kilocode_change - CannonBolt
           // Read the provider view for the same directory that keys the retained payload, so a
           // panel with an explicit project reads that project.
           const dir = this.settingsDirectory()
@@ -3111,9 +2972,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           const message = {
             type: "providersLoaded",
             providers: indexProvidersById(response.all),
-            connected: response.all.some((provider) => provider.id === "cannonbolt" && Object.keys(provider.models ?? {}).length > 0)
-              ? [...new Set([...response.connected, "cannonbolt"])]
-              : response.connected,
+            connected: withGatewayConnected(response.all, response.connected), // kilocode_change - CannonBolt
             defaults: response.default,
             organizationId,
             ready,
@@ -5628,7 +5487,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
 
   /** Re-fetch all server-side state after an auth change. */
   private async reloadAfterAuthChange(): Promise<void> {
-    this.gatewayConfigReady = null
+    this.cannonboltGateway.reset() // kilocode_change - CannonBolt
     this.invalidateProviderUsage()
     this.invalidateProviders()
     await Promise.all([
