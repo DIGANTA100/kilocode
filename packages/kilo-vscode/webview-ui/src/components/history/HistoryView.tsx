@@ -5,6 +5,7 @@
  */
 
 import { Component, Show, createEffect, createSignal, onCleanup, type Accessor, type JSX } from "solid-js"
+import { KILO_ACCOUNT_FEATURES } from "../../../../src/cannonbolt/kilo-account"
 import { Button } from "@kilocode/kilo-ui/button"
 import { useLanguage } from "../../context/language"
 import SessionList from "./SessionList"
@@ -53,9 +54,10 @@ const HistoryView: Component<HistoryViewProps> = (props) => {
     onCleanup(() => cancelAnimationFrame(frame))
   })
 
-
   function move(event: KeyboardEvent, current: Source) {
-    const sources: Source[] = worktreeIds() ? ["local", "cloud", "worktree"] : ["local", "cloud"]
+    const sources = (worktreeIds() ? ["local", "cloud", "worktree"] : ["local", "cloud"]).filter(
+      (source) => KILO_ACCOUNT_FEATURES || source !== "cloud",
+    ) as Source[]
     const index = sources.indexOf(current)
     const source =
       event.key === "Home"
@@ -154,8 +156,7 @@ const HistoryView: Component<HistoryViewProps> = (props) => {
         role="tabpanel"
         aria-labelledby="history-tab-cloud"
         hidden={tab() !== "cloud"}
-      >
-      </div>
+      ></div>
       <Show when={worktreeIds()}>
         <div
           class="history-view-content"

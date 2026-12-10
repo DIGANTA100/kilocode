@@ -1,5 +1,6 @@
 import { createSignal, onCleanup } from "solid-js"
 import type { Accessor } from "solid-js"
+import { KILO_ACCOUNT_FEATURES, KILO_ACCOUNT_SLASH_COMMANDS } from "../../../src/cannonbolt/kilo-account"
 import type { SlashCommandInfo, WebviewMessage, ExtensionMessage } from "../types/messages"
 
 export const SLASH_PATTERN = /^\/(\S*)$/
@@ -231,7 +232,12 @@ export function useSlashCommand(
   const client = () => {
     const set = excluded()
     const only = included()
-    return all.filter((c) => !set?.has(c.name) && (!only || only.has(c.name)))
+    return all.filter(
+      (c) =>
+        (KILO_ACCOUNT_FEATURES || !KILO_ACCOUNT_SLASH_COMMANDS.has(c.name)) &&
+        !set?.has(c.name) &&
+        (!only || only.has(c.name)),
+    )
   }
 
   const commands = (): SlashCommandEntry[] => {

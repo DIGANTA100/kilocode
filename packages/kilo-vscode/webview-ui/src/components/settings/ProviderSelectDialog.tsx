@@ -22,6 +22,7 @@ import {
 } from "./provider-catalog"
 import CustomProviderDialog from "./CustomProviderDialog"
 import { KILO_PROVIDER_ID } from "../../../../src/shared/provider-model"
+import { KILO_ACCOUNT_FEATURES } from "../../../../src/cannonbolt/kilo-account"
 
 type ProviderItem = {
   id: string
@@ -44,7 +45,11 @@ const ProviderSelectDialog = () => {
     const disabled = new Set(config().disabled_providers ?? [])
     const connected = new Set(provider.connected())
     const all = Object.values(provider.providers())
-    const withKilo = all.some((item) => item.id === KILO_PROVIDER_ID) ? all : [kiloFallbackProvider(), ...all]
+    const withKilo = !KILO_ACCOUNT_FEATURES
+      ? all.filter((item) => item.id !== KILO_PROVIDER_ID)
+      : all.some((item) => item.id === KILO_PROVIDER_ID)
+        ? all
+        : [kiloFallbackProvider(), ...all]
     const available = withKilo.filter((item) => !disabled.has(item.id) && !connected.has(item.id))
     const failures = provider.failures()
 

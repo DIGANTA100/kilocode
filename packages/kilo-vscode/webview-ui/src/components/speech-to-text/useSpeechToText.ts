@@ -1,6 +1,7 @@
 import { createSignal, onCleanup } from "solid-js"
 import { showToast } from "@kilocode/kilo-ui/toast"
 import type { Accessor } from "solid-js"
+import { KILO_ACCOUNT_FEATURES } from "../../../../src/cannonbolt/kilo-account"
 import type { ExtensionMessage, WebviewMessage } from "../../types/messages"
 
 type VSCode = {
@@ -151,10 +152,12 @@ export function useSpeechToText(vscode: VSCode, server: Server, lang: Lang): Spe
     showToast({
       variant: "error",
       title: message,
-      actions: [
-        { label: lang.t("common.signIn"), onClick: server.goToLogin },
-        { label: lang.t("common.dismiss"), onClick: "dismiss" },
-      ],
+      actions: KILO_ACCOUNT_FEATURES
+        ? [
+            { label: lang.t("common.signIn"), onClick: server.goToLogin },
+            { label: lang.t("common.dismiss"), onClick: "dismiss" },
+          ]
+        : [{ label: lang.t("common.dismiss"), onClick: "dismiss" }],
     })
     fail(message, false)
   }

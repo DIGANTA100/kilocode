@@ -33,6 +33,7 @@ import {
   visibleConnectedIds,
 } from "./provider-visibility"
 import { isCustomProviderPackage, KILO_PROVIDER_ID } from "../../../../src/shared/provider-model"
+import { KILO_ACCOUNT_FEATURES } from "../../../../src/cannonbolt/kilo-account"
 import { createProviderAction } from "../../utils/provider-action"
 
 type ProviderSource = "env" | "api" | "config" | "custom"
@@ -177,7 +178,7 @@ const ProvidersTab: Component = () => {
 
   return (
     <div>
-      <Show when={!disabledIds().has(KILO_PROVIDER_ID)}>
+      <Show when={KILO_ACCOUNT_FEATURES && !disabledIds().has(KILO_PROVIDER_ID)}>
         {/* CannonBolt Gateway — always at the top, not editable */}
         <Card>
           <div

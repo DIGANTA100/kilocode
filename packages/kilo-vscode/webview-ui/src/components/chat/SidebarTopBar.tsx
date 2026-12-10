@@ -8,6 +8,7 @@
  */
 
 import { Component, For } from "solid-js"
+import { KILO_ACCOUNT_FEATURES } from "../../../../src/cannonbolt/kilo-account"
 import { IconButton } from "@kilocode/kilo-ui/icon-button"
 import { Tooltip } from "@kilocode/kilo-ui/tooltip"
 import { useVSCode } from "../../context/vscode"
@@ -50,7 +51,7 @@ export const SidebarTopBar: Component<SidebarTopBarProps> = (props) => {
     { key: "marketplace", icon: "extensions", button: "marketplace", run: () => open("openMarketplacePanel") },
     { key: "profile", icon: "user", button: "profile", run: () => open("openProfilePanel") },
     { key: "settings", icon: "settings-gear", button: "settings", run: () => open("openSettingsPanel") },
-  ]
+  ].filter((action) => KILO_ACCOUNT_FEATURES || action.key !== "profile")
 
   return (
     <div class="sidebar-top-bar" role="toolbar" aria-label={language.t("sidebar.topBar.label")}>
