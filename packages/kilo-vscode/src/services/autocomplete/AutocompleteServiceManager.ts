@@ -10,6 +10,13 @@ import type { KiloConnectionService } from "../cli-backend"
 import { hasValidCredentials } from "./fim"
 import { DEFAULT_AUTOCOMPLETE_MODEL, getAutocompleteModel } from "../../shared/autocomplete-models"
 import { openExternalBrowser } from "../../util/external-browser"
+// kilocode_change - CannonBolt AG-008
+import {
+  AUTOCOMPLETE_PAUSED_MESSAGE,
+  KILO_ACCOUNT_FEATURES,
+  OPEN_PROVIDERS_ACTION,
+  OPEN_PROVIDERS_COMMAND,
+} from "../../cannonbolt/kilo-account"
 
 const CONFIG_SECTION = "cannonbolt.agent.autocomplete"
 
@@ -312,6 +319,14 @@ export class AutocompleteServiceManager {
    * Shows a one-time notification to the user so they know autocomplete is paused.
    */
   private handleFatalAutocompleteError(status: number | null): void {
+    // kilocode_change start - CannonBolt AG-008: no Kilo credits or sign-in; point at Providers.
+    if (!KILO_ACCOUNT_FEATURES) {
+      vscode.window.showWarningMessage(AUTOCOMPLETE_PAUSED_MESSAGE, OPEN_PROVIDERS_ACTION).then((choice) => {
+        if (choice === OPEN_PROVIDERS_ACTION) void vscode.commands.executeCommand(OPEN_PROVIDERS_COMMAND)
+      })
+      return
+    }
+    // kilocode_change end
     const msg =
       status === 402
         ? t("kilocode:autocomplete.creditsExhausted.message")
