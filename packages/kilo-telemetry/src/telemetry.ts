@@ -138,7 +138,7 @@ export namespace Telemetry {
     const enabled = level(options.enabled)
     Client.setEnabled(enabled)
 
-    await Promise.all([Identity.getMachineId(), enabled ? refreshConda() : Promise.resolve()])
+    await Promise.all([Identity.getMachineId(), Client.isEnabled() ? refreshConda() : Promise.resolve()])
 
     initialized = true
     startTime = Date.now()
@@ -161,7 +161,7 @@ export namespace Telemetry {
     if (enabled === Client.isEnabled()) return enabled
     Client.setEnabled(enabled)
     delete props.aauClientToken
-    if (enabled) void refreshConda()
+    if (Client.isEnabled()) void refreshConda()
     else probe++
     return enabled
   }

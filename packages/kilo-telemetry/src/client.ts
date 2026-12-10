@@ -5,8 +5,14 @@ import { createHash } from "node:crypto"
 import { readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
-const POSTHOG_API_KEY = "phc_GK2Pxl0HPj5ZPfwhLRjXrtdz8eD7e9MKnXiFrOqnB6z"
+// CannonBolt sends no product analytics. The upstream build reported to Kilo's PostHog project;
+// that key is removed, so no PostHog client is ever created and nothing leaves the machine.
+// A future CannonBolt analytics opt-in must bring its own project key and consent screen.
+const POSTHOG_API_KEY = ""
 const POSTHOG_HOST = "https://us.i.posthog.com"
+
+/** Whether this build has an analytics project at all. CannonBolt builds have none. */
+export const TELEMETRY_SINK_CONFIGURED = POSTHOG_API_KEY.length > 0
 
 export namespace Client {
   let client: PostHog | null = null
@@ -17,6 +23,10 @@ export namespace Client {
   export function init(dir = "") {
     directory = dir
     pending.clear()
+    if (!TELEMETRY_SINK_CONFIGURED) {
+      client = null
+      return
+    }
     client = new PostHog(POSTHOG_API_KEY, {
       host: POSTHOG_HOST,
       disableGeoip: false,

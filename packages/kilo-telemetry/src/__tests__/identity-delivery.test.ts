@@ -3,6 +3,12 @@ import { createHash } from "node:crypto"
 import { mkdir, mkdtemp, readdir, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import path from "node:path"
+import { TELEMETRY_SINK_CONFIGURED } from "../client"
+
+// kilocode_change start - CannonBolt builds have no analytics sink (SC-001), so tests that expect an
+// upload only run in a build that configures one. cannonbolt-no-telemetry.test.ts covers ours.
+const sends = TELEMETRY_SINK_CONFIGURED ? test : test.skip
+// kilocode_change end
 
 let dir: string
 beforeEach(async () => {
@@ -46,7 +52,7 @@ async function run(env: Record<string, string> = {}) {
   return result
 }
 
-test("startup sends one alias and preserves identity across restarts", async () => {
+sends("startup sends one alias and preserves identity across restarts", async () => {
   const first = await run()
   expect(first.filter((event) => event.event === "$create_alias")).toHaveLength(1)
   expect(first.find((event) => event.event === "$create_alias")?.properties.alias).toBe("test-machine")
@@ -59,13 +65,13 @@ test("startup sends one alias and preserves identity across restarts", async () 
   })
 })
 
-test("failed uploads do not suppress identity events on the next process", async () => {
+sends("failed uploads do not suppress identity events on the next process", async () => {
   await run({ TEST_FAIL: "1" })
   const next = await run()
   expect(next.filter((event) => event.event === "$create_alias")).toHaveLength(1)
 }, 20000)
 
-test("disabled telemetry writes no alias marker and a later enabled run sends the alias", async () => {
+sends("disabled telemetry writes no alias marker and a later enabled run sends the alias", async () => {
   expect(await run({ KILO_TELEMETRY_LEVEL: "off" })).toEqual([])
   expect((await readdir(dir)).filter((file) => file.startsWith("telemetry-alias-"))).toEqual([])
   const events = await run()
@@ -76,7 +82,7 @@ test.each(["OFF", "0", "false", "unexpected"])("disables telemetry with KILO_TEL
   expect(await run({ KILO_TELEMETRY_LEVEL: level })).toEqual([])
 })
 
-test("allows telemetry with KILO_TELEMETRY_LEVEL=ON", async () => {
+sends("allows telemetry with KILO_TELEMETRY_LEVEL=ON", async () => {
   expect(await run({ KILO_TELEMETRY_LEVEL: "ON" })).not.toEqual([])
 })
 
@@ -85,7 +91,7 @@ test("a config opt-out wins over a client that sets KILO_TELEMETRY_LEVEL=all", a
   expect((await readdir(dir)).filter((file) => file.startsWith("telemetry-alias-"))).toEqual([])
 })
 
-test("a blank telemetry environment defers to the Kilo preference", async () => {
+sends("a blank telemetry environment defers to the Kilo preference", async () => {
   expect(await run({ KILO_TELEMETRY_LEVEL: "  ", TEST_CONFIG_ENABLED: "0" })).toEqual([])
   expect(await run({ KILO_TELEMETRY_LEVEL: "" })).not.toEqual([])
 })
@@ -95,12 +101,12 @@ test("runtime updates cannot turn on telemetry against an environment or host op
   expect(await run({ KILO_TELEMETRY_HOST_DISABLED: "1", TEST_RUNTIME_ENABLED: "1" })).toEqual([])
 })
 
-test("lifting the host opt-out only resumes telemetry if Kilo allows it", async () => {
+sends("lifting the host opt-out only resumes telemetry if Kilo allows it", async () => {
   expect(await run({ KILO_TELEMETRY_HOST_DISABLED: "1", TEST_HOST_ENABLED: "1", TEST_CONFIG_ENABLED: "0" })).toEqual([])
   expect(await run({ KILO_TELEMETRY_HOST_DISABLED: "1", TEST_HOST_ENABLED: "1" })).not.toEqual([])
 })
 
-test.each(["corrupt", "unreadable"])("an alias marker that is %s does not suppress the alias", async (kind) => {
+sends.each(["corrupt", "unreadable"])("an alias marker that is %s does not suppress the alias", async (kind) => {
   await run()
   const name = (await readdir(dir)).find((file) => file.startsWith("telemetry-alias-"))
   expect(name).toBeDefined()
@@ -112,7 +118,7 @@ test.each(["corrupt", "unreadable"])("an alias marker that is %s does not suppre
   expect(events.filter((event) => event.event === "$create_alias")).toHaveLength(1)
 })
 
-test("a new machine gets its own alias even when the user properties are unchanged", async () => {
+sends("a new machine gets its own alias even when the user properties are unchanged", async () => {
   await run()
   const events = await run({ KILO_MACHINE_ID: "second-machine" })
   expect(events.filter((event) => event.event === "$create_alias")).toHaveLength(1)
@@ -120,7 +126,7 @@ test("a new machine gets its own alias even when the user properties are unchang
   expect(events.every((event) => event.distinct_id === "test@example.com")).toBe(true)
 })
 
-test("login updates person properties on Auth Success without adding an identify event", async () => {
+sends("login updates person properties on Auth Success without adding an identify event", async () => {
   const events = await run({ TEST_LOGIN: "1", TEST_ORG: "org-login" })
   const start = events.find((event) => event.event === "CLI Start")
   expect(start?.distinct_id).toBe("test-machine")
