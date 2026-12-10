@@ -220,7 +220,7 @@ import {
 } from "./kilo-provider/shortcut-hints-settings"
 import { buildShortcutContextMessage, watchShortcutContext } from "./kilo-provider/shortcut-context"
 // kilocode_change start - CannonBolt: Gateway-Lite provider (AG-006)
-import { GatewayProviderSync, handleCannonBoltMessage, withGatewayConnected } from "./cannonbolt/gateway-provider"
+import { GatewayProviderSync, handleCannonBoltMessage, watchGatewayAddress, withGatewayConnected } from "./cannonbolt/gateway-provider"
 import { vscodeGatewayHost } from "./cannonbolt/vscode-host"
 // kilocode_change end
 
@@ -451,7 +451,14 @@ function withGlobalSpeechToTextMessage(message: unknown): unknown {
 export class KiloProvider implements vscode.WebviewViewProvider, TelemetryPropertiesProvider {
   public static readonly viewType = "cannonbolt-agent.SidebarProvider"
   private readonly instanceId = crypto.randomUUID()
-  private readonly cannonboltGateway = new GatewayProviderSync(vscodeGatewayHost) // kilocode_change - CannonBolt
+  // kilocode_change start - CannonBolt: Gateway-Lite provider, rewritten when its address changes (AG-007)
+  private readonly cannonboltGateway = new GatewayProviderSync(vscodeGatewayHost)
+  private readonly cannonboltAddress = watchGatewayAddress(vscodeGatewayHost, () => {
+    this.cannonboltGateway.reset()
+    this.invalidateProviders()
+    void this.fetchAndSendProviders()
+  })
+  // kilocode_change end
 
   private webview: vscode.Webview | null = null
   private currentSession: Session | null = null
@@ -6554,6 +6561,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
    * Does NOT kill the server — that's the connection service's job.
    */
   dispose(): void {
+    this.cannonboltAddress.dispose() // kilocode_change - CannonBolt
     this.opts.onHidden?.()
     if (this.opts.focusContext) {
       void vscode.commands.executeCommand("setContext", this.opts.focusContext, false)
