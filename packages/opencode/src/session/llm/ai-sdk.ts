@@ -4,6 +4,7 @@ import { type streamText } from "ai"
 import { errorMessage } from "@/util/error"
 import { KiloRoutedModel } from "@/kilocode/session/routed-model" // kilocode_change
 import { KiloResponseMetadata } from "@/kilocode/session/response-metadata" // kilocode_change
+import { CannonBoltFallback } from "@/kilocode/session/gateway-fallback" // kilocode_change - CannonBolt IQ-009
 import { KiloGeneratedFile } from "@/kilocode/session/generated-file" // kilocode_change
 import { ProviderError } from "@/provider/error"
 
@@ -119,7 +120,10 @@ export function toLLMEvents(
             // kilocode_change start
             providerMetadata: KiloGeneratedFile.write(
               KiloResponseMetadata.write(
-                KiloRoutedModel.write(metadata, event.response?.modelId),
+                CannonBoltFallback.write(
+                  KiloRoutedModel.write(metadata, event.response?.modelId),
+                  event.response?.headers,
+                ),
                 event.response?.headers,
               ),
               files,
