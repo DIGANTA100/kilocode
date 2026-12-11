@@ -26,6 +26,7 @@ const CSS_FILES = [
   path.join(ROOT, "webview-ui/agent-manager/splash/splash.css"),
   path.join(ROOT, "webview-ui/browser/browser.css"),
   path.join(ROOT, "webview-ui/agent-manager/control-center/control-center.css"),
+  path.join(ROOT, "webview-ui/agent-manager/providers-modal.css"),
 ]
 const TSX_FILES = [
   path.join(ROOT, "webview-ui/agent-manager/AgentManagerApp.tsx"),
@@ -35,6 +36,7 @@ const TSX_FILES = [
   path.join(ROOT, "webview-ui/agent-manager/control-center/UsagePanel.tsx"),
   path.join(ROOT, "webview-ui/agent-manager/control-center/parts.tsx"),
   path.join(ROOT, "webview-ui/agent-manager/control-center/GatewayStatus.tsx"),
+  path.join(ROOT, "webview-ui/agent-manager/ProvidersModal.tsx"),
   path.join(ROOT, "webview-ui/agent-manager/ShortcutsDialog.tsx"),
   path.join(ROOT, "webview-ui/agent-manager/ShortcutHints.tsx"),
   path.join(ROOT, "webview-ui/agent-manager/intro/AgentManagerIntro.tsx"),
@@ -136,23 +138,89 @@ function readAllTsx(): string {
   return TSX_FILES.map((f) => fs.readFileSync(f, "utf-8")).join("\n")
 }
 
+// Splits on any of `seps` outside (), [] and quotes. With " " as a separator,
+// runs of whitespace and the combinators > + ~ all split.
+function splitTop(text: string, seps: string): string[] {
+  const parts: string[] = []
+  let depth = 0
+  let quote = ""
+  let cur = ""
+  for (const ch of text) {
+    if (quote) {
+      if (ch === quote) quote = ""
+    } else if (ch === '"' || ch === "'") quote = ch
+    else if (ch === "(" || ch === "[") depth++
+    else if (ch === ")" || ch === "]") depth--
+    else if (depth === 0 && (seps.includes(ch) || (seps.includes(" ") && /[\s>+~]/.test(ch)))) {
+      if (cur.trim()) parts.push(cur.trim())
+      cur = ""
+      continue
+    }
+    cur += ch
+  }
+  if (cur.trim()) parts.push(cur.trim())
+  return parts
+}
+
+// Every class in every selector, and whether an am- class anchors it: one in its
+// own compound selector or in an earlier one (an ancestor or sibling).
+function cssSelectorClasses(css: string): { name: string; scoped: boolean }[] {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  const out: { name: string; scoped: boolean }[] = []
+  for (const rule of text.matchAll(/([^{};]+)\{/g)) {
+    const prelude = rule[1]!.trim()
+    if (prelude.startsWith("@")) continue
+    for (const selector of splitTop(prelude, ",")) {
+      let scoped = false
+      for (const compound of splitTop(selector, " ")) {
+        const names = [...compound.replace(/\[[^\]]*\]/g, "").matchAll(/\.([a-z][a-z0-9-]*)/gi)].map((m) => m[1]!)
+        if (names.some((n) => n.startsWith("am-"))) scoped = true
+        for (const name of names) out.push({ name, scoped })
+      }
+    }
+  }
+  return out
+}
+
 describe("Agent Manager CSS Prefix", () => {
   it("all class selectors should use am- prefix", () => {
-    const css = readAllCss()
-    const matches = [...css.matchAll(/\.([a-z][a-z0-9-]*)/gi)]
-    const names = [...new Set(matches.map((m) => m[1]))]
+    const classes = cssSelectorClasses(readAllCss())
 
     // Exceptions:
     // - VS Code sets these body classes on webview elements (scoping
     //   selectors for high contrast theme support).
     // - `kilo-diff-theme` is the shared Pierre diff theme utility defined
     //   in webview-ui/src/styles/diff.css and reused across webviews.
-    // - `css` is matched from `@import "./diff.css"` file extension, not a
-    //   class selector.
-    const host = new Set(["vscode-high-contrast", "vscode-high-contrast-light", "kilo-diff-theme", "css"])
-    const invalid = names.filter((n) => !n!.startsWith("am-") && !host.has(n!))
+    // - A class under an am- class (`.am-layout .chat-view`, `.am-tabs button.active`)
+    //   only restyles shared chat components or element states inside the Agent
+    //   Manager, so it cannot leak into other UI in the same webview. CannonBolt's
+    //   theme uses this to restyle the shared chat view in the Agent Manager.
+    const host = new Set(["vscode-high-contrast", "vscode-high-contrast-light", "kilo-diff-theme"])
+    const invalid = [
+      ...new Set(classes.filter((c) => !c.scoped && !c.name.startsWith("am-") && !host.has(c.name)).map((c) => c.name)),
+    ]
 
     expect(invalid, `Classes missing "am-" prefix: ${invalid.join(", ")}`).toEqual([])
+  })
+
+  it("reads selector scope the way the prefix check expects", () => {
+    const classes = cssSelectorClasses(
+      [
+        '@import "./diff.css";',
+        "/* .commented { } */",
+        ".am-layout .chat-view:not(.chat-view--empty) > .w-full, .global { color: red }",
+        "@media (min-width: 10px) { .am-tabs button.active { color: red } }",
+        ".loose.am-x { color: red }",
+        '.am-y [data-x=".fake z"] ~ .ok { color: red }',
+        ".vscode-high-contrast .am-z { color: red }",
+      ].join("\n"),
+    )
+    const unscoped = [...new Set(classes.filter((c) => !c.scoped).map((c) => c.name))]
+
+    expect(unscoped).toEqual(["global", "vscode-high-contrast"])
+    expect(classes.map((c) => c.name)).not.toContain("css")
+    expect(classes.map((c) => c.name)).not.toContain("commented")
+    expect(classes.map((c) => c.name)).not.toContain("fake")
   })
 
   it("all CSS custom properties should use am- prefix", () => {
@@ -573,10 +641,10 @@ describe("Agent Manager Worktree Actions", () => {
       contributes: { keybindings: { command: string; key?: string; mac?: string }[] }
     }
     const dialog = manifest.contributes.keybindings.find(
-      (item) => item.command === "kilo-code.new.agentManager.newWorktree",
+      (item) => item.command === "cannonbolt.agent.agentManager.newWorktree",
     )
     const quick = manifest.contributes.keybindings.find(
-      (item) => item.command === "kilo-code.new.agentManager.quickWorktree",
+      (item) => item.command === "cannonbolt.agent.agentManager.quickWorktree",
     )
 
     expect(dialog).toMatchObject({ key: "ctrl+n", mac: "cmd+n" })
@@ -591,7 +659,9 @@ describe("Agent Manager Worktree Actions", () => {
       contributes: { keybindings: { command: string; key?: string; mac?: string }[] }
     }
     const removed = manifest.contributes.keybindings.find((item) => item.command === "-workbench.actions.view.problems")
-    const manager = manifest.contributes.keybindings.find((item) => item.command === "kilo-code.new.agentManagerOpen")
+    const manager = manifest.contributes.keybindings.find(
+      (item) => item.command === "cannonbolt.agent.agentManagerOpen",
+    )
 
     expect(removed).toMatchObject({ key: "ctrl+shift+m", mac: "cmd+shift+m" })
     expect(manager).toMatchObject({ key: "ctrl+shift+m", mac: "cmd+shift+m" })
@@ -627,8 +697,8 @@ describe("Agent Manager Worktree Actions", () => {
 
   it("forwards the quick-worktree command to immediate creation", () => {
     const source = fs.readFileSync(path.join(ROOT, "src/extension.ts"), "utf-8")
-    const start = source.indexOf('vscode.commands.registerCommand("kilo-code.new.agentManager.quickWorktree"')
-    const end = source.indexOf('vscode.commands.registerCommand("kilo-code.new.agentManager.openWorktree"', start)
+    const start = source.indexOf('vscode.commands.registerCommand("cannonbolt.agent.agentManager.quickWorktree"')
+    const end = source.indexOf('vscode.commands.registerCommand("cannonbolt.agent.agentManager.openWorktree"', start)
     const command = source.slice(start, end)
 
     expect(start).toBeGreaterThanOrEqual(0)
