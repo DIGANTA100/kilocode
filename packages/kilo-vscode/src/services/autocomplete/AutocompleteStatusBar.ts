@@ -2,8 +2,10 @@ import * as vscode from "vscode"
 import { t } from "../i18n"
 import type { AutocompleteStatusBarStateProps } from "./types"
 import { humanFormatSessionCost, formatTime } from "./statusbar-utils"
+import { AUTOCOMPLETE_USABLE_PROVIDERS } from "../../cannonbolt/kilo-account" // kilocode_change - CannonBolt SC-027
 
-const SUPPORTED_PROVIDER_DISPLAY_NAME = "CannonBolt Gateway"
+// kilocode_change - CannonBolt SC-027: autocomplete does not go through the gateway yet.
+const SUPPORTED_PROVIDER_DISPLAY_NAME = AUTOCOMPLETE_USABLE_PROVIDERS
 const SETTINGS_COMMAND = `command:cannonbolt.agent.settingsButtonClicked?${encodeURIComponent(JSON.stringify(["autocomplete"]))}`
 
 export class AutocompleteStatusBar {

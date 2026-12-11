@@ -24,3 +24,17 @@ export const OPEN_PROVIDERS_COMMAND = "cannonbolt.providers.open"
 export const AUTOCOMPLETE_PAUSED_MESSAGE =
   "CannonBolt AI Autocomplete is paused: the provider behind it refused the request. Its account may be out of credit, or its key may be missing or invalid. Check it in Providers."
 export const OPEN_PROVIDERS_ACTION = "Open Providers"
+
+// CannonBolt SC-027: autocomplete's default provider is a hosted service that needs an account
+// CannonBolt doesn't offer, so it refuses every request before any code leaves the machine. Only
+// Mistral, with the user's own key, makes suggestions until autocomplete goes through Gateway-Lite.
+
+/** Shown when autocomplete stops and its provider is that hosted default. */
+export const AUTOCOMPLETE_HOSTED_MESSAGE =
+  "CannonBolt AI Autocomplete makes no suggestions with its default provider: that hosted service needs an account CannonBolt doesn't offer yet. Choose Mistral in the autocomplete settings and add your Mistral API key in Providers."
+export const OPEN_AUTOCOMPLETE_SETTINGS_ACTION = "Autocomplete Settings"
+/** The settings tab the action opens (the argument of cannonbolt.agent.settingsButtonClicked). */
+export const AUTOCOMPLETE_SETTINGS_TAB = "autocomplete"
+
+/** The autocomplete providers that make suggestions in CannonBolt, as the status bar names them. */
+export const AUTOCOMPLETE_USABLE_PROVIDERS = "Mistral (with your API key)"
