@@ -539,13 +539,13 @@ export const dict = {
   "settings.config.noWorkspace": "로컬 CannonBolt 구성 파일을 편집하려면 작업 영역 폴더를 엽니다.",
   "settings.config.openFailed": "{{scope}} CannonBolt 구성 파일을 열지 못했습니다: {{message}}",
   "settings.config.source.xdg": "XDG 글로벌 구성",
-
+  "settings.config.source.homeKilo": "Home .kilo 구성",
   "settings.config.source.homeKilocode": "Home .kilocode 구성",
   "settings.config.source.homeOpencode": "Home .opencode 구성",
   "settings.config.source.envFile": "KILO_CONFIG 환경 파일",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "인라인 환경 구성",
-
+  "settings.config.source.projectKilo": "프로젝트 .kilo 구성",
   "settings.config.source.projectRoot": "프로젝트 루트 구성",
   "settings.config.source.projectKilocode": "레거시 .kilocode 구성",
   "settings.config.source.projectOpencode": "레거시 .opencode 구성",
@@ -614,7 +614,7 @@ export const dict = {
   "workStyle.choice.autonomous.bash": "승인 없이 작업 공간에서 터미널 명령을 실행할 수 있습니다.",
   "workStyle.choice.autonomous.visibility": "도구 세부 정보를 접고 추론을 간결하게 미리 보여줍니다.",
   "session.cloud.import.title": "클라우드에서 가져오기",
-
+  "session.cloud.import.placeholder": "세션 ID, URL 또는 kilo import 명령어",
   "session.cloud.import.button": "가져오기",
   "session.cloud.import.invalid": "잘못된 세션 ID 형식입니다",
   "session.cloud.import.legacy": "이전 버전의 세션으로 보이며 더 이상 지원되지 않습니다.",

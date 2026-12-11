@@ -531,13 +531,13 @@ export const dict = {
   "settings.config.noWorkspace": "افتح مجلد مساحة عمل لتحرير ملف تكوين CannonBolt المحلي.",
   "settings.config.openFailed": "فشل فتح ملف تكوين CannonBolt {{scope}}: {{message}}",
   "settings.config.source.xdg": "تكوين XDG العالمي",
-
+  "settings.config.source.homeKilo": "تكوين .kilo في Home",
   "settings.config.source.homeKilocode": "تكوين .kilocode في Home",
   "settings.config.source.homeOpencode": "تكوين .opencode في Home",
   "settings.config.source.envFile": "ملف بيئة KILO_CONFIG",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "تكوين البيئة المضمن",
-
+  "settings.config.source.projectKilo": "تكوين .kilo للمشروع",
   "settings.config.source.projectRoot": "تكوين جذر المشروع",
   "settings.config.source.projectKilocode": "تكوين .kilocode القديم",
   "settings.config.source.projectOpencode": "تكوين .opencode القديم",
@@ -607,7 +607,7 @@ export const dict = {
   "workStyle.choice.autonomous.bash": "يمكنه تشغيل أوامر المحطة الطرفية في مساحة العمل دون موافقة.",
   "workStyle.choice.autonomous.visibility": "يطوي تفاصيل الأدوات، مع معاينة مختصرة للاستدلال.",
   "session.cloud.import.title": "استيراد من السحابة",
-
+  "session.cloud.import.placeholder": "معرّف الجلسة أو الرابط أو أمر kilo import",
   "session.cloud.import.button": "استيراد",
   "session.cloud.import.invalid": "تنسيق معرّف الجلسة غير صالح",
   "session.cloud.import.legacy": "يبدو أن هذه جلسة قديمة لم تعد مدعومة.",

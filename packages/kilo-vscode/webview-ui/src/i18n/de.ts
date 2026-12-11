@@ -596,13 +596,13 @@ export const dict = {
     "Öffnen Sie einen Arbeitsbereichsordner, um die lokale CannonBolt-Konfigurationsdatei zu bearbeiten.",
   "settings.config.openFailed": "Fehler beim Öffnen der {{scope}} CannonBolt-Konfigurationsdatei: {{message}}",
   "settings.config.source.xdg": "Globale XDG-Konfiguration",
-
+  "settings.config.source.homeKilo": "Home .kilo-Konfiguration",
   "settings.config.source.homeKilocode": "Home .kilocode-Konfiguration",
   "settings.config.source.homeOpencode": "Home .opencode-Konfiguration",
   "settings.config.source.envFile": "KILO_CONFIG Umgebungsdatei",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Inline-Umgebungskonfiguration",
-
+  "settings.config.source.projectKilo": "Projekt .kilo-Konfiguration",
   "settings.config.source.projectRoot": "Projektstamm-Konfiguration",
   "settings.config.source.projectKilocode": "Veraltete .kilocode-Konfiguration",
   "settings.config.source.projectOpencode": "Veraltete .opencode-Konfiguration",
@@ -674,7 +674,7 @@ export const dict = {
   "workStyle.choice.autonomous.bash": "Kann Terminalbefehle im Arbeitsbereich ohne Genehmigung ausführen.",
   "workStyle.choice.autonomous.visibility": "Klappt Tool-Details ein, mit einer kompakten Vorschau der Überlegungen.",
   "session.cloud.import.title": "Aus der Cloud importieren",
-
+  "session.cloud.import.placeholder": "Sitzungs-ID, URL oder kilo import-Befehl",
   "session.cloud.import.button": "Importieren",
   "session.cloud.import.invalid": "Ungültiges Sitzungs-ID-Format",
   "session.cloud.import.legacy": "Dies scheint eine veraltete Sitzung zu sein, die nicht mehr unterstützt wird.",

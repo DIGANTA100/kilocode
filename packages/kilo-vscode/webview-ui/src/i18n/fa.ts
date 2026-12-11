@@ -499,13 +499,13 @@ export const dict = {
   "settings.config.noWorkspace": "یک پوشه کاری باز کنید تا فایل پیکربندی محلی CannonBolt را ویرایش کنید.",
   "settings.config.openFailed": "باز کردن فایل پیکربندی {{scope}} CannonBolt با شکست مواجه شد: {{message}}",
   "settings.config.source.xdg": "پیکربندی سراسری XDG",
-
+  "settings.config.source.homeKilo": "پیکربندی .kilo در پوشه خانگی",
   "settings.config.source.homeKilocode": "پیکربندی .kilocode در پوشه خانگی",
   "settings.config.source.homeOpencode": "پیکربندی .opencode در پوشه خانگی",
   "settings.config.source.envFile": "فایل محیطی KILO_CONFIG",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "پیکربندی محیطی درون‌خطی",
-
+  "settings.config.source.projectKilo": "پیکربندی .kilo پروژه",
   "settings.config.source.projectRoot": "پیکربندی ریشه پروژه",
   "settings.config.source.projectKilocode": "پیکربندی قدیمی .kilocode",
   "settings.config.source.projectOpencode": "پیکربندی قدیمی .opencode",
@@ -576,7 +576,7 @@ export const dict = {
   "workStyle.choice.autonomous.bash": "می‌تواند بدون تأیید، دستورات ترمینال را در فضای کاری اجرا کند.",
   "workStyle.choice.autonomous.visibility": "جزئیات ابزار را جمع می‌کند، همراه با پیش‌نمایش فشرده استدلال.",
   "session.cloud.import.title": "وارد کردن جلسه",
-
+  "session.cloud.import.placeholder": "شناسه جلسه، URL، یا دستور kilo import",
   "session.cloud.import.button": "وارد کردن",
   "session.cloud.import.invalid": "فرمت شناسه جلسه نامعتبر است",
   "session.cloud.import.legacy": "به نظر می‌رسد این یک جلسه قدیمی است که دیگر پشتیبانی نمی‌شود.",

@@ -519,13 +519,13 @@ export const dict = {
   "settings.config.noWorkspace": "開啟工作區資料夾以編輯本地 CannonBolt 設定檔。",
   "settings.config.openFailed": "無法開啟 {{scope}} CannonBolt 設定檔：{{message}}",
   "settings.config.source.xdg": "XDG 全域設定",
-
+  "settings.config.source.homeKilo": "主目錄 .kilo 設定",
   "settings.config.source.homeKilocode": "主目錄 .kilocode 設定",
   "settings.config.source.homeOpencode": "主目錄 .opencode 設定",
   "settings.config.source.envFile": "KILO_CONFIG 環境變數檔案",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "內聯環境設定",
-
+  "settings.config.source.projectKilo": "專案 .kilo 設定",
   "settings.config.source.projectRoot": "專案根目錄設定",
   "settings.config.source.projectKilocode": "舊版 .kilocode 設定",
   "settings.config.source.projectOpencode": "舊版 .opencode 設定",
@@ -594,7 +594,7 @@ export const dict = {
   "workStyle.choice.autonomous.bash": "可以在工作區中不經核准執行終端機指令。",
   "workStyle.choice.autonomous.visibility": "收合工具詳細資料，並顯示精簡的推理預覽。",
   "session.cloud.import.title": "從雲端匯入",
-
+  "session.cloud.import.placeholder": "工作階段 ID、URL 或 kilo import 指令",
   "session.cloud.import.button": "匯入",
   "session.cloud.import.invalid": "工作階段 ID 格式無效",
   "session.cloud.import.legacy": "這似乎是一個舊版工作階段，已不再受支援。",
@@ -628,7 +628,7 @@ export const dict = {
   "profile.title": "個人資料",
   "profile.notLoggedIn": "尚未登入",
   "profile.expired": "你的 CannonBolt 登入已過期或已被撤銷。請重新登入以繼續。",
-
+  "profile.unavailable": "無法載入你的 CannonBolt 個人資料。CannonBolt 目前可能無法連線。",
   "profile.stale": "無法重新整理你的個人資料。正在顯示上次載入的資訊。",
   "profile.action.login": "使用 CannonBolt AI 登入",
   "profile.balance.title": "餘額",
@@ -1046,7 +1046,7 @@ export const dict = {
   "settings.agentBehaviour.mcpResetAuth.title": "重設 MCP 登入",
   "settings.agentBehaviour.mcpResetAuth.confirm": '要清除 "{{name}}" 的已儲存登入資訊嗎？您需要重新登入。',
   "settings.agentBehaviour.mcpBrowseMarketplace": "瀏覽市場",
-
+  "settings.agentBehaviour.mcpEmpty": "未設定 MCP 伺服器。在 kilo.jsonc 中新增 MCP 伺服器，或請代理為您新增。",
   "settings.agentBehaviour.workflows.description":
     "工作流程是在設定中定義的自訂斜線命令。在聊天中輸入 /command-name 來呼叫它們。命令在 opencode.json 的 'command' 區段中設定。",
   "settings.agentBehaviour.workflows.empty": "未設定自訂命令。將命令新增至 opencode.json 即可在此處看到。",

@@ -590,13 +590,13 @@ export const dict = {
     "Ouvrez un dossier d'espace de travail pour modifier le fichier de configuration CannonBolt local.",
   "settings.config.openFailed": "Échec de l'ouverture du fichier de configuration CannonBolt {{scope}} : {{message}}",
   "settings.config.source.xdg": "Configuration globale XDG",
-
+  "settings.config.source.homeKilo": "Configuration .kilo de Home",
   "settings.config.source.homeKilocode": "Configuration .kilocode de Home",
   "settings.config.source.homeOpencode": "Configuration .opencode de Home",
   "settings.config.source.envFile": "Fichier d'environnement KILO_CONFIG",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Configuration d'environnement en ligne",
-
+  "settings.config.source.projectKilo": "Configuration .kilo du projet",
   "settings.config.source.projectRoot": "Configuration racine du projet",
   "settings.config.source.projectKilocode": "Configuration obsolète .kilocode",
   "settings.config.source.projectOpencode": "Configuration obsolète .opencode",
@@ -672,7 +672,7 @@ export const dict = {
     "Peut exécuter des commandes dans le terminal de l'espace de travail sans autorisation.",
   "workStyle.choice.autonomous.visibility": "Replie les détails des outils, avec un aperçu compact du raisonnement.",
   "session.cloud.import.title": "Importer depuis le cloud",
-
+  "session.cloud.import.placeholder": "ID de session, URL ou commande kilo import",
   "session.cloud.import.button": "Importer",
   "session.cloud.import.invalid": "Format d'ID de session invalide",
   "session.cloud.import.legacy": "Cette session semble être une ancienne session qui n'est plus prise en charge.",

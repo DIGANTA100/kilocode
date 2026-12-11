@@ -586,13 +586,13 @@ export const dict = {
     "Otvorite fasciklu radnog prostora da uredite lokalnu CannonBolt konfiguracijsku datoteku.",
   "settings.config.openFailed": "Nije uspjelo otvaranje {{scope}} CannonBolt konfiguracijske datoteke: {{message}}",
   "settings.config.source.xdg": "XDG globalna konfiguracija",
-
+  "settings.config.source.homeKilo": "Home .kilo konfiguracija",
   "settings.config.source.homeKilocode": "Home .kilocode konfiguracija",
   "settings.config.source.homeOpencode": "Home .opencode konfiguracija",
   "settings.config.source.envFile": "KILO_CONFIG datoteka okruženja",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Ugrađena konfiguracija okruženja",
-
+  "settings.config.source.projectKilo": "Projektna .kilo konfiguracija",
   "settings.config.source.projectRoot": "Konfiguracija korijena projekta",
   "settings.config.source.projectKilocode": "Zastarjela .kilocode konfiguracija",
   "settings.config.source.projectOpencode": "Zastarjela .opencode konfiguracija",
@@ -662,7 +662,7 @@ export const dict = {
   "workStyle.choice.autonomous.bash": "Može pokretati terminalske komande u radnom prostoru bez odobrenja.",
   "workStyle.choice.autonomous.visibility": "Sažima detalje alata, uz kompaktan pregled zaključivanja.",
   "session.cloud.import.title": "Uvezi iz oblaka",
-
+  "session.cloud.import.placeholder": "ID sesije, URL ili kilo import naredba",
   "session.cloud.import.button": "Uvezi",
   "session.cloud.import.invalid": "Neispravan format ID-a sesije",
   "session.cloud.import.legacy": "Čini se da je ovo zastarjela sesija koja više nije podržana.",
