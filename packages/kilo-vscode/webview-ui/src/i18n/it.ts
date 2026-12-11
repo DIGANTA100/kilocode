@@ -1183,6 +1183,8 @@ export const dict = {
   "chat.throughput.tooltip":
     "Average {{speed}} tokens/s for this turn. Includes output and reasoning tokens; excludes tool execution and waiting time.",
   "chat.throughput.tooltip.missing": "Throughput metrics unavailable for this turn.",
+  "chat.answeredBy": "Risposta di {{models}}",
+  "chat.answeredBy.tooltip": "Hai scelto {{picked}}. Questa risposta è arrivata da {{models}}.",
 
   "settings.providers.defaultModel.title": "Modello predefinito",
   "settings.providers.defaultModel.description": "Modello principale per le conversazioni",

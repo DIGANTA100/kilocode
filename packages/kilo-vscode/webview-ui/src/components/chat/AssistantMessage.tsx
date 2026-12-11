@@ -7,7 +7,7 @@
  * Active questions render inline via QuestionDock; permissions are in the bottom dock.
  */
 
-import { Component, For, Show, createEffect, createMemo, createSignal, type JSX } from "solid-js"
+import { Component, For, Show, createEffect, createMemo, createSignal, useContext, type JSX } from "solid-js"
 import { Dynamic } from "solid-js/web"
 import {
   Part,
@@ -40,6 +40,8 @@ import { color as timelineColor } from "../../utils/timeline/colors"
 import type { Part as TimelinePart, QuestionRequest } from "../../types/messages"
 import type { TimelineHighlight } from "../../utils/timeline/highlight"
 import { Tooltip } from "@kilocode/kilo-ui/tooltip"
+import { ProviderContext } from "../../context/provider" // kilocode_change - CannonBolt IQ-009
+import { answeredBy, modelName, showsAnsweredBy } from "../../utils/answered-by" // kilocode_change - CannonBolt IQ-009
 import { QuestionDock } from "./QuestionDock"
 import { SuggestBar } from "./SuggestBar"
 import { toolDefaultOpen } from "./tool-default-open"
@@ -286,6 +288,17 @@ export const AssistantMessage: Component<AssistantMessageProps> = (props) => {
         ([] as TimelinePart[]),
     ),
   )
+  // kilocode_change start - CannonBolt IQ-009: no silent model downgrades. When a step was answered
+  // by another model than the one picked (a gateway combo fell back), the message says which.
+  const providers = useContext(ProviderContext)
+  const answered = createMemo(() => {
+    const all = (data.store.part?.[props.message.id] ?? props.parts ?? []) as TimelinePart[]
+    const found = answeredBy(all, props.message)
+    return showsAnsweredBy(found, props.parts) ? found : undefined
+  })
+  const answeredNames = (models: string[], providerID: string) =>
+    models.map((model) => modelName(providers?.providers(), providerID, model)).join(", ")
+  // kilocode_change end
   return (
     <>
       <For each={parts()}>
@@ -475,6 +488,25 @@ export const AssistantMessage: Component<AssistantMessageProps> = (props) => {
           )
         }}
       </For>
+      {/* kilocode_change start - CannonBolt IQ-009 */}
+      <Show when={answered()}>
+        {(found) => (
+          <div data-component="assistant-answered-by">
+            <Tooltip
+              value={language.t("chat.answeredBy.tooltip", {
+                picked: modelName(providers?.providers(), props.message.providerID, props.message.modelID),
+                models: answeredNames(found().models, found().providerID),
+              })}
+              placement="top"
+            >
+              <span data-slot="assistant-answered-by-label">
+                {language.t("chat.answeredBy", { models: answeredNames(found().models, found().providerID) })}
+              </span>
+            </Tooltip>
+          </div>
+        )}
+      </Show>
+      {/* kilocode_change end */}
     </>
   )
 }

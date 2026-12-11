@@ -1299,6 +1299,8 @@ export const dict = {
   "chat.throughput.tooltip":
     "Average {{speed}} tokens/s for this turn. Includes output and reasoning tokens; excludes tool execution and waiting time.",
   "chat.throughput.tooltip.missing": "Throughput metrics unavailable for this turn.",
+  "chat.answeredBy": "답변: {{models}}",
+  "chat.answeredBy.tooltip": "{{picked}}을(를) 선택했지만 이 답변은 {{models}}에서 왔습니다.",
 
   "settings.providers.defaultModel.title": "기본 모델",
   "settings.providers.defaultModel.description": "대화의 기본 모델",

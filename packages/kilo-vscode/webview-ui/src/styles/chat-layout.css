@@ -504,11 +504,30 @@
   width: 100%;
 }
 
+/* kilocode_change start - CannonBolt IQ-009: the model that answered, when a combo fell back to
+ * another model than the one picked. A small outlined tag in the warning colour, so it is seen
+ * without reading as an error. */
+[data-component="assistant-answered-by"] {
+  display: flex;
+}
+
+[data-slot="assistant-answered-by-label"] {
+  color: var(--vscode-editorWarning-foreground);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0 6px;
+  font-family: var(--font-family-sans);
+  font-size: var(--kilo-font-size-11);
+  line-height: var(--line-height-normal);
+}
+/* kilocode_change end */
+
 /* Treat every chat host as a readable document. User messages, assistant
    prose, tool calls, diffs, and the composer all share one centered lane. */
 .chat-view .vscode-session-turn-user,
 .chat-view .vscode-session-turn-diffs,
 .chat-view .error-card,
+.chat-view [data-component="assistant-answered-by"],
 .chat-view [data-component="tool-part-wrapper"] {
   width: 100%;
   max-width: var(--chat-readable-width);

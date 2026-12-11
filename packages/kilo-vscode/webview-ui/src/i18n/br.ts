@@ -1340,6 +1340,8 @@ export const dict = {
   "chat.throughput.tooltip":
     "Média de {{speed}} tokens/s neste turno. Inclui tokens de saída e de raciocínio; exclui a execução de ferramentas e o tempo de espera.",
   "chat.throughput.tooltip.missing": "Métricas de taxa de tokens indisponíveis para este turno.",
+  "chat.answeredBy": "Respondido por {{models}}",
+  "chat.answeredBy.tooltip": "Você escolheu {{picked}}. Esta resposta veio de {{models}}.",
 
   "settings.providers.defaultModel.title": "Modelo padrão",
   "settings.providers.defaultModel.description": "Modelo principal para conversas",
