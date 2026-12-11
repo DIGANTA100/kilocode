@@ -36,6 +36,11 @@ export function resolveManagedServerEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessE
     KILO_DISABLE_CHANNEL_DB: "true",
     // VS Code does not consume the backend's file.watcher.updated events.
     KILO_EXPERIMENTAL_DISABLE_FILEWATCHER: "true",
+    // kilocode_change start - CannonBolt SC-025: no models.dev download at start and every hour.
+    // CannonBolt's models come from Gateway-Lite; the provider catalog falls back to the cached
+    // copy or the one bundled at build time. Setting the variable yourself (e.g. "false") wins.
+    KILO_DISABLE_MODELS_FETCH: env.KILO_DISABLE_MODELS_FETCH ?? "true",
+    // kilocode_change end
   }
 }
 

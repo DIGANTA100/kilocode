@@ -400,8 +400,17 @@ describe("server workspace helpers", () => {
       PATH: "/usr/bin",
       KILO_DISABLE_CHANNEL_DB: "true",
       KILO_EXPERIMENTAL_DISABLE_FILEWATCHER: "true",
+      KILO_DISABLE_MODELS_FETCH: "true",
     })
   })
+
+  // kilocode_change start - CannonBolt SC-025
+  it("starts the backend without the models.dev download unless the environment asks for it", () => {
+    expect(resolveManagedServerEnv({}).KILO_DISABLE_MODELS_FETCH).toBe("true")
+    expect(resolveManagedServerEnv({ KILO_DISABLE_MODELS_FETCH: "false" }).KILO_DISABLE_MODELS_FETCH).toBe("false")
+    expect(resolveManagedServerEnv({ KILO_DISABLE_MODELS_FETCH: "1" }).KILO_DISABLE_MODELS_FETCH).toBe("1")
+  })
+  // kilocode_change end
 
   it("uses the explicit migration environment value before the setting", () => {
     expect(resolveClaudeMigrationEnv({}, false)).toBe("false")
