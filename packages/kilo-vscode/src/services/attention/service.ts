@@ -5,6 +5,7 @@ import type { KiloConnectionService } from "../cli-backend/connection-service"
 import { playSound, resolveSoundID } from "./sound"
 import { t } from "../i18n"
 import { lines } from "./notice"
+import { OS_NOTIFICATIONS_DEFAULT } from "../../cannonbolt/notifications" // kilocode_change - CannonBolt AG-019
 
 type Sync = Extract<SSEPayload, { type: "sync" }>
 type Question = Extract<SSEPayload, { type: "question.asked" | "question.replied" | "question.rejected" }>
@@ -206,7 +207,8 @@ export class AttentionService implements vscode.Disposable {
     const config = vscode.workspace.getConfiguration("cannonbolt.agent.attention")
     const focused = this.opts.focused?.() ?? vscode.window.state.focused
     // `os` is only wired up on hosts that can deliver a native notification, so other platforms fall through.
-    const os = Boolean(this.opts.os) && config.get<boolean>("OSNotifications", false) && !focused
+    // kilocode_change - CannonBolt AG-019: on by default
+    const os = Boolean(this.opts.os) && config.get<boolean>("OSNotifications", OS_NOTIFICATIONS_DEFAULT) && !focused
     // Independent of focus: this asks whether the exact session is already the
     // one in view, not whether the window has OS focus.
     const panel = config.get<boolean>("notifications", false) && !this.opts.visible?.(sessionID)

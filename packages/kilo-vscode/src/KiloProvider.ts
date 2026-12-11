@@ -222,6 +222,7 @@ import { buildShortcutContextMessage, watchShortcutContext } from "./kilo-provid
 // kilocode_change start - CannonBolt: Gateway-Lite provider (AG-006)
 import { GatewayProviderSync, handleCannonBoltMessage, watchGatewayAddress, withGatewayConnected } from "./cannonbolt/gateway-provider"
 import { vscodeGatewayHost } from "./cannonbolt/vscode-host"
+import { OS_NOTIFICATIONS_DEFAULT } from "./cannonbolt/notifications" // kilocode_change - CannonBolt AG-019
 // kilocode_change end
 
 type ReviewCommentsHandler = (comments: unknown[], autoSend: boolean, sessionID?: string, directory?: string) => void
@@ -3810,7 +3811,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       settings: {
         attentionEnabled: attention.get<boolean>("enabled", false),
         attentionNotifications: attention.get<boolean>("notifications", false),
-        attentionOSNotifications: attention.get<boolean>("OSNotifications", false),
+        attentionOSNotifications: attention.get<boolean>("OSNotifications", OS_NOTIFICATIONS_DEFAULT), // kilocode_change - CannonBolt AG-019
         attentionSound: attention.get<string>("sound", "default"),
         osNotificationsAvailable: ["win32", "darwin", "linux"].includes(process.platform),
       },
