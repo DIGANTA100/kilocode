@@ -191,7 +191,6 @@
 .am-grok-code small{grid-column:1/-1;font-variant-numeric:tabular-nums}
 .am-grok-wait{display:flex;justify-content:center;align-items:center;min-height:28px;color:var(--cb-text)}
 .am-grok-wait .am-providers-spinner{width:14px;height:14px}
-.am-grok-inline-url{text-align:center}
 .am-grok-import textarea{min-height:150px;resize:vertical;padding:12px;border:1px solid var(--cb-border);border-radius:8px;background:var(--vscode-input-background, var(--cb-surface));color:var(--cb-text-strong);font:12px/1.5 monospace}
 .am-grok-connect>footer{justify-content:flex-end;margin-top:18px;padding-top:12px;border-top:1px solid var(--cb-border)}
 .am-grok-auth-note{margin-right:auto;color:var(--cb-text);font-size:12px}
