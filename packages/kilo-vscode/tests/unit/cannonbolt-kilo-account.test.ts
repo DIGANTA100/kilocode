@@ -8,9 +8,13 @@ import {
   KILO_ACCOUNT_SLASH_COMMANDS,
   OPEN_PROVIDERS_COMMAND,
   AUTOCOMPLETE_PAUSED_MESSAGE,
+  AUTOCOMPLETE_HOSTED_MESSAGE,
+  AUTOCOMPLETE_SETTINGS_TAB,
+  AUTOCOMPLETE_USABLE_PROVIDERS,
   kiloAccountOnly,
 } from "../../src/cannonbolt/kilo-account"
 import { useSlashCommand } from "../../webview-ui/src/hooks/useSlashCommand"
+import { DEFAULT_AUTOCOMPLETE_MODEL, getAutocompleteModel } from "../../src/shared/autocomplete-models"
 
 const root = join(import.meta.dir, "..", "..")
 const read = (file: string) => readFileSync(join(root, file), "utf8")
@@ -79,5 +83,42 @@ describe("Kilo account features", () => {
     ["webview-ui/src/components/settings/IndexingTab.tsx", "KILO_ACCOUNT_FEATURES && (!!server.profileData()"],
   ])("keep the guard in %s", (file, guard) => {
     expect(read(file).replace(/\s+/g, " ")).toContain(guard.replace(/\s+/g, " "))
+  })
+})
+
+// CannonBolt SC-027: autocomplete says where the code around the cursor goes.
+describe("Autocomplete's destination", () => {
+  type Setting = { enumDescriptions: string[]; description: string }
+  const settings = () =>
+    (JSON.parse(read("package.json")) as { contributes: { configuration: { properties: Record<string, Setting> } } })
+      .contributes.configuration.properties
+
+  it("is never described as going through CannonBolt Gateway", () => {
+    const { "cannonbolt.agent.autocomplete.provider": provider, "cannonbolt.agent.autocomplete.model": model } =
+      settings()
+    for (const text of [...provider.enumDescriptions, ...model.enumDescriptions])
+      expect(text).not.toContain("CannonBolt Gateway")
+    expect(provider.description).toContain("does not go through CannonBolt Gateway yet")
+    // The hosted default makes no suggestions; Mistral sends code to Mistral with the user's key.
+    expect(provider.enumDescriptions[0]).toContain("makes no suggestions")
+    expect(provider.enumDescriptions[1]).toContain("sent to Mistral")
+    expect(model.enumDescriptions[1]).toContain("sent to Mistral")
+    expect(read("src/services/autocomplete/AutocompleteStatusBar.ts")).not.toContain('"CannonBolt Gateway"')
+    expect(AUTOCOMPLETE_USABLE_PROVIDERS).toBe("Mistral (with your API key)")
+  })
+
+  it("sends a refused hosted default to Mistral, and other refusals to Providers", () => {
+    // The default has no direct provider: it is the hosted service the hosted message is about.
+    expect(DEFAULT_AUTOCOMPLETE_MODEL.directProvider).toBeUndefined()
+    expect(getAutocompleteModel(undefined, undefined).directProvider).toBeUndefined()
+    expect(getAutocompleteModel("mistral", "codestral-2508").directProvider).toBe("mistral")
+    expect(AUTOCOMPLETE_HOSTED_MESSAGE).not.toMatch(/credits|sign in|kilo/i)
+    expect(AUTOCOMPLETE_HOSTED_MESSAGE).toContain("Choose Mistral in the autocomplete settings")
+    expect(AUTOCOMPLETE_SETTINGS_TAB).toBe("autocomplete")
+    const manager = read("src/services/autocomplete/AutocompleteServiceManager.ts")
+    const hosted = manager.indexOf("AUTOCOMPLETE_HOSTED_MESSAGE, OPEN_AUTOCOMPLETE_SETTINGS_ACTION")
+    expect(hosted).toBeGreaterThan(manager.indexOf("if (!KILO_ACCOUNT_FEATURES)"))
+    expect(hosted).toBeLessThan(manager.indexOf("showWarningMessage(AUTOCOMPLETE_PAUSED_MESSAGE"))
+    expect(manager).toContain('executeCommand("cannonbolt.agent.settingsButtonClicked", AUTOCOMPLETE_SETTINGS_TAB)')
   })
 })

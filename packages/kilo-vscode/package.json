@@ -1029,10 +1029,10 @@
             "codestral-2508"
           ],
           "enumDescriptions": [
-            "Codestral via CannonBolt Gateway",
-            "Codestral via your connected Mistral provider API key"
+            "Codestral through the hosted autocomplete service, which needs an account CannonBolt doesn't offer yet: no suggestions",
+            "Codestral, sent to Mistral with your Mistral API key"
           ],
-          "description": "Model to use for inline autocomplete suggestions. If unset, the recommended default is used."
+          "description": "Model to use for inline autocomplete suggestions. If unset, Codestral through the provider below is used."
         },
         "cannonbolt.agent.autocomplete.provider": {
           "type": "string",
@@ -1041,10 +1041,10 @@
             "mistral"
           ],
           "enumDescriptions": [
-            "Use autocomplete models through CannonBolt Gateway",
-            "Use autocomplete models through your connected Mistral provider API key"
+            "The hosted autocomplete service. It needs an account CannonBolt doesn't offer yet, so it makes no suggestions and no code is sent.",
+            "Mistral: the code around the cursor is sent to Mistral with your Mistral API key."
           ],
-          "description": "Provider to use for inline autocomplete suggestions. If unset, CannonBolt Gateway is used."
+          "description": "Where inline autocomplete sends the code around the cursor. If unset, the hosted service is used, which makes no suggestions in CannonBolt yet; choose Mistral to use your own Mistral API key. Autocomplete does not go through CannonBolt Gateway yet."
         },
         "cannonbolt.agent.autocomplete.enableAutoTrigger": {
           "type": "boolean",

@@ -10,10 +10,13 @@ import type { KiloConnectionService } from "../cli-backend"
 import { hasValidCredentials } from "./fim"
 import { DEFAULT_AUTOCOMPLETE_MODEL, getAutocompleteModel } from "../../shared/autocomplete-models"
 import { openExternalBrowser } from "../../util/external-browser"
-// kilocode_change - CannonBolt AG-008
+// kilocode_change - CannonBolt AG-008, SC-027
 import {
+  AUTOCOMPLETE_HOSTED_MESSAGE,
   AUTOCOMPLETE_PAUSED_MESSAGE,
+  AUTOCOMPLETE_SETTINGS_TAB,
   KILO_ACCOUNT_FEATURES,
+  OPEN_AUTOCOMPLETE_SETTINGS_ACTION,
   OPEN_PROVIDERS_ACTION,
   OPEN_PROVIDERS_COMMAND,
 } from "../../cannonbolt/kilo-account"
@@ -321,6 +324,17 @@ export class AutocompleteServiceManager {
   private handleFatalAutocompleteError(status: number | null): void {
     // kilocode_change start - CannonBolt AG-008: no Kilo credits or sign-in; point at Providers.
     if (!KILO_ACCOUNT_FEATURES) {
+      // CannonBolt SC-027: the hosted default refuses every request here; the way out is Mistral.
+      if (!getAutocompleteModel(this.settings?.provider, this.settings?.model).directProvider) {
+        vscode.window
+          .showWarningMessage(AUTOCOMPLETE_HOSTED_MESSAGE, OPEN_AUTOCOMPLETE_SETTINGS_ACTION, OPEN_PROVIDERS_ACTION)
+          .then((choice) => {
+            if (choice === OPEN_AUTOCOMPLETE_SETTINGS_ACTION)
+              void vscode.commands.executeCommand("cannonbolt.agent.settingsButtonClicked", AUTOCOMPLETE_SETTINGS_TAB)
+            if (choice === OPEN_PROVIDERS_ACTION) void vscode.commands.executeCommand(OPEN_PROVIDERS_COMMAND)
+          })
+        return
+      }
       vscode.window.showWarningMessage(AUTOCOMPLETE_PAUSED_MESSAGE, OPEN_PROVIDERS_ACTION).then((choice) => {
         if (choice === OPEN_PROVIDERS_ACTION) void vscode.commands.executeCommand(OPEN_PROVIDERS_COMMAND)
       })
