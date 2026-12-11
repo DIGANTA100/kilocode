@@ -1199,8 +1199,8 @@
         },
         "cannonbolt.agent.attention.OSNotifications": {
           "type": "boolean",
-          "default": false,
-          "description": "Show native OS notification alerts when CannonBolt completes a task or needs input while VS Code is not active."
+          "default": true,
+          "description": "Show a desktop notification when CannonBolt finishes a task, stops on an error, or needs your answer or permission while the editor window is not focused. Turn this off to stop them."
         },
         "cannonbolt.agent.attention.sound": {
           "type": "string",

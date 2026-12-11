@@ -5,6 +5,7 @@ import { AttentionService, type AttentionNotice } from "../../src/services/atten
 import type { KiloConnectionService } from "../../src/services/cli-backend/connection-service"
 import type { SSEPayload } from "../../src/services/cli-backend/sdk-sse-adapter"
 import { CustomSoundIDs, resolveSoundID } from "../../src/services/attention/sound"
+import { OS_NOTIFICATIONS_DEFAULT } from "../../src/cannonbolt/notifications" // kilocode_change - CannonBolt AG-019
 
 function setup(
   opts: {
@@ -452,7 +453,8 @@ describe("attention defaults", () => {
 
     expect(properties["cannonbolt.agent.attention.enabled"]?.default).toBe(false)
     expect(properties["cannonbolt.agent.attention.notifications"]?.default).toBe(false)
-    expect(properties["cannonbolt.agent.attention.OSNotifications"]?.default).toBe(false)
+    // kilocode_change - CannonBolt AG-019: desktop notifications are on until the user turns them off
+    expect(properties["cannonbolt.agent.attention.OSNotifications"]?.default).toBe(OS_NOTIFICATIONS_DEFAULT)
     expect(properties["cannonbolt.agent.attention.sound"]?.default).toBe("default")
     expect(properties["cannonbolt.agent.attention.sound"]?.enum).toEqual(["default", "system", ...CustomSoundIDs])
     expect(properties["cannonbolt.agent.sounds.agentEnabled"]).toBeUndefined()
