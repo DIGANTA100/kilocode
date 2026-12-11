@@ -29,6 +29,7 @@ import { KiloToolInput } from "@/kilocode/session/tool-input" // kilocode_change
 import { KiloSessionOverflow } from "@/kilocode/session/overflow"
 import { KiloRoutedModel } from "@/kilocode/session/routed-model"
 import { KiloResponseMetadata } from "@/kilocode/session/response-metadata"
+import { CannonBoltFallback } from "@/kilocode/session/gateway-fallback" // CannonBolt IQ-009
 import { KiloGeneratedFile } from "@/kilocode/session/generated-file"
 import { KiloReasoningReplay } from "@/kilocode/session/reasoning-replay"
 import { Suggestion } from "@/kilocode/suggestion"
@@ -686,11 +687,13 @@ const layer = Layer.effect(
               metadata: value.providerMetadata,
             })
             // kilocode_change start
-            const model = KiloRoutedModel.readAuto(value.providerMetadata, {
-              providerID: ctx.model.providerID,
-              modelID: ctx.model.id,
-              selected: ctx.assistantMessage.modelID,
-            })
+            // CannonBolt IQ-009: a gateway combo that fell back records the model that answered.
+            const model =
+              KiloRoutedModel.readAuto(value.providerMetadata, {
+                providerID: ctx.model.providerID,
+                modelID: ctx.model.id,
+                selected: ctx.assistantMessage.modelID,
+              }) ?? CannonBoltFallback.read(value.providerMetadata, ctx.model.providerID)
             const generationID = KiloSessionProcessor.generationID(value.providerMetadata)
             const vercelID = KiloResponseMetadata.read(value.providerMetadata)
             // kilocode_change end

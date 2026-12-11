@@ -1306,6 +1306,8 @@ export const dict = {
   "chat.throughput.tooltip":
     "میانگین {{speed}} توکن/ثانیه برای این نوبت. شامل توکن‌های خروجی و استدلال می‌شود؛ زمان اجرای ابزار و انتظار را شامل نمی‌شود.",
   "chat.throughput.tooltip.missing": "معیارهای توان عملیاتی برای این نوبت در دسترس نیست.",
+  "chat.answeredBy": "پاسخ از {{models}}",
+  "chat.answeredBy.tooltip": "شما {{picked}} را انتخاب کردید. این پاسخ از {{models}} آمد.",
 
   "settings.providers.defaultModel.title": "مدل پیش‌فرض",
   "settings.providers.defaultModel.description": "مدل اصلی برای مکالمات",
