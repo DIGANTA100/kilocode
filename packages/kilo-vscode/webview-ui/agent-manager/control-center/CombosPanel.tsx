@@ -405,7 +405,6 @@ function ComboCard(props: {
   onCopyId: () => void
 }) {
   const enabled = () => props.combo.enabled !== false
-  const requests = () => props.stats?.requests ?? 0
   const shares = createMemo(() =>
     props.combo.strategy === "weighted" ? stepShares(props.combo.steps.map((step) => ({ weight: typeof step.weight === "number" ? String(step.weight) : "" }))) : undefined,
   )
@@ -466,40 +465,7 @@ function ComboCard(props: {
         </For>
       </ol>
 
-      <dl class="am-cc-combo-stats">
-        <div>
-          <dt>Requests</dt>
-          <dd>{formatCount(requests())}</dd>
-        </div>
-        <div>
-          <dt>Success</dt>
-          <dd
-            classList={{
-              "am-cc-tone-good": rateTone(props.stats?.successRate ?? 0, requests()) === "good",
-              "am-cc-tone-warn": rateTone(props.stats?.successRate ?? 0, requests()) === "warn",
-              "am-cc-tone-bad": rateTone(props.stats?.successRate ?? 0, requests()) === "bad",
-            }}
-          >
-            {requests() ? formatPercent(props.stats?.successRate ?? 0) : "—"}
-          </dd>
-        </div>
-        <div>
-          <dt>Failed over</dt>
-          <dd>{requests() ? formatPercent(props.stats?.failoverRate ?? 0) : "—"}</dd>
-        </div>
-        <div>
-          <dt>Avg latency</dt>
-          <dd>{formatLatency(props.stats?.avgLatencyMs)}</dd>
-        </div>
-        <div>
-          <dt>Tokens</dt>
-          <dd>{formatCount((props.stats?.tokensIn ?? 0) + (props.stats?.tokensOut ?? 0))}</dd>
-        </div>
-        <div>
-          <dt>Last used</dt>
-          <dd>{formatRelative(props.stats?.lastUsedAt)}</dd>
-        </div>
-      </dl>
+      <ComboStatsList stats={props.stats} />
 
       <div class="am-cc-combo-foot">
         <div class="am-cc-combo-actions">
@@ -531,6 +497,47 @@ function ComboCard(props: {
 
       <Show when={props.test}>{(state) => <TestReport state={state()} providerName={props.providerName} onClose={props.onCloseTest} />}</Show>
     </article>
+  )
+}
+
+/** A combo's numbers for the chosen range. */
+function ComboStatsList(props: { stats?: ComboStats }) {
+  const requests = () => props.stats?.requests ?? 0
+  return (
+    <dl class="am-cc-combo-stats">
+      <div>
+        <dt>Requests</dt>
+        <dd>{formatCount(requests())}</dd>
+      </div>
+      <div>
+        <dt>Success</dt>
+        <dd
+          classList={{
+            "am-cc-tone-good": rateTone(props.stats?.successRate ?? 0, requests()) === "good",
+            "am-cc-tone-warn": rateTone(props.stats?.successRate ?? 0, requests()) === "warn",
+            "am-cc-tone-bad": rateTone(props.stats?.successRate ?? 0, requests()) === "bad",
+          }}
+        >
+          {requests() ? formatPercent(props.stats?.successRate ?? 0) : "—"}
+        </dd>
+      </div>
+      <div>
+        <dt>Failed over</dt>
+        <dd>{requests() ? formatPercent(props.stats?.failoverRate ?? 0) : "—"}</dd>
+      </div>
+      <div>
+        <dt>Avg latency</dt>
+        <dd>{formatLatency(props.stats?.avgLatencyMs)}</dd>
+      </div>
+      <div>
+        <dt>Tokens</dt>
+        <dd>{formatCount((props.stats?.tokensIn ?? 0) + (props.stats?.tokensOut ?? 0))}</dd>
+      </div>
+      <div>
+        <dt>Last used</dt>
+        <dd>{formatRelative(props.stats?.lastUsedAt)}</dd>
+      </div>
+    </dl>
   )
 }
 
