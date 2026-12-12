@@ -420,13 +420,13 @@ export const dict = {
   "settings.config.noWorkspace": "Apri una cartella workspace per modificare il file config CannonBolt locale.",
   "settings.config.openFailed": "Apertura file config CannonBolt {{scope}} non riuscita: {{message}}",
   "settings.config.source.xdg": "Config globale XDG",
-
+  "settings.config.source.homeKilo": "Config home .kilo",
   "settings.config.source.homeKilocode": "Config home .kilocode",
   "settings.config.source.homeOpencode": "Config home .opencode",
   "settings.config.source.envFile": "File ambiente KILO_CONFIG",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Config ambiente inline",
-
+  "settings.config.source.projectKilo": "Config progetto .kilo",
   "settings.config.source.projectRoot": "Config root progetto",
   "settings.config.source.projectKilocode": "Config legacy progetto .kilocode",
   "settings.config.source.projectOpencode": "Config legacy progetto .opencode",
@@ -494,7 +494,7 @@ export const dict = {
   "workStyle.choice.autonomous.visibility":
     "Comprime i dettagli degli strumenti, con un'anteprima compatta del ragionamento.",
   "session.cloud.import.title": "Importa sessione",
-
+  "session.cloud.import.placeholder": "ID sessione, URL o comando kilo import",
   "session.cloud.import.button": "Importa",
   "session.cloud.import.invalid": "Formato ID sessione non valido",
   "session.cloud.import.legacy": "Questa sembra essere una sessione legacy non più supportata.",

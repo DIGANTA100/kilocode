@@ -533,13 +533,13 @@ export const dict = {
     "Yerel CannonBolt yapılandırma dosyasını düzenlemek için bir çalışma alanı klasörü açın.",
   "settings.config.openFailed": "{{scope}} CannonBolt yapılandırma dosyası açılamadı: {{message}}",
   "settings.config.source.xdg": "XDG küresel yapılandırma",
-
+  "settings.config.source.homeKilo": "Home .kilo yapılandırması",
   "settings.config.source.homeKilocode": "Home .kilocode yapılandırması",
   "settings.config.source.homeOpencode": "Home .opencode yapılandırması",
   "settings.config.source.envFile": "KILO_CONFIG ortam dosyası",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Satır içi ortam yapılandırması",
-
+  "settings.config.source.projectKilo": "Proje .kilo yapılandırması",
   "settings.config.source.projectRoot": "Proje kök yapılandırması",
   "settings.config.source.projectKilocode": "Eski .kilocode yapılandırması",
   "settings.config.source.projectOpencode": "Eski .opencode yapılandırması",
@@ -612,7 +612,7 @@ export const dict = {
   "workStyle.choice.autonomous.visibility":
     "Araç ayrıntılarını daraltır, akıl yürütmeyi kompakt bir önizleme olarak gösterir.",
   "session.cloud.import.title": "Buluttan içe aktar",
-
+  "session.cloud.import.placeholder": "Oturum kimliği, URL veya kilo import komutu",
   "session.cloud.import.button": "İçe Aktar",
   "session.cloud.import.invalid": "Geçersiz oturum kimliği biçimi",
   "session.cloud.import.legacy": "Bu, artık desteklenmeyen eski bir oturum gibi görünüyor.",

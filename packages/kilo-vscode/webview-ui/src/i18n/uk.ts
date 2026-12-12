@@ -536,13 +536,13 @@ export const dict = {
     "Відкрийте папку робочої області, щоб відредагувати локальний файл конфігурації CannonBolt.",
   "settings.config.openFailed": "Не вдалося відкрити файл конфігурації CannonBolt ({{scope}}): {{message}}",
   "settings.config.source.xdg": "Глобальна конфігурація XDG",
-
+  "settings.config.source.homeKilo": "Конфігурація .kilo (Home)",
   "settings.config.source.homeKilocode": "Конфігурація .kilocode (Home)",
   "settings.config.source.homeOpencode": "Конфігурація .opencode (Home)",
   "settings.config.source.envFile": "Файл середовища KILO_CONFIG",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Вбудована конфігурація середовища",
-
+  "settings.config.source.projectKilo": "Конфігурація .kilo проєкту",
   "settings.config.source.projectRoot": "Коренева конфігурація проєкту",
   "settings.config.source.projectKilocode": "Застаріла конфігурація .kilocode",
   "settings.config.source.projectOpencode": "Застаріла конфігурація .opencode",
@@ -614,7 +614,7 @@ export const dict = {
   "workStyle.choice.autonomous.visibility":
     "Згортає деталі інструментів, з компактним попереднім переглядом міркувань.",
   "session.cloud.import.title": "Імпортувати з хмари",
-
+  "session.cloud.import.placeholder": "Ідентифікатор сесії, URL або команда kilo import",
   "session.cloud.import.button": "Імпортувати",
   "session.cloud.import.invalid": "Недійсний формат ідентифікатора сесії",
   "session.cloud.import.legacy": "Схоже, це застаріла сесія, яка більше не підтримується.",

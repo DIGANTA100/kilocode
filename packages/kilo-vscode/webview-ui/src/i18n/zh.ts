@@ -559,13 +559,13 @@ export const dict = {
   "settings.config.noWorkspace": "打开工作区文件夹以编辑本地 CannonBolt 配置文件。",
   "settings.config.openFailed": "无法打开 {{scope}} CannonBolt 配置文件：{{message}}",
   "settings.config.source.xdg": "XDG 全局配置",
-
+  "settings.config.source.homeKilo": "主目录 .kilo 配置",
   "settings.config.source.homeKilocode": "主目录 .kilocode 配置",
   "settings.config.source.homeOpencode": "主目录 .opencode 配置",
   "settings.config.source.envFile": "KILO_CONFIG 环境变量文件",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "内联环境配置",
-
+  "settings.config.source.projectKilo": "项目 .kilo 配置",
   "settings.config.source.projectRoot": "项目根目录配置",
   "settings.config.source.projectKilocode": "旧版 .kilocode 配置",
   "settings.config.source.projectOpencode": "旧版 .opencode 配置",
@@ -634,7 +634,7 @@ export const dict = {
   "workStyle.choice.autonomous.bash": "可以在工作区中无需批准即可运行终端命令。",
   "workStyle.choice.autonomous.visibility": "折叠工具详情，并显示精简的推理预览。",
   "session.cloud.import.title": "从云端导入",
-
+  "session.cloud.import.placeholder": "会话 ID、URL 或 kilo import 命令",
   "session.cloud.import.button": "导入",
   "session.cloud.import.invalid": "会话 ID 格式无效",
   "session.cloud.import.legacy": "这似乎是一个旧版会话，已不再受支持。",
@@ -668,7 +668,7 @@ export const dict = {
   "profile.title": "个人资料",
   "profile.notLoggedIn": "未登录",
   "profile.expired": "你的 CannonBolt 登录已过期或已被撤销。请重新登录以继续。",
-
+  "profile.unavailable": "无法加载你的 CannonBolt 个人资料。CannonBolt 目前可能无法访问。",
   "profile.stale": "无法刷新你的个人资料。正在显示上次加载的信息。",
   "profile.action.login": "使用 CannonBolt AI 登录",
   "profile.balance.title": "余额",
@@ -1084,7 +1084,7 @@ export const dict = {
   "settings.agentBehaviour.mcpResetAuth.title": "重置 MCP 登录",
   "settings.agentBehaviour.mcpResetAuth.confirm": '清除 "{{name}}" 的已保存登录信息吗？您需要重新登录。',
   "settings.agentBehaviour.mcpBrowseMarketplace": "浏览市场",
-
+  "settings.agentBehaviour.mcpEmpty": "未配置 MCP 服务器。在 kilo.jsonc 中添加 MCP 服务器，或让代理为您添加。",
   "settings.agentBehaviour.workflows.description":
     "工作流是在配置中定义的自定义斜杠命令。在聊天中输入 /command-name 来调用它们。命令在 opencode.json 的 'command' 部分中配置。",
   "settings.agentBehaviour.workflows.empty": "未配置自定义命令。将命令添加到 opencode.json 即可在此处看到。",

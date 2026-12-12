@@ -35,16 +35,18 @@ export const dict = {
   "marketplace.install.scope.global.description": "جميع المشاريع على هذا الجهاز. تُحفظ في إعدادات المستخدم الخاصة بك.",
   "marketplace.install.destination": "وجهة التثبيت",
   "marketplace.install.includedSkills": "المهارات المضمنة",
-
+  "marketplace.install.about.mcp":
+    "يمنح خادم MCP منصة CannonBolt أدوات إضافية للعمل مع الخدمات الخارجية أو البرامج المحلية.",
   "marketplace.install.about.agent": "يضيف الوكيل دورًا قابلاً لإعادة الاستخدام بتعليماته وأذوناته الخاصة.",
-
+  "marketplace.install.about.skill":
+    "تضيف المهارة تعليمات وموارد خاصة بمهام معينة يمكن لـ CannonBolt تحميلها عند الحاجة.",
   "marketplace.install.mcp.warning":
     "يمكن لخوادم MCP تشغيل أوامر محلية أو الاتصال بخدمات خارجية. ستطلب CannonBolt الإذن قبل استخدام أدواتها ما لم تسمح أذوناتك بذلك تلقائيًا.",
   "marketplace.install.project.warning":
     "قد تُضاف ملفات المشروع إلى نظام التحكم في الإصدارات. لا تخزّن الأسرار هنا إلا إذا كان الإعداد يشير إلى متغير بيئة.",
   "marketplace.install.learnMore": "تعرّف على كيفية عمل عمليات التثبيت من Marketplace",
   "marketplace.install.learnMcp": "معرفة المزيد عن MCP",
-
+  "marketplace.install.about.plugin": "تضيف إضافة أدوات وتكاملات مخصصة إلى CannonBolt. تعمل الإضافات بصلاحيات كاملة.",
   "marketplace.install.plugin.warning":
     "تشغّل الإضافات التعليمات البرمجية بصلاحيات كاملة. يمكنها قراءة ملفاتك وتغييرها وتشغيل الأوامر والوصول إلى بيانات اعتمادك وشبكتك. لا تثبّت إلا الإضافات التي تثق بها.",
   "marketplace.intro": "ثبّت وكلاء ومهارات وأدوات MCP وإضافات قابلة لإعادة الاستخدام لمشروع واحد أو لجميع المشاريع.",

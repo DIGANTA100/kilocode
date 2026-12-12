@@ -545,13 +545,13 @@ export const dict = {
   "settings.config.noWorkspace": "Åpne en arbeidsområdemappe for å redigere den lokale CannonBolt-konfigurasjonsfilen.",
   "settings.config.openFailed": "Klarte ikke å åpne {{scope}} CannonBolt-konfigurasjonsfil: {{message}}",
   "settings.config.source.xdg": "XDG global konfigurasjon",
-
+  "settings.config.source.homeKilo": "Home .kilo-konfigurasjon",
   "settings.config.source.homeKilocode": "Home .kilocode-konfigurasjon",
   "settings.config.source.homeOpencode": "Home .opencode-konfigurasjon",
   "settings.config.source.envFile": "KILO_CONFIG miljøfil",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Innebygd miljøkonfigurasjon",
-
+  "settings.config.source.projectKilo": "Prosjekt .kilo-konfigurasjon",
   "settings.config.source.projectRoot": "Prosjektets rotkonfigurasjon",
   "settings.config.source.projectKilocode": "Eldre .kilocode-konfigurasjon",
   "settings.config.source.projectOpencode": "Eldre .opencode-konfigurasjon",
@@ -622,7 +622,7 @@ export const dict = {
   "workStyle.choice.autonomous.visibility":
     "Slår sammen verktøydetaljer, med en kompakt forhåndsvisning av resonneringen.",
   "session.cloud.import.title": "Importer fra skyen",
-
+  "session.cloud.import.placeholder": "Økt-ID, URL eller kilo import-kommando",
   "session.cloud.import.button": "Importer",
   "session.cloud.import.invalid": "Ugyldig økt-ID-format",
   "session.cloud.import.legacy": "Dette ser ut til å være en eldre økt som ikke lenger støttes.",

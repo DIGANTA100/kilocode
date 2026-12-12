@@ -545,13 +545,13 @@ export const dict = {
     "Abra uma pasta de espaço de trabalho para editar o arquivo de configuração local do CannonBolt.",
   "settings.config.openFailed": "Falha ao abrir o arquivo de configuração {{scope}} do CannonBolt: {{message}}",
   "settings.config.source.xdg": "Configuração global do XDG",
-
+  "settings.config.source.homeKilo": "Configuração .kilo da Home",
   "settings.config.source.homeKilocode": "Configuração .kilocode da Home",
   "settings.config.source.homeOpencode": "Configuração .opencode da Home",
   "settings.config.source.envFile": "Arquivo de ambiente KILO_CONFIG",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Configuração de ambiente embutida",
-
+  "settings.config.source.projectKilo": "Configuração .kilo do projeto",
   "settings.config.source.projectRoot": "Configuração raiz do projeto",
   "settings.config.source.projectKilocode": "Configuração .kilocode legada",
   "settings.config.source.projectOpencode": "Configuração .opencode legada",
@@ -623,7 +623,7 @@ export const dict = {
   "workStyle.choice.autonomous.visibility":
     "Recolhe os detalhes das ferramentas, com uma prévia compacta do raciocínio.",
   "session.cloud.import.title": "Importar da nuvem",
-
+  "session.cloud.import.placeholder": "ID da sessão, URL ou comando kilo import",
   "session.cloud.import.button": "Importar",
   "session.cloud.import.invalid": "Formato de ID de sessão inválido",
   "session.cloud.import.legacy": "Esta parece ser uma sessão legada que não é mais suportada.",

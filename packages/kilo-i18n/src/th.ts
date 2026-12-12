@@ -38,7 +38,7 @@ export const dict = {
   "marketplace.install.about.mcp":
     "เซิร์ฟเวอร์ MCP เพิ่มเครื่องมือให้ CannonBolt สำหรับทำงานกับบริการภายนอกหรือโปรแกรมในเครื่อง",
   "marketplace.install.about.agent": "เอเจนต์เพิ่มบทบาทที่นำกลับมาใช้ใหม่ได้พร้อมคำสั่งและสิทธิ์ของตนเอง",
-
+  "marketplace.install.about.skill": "ทักษะเพิ่มคำสั่งและทรัพยากรเฉพาะงานที่ CannonBolt สามารถโหลดได้เมื่อจำเป็น",
   "marketplace.install.mcp.warning":
     "เซิร์ฟเวอร์ MCP สามารถเรียกใช้คำสั่งในเครื่องหรือเชื่อมต่อกับบริการภายนอกได้ CannonBolt จะขออนุญาตก่อนใช้เครื่องมือ เว้นแต่สิทธิ์ของคุณจะอนุญาตโดยอัตโนมัติ",
   "marketplace.install.project.warning":

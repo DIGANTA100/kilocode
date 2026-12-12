@@ -579,13 +579,13 @@ export const dict = {
   "settings.config.noWorkspace": "เปิดโฟลเดอร์พื้นที่ทำงานเพื่อแก้ไขไฟล์การตั้งค่า CannonBolt ภายใน",
   "settings.config.openFailed": "ไม่สามารถเปิดไฟล์การตั้งค่า CannonBolt ({{scope}}): {{message}}",
   "settings.config.source.xdg": "การตั้งค่า XDG ทั่วโลก",
-
+  "settings.config.source.homeKilo": "การตั้งค่า .kilo ของ Home",
   "settings.config.source.homeKilocode": "การตั้งค่า .kilocode ของ Home",
   "settings.config.source.homeOpencode": "การตั้งค่า .opencode ของ Home",
   "settings.config.source.envFile": "ไฟล์สภาพแวดล้อม KILO_CONFIG",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "การตั้งค่าสภาพแวดล้อมแบบอินไลน์",
-
+  "settings.config.source.projectKilo": "การตั้งค่า .kilo ของโปรเจกต์",
   "settings.config.source.projectRoot": "การตั้งค่ารูทของโปรเจกต์",
   "settings.config.source.projectKilocode": "การตั้งค่า .kilocode แบบเก่า",
   "settings.config.source.projectOpencode": "การตั้งค่า .opencode แบบเก่า",
@@ -654,7 +654,7 @@ export const dict = {
   "workStyle.choice.autonomous.bash": "เรียกใช้คำสั่งเทอร์มินัลในพื้นที่ทำงานได้โดยไม่ต้องขออนุมัติ",
   "workStyle.choice.autonomous.visibility": "ย่อรายละเอียดเครื่องมือ พร้อมตัวอย่างเหตุผลแบบกะทัดรัด",
   "session.cloud.import.title": "นำเข้าจากคลาวด์",
-
+  "session.cloud.import.placeholder": "ID เซสชัน, URL หรือคำสั่ง kilo import",
   "session.cloud.import.button": "นำเข้า",
   "session.cloud.import.invalid": "รูปแบบ ID เซสชันไม่ถูกต้อง",
   "session.cloud.import.legacy": "นี่ดูเหมือนจะเป็นเซสชันเวอร์ชันเก่าที่ไม่รองรับอีกต่อไปแล้ว",

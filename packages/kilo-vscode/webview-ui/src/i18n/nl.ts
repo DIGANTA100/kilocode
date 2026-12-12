@@ -537,13 +537,13 @@ export const dict = {
   "settings.config.noWorkspace": "Open een werkruimtemap om het lokale CannonBolt-configuratiebestand te bewerken.",
   "settings.config.openFailed": "Kan {{scope}} CannonBolt-configuratiebestand niet openen: {{message}}",
   "settings.config.source.xdg": "XDG globale configuratie",
-
+  "settings.config.source.homeKilo": "Home .kilo-configuratie",
   "settings.config.source.homeKilocode": "Home .kilocode-configuratie",
   "settings.config.source.homeOpencode": "Home .opencode-configuratie",
   "settings.config.source.envFile": "KILO_CONFIG omgevingsbestand",
   "settings.config.source.envDir": "KILO_CONFIG_DIR",
   "settings.config.source.envContent": "Inline omgevingsconfiguratie",
-
+  "settings.config.source.projectKilo": "Project .kilo-configuratie",
   "settings.config.source.projectRoot": "Project root configuratie",
   "settings.config.source.projectKilocode": "Verouderde .kilocode-configuratie",
   "settings.config.source.projectOpencode": "Verouderde .opencode-configuratie",
@@ -615,7 +615,7 @@ export const dict = {
   "workStyle.choice.autonomous.bash": "Kan terminalopdrachten in de werkruimte zonder goedkeuring uitvoeren.",
   "workStyle.choice.autonomous.visibility": "Vouwt tool-details in, met een compacte preview van de redenering.",
   "session.cloud.import.title": "Importeer uit de cloud",
-
+  "session.cloud.import.placeholder": "Sessie-ID, URL, of kilo import commando",
   "session.cloud.import.button": "Importeren",
   "session.cloud.import.invalid": "Ongeldig formaat van sessie-ID",
   "session.cloud.import.legacy": "Dit lijkt een oude sessie te zijn die niet langer wordt ondersteund.",
