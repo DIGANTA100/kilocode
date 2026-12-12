@@ -23,6 +23,7 @@ import type { MessageID, SessionID } from "../session/schema"
 import { withStatics } from "@opencode-ai/core/schema"
 import { zod } from "@opencode-ai/core/effect-zod"
 import { KiloSnapshotLock } from "../kilocode/snapshot/lock"
+import { KiloSnapshotRoot } from "../kilocode/snapshot/root"
 // kilocode_change end
 
 export const Patch = Schema.Struct({
@@ -102,12 +103,22 @@ export const layer: Layer.Layer<Service, never, Requirements> =
 
       const state = yield* InstanceState.make<State>(
         Effect.fn("Snapshot.state")(function* (ctx) {
+          // kilocode_change start (CannonBolt AG-011) - a folder without git has checkpoints too: they
+          // cover the folder as opened (the engine's worktree for it is "/"). A git project is unchanged.
+          const root = KiloSnapshotRoot.root({
+            vcs: ctx.project.vcs,
+            worktree: ctx.worktree,
+            directory: ctx.directory,
+          })
+          const worktree = root ?? ctx.worktree
           const state = {
             directory: ctx.directory,
-            worktree: ctx.worktree,
-            gitdir: path.join(Global.Path.data, "snapshot", ctx.project.id, Hash.fast(ctx.worktree)),
+            worktree,
+            gitdir: path.join(Global.Path.data, "snapshot", ctx.project.id, Hash.fast(worktree)),
             vcs: ctx.project.vcs,
+            root,
           }
+          // kilocode_change end
 
           const args = (cmd: string[]) => ["--git-dir", state.gitdir, "--work-tree", state.worktree, ...cmd]
 
@@ -143,7 +154,8 @@ export const layer: Layer.Layer<Service, never, Requirements> =
               [
                 ...quote,
                 "--git-dir",
-                path.join(state.worktree, ".git"),
+                // kilocode_change - CannonBolt AG-011: a folder without git has only the snapshot repository
+                state.vcs === "git" ? path.join(state.worktree, ".git") : state.gitdir,
                 "--work-tree",
                 state.worktree,
                 "check-ignore",
@@ -222,7 +234,7 @@ export const layer: Layer.Layer<Service, never, Requirements> =
           // kilocode_change end
 
           const enabled = Effect.fnUntraced(function* () {
-            if (state.vcs !== "git") return false
+            if (!state.root) return false // kilocode_change - CannonBolt AG-011: a folder without git too
             if (Flag.KILO_CLIENT === "acp") return false // kilocode_change - ACP clients do not support snapshots
             return (yield* config.get()).snapshot !== false
           })
@@ -242,6 +254,7 @@ export const layer: Layer.Layer<Service, never, Requirements> =
             const target = path.join(state.gitdir, "info", "exclude")
             const text = [
               file ? (yield* read(file)).trimEnd() : "",
+              ...(state.vcs === "git" ? [] : KiloSnapshotRoot.EXCLUDES), // kilocode_change - CannonBolt AG-011
               ...list.map((item) => `/${item.replaceAll("\\", "/")}`),
             ]
               .filter(Boolean)
@@ -1050,5 +1063,7 @@ export const node = LayerNode.make({
   layer,
   deps: [FSUtil.node, AppProcess.node, Config.node, EffectFlock.node], // kilocode_change
 })
+
+export const root = KiloSnapshotRoot.root // kilocode_change - CannonBolt AG-011: which folder checkpoints cover
 
 export * as Snapshot from "."
