@@ -1108,6 +1108,18 @@ export const dict = {
   "settings.agentBehaviour.addMcp.args.placeholder": "e.g.\n-y\n@modelcontextprotocol/server-filesystem\n/tmp",
   "settings.agentBehaviour.addMcp.url": "Server-URL",
   "settings.agentBehaviour.addMcp.url.placeholder": "e.g. http://localhost:3000/sse",
+  // kilocode_change start - CannonBolt AG-012: add an MCP server
+  "settings.agentBehaviour.addMcp": "Legg til server",
+  "settings.agentBehaviour.addMcp.name": "Navn",
+  "settings.agentBehaviour.addMcp.name.required": "Skriv inn et navn.",
+  "settings.agentBehaviour.addMcp.name.invalid": "Bruk bare bokstaver, sifre, - og _.",
+  "settings.agentBehaviour.addMcp.name.taken": "Det finnes allerede en server med dette navnet.",
+  "settings.agentBehaviour.addMcp.transport": "Type",
+  "settings.agentBehaviour.addMcp.command.required": "Skriv inn kommandoen som starter serveren.",
+  "settings.agentBehaviour.addMcp.url.invalid": "Skriv inn en http- eller https-adresse.",
+  "settings.agentBehaviour.addMcp.help":
+    "Serveren legges til i de globale innstillingene dine. Lagre innstillingene for å starte den; statusen, eller feilen hvis den ikke kan koble til, vises deretter i listen.",
+  // kilocode_change end
   "settings.agentBehaviour.skillPaths": "Ferdighetsmappe-stier",
   "settings.agentBehaviour.skillUrls": "Ferdighets-URLer",
   "settings.agentBehaviour.removeSkill.title": "Fjern ferdighet",

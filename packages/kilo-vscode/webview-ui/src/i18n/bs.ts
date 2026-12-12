@@ -1109,6 +1109,18 @@ export const dict = {
   "settings.agentBehaviour.addMcp.args.placeholder": "e.g.\n-y\n@modelcontextprotocol/server-filesystem\n/tmp",
   "settings.agentBehaviour.addMcp.url": "URL servera",
   "settings.agentBehaviour.addMcp.url.placeholder": "e.g. http://localhost:3000/sse",
+  // kilocode_change start - CannonBolt AG-012: add an MCP server
+  "settings.agentBehaviour.addMcp": "Dodaj server",
+  "settings.agentBehaviour.addMcp.name": "Naziv",
+  "settings.agentBehaviour.addMcp.name.required": "Unesite naziv.",
+  "settings.agentBehaviour.addMcp.name.invalid": "Koristite samo slova, cifre, - i _.",
+  "settings.agentBehaviour.addMcp.name.taken": "Server s ovim nazivom već postoji.",
+  "settings.agentBehaviour.addMcp.transport": "Vrsta",
+  "settings.agentBehaviour.addMcp.command.required": "Unesite naredbu koja pokreće server.",
+  "settings.agentBehaviour.addMcp.url.invalid": "Unesite http ili https adresu.",
+  "settings.agentBehaviour.addMcp.help":
+    "Server se dodaje u vaše globalne postavke. Sačuvajte postavke da ga pokrenete; njegov status, ili greška ako se ne može povezati, zatim se prikazuje na listi.",
+  // kilocode_change end
   "settings.agentBehaviour.skillPaths": "Putanje mapa vještina",
   "settings.agentBehaviour.skillUrls": "URL-ovi vještina",
   "settings.agentBehaviour.removeSkill.title": "Ukloni vještinu",

@@ -1106,6 +1106,18 @@ export const dict = {
   "settings.agentBehaviour.addMcp.args.placeholder": "e.g.\n-y\n@modelcontextprotocol/server-filesystem\n/tmp",
   "settings.agentBehaviour.addMcp.url": "Server-URL",
   "settings.agentBehaviour.addMcp.url.placeholder": "e.g. http://localhost:3000/sse",
+  // kilocode_change start - CannonBolt AG-012: add an MCP server
+  "settings.agentBehaviour.addMcp": "Tilføj server",
+  "settings.agentBehaviour.addMcp.name": "Navn",
+  "settings.agentBehaviour.addMcp.name.required": "Angiv et navn.",
+  "settings.agentBehaviour.addMcp.name.invalid": "Brug kun bogstaver, cifre, - og _.",
+  "settings.agentBehaviour.addMcp.name.taken": "Der findes allerede en server med dette navn.",
+  "settings.agentBehaviour.addMcp.transport": "Type",
+  "settings.agentBehaviour.addMcp.command.required": "Angiv den kommando, der starter serveren.",
+  "settings.agentBehaviour.addMcp.url.invalid": "Angiv en http- eller https-adresse.",
+  "settings.agentBehaviour.addMcp.help":
+    "Serveren tilføjes til dine globale indstillinger. Gem indstillingerne for at starte den; dens status, eller fejlen hvis den ikke kan oprette forbindelse, vises derefter på listen.",
+  // kilocode_change end
   "settings.agentBehaviour.skillPaths": "Skill-mappestier",
   "settings.agentBehaviour.skillUrls": "Skill-URL'er",
   "settings.agentBehaviour.removeSkill.title": "Fjern færdighed",

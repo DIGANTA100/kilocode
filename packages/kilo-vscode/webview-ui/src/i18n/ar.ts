@@ -1082,6 +1082,18 @@ export const dict = {
   "settings.agentBehaviour.addMcp.args.placeholder": "e.g.\n-y\n@modelcontextprotocol/server-filesystem\n/tmp",
   "settings.agentBehaviour.addMcp.url": "عنوان URL للخادم",
   "settings.agentBehaviour.addMcp.url.placeholder": "e.g. http://localhost:3000/sse",
+  // kilocode_change start - CannonBolt AG-012: add an MCP server
+  "settings.agentBehaviour.addMcp": "إضافة خادم",
+  "settings.agentBehaviour.addMcp.name": "الاسم",
+  "settings.agentBehaviour.addMcp.name.required": "أدخل اسمًا.",
+  "settings.agentBehaviour.addMcp.name.invalid": "استخدم الأحرف والأرقام و - و _ فقط.",
+  "settings.agentBehaviour.addMcp.name.taken": "يوجد خادم بهذا الاسم بالفعل.",
+  "settings.agentBehaviour.addMcp.transport": "النوع",
+  "settings.agentBehaviour.addMcp.command.required": "أدخل الأمر الذي يشغّل الخادم.",
+  "settings.agentBehaviour.addMcp.url.invalid": "أدخل عنوان http أو https.",
+  "settings.agentBehaviour.addMcp.help":
+    "تتم إضافة الخادم إلى إعداداتك العامة. احفظ الإعدادات لتشغيله؛ ستظهر حالته، أو الخطأ إذا تعذّر الاتصال، في القائمة.",
+  // kilocode_change end
   "settings.agentBehaviour.skillPaths": "مسارات مجلدات المهارات",
   "settings.agentBehaviour.skillUrls": "عناوين URL للمهارات",
   "settings.agentBehaviour.removeSkill.title": "إزالة المهارة",
