@@ -59,6 +59,34 @@ describe("inline-edit", () => {
       expect(cleanEdit(code, "a")).toBe(code)
     })
 
+    // A reply seen in the dev runtime (2026-12-12): the model quoted the selection, explained, then
+    // gave the new code in a second block. Only the new code may land in the file.
+    it("takes the last code block from a reply with prose around its blocks", () => {
+      const reply = [
+        "```javascript",
+        "// The extension host learns about focus changes asynchronously.",
+        "```",
+        "",
+        "To make this comment shorter, you can replace it with:",
+        "",
+        "```javascript",
+        "// Focus changes arrive late; wait before reading the group.",
+        "```",
+      ].join("\n")
+      expect(cleanEdit(reply, "// The extension host learns about focus changes asynchronously.")).toBe(
+        "// Focus changes arrive late; wait before reading the group.",
+      )
+    })
+
+    it("takes the code from a block the reply never closed", () => {
+      expect(cleanEdit("Here you go:\n\n```ts\nlet count = 0\n", "let x = 0")).toBe("let count = 0")
+    })
+
+    it("keeps fence lines that belong to the code when the selection has them too", () => {
+      const markdown = "Intro\n\n```sh\nnpm test\n```"
+      expect(cleanEdit(markdown, "Intro\n\n```sh\nbun test\n```")).toBe(markdown)
+    })
+
     it("matches the selection's trailing line break", () => {
       expect(cleanEdit("a()\n\n", "b()")).toBe("a()")
       expect(cleanEdit("a()", "b()\n")).toBe("a()\n")

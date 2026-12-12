@@ -76,15 +76,49 @@ export function buildUserMessage(request: InlineEditRequest) {
   return parts.filter((part): part is string => part !== undefined).join("\n\n")
 }
 
+const FENCE_LINE = /^\s*(`{3,})(.*)$/
+
 /**
- * The replacement code from an edit reply: one surrounding markdown fence is removed, the
- * selection's leading and trailing line breaks are matched, and its line endings are used.
+ * The fenced code blocks of a Markdown reply, in order. A closing fence is a line of at least as
+ * many backticks and nothing else; a block the reply never closed runs to its end.
+ */
+export function codeBlocks(text: string) {
+  const blocks: string[] = []
+  let open: { ticks: number; lines: string[] } | undefined
+  for (const line of text.split("\n")) {
+    const fence = line.match(FENCE_LINE)
+    if (!open) {
+      if (fence) open = { ticks: fence[1].length, lines: [] }
+      continue
+    }
+    if (fence && fence[1].length >= open.ticks && fence[2].trim() === "") {
+      blocks.push(open.lines.join("\n"))
+      open = undefined
+      continue
+    }
+    open.lines.push(line)
+  }
+  if (open) blocks.push(open.lines.join("\n"))
+  return blocks
+}
+
+/**
+ * The replacement code from an edit reply, the selection's leading and trailing line breaks
+ * matched, and its line endings used. Models are told to send bare code, but some wrap it in a
+ * fence, or quote the selection, explain, and give the new code in a later block: the last code
+ * block is the edit. When the selection itself has fence lines (a Markdown file), they are part of
+ * the code, and only a single fence around the whole reply is removed.
  */
 export function cleanEdit(reply: string, selection: string) {
   let text = reply.replace(/\r\n/g, "\n")
-  const fenced = text.match(/^\s*(`{3,})[^\n`]*\n([\s\S]*?)\n?\1\s*$/)
-  if (fenced) text = fenced[2]
   const plain = selection.replace(/\r\n/g, "\n")
+  if (!plain.split("\n").some((line) => FENCE_LINE.test(line))) {
+    const blocks = codeBlocks(text)
+    if (blocks.length > 0) text = blocks[blocks.length - 1]
+  } else {
+    const whole = text.match(/^\s*(`{3,})[^\n`]*\n([\s\S]*)\n\1\s*$/)
+    if (whole && codeBlocks(text).length === 1) text = whole[2]
+  }
   text = text.replace(/^\n+/, "").replace(/\s+$/, "")
   if (plain.startsWith("\n")) text = "\n" + text
   if (plain.endsWith("\n")) text += "\n"
