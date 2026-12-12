@@ -82,6 +82,44 @@ describe("inline-edit", () => {
       expect(cleanEdit("Here you go:\n\n```ts\nlet count = 0\n", "let x = 0")).toBe("let count = 0")
     })
 
+    // A second reply seen in the dev runtime (2026-12-12): asked to change one line of a CRLF file
+    // (selected from its first character, after the indentation), the model sent the whole function.
+    it("drops the lines a reply repeats from around the selection, and the indentation already there", () => {
+      const before = "function total(items) {\r\n  let sum = 0\r\n  "
+      const selection = "for (const item of items) sum += item.price"
+      const after = "\r\n  return sum\r\n}\r\n"
+      const reply = [
+        "```javascript",
+        "function total(items) {",
+        "  let sum = 0",
+        "  for (const item of items) {",
+        "    if (item.price) sum += item.price",
+        "  }",
+        "",
+        "  return sum",
+        "}",
+        "```",
+      ].join("\n")
+      expect(cleanEdit(reply, selection, { before, after })).toBe(
+        // One line was selected, so the reply has LF breaks; the editor writes them as the file's.
+        "for (const item of items) {\n    if (item.price) sum += item.price\n  }",
+      )
+    })
+
+    it("keeps a reply that is nothing but a line from around the selection", () => {
+      // "Repeat the line above" at an empty selection: removing the repeat would leave nothing.
+      expect(cleanEdit("  let sum = 0\n", "", { before: "  let sum = 0\n", after: "  return sum\n" })).toBe(
+        "  let sum = 0",
+      )
+    })
+
+    it("drops only lines that touch the selection", () => {
+      // a() is in the code before, but not the line just above the selection: it is new code.
+      const context = { before: "a()\nb()\n", after: "c()\nd()\n" }
+      expect(cleanEdit("a()\nx()\nd()", "y()\n", context)).toBe("a()\nx()\nd()\n")
+      expect(cleanEdit("b()\nx()\nc()", "y()\n", context)).toBe("x()\n")
+    })
+
     it("keeps fence lines that belong to the code when the selection has them too", () => {
       const markdown = "Intro\n\n```sh\nnpm test\n```"
       expect(cleanEdit(markdown, "Intro\n\n```sh\nbun test\n```")).toBe(markdown)

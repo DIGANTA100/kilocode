@@ -102,14 +102,62 @@ export function codeBlocks(text: string) {
   return blocks
 }
 
+const same = (a: string, b: string) => a.trimEnd() === b.trimEnd()
+
+/**
+ * The reply without the whole lines it repeats from just before and just after the selection, and
+ * without indentation the selection's line already has. Models are told to send only the
+ * replacement, but some send the enclosing function. A repeat is removed only where it touches the
+ * selection, and never when nothing would be left: "repeat the line above" stays.
+ */
+function dropContext(text: string, before: string, after: string, selection: string) {
+  let lines = text.split("\n")
+  while (lines.length > 0 && lines[lines.length - 1].trim() === "") lines.pop()
+  const kept = (from: number, to: number) => lines.slice(from, to).some((line) => line.trim() !== "")
+
+  // Whole lines above the selection. The last piece is the start of the selection's own line.
+  const above = before.split("\n")
+  const prefix = above.pop() ?? ""
+  let head = 0
+  for (let k = Math.min(above.length, lines.length); k > 0; k--) {
+    const tail = above.slice(above.length - k)
+    if (kept(0, k) && kept(k, lines.length) && tail.every((line, i) => same(line, lines[i]))) {
+      head = k
+      break
+    }
+  }
+  lines = lines.slice(head)
+
+  // Whole lines below the selection. Unless the selection ends with a line break, the first piece
+  // is the end of the selection's own line.
+  const below = selection.endsWith("\n") ? after.split("\n") : after.split("\n").slice(1)
+  for (let m = Math.min(below.length, lines.length); m > 0; m--) {
+    const start = lines.length - m
+    if (
+      kept(start, lines.length) &&
+      kept(0, start) &&
+      below.slice(0, m).every((line, i) => same(line, lines[start + i]))
+    ) {
+      lines = lines.slice(0, start)
+      break
+    }
+  }
+
+  // The selection starts after its line's indentation, which stays in the file.
+  if (prefix !== "" && prefix.trim() === "" && !/^\s/.test(selection) && lines[0]?.startsWith(prefix))
+    lines[0] = lines[0].slice(prefix.length)
+  return lines.join("\n")
+}
+
 /**
  * The replacement code from an edit reply, the selection's leading and trailing line breaks
  * matched, and its line endings used. Models are told to send bare code, but some wrap it in a
  * fence, or quote the selection, explain, and give the new code in a later block: the last code
  * block is the edit. When the selection itself has fence lines (a Markdown file), they are part of
- * the code, and only a single fence around the whole reply is removed.
+ * the code, and only a single fence around the whole reply is removed. With the code around the
+ * selection, lines the reply repeats from it are dropped.
  */
-export function cleanEdit(reply: string, selection: string) {
+export function cleanEdit(reply: string, selection: string, context: { before?: string; after?: string } = {}) {
   let text = reply.replace(/\r\n/g, "\n")
   const plain = selection.replace(/\r\n/g, "\n")
   if (!plain.split("\n").some((line) => FENCE_LINE.test(line))) {
@@ -119,7 +167,12 @@ export function cleanEdit(reply: string, selection: string) {
     const whole = text.match(/^\s*(`{3,})[^\n`]*\n([\s\S]*)\n\1\s*$/)
     if (whole && codeBlocks(text).length === 1) text = whole[2]
   }
-  text = text.replace(/^\n+/, "").replace(/\s+$/, "")
+  text = text.replace(/^\n+/, "")
+  if (context.before || context.after) {
+    const lf = (code = "") => code.replace(/\r\n/g, "\n")
+    text = dropContext(text, lf(context.before), lf(context.after), plain)
+  }
+  text = text.replace(/\s+$/, "")
   if (plain.startsWith("\n")) text = "\n" + text
   if (plain.endsWith("\n")) text += "\n"
   return selection.includes("\r\n") ? text.replace(/\n/g, "\r\n") : text
@@ -159,7 +212,7 @@ export async function inlineEdit(request: InlineEditRequest): Promise<string> {
       messages: [{ role: "user" as const, content: buildUserMessage(request) }],
     })
     log.info("answered", { mode: request.mode, length: result.text.length })
-    return request.mode === "edit" ? cleanEdit(result.text, request.selection) : result.text.trim()
+    return request.mode === "edit" ? cleanEdit(result.text, request.selection, request) : result.text.trim()
   } catch (error) {
     if (controller.signal.aborted) throw new Error(`No answer from the model within ${TIMEOUT_MS / 1000} seconds`)
     throw error
