@@ -1082,6 +1082,18 @@ export const dict = {
   "settings.agentBehaviour.addMcp.args.placeholder": "مثلاً\n-y\n@modelcontextprotocol/server-filesystem\n/tmp",
   "settings.agentBehaviour.addMcp.url": "URL سرور",
   "settings.agentBehaviour.addMcp.url.placeholder": "مثلاً http://localhost:3000/sse",
+  // kilocode_change start - CannonBolt AG-012: add an MCP server
+  "settings.agentBehaviour.addMcp": "افزودن سرور",
+  "settings.agentBehaviour.addMcp.name": "نام",
+  "settings.agentBehaviour.addMcp.name.required": "یک نام وارد کنید.",
+  "settings.agentBehaviour.addMcp.name.invalid": "فقط از حروف، ارقام، - و _ استفاده کنید.",
+  "settings.agentBehaviour.addMcp.name.taken": "سروری با این نام از قبل وجود دارد.",
+  "settings.agentBehaviour.addMcp.transport": "نوع",
+  "settings.agentBehaviour.addMcp.command.required": "فرمانی را که سرور را اجرا می‌کند وارد کنید.",
+  "settings.agentBehaviour.addMcp.url.invalid": "یک نشانی http یا https وارد کنید.",
+  "settings.agentBehaviour.addMcp.help":
+    "سرور به تنظیمات سراسری شما افزوده می‌شود. برای اجرای آن تنظیمات را ذخیره کنید؛ سپس وضعیت آن، یا خطا در صورت ناتوانی در اتصال، در فهرست نمایش داده می‌شود.",
+  // kilocode_change end
   "settings.agentBehaviour.mcpBrowseMarketplace": "مرور Marketplace",
   "settings.agentBehaviour.mcpEmpty":
     "هیچ سرور MCP پیکربندی نشده است. سرورهای MCP را در kilo.jsonc اضافه کنید، یا از agent بخواهید آن‌ها را برایتان اضافه کند.",

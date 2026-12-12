@@ -1019,6 +1019,18 @@ export const dict = {
   "settings.agentBehaviour.addMcp.args.placeholder": "e.g.\n-y\n@modelcontextprotocol/server-filesystem\n/tmp",
   "settings.agentBehaviour.addMcp.url": "伺服器 URL",
   "settings.agentBehaviour.addMcp.url.placeholder": "e.g. http://localhost:3000/sse",
+  // kilocode_change start - CannonBolt AG-012: add an MCP server
+  "settings.agentBehaviour.addMcp": "新增伺服器",
+  "settings.agentBehaviour.addMcp.name": "名稱",
+  "settings.agentBehaviour.addMcp.name.required": "請輸入名稱。",
+  "settings.agentBehaviour.addMcp.name.invalid": "只能使用字母、數字、- 和 _。",
+  "settings.agentBehaviour.addMcp.name.taken": "已存在同名伺服器。",
+  "settings.agentBehaviour.addMcp.transport": "類型",
+  "settings.agentBehaviour.addMcp.command.required": "請輸入啟動伺服器的命令。",
+  "settings.agentBehaviour.addMcp.url.invalid": "請輸入 http 或 https 位址。",
+  "settings.agentBehaviour.addMcp.help":
+    "伺服器會新增至全域設定。儲存設定即可啟動它；之後清單中會顯示其狀態，或無法連線時的錯誤。",
+  // kilocode_change end
   "settings.agentBehaviour.skillPaths": "Skill 資料夾路徑",
   "settings.agentBehaviour.skillUrls": "Skill URL",
   "settings.agentBehaviour.removeSkill.title": "移除技能",

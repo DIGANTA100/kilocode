@@ -18,6 +18,7 @@ import type { AgentInfo, ExtensionMessage, SkillInfo } from "../../types/message
 import ModeEditView from "./ModeEditView"
 import ModeCreateView from "./ModeCreateView"
 import McpEditView from "./McpEditView"
+import McpAddView from "./McpAddView" // kilocode_change - CannonBolt AG-012
 import WorkflowsTab from "./agent-behaviour/WorkflowsTab"
 import {
   mcpConfigScope,
@@ -151,6 +152,7 @@ const AgentBehaviourTab: Component<Props> = (props) => {
 
   // MCP view state
   const [editingMcp, setEditingMcp] = createSignal<string>("")
+  const [addingMcp, setAddingMcp] = createSignal(false) // kilocode_change - CannonBolt AG-012
 
   // Fetch skills whenever the skills subtab becomes active.
   createEffect(() => {
@@ -722,6 +724,23 @@ const AgentBehaviourTab: Component<Props> = (props) => {
       )
     }
 
+    // kilocode_change start - CannonBolt AG-012: add a server here. It goes into the global settings
+    // draft like any edit; saving the settings starts it, and its row shows the status or error.
+    if (addingMcp()) {
+      return (
+        <McpAddView
+          existing={mcpEntries().map(([name]) => name)}
+          onBack={() => setAddingMcp(false)}
+          onAdd={(name, mcp) => {
+            updateConfig({ mcp: { [name]: mcp } })
+            setAddingMcp(false)
+            setExpanded((prev) => ({ ...prev, [name]: true }))
+          }}
+        />
+      )
+    }
+    // kilocode_change end
+
     return (
       <div>
         <div
@@ -729,9 +748,15 @@ const AgentBehaviourTab: Component<Props> = (props) => {
             display: "flex",
             "align-items": "center",
             "justify-content": "flex-end",
+            gap: "8px", // kilocode_change - CannonBolt AG-012
             "margin-bottom": "8px",
           }}
         >
+          {/* kilocode_change start - CannonBolt AG-012 */}
+          <Button variant="secondary" size="small" onClick={() => setAddingMcp(true)} data-action="open-add-mcp">
+            {language.t("settings.agentBehaviour.addMcp")}
+          </Button>
+          {/* kilocode_change end */}
           <Button variant="secondary" size="small" onClick={browse}>
             {language.t("settings.agentBehaviour.mcpBrowseMarketplace")}
           </Button>

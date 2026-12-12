@@ -1099,6 +1099,18 @@ export const dict = {
   "settings.agentBehaviour.addMcp.args.placeholder": "e.g.\n-y\n@modelcontextprotocol/server-filesystem\n/tmp",
   "settings.agentBehaviour.addMcp.url": "Sunucu URL'si",
   "settings.agentBehaviour.addMcp.url.placeholder": "e.g. http://localhost:3000/sse",
+  // kilocode_change start - CannonBolt AG-012: add an MCP server
+  "settings.agentBehaviour.addMcp": "Sunucu ekle",
+  "settings.agentBehaviour.addMcp.name": "Ad",
+  "settings.agentBehaviour.addMcp.name.required": "Bir ad girin.",
+  "settings.agentBehaviour.addMcp.name.invalid": "Yalnızca harf, rakam, - ve _ kullanın.",
+  "settings.agentBehaviour.addMcp.name.taken": "Bu ada sahip bir sunucu zaten var.",
+  "settings.agentBehaviour.addMcp.transport": "Tür",
+  "settings.agentBehaviour.addMcp.command.required": "Sunucuyu başlatan komutu girin.",
+  "settings.agentBehaviour.addMcp.url.invalid": "Bir http veya https adresi girin.",
+  "settings.agentBehaviour.addMcp.help":
+    "Sunucu genel ayarlarınıza eklenir. Başlatmak için ayarları kaydedin; durumu ya da bağlanamazsa hata listede gösterilir.",
+  // kilocode_change end
   "settings.agentBehaviour.mcpBrowseMarketplace": "Marketplace'e Göz At",
   "settings.agentBehaviour.mcpEmpty":
     "Yapılandırılmış MCP sunucusu yok. kilo.jsonc dosyasına MCP sunucuları ekleyin veya ajanın eklemesini isteyin.",

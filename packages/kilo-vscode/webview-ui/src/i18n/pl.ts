@@ -1109,6 +1109,18 @@ export const dict = {
   "settings.agentBehaviour.addMcp.args.placeholder": "e.g.\n-y\n@modelcontextprotocol/server-filesystem\n/tmp",
   "settings.agentBehaviour.addMcp.url": "URL serwera",
   "settings.agentBehaviour.addMcp.url.placeholder": "e.g. http://localhost:3000/sse",
+  // kilocode_change start - CannonBolt AG-012: add an MCP server
+  "settings.agentBehaviour.addMcp": "Dodaj serwer",
+  "settings.agentBehaviour.addMcp.name": "Nazwa",
+  "settings.agentBehaviour.addMcp.name.required": "Wpisz nazwę.",
+  "settings.agentBehaviour.addMcp.name.invalid": "Używaj tylko liter, cyfr, - i _.",
+  "settings.agentBehaviour.addMcp.name.taken": "Serwer o tej nazwie już istnieje.",
+  "settings.agentBehaviour.addMcp.transport": "Typ",
+  "settings.agentBehaviour.addMcp.command.required": "Wpisz polecenie, które uruchamia serwer.",
+  "settings.agentBehaviour.addMcp.url.invalid": "Wpisz adres http lub https.",
+  "settings.agentBehaviour.addMcp.help":
+    "Serwer zostanie dodany do ustawień globalnych. Zapisz ustawienia, aby go uruchomić; jego stan lub błąd, jeśli nie może się połączyć, pojawi się na liście.",
+  // kilocode_change end
   "settings.agentBehaviour.skillPaths": "Ścieżki folderów umiejętności",
   "settings.agentBehaviour.skillUrls": "Adresy URL umiejętności",
   "settings.agentBehaviour.removeSkill.title": "Usuń umiejętność",

@@ -1086,6 +1086,18 @@ export const dict = {
   "settings.agentBehaviour.addMcp.args.placeholder": "e.g.\n-y\n@modelcontextprotocol/server-filesystem\n/tmp",
   "settings.agentBehaviour.addMcp.url": "Server URL",
   "settings.agentBehaviour.addMcp.url.placeholder": "e.g. http://localhost:3000/sse",
+  // kilocode_change start - CannonBolt AG-012: add an MCP server
+  "settings.agentBehaviour.addMcp": "Add Server",
+  "settings.agentBehaviour.addMcp.name": "Name",
+  "settings.agentBehaviour.addMcp.name.required": "Enter a name.",
+  "settings.agentBehaviour.addMcp.name.invalid": "Use only letters, digits, - and _.",
+  "settings.agentBehaviour.addMcp.name.taken": "A server with this name already exists.",
+  "settings.agentBehaviour.addMcp.transport": "Type",
+  "settings.agentBehaviour.addMcp.command.required": "Enter the command that starts the server.",
+  "settings.agentBehaviour.addMcp.url.invalid": "Enter an http or https address.",
+  "settings.agentBehaviour.addMcp.help":
+    "The server is added to your global settings. Save the settings to start it; its status, or the error if it cannot connect, then shows in the list.",
+  // kilocode_change end
   "settings.agentBehaviour.mcpBrowseMarketplace": "Browse Marketplace",
   "settings.agentBehaviour.mcpEmpty":
     "No MCP servers configured. Add MCP servers in kilo.jsonc, or ask the agent to add them for you.",

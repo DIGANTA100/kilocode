@@ -1093,6 +1093,18 @@ export const dict = {
   "settings.agentBehaviour.addMcp.args.placeholder": "e.g.\n-y\n@modelcontextprotocol/server-filesystem\n/tmp",
   "settings.agentBehaviour.addMcp.url": "서버 URL",
   "settings.agentBehaviour.addMcp.url.placeholder": "e.g. http://localhost:3000/sse",
+  // kilocode_change start - CannonBolt AG-012: add an MCP server
+  "settings.agentBehaviour.addMcp": "서버 추가",
+  "settings.agentBehaviour.addMcp.name": "이름",
+  "settings.agentBehaviour.addMcp.name.required": "이름을 입력하세요.",
+  "settings.agentBehaviour.addMcp.name.invalid": "문자, 숫자, - 및 _만 사용하세요.",
+  "settings.agentBehaviour.addMcp.name.taken": "이 이름의 서버가 이미 있습니다.",
+  "settings.agentBehaviour.addMcp.transport": "유형",
+  "settings.agentBehaviour.addMcp.command.required": "서버를 시작하는 명령을 입력하세요.",
+  "settings.agentBehaviour.addMcp.url.invalid": "http 또는 https 주소를 입력하세요.",
+  "settings.agentBehaviour.addMcp.help":
+    "서버가 전역 설정에 추가됩니다. 설정을 저장하면 서버가 시작되고, 상태 또는 연결할 수 없을 때의 오류가 목록에 표시됩니다.",
+  // kilocode_change end
   "settings.agentBehaviour.skillPaths": "스킬 폴더 경로",
   "settings.agentBehaviour.skillUrls": "스킬 URL",
   "settings.agentBehaviour.removeSkill.title": "스킬 제거",

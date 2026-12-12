@@ -1100,6 +1100,18 @@ export const dict = {
   "settings.agentBehaviour.addMcp.args.placeholder": "напр.\n-y\n@modelcontextprotocol/server-filesystem\n/tmp",
   "settings.agentBehaviour.addMcp.url": "URL сервера",
   "settings.agentBehaviour.addMcp.url.placeholder": "напр. http://localhost:3000/sse",
+  // kilocode_change start - CannonBolt AG-012: add an MCP server
+  "settings.agentBehaviour.addMcp": "Додати сервер",
+  "settings.agentBehaviour.addMcp.name": "Назва",
+  "settings.agentBehaviour.addMcp.name.required": "Введіть назву.",
+  "settings.agentBehaviour.addMcp.name.invalid": "Використовуйте лише літери, цифри, - і _.",
+  "settings.agentBehaviour.addMcp.name.taken": "Сервер із такою назвою вже існує.",
+  "settings.agentBehaviour.addMcp.transport": "Тип",
+  "settings.agentBehaviour.addMcp.command.required": "Введіть команду, яка запускає сервер.",
+  "settings.agentBehaviour.addMcp.url.invalid": "Введіть адресу http або https.",
+  "settings.agentBehaviour.addMcp.help":
+    "Сервер додається до глобальних налаштувань. Збережіть налаштування, щоб запустити його; його стан або помилка, якщо під'єднатися не вдалося, з'явиться у списку.",
+  // kilocode_change end
   "settings.agentBehaviour.mcpBrowseMarketplace": "Переглянути Marketplace",
   "settings.agentBehaviour.mcpEmpty":
     "MCP-серверів не налаштовано. Додайте MCP-сервери до kilo.jsonc або попросіть агента додати їх.",
