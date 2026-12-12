@@ -211,10 +211,15 @@ export function route(template: string, params: Record<string, string>) {
   )
 }
 
+// kilocode_change start (CannonBolt QA-021) - Windows has no /bin/sh: there the PTY runs this bun
+// process's own executable, which sleeps the same 30 seconds.
+export const controlledPtyCommand = process.platform === "win32" ? process.execPath : "/bin/sh"
+
 export function controlledPtyInput(title: string | undefined) {
   return {
-    command: "/bin/sh",
-    args: ["-c", "sleep 30"],
+    command: controlledPtyCommand,
+    args: process.platform === "win32" ? ["-e", "setTimeout(() => {}, 30000)"] : ["-c", "sleep 30"],
     ...(title ? { title } : {}),
   }
 }
+// kilocode_change end
