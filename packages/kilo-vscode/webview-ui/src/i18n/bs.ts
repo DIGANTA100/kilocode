@@ -17,7 +17,7 @@ export const anacondaDesktopDict = {
     "Otvorite Anaconda Desktop, dovršite postavljanje i prijavite se, zatim odaberite Provjeri ponovo.",
   "provider.anaconda.state.invalidConfig":
     "Postavljanje Anaconda Desktopa nije dovršeno. Otvorite Desktop, dovršite postavljanje i ponovo ga pokrenite ako je potrebno.",
-  "provider.anaconda.state.signedOut": "Otvorite Anaconda Desktop i prijavite se prije povezivanja Kila.",
+  "provider.anaconda.state.signedOut": "Otvorite Anaconda Desktop i prijavite se prije povezivanja CannonBolt-a.",
   "provider.anaconda.state.unauthorized":
     "CannonBolt nije mogao pristupiti Anaconda Desktopu. Otvorite Desktop, ponovo se prijavite i ponovo ga pokrenite ako je potrebno.",
   "provider.anaconda.state.unavailable":
@@ -48,7 +48,7 @@ export const anacondaDesktopDict = {
   "provider.anaconda.action.continue": "Ipak nastavi",
   "provider.anaconda.action.manage": "Upravljaj / Osvježi",
   "provider.anaconda.toast.refreshed.title": "Anaconda Desktop osvježen",
-  "provider.anaconda.toast.refreshed.description": "Aktivni lokalni server i modeli su ažurirani u Kilu.",
+  "provider.anaconda.toast.refreshed.description": "Aktivni lokalni server i modeli su ažurirani u CannonBolt-u.",
   "settings.providers.note.anacondaDesktop": "Pokrenite model koji lokalno poslužuje Anaconda Desktop.",
   "settings.providers.tag.local": "Lokalno",
 } as const
@@ -306,7 +306,7 @@ export const dict = {
     "Ovo izvršava cijelu komandu bez ograničenja datotečnog sistema i mreže, samo za ovu komandu. Git mora pisati u .git, koji je samo za čitanje u sandboxu i nalazi se izvan radnog stabla u povezanom worktreeu. Bash pravila dozvola i automatsko odobravanje nikada ne odobravaju ovaj upit automatski.",
   "ui.permission.manageAutoApprove": "Upravljanje pravilima automatskog odobravanja",
   "ui.permission.reject": "Odbij",
-  "ui.permission.feedbackPlaceholder": "Recite Kilu šta da uradi drugačije",
+  "ui.permission.feedbackPlaceholder": "Recite CannonBolt-u šta da uradi drugačije",
   "ui.permission.feedbackHint": "Enter za odbijanje, Esc za otkazivanje",
   "ui.permission.doomLoop.prompt": "Otkrivena je moguća petlja za alat {{tool}}. Nastaviti izvršavanje?",
   "ui.permission.doomLoop.rule": "Nastavi pozive alata {{tool}}",
@@ -869,7 +869,7 @@ export const dict = {
 
   "settings.aboutKiloCode.telemetry.title": "Telemetrija",
   "settings.aboutKiloCode.telemetry.description":
-    "Koristite ovaj prekidač za promjenu postavke telemetrije u Kilu. Telemetrija ostaje isključena ako je isključi VS Code ili okruženje.",
+    "Koristite ovaj prekidač za promjenu postavke telemetrije u CannonBolt-u. Telemetrija ostaje isključena ako je isključi VS Code ili okruženje.",
   "settings.aboutKiloCode.telemetry.toggle": "Uključi telemetriju",
   "settings.aboutKiloCode.telemetry.saveFailed": "Nije bilo moguće ažurirati postavku telemetrije",
 
@@ -1461,7 +1461,7 @@ export const dict = {
   "diffViewer.comment.openPR": "Otvori PR",
   "diffViewer.comment.localChanges": "Lokalne izmjene",
   "diffViewer.comment.prChanges": "PR izmjene",
-  "diffViewer.comment.sendToKilo": "Pošalji Kilu",
+  "diffViewer.comment.sendToKilo": "Pošalji CannonBolt-u",
   "diffViewer.comment.sendToGithub": "Pošalji na GitHub #{{number}}",
   "diffViewer.comment.chooseDestination": "Odaberi odredište",
   "diffViewer.notice.snapshotsDisabled":

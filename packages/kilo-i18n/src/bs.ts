@@ -41,7 +41,7 @@ export const dict = {
   "marketplace.install.destination": "Odredište instalacije",
   "marketplace.install.includedSkills": "Uključene vještine",
   "marketplace.install.about.mcp":
-    "MCP server pruža Kilu dodatne alate za rad s vanjskim servisima ili lokalnim programima.",
+    "MCP server pruža CannonBolt-u dodatne alate za rad s vanjskim servisima ili lokalnim programima.",
   "marketplace.install.about.agent": "Agent dodaje višekratnu ulogu s vlastitim uputama i dozvolama.",
   "marketplace.install.about.skill":
     "Vještina dodaje upute i resurse za određene zadatke koje CannonBolt može učitati kada su potrebni.",
