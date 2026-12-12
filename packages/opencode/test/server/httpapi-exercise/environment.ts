@@ -1,11 +1,15 @@
 import { Flag } from "@opencode-ai/core/flag/flag"
 import { Effect } from "effect"
 import path from "path"
+import os from "os" // kilocode_change - CannonBolt QA-021
 
 const preserveExerciseGlobalRoot = !!process.env.KILO_HTTPAPI_EXERCISE_GLOBAL
 export const exerciseGlobalRoot =
   process.env.KILO_HTTPAPI_EXERCISE_GLOBAL ??
-  path.join(process.env.TMPDIR ?? "/tmp", `opencode-httpapi-global-${process.pid}`)
+  // kilocode_change start (CannonBolt QA-021) - os.tmpdir(), not "/tmp": on Windows "/tmp" has no drive, so the engine
+  // read it on the current drive and git, started elsewhere, on C:. The worktree it made was then "not found".
+  path.join(process.env.TMPDIR ?? os.tmpdir(), `opencode-httpapi-global-${process.pid}`)
+// kilocode_change end
 process.env.XDG_DATA_HOME = path.join(exerciseGlobalRoot, "data")
 process.env.XDG_CONFIG_HOME = path.join(exerciseGlobalRoot, "config")
 process.env.XDG_STATE_HOME = path.join(exerciseGlobalRoot, "state")
@@ -21,7 +25,7 @@ export const exerciseDataDirectory = path.join(exerciseGlobalRoot, "data", "kilo
 const preserveExerciseDatabase = !!process.env.KILO_HTTPAPI_EXERCISE_DB
 export const exerciseDatabasePath =
   process.env.KILO_HTTPAPI_EXERCISE_DB ??
-  path.join(process.env.TMPDIR ?? "/tmp", `opencode-httpapi-exercise-${process.pid}.db`)
+  path.join(process.env.TMPDIR ?? os.tmpdir(), `opencode-httpapi-exercise-${process.pid}.db`) // kilocode_change - CannonBolt QA-021
 process.env.KILO_DB = exerciseDatabasePath
 Flag.KILO_DB = exerciseDatabasePath
 
