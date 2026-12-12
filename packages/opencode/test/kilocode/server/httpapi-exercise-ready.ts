@@ -19,6 +19,9 @@ export function sessionAfterDefaultAgent(ctx: ScenarioContext, title: string) {
         }),
       ),
       "default agent never loaded before permission create",
+      // CannonBolt QA-021: 20 seconds, not the default 5. On a CI runner with four shards at once,
+      // the agent took longer than 5 seconds to load on all three tries.
+      "20 seconds",
     )
     return session
   }).pipe(Effect.orDie)
