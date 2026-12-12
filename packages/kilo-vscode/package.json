@@ -433,6 +433,21 @@
         "category": "CannonBolt AI"
       },
       {
+        "command": "cannonbolt.agent.inlineEdit",
+        "title": "Edit or Ask Inline",
+        "category": "CannonBolt AI"
+      },
+      {
+        "command": "cannonbolt.agent.inlineEdit.accept",
+        "title": "Keep the Inline Edit",
+        "category": "CannonBolt AI"
+      },
+      {
+        "command": "cannonbolt.agent.inlineEdit.reject",
+        "title": "Undo the Inline Edit",
+        "category": "CannonBolt AI"
+      },
+      {
         "command": "cannonbolt.agent.terminalAddToContext",
         "title": "Add Terminal Content to Context",
         "category": "CannonBolt AI"
@@ -508,6 +523,18 @@
         {
           "command": "cannonbolt.agent.sidebarTitle.plusButtonClicked",
           "when": "false"
+        },
+        {
+          "command": "cannonbolt.agent.inlineEdit",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "cannonbolt.agent.inlineEdit.accept",
+          "when": "cannonbolt.agent.inlineEdit.pending"
+        },
+        {
+          "command": "cannonbolt.agent.inlineEdit.reject",
+          "when": "cannonbolt.agent.inlineEdit.pending"
         },
         {
           "command": "cannonbolt.agent.sidebarTitle.historyButtonClicked",
@@ -633,6 +660,11 @@
         {
           "command": "cannonbolt.agent.addToContext",
           "group": "1_actions@4"
+        },
+        {
+          "command": "cannonbolt.agent.inlineEdit",
+          "when": "!editorReadonly",
+          "group": "1_actions@5"
         }
       ],
       "terminal/context": [
@@ -683,6 +715,23 @@
         "key": "ctrl+k ctrl+a",
         "mac": "cmd+k cmd+a",
         "when": "editorTextFocus && editorHasSelection"
+      },
+      {
+        "command": "cannonbolt.agent.inlineEdit",
+        "key": "ctrl+i",
+        "mac": "cmd+i",
+        "when": "editorTextFocus && !editorReadonly && !suggestWidgetVisible"
+      },
+      {
+        "command": "cannonbolt.agent.inlineEdit.accept",
+        "key": "ctrl+enter",
+        "mac": "cmd+enter",
+        "when": "editorTextFocus && cannonbolt.agent.inlineEdit.pending"
+      },
+      {
+        "command": "cannonbolt.agent.inlineEdit.reject",
+        "key": "escape",
+        "when": "editorTextFocus && cannonbolt.agent.inlineEdit.pending && !suggestWidgetVisible && !findWidgetVisible && !inlineSuggestionVisible"
       },
       {
         "command": "cannonbolt.agent.agentManager.previousSession",
