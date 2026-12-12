@@ -36,6 +36,7 @@ import { BackgroundProcessApi } from "@/kilocode/server/httpapi/groups/backgroun
 import { ConfigConsoleApi } from "@/kilocode/server/httpapi/groups/config-console"
 import { EnhancePromptApi } from "@/kilocode/server/httpapi/groups/enhance-prompt"
 import { IndexingApi } from "@/kilocode/server/httpapi/groups/indexing"
+import { InlineEditApi } from "@/kilocode/server/httpapi/groups/inline-edit" // CannonBolt AG-016
 import { InstanceReloadApi } from "@/kilocode/server/httpapi/groups/instance-reload"
 import { KiloGatewayApi } from "@/kilocode/server/httpapi/groups/kilo-gateway"
 import { KilocodeApi } from "@/kilocode/server/httpapi/groups/kilocode"
@@ -109,6 +110,7 @@ export const InstanceHttpApi = HttpApi.make("opencode-instance")
   .addHttpApi(ConfigConsoleApi)
   .addHttpApi(EnhancePromptApi)
   .addHttpApi(IndexingApi)
+  .addHttpApi(InlineEditApi) // kilocode_change - CannonBolt AG-016
   .addHttpApi(InstanceReloadApi)
   .addHttpApi(KiloGatewayApi)
   .addHttpApi(KilocodeApi)

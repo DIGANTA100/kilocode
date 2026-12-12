@@ -21,6 +21,7 @@ import { cloudAgentHandlers } from "./handlers/cloud-agent"
 import { configConsoleHandlers } from "./handlers/config-console"
 import { enhancePromptHandlers } from "./handlers/enhance-prompt"
 import { indexingHandlers } from "./handlers/indexing"
+import { inlineEditHandlers } from "./handlers/inline-edit" // kilocode_change - CannonBolt AG-016
 import { instanceReloadHandlers } from "./handlers/instance-reload"
 import { kiloGatewayHandlers } from "./handlers/kilo-gateway"
 import { kilocodeHandlers } from "./handlers/kilocode"
@@ -45,6 +46,7 @@ export const provide = Layer.provide([
   configConsoleHandlers,
   enhancePromptHandlers,
   indexingHandlers,
+  inlineEditHandlers, // kilocode_change - CannonBolt AG-016
   instanceReloadHandlers,
   kiloGatewayHandlers,
   kilocodeHandlers,

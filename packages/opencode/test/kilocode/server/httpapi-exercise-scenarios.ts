@@ -867,6 +867,16 @@ export const kiloScenarios: Scenario[] = [
     .post("/enhance-prompt", "enhancePrompt.enhance")
     .at((ctx) => ({ path: "/enhance-prompt", headers: ctx.headers(), body: { text: "" } }))
     .status(400),
+  // kilocode_change start - CannonBolt AG-016
+  http.protected
+    .post("/inline-edit", "inlineEdit.generate")
+    .at((ctx) => ({
+      path: "/inline-edit",
+      headers: ctx.headers(),
+      body: { mode: "edit", instruction: "", selection: "x" },
+    }))
+    .status(400),
+  // kilocode_change end
   http.protected
     .post("/kilocode/session/{sessionID}/resume", "kilocode.resumeSession")
     .seeded((ctx) => ctx.session({ title: "Empty resume" }))
