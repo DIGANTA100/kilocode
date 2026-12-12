@@ -19,6 +19,7 @@ import { InstanceState } from "@/effect/instance-state"
 import { WorktreeCleanup } from "@/kilocode/worktree-cleanup" // kilocode_change
 import { clearPtys } from "@/kilocode/worktree/pty-cleanup" // kilocode_change
 import { WorktreeEvent } from "@opencode-ai/schema/worktree-event"
+import { realpath } from "fs/promises" // kilocode_change - CannonBolt AG-032
 
 export const Event = WorktreeEvent
 
@@ -308,7 +309,15 @@ const layer: Layer.Layer<
 
     const canonical = Effect.fnUntraced(function* (input: string) {
       const abs = pathSvc.resolve(input)
-      const real = yield* fs.realPath(abs).pipe(Effect.catch(() => Effect.succeed(abs)))
+      const resolved = yield* fs.realPath(abs).pipe(Effect.catch(() => Effect.succeed(abs)))
+      // kilocode_change start (CannonBolt AG-032) - on Windows, also expand 8.3 short names
+      // (C:\Users\RUNNER~1\...): fs.realPath keeps them, while git lists the long form, so a worktree
+      // given by its short path was "not found". The native realpath expands them.
+      const real =
+        process.platform === "win32"
+          ? yield* Effect.tryPromise(() => realpath(resolved)).pipe(Effect.catch(() => Effect.succeed(resolved)))
+          : resolved
+      // kilocode_change end
       const normalized = pathSvc.normalize(real)
       return process.platform === "win32" ? normalized.toLowerCase() : normalized
     })
