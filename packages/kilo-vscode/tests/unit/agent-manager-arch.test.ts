@@ -654,18 +654,40 @@ describe("Agent Manager Worktree Actions", () => {
     expect(bindings).toContain('quickWorktree: isMac ? "⌘⇧N" : "Ctrl+Shift+N"')
   })
 
-  it("reserves Cmd+Shift+M for the Agent Manager instead of Problems", () => {
+  // kilocode_change start - CannonBolt ED-018: Cmd+Shift+M returns to the prompt inside the Agent
+  // Manager and stays VS Code's Problems everywhere else; Agent mode opens the Agent Manager.
+  it("keeps Cmd+Shift+M for the Agent Manager prompt without taking Problems away", () => {
     const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf-8")) as {
-      contributes: { keybindings: { command: string; key?: string; mac?: string }[] }
+      contributes: { keybindings: { command: string; key?: string; mac?: string; when?: string }[] }
     }
     const removed = manifest.contributes.keybindings.find((item) => item.command === "-workbench.actions.view.problems")
     const manager = manifest.contributes.keybindings.find(
       (item) => item.command === "cannonbolt.agent.agentManagerOpen",
     )
 
-    expect(removed).toMatchObject({ key: "ctrl+shift+m", mac: "cmd+shift+m" })
-    expect(manager).toMatchObject({ key: "ctrl+shift+m", mac: "cmd+shift+m" })
+    expect(removed).toBeUndefined()
+    expect(manager).toMatchObject({
+      key: "ctrl+shift+m",
+      mac: "cmd+shift+m",
+      when: "activeWebviewPanelId == 'cannonbolt.agent.AgentManagerPanel'",
+    })
   })
+
+  it("moves the agent's global shortcuts off VS Code's own keys", () => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf-8")) as {
+      contributes: { keybindings: { command: string; key?: string; mac?: string; when?: string }[] }
+    }
+    const find = (command: string) => manifest.contributes.keybindings.find((item) => item.command === command)
+
+    // Ctrl+Shift+A is VS Code's Agents window (and, with a screen reader, accepts a notification);
+    // Ctrl+Shift+G is Source Control, and Ctrl+Shift+Alt+G announces the cursor to a screen reader.
+    expect(find("cannonbolt.agent.focusChatInput")).toMatchObject({ key: "ctrl+alt+shift+c", mac: "cmd+alt+shift+c" })
+    expect(find("cannonbolt.agent.generateTerminalCommand")).toMatchObject({
+      key: "ctrl+alt+shift+t",
+      mac: "cmd+alt+shift+t",
+    })
+  })
+  // kilocode_change end
 
   it("routes prompt and side-terminal shortcut actions separately", () => {
     const source = fs.readFileSync(TSX_FILE, "utf-8")
