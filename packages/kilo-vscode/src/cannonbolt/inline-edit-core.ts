@@ -79,6 +79,11 @@ export function moveRange(range: PendingRange, changes: readonly TextChange[]): 
   return { start, end }
 }
 
+/** The text with every line break written as `newline` (the document's: "\n" or "\r\n"). */
+export function withLineBreaks(text: string, newline: "\n" | "\r\n") {
+  return text.replace(/\r?\n/g, newline)
+}
+
 /** What the inline prompt says, for an empty selection or a selected range. */
 export function promptText(hasSelection: boolean) {
   return hasSelection

@@ -9,7 +9,14 @@
 import * as vscode from "vscode"
 import type { KiloConnectionService } from "../services/cli-backend/connection-service"
 import { getErrorMessage } from "../kilo-provider-utils"
-import { moveRange, parseRequest, promptText, sliceContext, type PendingRange } from "./inline-edit-core"
+import {
+  moveRange,
+  parseRequest,
+  promptText,
+  sliceContext,
+  withLineBreaks,
+  type PendingRange,
+} from "./inline-edit-core"
 
 export const INLINE_EDIT_COMMAND = "cannonbolt.agent.inlineEdit"
 export const ACCEPT_COMMAND = "cannonbolt.agent.inlineEdit.accept"
@@ -177,12 +184,16 @@ export function registerInlineEdit(context: vscode.ExtensionContext, connectionS
       )
       return
     }
-    if (text === code) {
+    // VS Code writes inserted text with the document's line breaks. The reply is converted first, so
+    // the suggestion's range is measured on what lands in the file: in a CRLF file an LF reply used
+    // to leave the range one character short per line, and Esc left the tail of the suggestion.
+    const replacement = withLineBreaks(text, document.eol === vscode.EndOfLine.CRLF ? "\r\n" : "\n")
+    if (replacement === code) {
       void vscode.window.showInformationMessage("CannonBolt suggested no change.")
       return
     }
     const edit = new vscode.WorkspaceEdit()
-    edit.replace(document.uri, rangeIn(document, { start, end }), text)
+    edit.replace(document.uri, rangeIn(document, { start, end }), replacement)
     applying = true
     let applied = false
     try {
@@ -191,7 +202,7 @@ export function registerInlineEdit(context: vscode.ExtensionContext, connectionS
       applying = false
     }
     if (!applied) return
-    pending = { uri: document.uri.toString(), start, end: start + text.length, original: code }
+    pending = { uri: document.uri.toString(), start, end: start + replacement.length, original: code }
     refresh()
   }
 

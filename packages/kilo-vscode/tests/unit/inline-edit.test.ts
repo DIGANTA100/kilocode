@@ -3,7 +3,13 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test"
 import * as fs from "node:fs"
 import * as path from "node:path"
 import * as vscode from "vscode"
-import { moveRange, parseRequest, promptText, sliceContext } from "../../src/cannonbolt/inline-edit-core"
+import {
+  moveRange,
+  parseRequest,
+  promptText,
+  sliceContext,
+  withLineBreaks,
+} from "../../src/cannonbolt/inline-edit-core"
 import {
   ACCEPT_COMMAND,
   INLINE_EDIT_COMMAND,
@@ -19,6 +25,11 @@ describe("inline edit: what the user typed", () => {
     expect(parseRequest("?")).toBeUndefined()
     expect(parseRequest("   ")).toBeUndefined()
     expect(parseRequest(undefined)).toBeUndefined()
+  })
+
+  it("writes a reply with the document's line breaks", () => {
+    expect(withLineBreaks("a\nb\r\nc", "\r\n")).toBe("a\r\nb\r\nc")
+    expect(withLineBreaks("a\r\nb\nc", "\n")).toBe("a\nb\nc")
   })
 
   it("says what the prompt is for", () => {
@@ -79,27 +90,34 @@ describe("inline edit: where the suggestion is after a change", () => {
 
 type Pos = { line: number; character: number }
 
+// Like VS Code: offsets count a CRLF line break as two characters, positions never point inside one.
 class Doc {
   uri = { scheme: "file", fsPath: "/repo/src/f.ts", toString: () => "file:///repo/src/f.ts" }
   languageId = "typescript"
   version = 1
   isClosed = false
-  constructor(public text: string) {}
+  newline: string
+  /** vscode.EndOfLine: 1 is LF, 2 is CRLF. */
+  eol: number
+  constructor(public text: string) {
+    this.newline = text.includes("\r\n") ? "\r\n" : "\n"
+    this.eol = this.newline === "\r\n" ? 2 : 1
+  }
   offsetAt(pos: Pos) {
-    const lines = this.text.split("\n")
+    const lines = this.text.split(this.newline)
     let offset = 0
-    for (let i = 0; i < pos.line; i++) offset += lines[i].length + 1
+    for (let i = 0; i < pos.line; i++) offset += lines[i].length + this.newline.length
     return offset + pos.character
   }
   positionAt(offset: number): Pos {
-    const before = this.text.slice(0, offset).split("\n")
+    const before = this.text.slice(0, offset).split(this.newline)
     return { line: before.length - 1, character: before[before.length - 1].length }
   }
   getText() {
     return this.text
   }
   lineAt(line: number) {
-    const length = this.text.split("\n")[line].length
+    const length = this.text.split(this.newline)[line].length
     return { range: new vscode.Range({ line, character: 0 }, { line, character: length }) }
   }
 }
@@ -182,7 +200,8 @@ describe("inline edit in the editor", () => {
       applyEdit: async (edit: { replacements: Array<{ range: { start: Pos; end: Pos }; text: string }> }) => {
         for (const { range, text } of edit.replacements) {
           const start = doc.offsetAt(range.start)
-          change(start, doc.offsetAt(range.end) - start, text)
+          // VS Code writes inserted text with the document's line breaks.
+          change(start, doc.offsetAt(range.end) - start, text.replace(/\r?\n/g, doc.newline))
         }
         return true
       },
@@ -334,6 +353,21 @@ describe("inline edit in the editor", () => {
     await commands.get(INLINE_EDIT_COMMAND)!()
     expect(doc.text).toBe("function f() {\n  return 0\n}\n")
     expect(messages[0]).toContain("file changed")
+  })
+
+  it("puts the original back exactly in a CRLF file when the reply has LF line breaks", async () => {
+    doc = new Doc("function f() {\r\n  return 0\r\n}\r\n")
+    editor.document = doc
+    Object.assign(vscode.workspace, { textDocuments: [doc] })
+    const start = doc.text.indexOf("  return 0")
+    select(start, start + "  return 0".length)
+    inputs.push("log, then return 1")
+    reply = () => "  console.log('f')\n  return 1"
+    await commands.get(INLINE_EDIT_COMMAND)!()
+    expect(doc.text).toBe("function f() {\r\n  console.log('f')\r\n  return 1\r\n}\r\n")
+    // The suggestion's range covers all of it, so Esc takes all of it back.
+    await commands.get(REJECT_COMMAND)!()
+    expect(doc.text).toBe("function f() {\r\n  return 0\r\n}\r\n")
   })
 
   it("does nothing when the prompt is dismissed", async () => {
