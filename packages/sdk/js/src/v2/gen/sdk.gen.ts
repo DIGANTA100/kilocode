@@ -154,6 +154,8 @@ import type {
   IndexingStatusResponses,
   IndexingWarningsErrors,
   IndexingWarningsResponses,
+  InlineEditGenerateErrors,
+  InlineEditGenerateResponses,
   InstanceDisposeErrors,
   InstanceDisposeResponses,
   InstanceReloadErrors,
@@ -6964,6 +6966,57 @@ export class Indexing extends HeyApiClient {
   }
 }
 
+export class InlineEdit extends HeyApiClient {
+  /**
+   * Inline edit or quick ask
+   *
+   * Rewrite the selected code as the user asks, or answer a question about it.
+   */
+  public generate<ThrowOnError extends boolean = false>(
+    parameters: {
+      directory?: string
+      workspace?: string
+      mode: "edit" | "ask"
+      instruction: string
+      selection: string
+      before?: string
+      after?: string
+      language?: string
+      path?: string
+    },
+    options?: Options<never, ThrowOnError>,
+  ) {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "query", key: "directory" },
+            { in: "query", key: "workspace" },
+            { in: "body", key: "mode" },
+            { in: "body", key: "instruction" },
+            { in: "body", key: "selection" },
+            { in: "body", key: "before" },
+            { in: "body", key: "after" },
+            { in: "body", key: "language" },
+            { in: "body", key: "path" },
+          ],
+        },
+      ],
+    )
+    return (options?.client ?? this.client).post<InlineEditGenerateResponses, InlineEditGenerateErrors, ThrowOnError>({
+      url: "/inline-edit",
+      ...options,
+      ...params,
+      headers: {
+        "Content-Type": "application/json",
+        ...options?.headers,
+        ...params.headers,
+      },
+    })
+  }
+}
+
 export class Audio extends HeyApiClient {
   /**
    * Speech to text transcription
@@ -13277,6 +13330,11 @@ export class KiloClient extends HeyApiClient {
   private _indexing?: Indexing
   get indexing(): Indexing {
     return (this._indexing ??= new Indexing({ client: this.client }))
+  }
+
+  private _inlineEdit?: InlineEdit
+  get inlineEdit(): InlineEdit {
+    return (this._inlineEdit ??= new InlineEdit({ client: this.client }))
   }
 
   private _kilo?: Kilo

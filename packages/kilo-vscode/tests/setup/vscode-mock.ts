@@ -174,7 +174,44 @@ const mockVscode = {
       public start: { line: number; character: number },
       public end: { line: number; character: number },
     ) {}
+    // kilocode_change start - CannonBolt AG-016: what the inline edit tests need
+    contains(position: { line: number; character: number }) {
+      const after = (a: { line: number; character: number }, b: { line: number; character: number }) =>
+        a.line > b.line || (a.line === b.line && a.character >= b.character)
+      return after(position, this.start) && after(this.end, position)
+    }
   },
+  Selection: class {
+    constructor(
+      public anchor: { line: number; character: number },
+      public active: { line: number; character: number },
+    ) {}
+  },
+  Hover: class {
+    constructor(
+      public contents: unknown,
+      public range?: unknown,
+    ) {}
+  },
+  MarkdownString: class {
+    constructor(public value = "") {}
+  },
+  CodeLens: class {
+    constructor(
+      public range: unknown,
+      public command?: { title: string; command: string },
+    ) {}
+  },
+  WorkspaceEdit: class {
+    replacements: Array<{ uri: unknown; range: unknown; text: string }> = []
+    replace(uri: unknown, range: unknown, text: string) {
+      this.replacements.push({ uri, range, text })
+    }
+  },
+  OverviewRulerLane: { Left: 1, Center: 2, Right: 4, Full: 7 },
+  ProgressLocation: { SourceControl: 1, Window: 10, Notification: 15 },
+  EndOfLine: { LF: 1, CRLF: 2 },
+  // kilocode_change end
   InlineCompletionItem: class {
     constructor(
       public insertText: string,

@@ -4185,6 +4185,10 @@ export type KiloEmbeddingModelCatalog = {
   }
 }
 
+export type InlineEditFailedError = {
+  message: string
+}
+
 export type ConflictError = {
   _tag: "ConflictError"
   message: string
@@ -17151,6 +17155,57 @@ export type IndexingConsentResponses = {
 }
 
 export type IndexingConsentResponse = IndexingConsentResponses[keyof IndexingConsentResponses]
+
+export type InlineEditGenerateData = {
+  body?: {
+    /**
+     * edit: return the code that replaces the selection; ask: answer a question about it
+     */
+    mode: "edit" | "ask"
+    /**
+     * The user's request or question
+     */
+    instruction: string
+    /**
+     * The selected code; empty for an edit at the cursor
+     */
+    selection: string
+    before?: string
+    after?: string
+    language?: string
+    path?: string
+  }
+  path?: never
+  query?: {
+    directory?: string
+    workspace?: string
+  }
+  url: "/inline-edit"
+}
+
+export type InlineEditGenerateErrors = {
+  /**
+   * BadRequest | InvalidRequestError
+   */
+  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  /**
+   * InlineEditFailedError
+   */
+  422: InlineEditFailedError
+}
+
+export type InlineEditGenerateError = InlineEditGenerateErrors[keyof InlineEditGenerateErrors]
+
+export type InlineEditGenerateResponses = {
+  /**
+   * Replacement code (edit) or Markdown answer (ask)
+   */
+  200: {
+    text: string
+  }
+}
+
+export type InlineEditGenerateResponse = InlineEditGenerateResponses[keyof InlineEditGenerateResponses]
 
 export type InstanceReloadData = {
   body?: never

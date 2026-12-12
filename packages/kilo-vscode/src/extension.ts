@@ -45,6 +45,7 @@ import { sameDirectory } from "./kilo-provider-utils"
 import { mcpAuth } from "./services/mcp-auth"
 import { showAuthUrl } from "./kilo-provider/mcp-oauth"
 import { KILO_ACCOUNT_FEATURES } from "./cannonbolt/kilo-account" // kilocode_change
+import { registerInlineEdit } from "./cannonbolt/inline-edit" // kilocode_change - CannonBolt AG-016
 
 let agentManager: AgentManagerProvider | undefined
 let caffeination: CaffeinationService | undefined
@@ -889,6 +890,8 @@ export async function activate(context: vscode.ExtensionContext) {
 
   // Register commit message generation
   registerCommitMessageService(context, connectionService)
+
+  registerInlineEdit(context, connectionService) // kilocode_change - CannonBolt AG-016: Ctrl+I inline edit and quick ask
 
   registerHeapSnapshot(context, connectionService)
 
