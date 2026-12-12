@@ -3,7 +3,6 @@ import { Effect, Layer, Context, Schema } from "effect"
 import { SessionV1 } from "@opencode-ai/core/v1/session"
 import { EventV2Bridge } from "@/event-v2-bridge"
 import { Config } from "@/config/config" // kilocode_change
-import { InstanceState } from "@/effect/instance-state" // kilocode_change
 import { Snapshot } from "../snapshot"
 import { Storage } from "@/storage/storage"
 import { Session } from "./session"
@@ -77,14 +76,13 @@ const layer = Layer.effect(
       const index = all.findIndex((msg) => msg.info.id === rev.messageID)
       const range = index < 0 ? [] : all.slice(index)
       const checkpoint = patches.length > 0
-      const ctx = yield* InstanceState.context
+      // CannonBolt AG-011: a folder without git has checkpoints too, so "not-a-git-repo" is no longer
+      // the reason. Only a drive root or the home folder goes without, and "unavailable" says so.
       rev.workspace = checkpoint
         ? "restored"
-        : ctx.project.vcs !== "git"
-          ? "not-a-git-repo"
-          : (yield* config.get()).snapshot === false
-            ? "snapshots-disabled"
-            : "unavailable"
+        : (yield* config.get()).snapshot === false
+          ? "snapshots-disabled"
+          : "unavailable"
       // kilocode_change end
       rev.snapshot = session.revert?.snapshot ?? (yield* snap.track())
       // kilocode_change start - keep the entire workspace transition atomic
