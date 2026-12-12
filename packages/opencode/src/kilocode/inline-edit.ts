@@ -178,10 +178,9 @@ export function cleanEdit(reply: string, selection: string, context: { before?: 
   return selection.includes("\r\n") ? text.replace(/\n/g, "\r\n") : text
 }
 
-export async function inlineEdit(request: InlineEditRequest): Promise<string> {
-  log.info("request", { mode: request.mode, selection: request.selection.length })
-
-  const resolved = await AppRuntime.runPromise(
+/** The user's default model, ready to call. */
+function resolveDefault() {
+  return AppRuntime.runPromise(
     Provider.Service.use((svc) =>
       Effect.gen(function* () {
         const ref = yield* svc.defaultModel()
@@ -191,13 +190,33 @@ export async function inlineEdit(request: InlineEditRequest): Promise<string> {
       }),
     ),
   )
+}
 
-  // A standalone request, not part of a conversation; a fresh ID per call still satisfies the
-  // opencode API's "stable per-conversation ID" requirement.
-  const sessionID = randomUUID()
+export interface InlineEditOptions {
+  /** Resolves the model to call. Tests inject one; the default is the user's default model. */
+  resolve?: typeof resolveDefault
+  /** Longest wait, from the request to the reply. */
+  timeoutMs?: number
+}
+
+export async function inlineEdit(request: InlineEditRequest, options: InlineEditOptions = {}): Promise<string> {
+  const timeoutMs = options.timeoutMs ?? TIMEOUT_MS
+  log.info("request", { mode: request.mode, selection: request.selection.length })
+
+  // One budget for the whole request. Resolving the model can stall too (seen on the first request
+  // after the engine started), so the timer starts before it, not only around the model call.
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+  const expired = new Promise<never>((_, reject) =>
+    controller.signal.addEventListener("abort", () => reject(controller.signal.reason), { once: true }),
+  )
+  expired.catch(() => {})
+  const timer = setTimeout(() => controller.abort(new Error("timeout")), timeoutMs)
   try {
+    const resolved = await Promise.race([(options.resolve ?? resolveDefault)(), expired])
+
+    // A standalone request, not part of a conversation; a fresh ID per call still satisfies the
+    // opencode API's "stable per-conversation ID" requirement.
+    const sessionID = randomUUID()
     const result = await generateText({
       model: resolved.language,
       temperature: resolved.model.capabilities.temperature ? 0.2 : undefined,
@@ -214,7 +233,11 @@ export async function inlineEdit(request: InlineEditRequest): Promise<string> {
     log.info("answered", { mode: request.mode, length: result.text.length })
     return request.mode === "edit" ? cleanEdit(result.text, request.selection, request) : result.text.trim()
   } catch (error) {
-    if (controller.signal.aborted) throw new Error(`No answer from the model within ${TIMEOUT_MS / 1000} seconds`)
+    if (controller.signal.aborted) {
+      log.error("timed out", { mode: request.mode, timeoutMs })
+      throw new Error(`No answer from the model within ${timeoutMs / 1000} seconds`)
+    }
+    log.error("failed", { mode: request.mode, error: error instanceof Error ? error.message : String(error) })
     throw error
   } finally {
     clearTimeout(timer)

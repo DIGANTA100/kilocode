@@ -1,6 +1,60 @@
 // kilocode_change - new file (CannonBolt AG-016): the inline edit prompt and reply cleanup.
 import { describe, it, expect } from "bun:test"
-import { ASK_INSTRUCTION, buildUserMessage, cleanEdit, EDIT_INSTRUCTION } from "../../src/kilocode/inline-edit"
+import { MockLanguageModelV3 } from "ai/test"
+import { ProviderV2 } from "@opencode-ai/core/provider"
+import { ModelV2 } from "@opencode-ai/core/model"
+import type { Provider } from "../../src/provider/provider"
+import {
+  ASK_INSTRUCTION,
+  buildUserMessage,
+  cleanEdit,
+  EDIT_INSTRUCTION,
+  inlineEdit,
+  type InlineEditOptions,
+} from "../../src/kilocode/inline-edit"
+
+const model: Provider.Model = {
+  id: ModelV2.ID.make("test-model"),
+  providerID: ProviderV2.ID.make("test"),
+  api: { id: "test-model", url: "https://example.com", npm: "@ai-sdk/openai-compatible" },
+  name: "test-model",
+  family: "test",
+  capabilities: {
+    temperature: true,
+    reasoning: false,
+    attachment: false,
+    toolcall: true,
+    input: { text: true, audio: false, image: false, video: false, pdf: false },
+    output: { text: true, audio: false, image: false, video: false, pdf: false },
+    interleaved: false,
+  },
+  cost: { input: 0, output: 0, cache: { read: 0, write: 0 } },
+  limit: { context: 128_000, output: 4096 },
+  status: "active",
+  options: {},
+  headers: {},
+  release_date: "2026-01-01",
+}
+
+const answer = (text: string) => ({
+  content: [{ type: "text" as const, text }],
+  finishReason: { unified: "stop" as const, raw: "stop" },
+  usage: {
+    inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+    outputTokens: { total: 1, text: 1, reasoning: 0 },
+  },
+  warnings: [],
+})
+
+/** A resolver that hands back the test model wrapped around the given mock. */
+const resolveTo =
+  (language: MockLanguageModelV3, delayMs = 0): NonNullable<InlineEditOptions["resolve"]> =>
+  async () => {
+    if (delayMs > 0) await new Promise((done) => setTimeout(done, delayMs))
+    return { model, language } as Awaited<ReturnType<NonNullable<InlineEditOptions["resolve"]>>>
+  }
+
+const request = { mode: "edit" as const, instruction: "rename x to count", selection: "let x = 0" }
 
 describe("inline-edit", () => {
   describe("instructions", () => {
@@ -142,6 +196,52 @@ describe("inline-edit", () => {
     it("uses the selection's line endings", () => {
       expect(cleanEdit("a()\nb()", "x()\r\ny()\r\n")).toBe("a()\r\nb()\r\n")
       expect(cleanEdit("a()\r\nb()", "x()\ny()")).toBe("a()\nb()")
+    })
+  })
+
+  describe("inlineEdit", () => {
+    // Seen in the dev runtime (2026-12-12): the first request after the engine started stalled while
+    // the default model was resolved, before the timer started, and never answered or failed.
+    it("gives up when resolving the model stalls", async () => {
+      const started = Date.now()
+      await expect(inlineEdit(request, { resolve: () => new Promise(() => {}), timeoutMs: 50 })).rejects.toThrow(
+        "No answer from the model within 0.05 seconds",
+      )
+      expect(Date.now() - started).toBeLessThan(2_000)
+    })
+
+    it("counts resolving the model and the reply against one budget", async () => {
+      // Neither step alone is over the limit; together they are.
+      const language = new MockLanguageModelV3({
+        doGenerate: async ({ abortSignal }) => {
+          await new Promise((done) => setTimeout(done, 120))
+          abortSignal?.throwIfAborted()
+          return answer("let count = 0")
+        },
+      })
+      await expect(inlineEdit(request, { resolve: resolveTo(language, 120), timeoutMs: 200 })).rejects.toThrow(
+        "No answer from the model within 0.2 seconds",
+      )
+    })
+
+    it("passes on a failure to resolve the model as it is", async () => {
+      const resolve = () => Promise.reject(new Error("No default model"))
+      await expect(inlineEdit(request, { resolve, timeoutMs: 1_000 })).rejects.toThrow("No default model")
+    })
+
+    it("sends the edit prompt and returns the cleaned replacement", async () => {
+      const language = new MockLanguageModelV3({ doGenerate: answer("```ts\nlet count = 0\n```") })
+      expect(await inlineEdit(request, { resolve: resolveTo(language), timeoutMs: 1_000 })).toBe("let count = 0")
+      const call = language.doGenerateCalls[0]
+      expect(call.prompt[0]).toEqual({ role: "system", content: EDIT_INSTRUCTION })
+      expect(JSON.stringify(call.prompt[1])).toContain("Request: rename x to count")
+    })
+
+    it("returns an answer to a question as Markdown", async () => {
+      const language = new MockLanguageModelV3({ doGenerate: answer("  It sets `x` to 0.\n") })
+      const ask = { mode: "ask" as const, instruction: "what does this do?", selection: "let x = 0" }
+      expect(await inlineEdit(ask, { resolve: resolveTo(language), timeoutMs: 1_000 })).toBe("It sets `x` to 0.")
+      expect(language.doGenerateCalls[0].prompt[0]).toEqual({ role: "system", content: ASK_INSTRUCTION })
     })
   })
 })
