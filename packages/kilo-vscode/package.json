@@ -659,8 +659,8 @@
     "keybindings": [
       {
         "command": "cannonbolt.agent.focusChatInput",
-        "key": "ctrl+shift+a",
-        "mac": "cmd+shift+a"
+        "key": "ctrl+alt+shift+c",
+        "mac": "cmd+alt+shift+c"
       },
       {
         "command": "cannonbolt.agent.toggleAutoApprove",
@@ -669,18 +669,14 @@
       },
       {
         "command": "cannonbolt.agent.generateTerminalCommand",
-        "key": "ctrl+shift+g",
-        "mac": "cmd+shift+g"
-      },
-      {
-        "command": "-workbench.actions.view.problems",
-        "key": "ctrl+shift+m",
-        "mac": "cmd+shift+m"
+        "key": "ctrl+alt+shift+t",
+        "mac": "cmd+alt+shift+t"
       },
       {
         "command": "cannonbolt.agent.agentManagerOpen",
         "key": "ctrl+shift+m",
-        "mac": "cmd+shift+m"
+        "mac": "cmd+shift+m",
+        "when": "activeWebviewPanelId == 'cannonbolt.agent.AgentManagerPanel'"
       },
       {
         "command": "cannonbolt.agent.addToContext",
