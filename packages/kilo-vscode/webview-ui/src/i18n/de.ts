@@ -1155,6 +1155,14 @@ export const dict = {
   "settings.agentBehaviour.removeSkill.button": "Entfernen",
   "settings.agentBehaviour.rules.description":
     "Regeln sind Anweisungsdateien, die das Verhalten des Agenten steuern. Sie werden in den System-Prompt für jede Konversation eingebunden. Fügen Sie unten Dateipfade hinzu, um zusätzliche Regeln einzubinden.",
+  "settings.agentBehaviour.rulesInUse": "Verwendete Regeln",
+  "settings.agentBehaviour.rulesInUse.description":
+    "Die Dateien, die der Agent für dieses Projekt in seine Anweisungen einliest, in der Reihenfolge, in der er sie liest. Öffnen Sie eine, um sie zu bearbeiten.",
+  "settings.agentBehaviour.rulesInUse.empty":
+    "Es sind keine Regeldateien geladen. Fügen Sie eine AGENTS.md-Datei oder Markdown-Dateien in .cannonbolt/rules hinzu.",
+  "settings.agentBehaviour.rulesInUse.project": "Projekt",
+  "settings.agentBehaviour.rulesInUse.global": "Global",
+  "settings.agentBehaviour.rulesInUse.open": "Öffnen",
   "settings.agentBehaviour.instructionFiles": "Zusätzliche Anweisungsdateien",
   "settings.agentBehaviour.instructionFiles.description": "Pfade zu zusätzlichen Anweisungsdateien im System-Prompt",
   "settings.agentBehaviour.pushFixes.title": "Pull-Request-Fixes pushen",
@@ -1290,6 +1298,10 @@ export const dict = {
   "settings.context.memory.storage.path": "{{path}}",
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "Prüfen",
+  "settings.context.memory.file.project": "Fakten zu diesem Projekt",
+  "settings.context.memory.file.environment": "Werkzeuge, Befehle und Einrichtung",
+  "settings.context.memory.file.corrections": "Korrekturen, die Sie dem Agenten gegeben haben",
+  "settings.context.memory.open": "Öffnen",
   "chat.memory.project.disabled": "Projektspeicher deaktiviert",
   "chat.memory.project.empty":
     "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",

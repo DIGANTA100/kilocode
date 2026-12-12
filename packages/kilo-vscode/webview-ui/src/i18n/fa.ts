@@ -1030,6 +1030,14 @@ export const dict = {
   "settings.agentBehaviour.removeSkill.button": "حذف",
   "settings.agentBehaviour.rules.description":
     "قوانین، فایل‌های دستورالعملی هستند که رفتار عامل را هدایت می‌کنند. این قوانین در پرامپت سیستم برای هر مکالمه گنجانده می‌شوند. برای افزودن قوانین بیشتر، مسیرهای فایل را در زیر وارد کنید.",
+  "settings.agentBehaviour.rulesInUse": "قوانین در حال استفاده",
+  "settings.agentBehaviour.rulesInUse.description":
+    "فایل‌هایی که عامل برای این پروژه در دستورالعمل‌هایش می‌خواند، به ترتیبی که آن‌ها را می‌خواند. یکی را برای ویرایش باز کنید.",
+  "settings.agentBehaviour.rulesInUse.empty":
+    "هیچ فایل قانونی بارگذاری نشده است. یک فایل AGENTS.md یا فایل‌های Markdown در .cannonbolt/rules اضافه کنید.",
+  "settings.agentBehaviour.rulesInUse.project": "پروژه",
+  "settings.agentBehaviour.rulesInUse.global": "سراسری",
+  "settings.agentBehaviour.rulesInUse.open": "باز کردن",
   "settings.agentBehaviour.instructionFiles": "فایل‌های دستورالعمل اضافی",
   "settings.agentBehaviour.instructionFiles.description":
     "مسیرهای فایل‌های دستورالعمل اضافی که در پرامپت سیستم گنجانده می‌شوند",
@@ -1245,6 +1253,10 @@ export const dict = {
   "settings.context.memory.storage.path": "{{path}}",
   "settings.context.memory.storage.enable": "حافظه را فعال کنید تا فایل‌های حافظه پروژه ایجاد شوند.",
   "settings.context.memory.inspect": "بررسی",
+  "settings.context.memory.file.project": "واقعیت‌هایی دربارهٔ این پروژه",
+  "settings.context.memory.file.environment": "ابزارها، فرمان‌ها و راه‌اندازی",
+  "settings.context.memory.file.corrections": "اصلاحاتی که به عامل داده‌اید",
+  "settings.context.memory.open": "باز کردن",
   "chat.memory.project.disabled": "حافظه پروژه غیرفعال است",
   "chat.memory.project.empty": "این پروژه هنوز هیچ حافظه‌ای ندارد. پس از استفاده از CannonBolt نمایش داده خواهد شد.",
   "chat.memory.command.failed": "دستور حافظه ناموفق بود",

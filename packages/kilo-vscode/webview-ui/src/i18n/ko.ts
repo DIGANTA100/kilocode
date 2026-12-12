@@ -1115,6 +1115,14 @@ export const dict = {
   "settings.agentBehaviour.removeSkill.button": "제거",
   "settings.agentBehaviour.rules.description":
     "규칙은 에이전트 동작을 안내하는 지시 파일입니다. 모든 대화의 시스템 프롬프트에 포함됩니다. 추가 규칙을 포함하려면 아래에 파일 경로를 추가하세요.",
+  "settings.agentBehaviour.rulesInUse": "사용 중인 규칙",
+  "settings.agentBehaviour.rulesInUse.description":
+    "에이전트가 이 프로젝트의 지침으로 읽는 파일이며, 읽는 순서대로 표시됩니다. 열어서 편집할 수 있습니다.",
+  "settings.agentBehaviour.rulesInUse.empty":
+    "로드된 규칙 파일이 없습니다. AGENTS.md 파일이나 .cannonbolt/rules에 Markdown 파일을 추가하세요.",
+  "settings.agentBehaviour.rulesInUse.project": "프로젝트",
+  "settings.agentBehaviour.rulesInUse.global": "전역",
+  "settings.agentBehaviour.rulesInUse.open": "열기",
   "settings.agentBehaviour.instructionFiles": "추가 지시 파일",
   "settings.agentBehaviour.instructionFiles.description": "시스템 프롬프트에 포함되는 추가 지시 파일 경로",
   "settings.agentBehaviour.pushFixes.title": "풀 리퀘스트 수정 사항 푸시",
@@ -1239,6 +1247,10 @@ export const dict = {
   "settings.context.memory.storage.path": "{{path}}",
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "검사",
+  "settings.context.memory.file.project": "이 프로젝트에 대한 사실",
+  "settings.context.memory.file.environment": "도구, 명령 및 설정",
+  "settings.context.memory.file.corrections": "에이전트에게 준 수정 사항",
+  "settings.context.memory.open": "열기",
   "chat.memory.project.disabled": "프로젝트 메모리 비활성화됨",
   "chat.memory.project.empty":
     "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",

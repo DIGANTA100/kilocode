@@ -1127,6 +1127,14 @@ export const dict = {
   "settings.agentBehaviour.removeSkill.button": "削除",
   "settings.agentBehaviour.rules.description":
     "ルールはエージェントの動作を導く指示ファイルです。すべての会話のシステムプロンプトに含まれます。追加のルールを含めるには、以下にファイルパスを追加してください。",
+  "settings.agentBehaviour.rulesInUse": "使用中のルール",
+  "settings.agentBehaviour.rulesInUse.description":
+    "このプロジェクトでエージェントが指示として読み込むファイルです。読み込む順に表示されます。開いて編集できます。",
+  "settings.agentBehaviour.rulesInUse.empty":
+    "読み込まれたルールファイルはありません。AGENTS.md ファイル、または .cannonbolt/rules に Markdown ファイルを追加してください。",
+  "settings.agentBehaviour.rulesInUse.project": "プロジェクト",
+  "settings.agentBehaviour.rulesInUse.global": "グローバル",
+  "settings.agentBehaviour.rulesInUse.open": "開く",
   "settings.agentBehaviour.instructionFiles": "追加の指示ファイル",
   "settings.agentBehaviour.instructionFiles.description": "システムプロンプトに含まれる追加の指示ファイルへのパス",
   "settings.agentBehaviour.pushFixes.title": "プルリクエストの修正をプッシュ",
@@ -1257,6 +1265,10 @@ export const dict = {
   "settings.context.memory.storage.path": "{{path}}",
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "検査",
+  "settings.context.memory.file.project": "このプロジェクトに関する事実",
+  "settings.context.memory.file.environment": "ツール、コマンド、セットアップ",
+  "settings.context.memory.file.corrections": "エージェントに伝えた訂正",
+  "settings.context.memory.open": "開く",
   "chat.memory.project.disabled": "プロジェクトメモリが無効です",
   "chat.memory.project.empty":
     "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",

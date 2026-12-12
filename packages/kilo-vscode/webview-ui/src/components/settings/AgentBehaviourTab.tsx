@@ -19,6 +19,7 @@ import ModeEditView from "./ModeEditView"
 import ModeCreateView from "./ModeCreateView"
 import McpEditView from "./McpEditView"
 import McpAddView from "./McpAddView" // kilocode_change - CannonBolt AG-012
+import RulesInUse from "./RulesInUse" // kilocode_change - CannonBolt AG-013
 import WorkflowsTab from "./agent-behaviour/WorkflowsTab"
 import {
   mcpConfigScope,
@@ -1230,6 +1231,12 @@ const AgentBehaviourTab: Component<Props> = (props) => {
       >
         {language.t("settings.agentBehaviour.rules.description")}
       </div>
+
+      {/* kilocode_change start - CannonBolt AG-013: the rule files the agent loads */}
+      <div style={{ "margin-bottom": "16px" }}>
+        <RulesInUse />
+      </div>
+      {/* kilocode_change end */}
 
       <Card>
         <div

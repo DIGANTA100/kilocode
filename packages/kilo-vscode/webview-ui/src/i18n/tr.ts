@@ -1045,6 +1045,14 @@ export const dict = {
   "settings.agentBehaviour.removeSkill.button": "Kaldır",
   "settings.agentBehaviour.rules.description":
     "Kurallar, ajanın davranışını yönlendiren talimat dosyalarıdır. Her konuşma için sistem komutuna dahil edilirler. Ek kurallar eklemek için aşağıya dosya yolları ekleyin.",
+  "settings.agentBehaviour.rulesInUse": "Kullanılan kurallar",
+  "settings.agentBehaviour.rulesInUse.description":
+    "Ajanın bu proje için talimatlarına okuduğu dosyalar, okuma sırasıyla. Düzenlemek için birini açın.",
+  "settings.agentBehaviour.rulesInUse.empty":
+    "Yüklü kural dosyası yok. Bir AGENTS.md dosyası veya .cannonbolt/rules içine Markdown dosyaları ekleyin.",
+  "settings.agentBehaviour.rulesInUse.project": "Proje",
+  "settings.agentBehaviour.rulesInUse.global": "Genel",
+  "settings.agentBehaviour.rulesInUse.open": "Aç",
   "settings.agentBehaviour.instructionFiles": "Ek Talimat Dosyaları",
   "settings.agentBehaviour.instructionFiles.description":
     "Sistem komutuna dahil edilen ek talimat dosyalarının yolları",
@@ -1220,6 +1228,10 @@ export const dict = {
   "settings.context.memory.storage.path": "{{path}}",
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "İncele",
+  "settings.context.memory.file.project": "Bu projeyle ilgili bilgiler",
+  "settings.context.memory.file.environment": "Araçlar, komutlar ve kurulum",
+  "settings.context.memory.file.corrections": "Ajana verdiğiniz düzeltmeler",
+  "settings.context.memory.open": "Aç",
   "chat.memory.project.disabled": "Proje belleği devre dışı",
   "chat.memory.project.empty":
     "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",

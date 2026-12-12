@@ -1055,6 +1055,14 @@ export const dict = {
   "settings.agentBehaviour.removeSkill.button": "Verwijderen",
   "settings.agentBehaviour.rules.description":
     "Regels zijn instructiebestanden die het gedrag van de agent sturen. Ze worden opgenomen in de systeemprompt voor elk gesprek. Voeg hieronder bestandspaden toe om aanvullende regels op te nemen.",
+  "settings.agentBehaviour.rulesInUse": "Gebruikte regels",
+  "settings.agentBehaviour.rulesInUse.description":
+    "De bestanden die de agent voor dit project in zijn instructies inleest, in de volgorde waarin hij ze leest. Open er een om het te bewerken.",
+  "settings.agentBehaviour.rulesInUse.empty":
+    "Er zijn geen regelbestanden geladen. Voeg een AGENTS.md-bestand toe, of Markdown-bestanden in .cannonbolt/rules.",
+  "settings.agentBehaviour.rulesInUse.project": "Project",
+  "settings.agentBehaviour.rulesInUse.global": "Globaal",
+  "settings.agentBehaviour.rulesInUse.open": "Openen",
   "settings.agentBehaviour.instructionFiles": "Aanvullende Instructiebestanden",
   "settings.agentBehaviour.instructionFiles.description":
     "Paden naar aanvullende instructiebestanden die zijn opgenomen in de systeem prompt",
@@ -1235,6 +1243,10 @@ export const dict = {
   "settings.context.memory.storage.path": "{{path}}",
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "Inspecteren",
+  "settings.context.memory.file.project": "Feiten over dit project",
+  "settings.context.memory.file.environment": "Tools, opdrachten en installatie",
+  "settings.context.memory.file.corrections": "Correcties die je de agent hebt gegeven",
+  "settings.context.memory.open": "Openen",
   "chat.memory.project.disabled": "Projectgeheugen uitgeschakeld",
   "chat.memory.project.empty":
     "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",

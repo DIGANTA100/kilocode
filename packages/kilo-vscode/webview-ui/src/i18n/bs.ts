@@ -1131,6 +1131,14 @@ export const dict = {
   "settings.agentBehaviour.removeSkill.button": "Ukloni",
   "settings.agentBehaviour.rules.description":
     "Pravila su datoteke uputa koje usmjeravaju ponašanje agenta. Uključena su u sistemski prompt za svaki razgovor. Dodajte putanje datoteka ispod kako biste uključili dodatna pravila.",
+  "settings.agentBehaviour.rulesInUse": "Pravila u upotrebi",
+  "settings.agentBehaviour.rulesInUse.description":
+    "Datoteke koje agent učitava u svoje upute za ovaj projekat, redoslijedom kojim ih čita. Otvorite jednu da je uredite.",
+  "settings.agentBehaviour.rulesInUse.empty":
+    "Nijedna datoteka s pravilima nije učitana. Dodajte datoteku AGENTS.md ili Markdown datoteke u .cannonbolt/rules.",
+  "settings.agentBehaviour.rulesInUse.project": "Projekat",
+  "settings.agentBehaviour.rulesInUse.global": "Globalno",
+  "settings.agentBehaviour.rulesInUse.open": "Otvori",
   "settings.agentBehaviour.instructionFiles": "Dodatne datoteke uputa",
   "settings.agentBehaviour.instructionFiles.description": "Putanje do dodatnih datoteka uputa u sistemskom promptu",
   "settings.agentBehaviour.pushFixes.title": "Pošalji ispravke pull requesta",
@@ -1267,6 +1275,10 @@ export const dict = {
   "settings.context.memory.storage.path": "{{path}}",
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "Pregledaj",
+  "settings.context.memory.file.project": "Činjenice o ovom projektu",
+  "settings.context.memory.file.environment": "Alati, naredbe i postavke",
+  "settings.context.memory.file.corrections": "Ispravke koje ste dali agentu",
+  "settings.context.memory.open": "Otvori",
   "chat.memory.project.disabled": "Memorija projekta onemogućena",
   "chat.memory.project.empty":
     "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",

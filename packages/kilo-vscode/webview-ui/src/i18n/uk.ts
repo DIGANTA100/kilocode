@@ -1047,6 +1047,14 @@ export const dict = {
   "settings.agentBehaviour.removeSkill.button": "Видалити",
   "settings.agentBehaviour.rules.description":
     "Правила — це файли інструкцій, що спрямовують поведінку агента. Вони включаються до системного запиту для кожної розмови. Додайте шляхи до файлів нижче для додаткових правил.",
+  "settings.agentBehaviour.rulesInUse": "Правила, що використовуються",
+  "settings.agentBehaviour.rulesInUse.description":
+    "Файли, які агент читає у свої інструкції для цього проєкту, у порядку читання. Відкрийте файл, щоб змінити його.",
+  "settings.agentBehaviour.rulesInUse.empty":
+    "Файли правил не завантажено. Додайте файл AGENTS.md або файли Markdown у .cannonbolt/rules.",
+  "settings.agentBehaviour.rulesInUse.project": "Проєкт",
+  "settings.agentBehaviour.rulesInUse.global": "Глобальні",
+  "settings.agentBehaviour.rulesInUse.open": "Відкрити",
   "settings.agentBehaviour.instructionFiles": "Додаткові файли інструкцій",
   "settings.agentBehaviour.instructionFiles.description":
     "Шляхи до додаткових файлів інструкцій, що включаються до системного запиту",
@@ -1222,6 +1230,10 @@ export const dict = {
   "settings.context.memory.storage.path": "{{path}}",
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "Перевірити",
+  "settings.context.memory.file.project": "Факти про цей проєкт",
+  "settings.context.memory.file.environment": "Інструменти, команди й налаштування",
+  "settings.context.memory.file.corrections": "Виправлення, які ви дали агентові",
+  "settings.context.memory.open": "Відкрити",
   "chat.memory.project.disabled": "Пам’ять проєкту вимкнено",
   "chat.memory.project.empty":
     "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",

@@ -1140,6 +1140,14 @@ export const dict = {
   "settings.agentBehaviour.removeSkill.button": "Remover",
   "settings.agentBehaviour.rules.description":
     "Regras são arquivos de instrução que orientam o comportamento do agente. Elas são incluídas no prompt do sistema para cada conversa. Adicione caminhos de arquivos abaixo para incluir regras adicionais.",
+  "settings.agentBehaviour.rulesInUse": "Regras em uso",
+  "settings.agentBehaviour.rulesInUse.description":
+    "Os arquivos que o agente lê em suas instruções para este projeto, na ordem em que os lê. Abra um para editá-lo.",
+  "settings.agentBehaviour.rulesInUse.empty":
+    "Nenhum arquivo de regras foi carregado. Adicione um arquivo AGENTS.md ou arquivos Markdown em .cannonbolt/rules.",
+  "settings.agentBehaviour.rulesInUse.project": "Projeto",
+  "settings.agentBehaviour.rulesInUse.global": "Global",
+  "settings.agentBehaviour.rulesInUse.open": "Abrir",
   "settings.agentBehaviour.instructionFiles": "Arquivos de instruções adicionais",
   "settings.agentBehaviour.instructionFiles.description":
     "Caminhos para arquivos de instruções adicionais no prompt do sistema",
@@ -1276,6 +1284,10 @@ export const dict = {
   "settings.context.memory.storage.path": "{{path}}",
   "settings.context.memory.storage.enable": "Ative a memória para criar arquivos de memória do projeto.",
   "settings.context.memory.inspect": "Inspecionar",
+  "settings.context.memory.file.project": "Fatos sobre este projeto",
+  "settings.context.memory.file.environment": "Ferramentas, comandos e configuração",
+  "settings.context.memory.file.corrections": "Correções que você deu ao agente",
+  "settings.context.memory.open": "Abrir",
   "chat.memory.project.disabled": "Memória do projeto desativada",
   "chat.memory.project.empty":
     "Este projeto ainda não tem memória. Ela começará a aparecer depois que você usar o CannonBolt.",
