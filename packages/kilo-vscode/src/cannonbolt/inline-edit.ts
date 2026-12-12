@@ -13,6 +13,7 @@ import {
   moveRange,
   parseRequest,
   promptText,
+  fromIndentation,
   sliceContext,
   withLineBreaks,
   type PendingRange,
@@ -42,7 +43,12 @@ interface Answer extends PendingRange {
   text: string
 }
 
-export function registerInlineEdit(context: vscode.ExtensionContext, connectionService: KiloConnectionService) {
+export function registerInlineEdit(
+  context: vscode.ExtensionContext,
+  connectionService: KiloConnectionService,
+  options: { timeoutMs?: number } = {},
+) {
+  const timeoutMs = options.timeoutMs ?? TIMEOUT_MS
   let pending: Pending | undefined
   let answer: Answer | undefined
   // Our own edits (applying or rejecting a suggestion) are not the user's changes.
@@ -122,14 +128,15 @@ export function registerInlineEdit(context: vscode.ExtensionContext, connectionS
     const document = editor.document
     // A question with nothing selected is about the cursor's line.
     const target = parsed.mode === "ask" && selection.isEmpty ? document.lineAt(selection.active.line).range : selection
-    const start = document.offsetAt(target.start)
+    const start = fromIndentation(document.getText(), document.offsetAt(target.start), document.offsetAt(target.end))
     const end = document.offsetAt(target.end)
     const version = document.version
     const { before, selection: code, after } = sliceContext(document.getText(), start, end)
     const folder = vscode.workspace.getWorkspaceFolder(document.uri)?.uri.fsPath
 
     const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+    let cancelled = false
+    const timer = setTimeout(() => controller.abort(), timeoutMs)
     let text: string
     try {
       text = await vscode.window.withProgress(
@@ -139,7 +146,10 @@ export function registerInlineEdit(context: vscode.ExtensionContext, connectionS
           cancellable: true,
         },
         async (_progress, token) => {
-          token.onCancellationRequested(() => controller.abort())
+          token.onCancellationRequested(() => {
+            cancelled = true
+            controller.abort()
+          })
           const client = await connectionService.getClientAsync(folder)
           const { data } = await client.inlineEdit.generate(
             {
@@ -158,9 +168,13 @@ export function registerInlineEdit(context: vscode.ExtensionContext, connectionS
         },
       )
     } catch (error) {
-      if (controller.signal.aborted) return
+      // The user's own Cancel needs no message. Running out of time does: it used to end silently.
+      if (cancelled) return
+      const reason = controller.signal.aborted
+        ? `no answer within ${Math.ceil(timeoutMs / 1000)} seconds.`
+        : getErrorMessage(error)
       void vscode.window.showErrorMessage(
-        `CannonBolt could not ${parsed.mode === "edit" ? "edit the code" : "answer"}: ${getErrorMessage(error)}`,
+        `CannonBolt could not ${parsed.mode === "edit" ? "edit the code" : "answer"}: ${reason}`,
       )
       return
     } finally {

@@ -4,6 +4,7 @@ import * as fs from "node:fs"
 import * as path from "node:path"
 import * as vscode from "vscode"
 import {
+  fromIndentation,
   moveRange,
   parseRequest,
   promptText,
@@ -30,6 +31,15 @@ describe("inline edit: what the user typed", () => {
   it("writes a reply with the document's line breaks", () => {
     expect(withLineBreaks("a\nb\r\nc", "\r\n")).toBe("a\r\nb\r\nc")
     expect(withLineBreaks("a\r\nb\nc", "\n")).toBe("a\nb\nc")
+  })
+
+  it("sends a selection that starts in its line's indentation from the start of the line", () => {
+    const text = "if (a) {\n    run()\n}\n"
+    const at = text.indexOf("run")
+    expect(fromIndentation(text, at, at + 5)).toBe(text.indexOf("    run"))
+    expect(fromIndentation(text, at + 1, at + 5)).toBe(at + 1)
+    expect(fromIndentation(text, at, at)).toBe(at)
+    expect(fromIndentation(text, 0, 3)).toBe(0)
   })
 
   it("says what the prompt is for", () => {
@@ -122,6 +132,9 @@ class Doc {
   }
 }
 
+/** What the fake backend returns for a reply that never comes. */
+const NEVER = "<never>"
+
 describe("inline edit in the editor", () => {
   const saved = {
     window: { ...vscode.window },
@@ -145,6 +158,8 @@ describe("inline edit in the editor", () => {
   let changeListener: (event: unknown) => void
   let requests: Array<Record<string, unknown>>
   let reply: (params: Record<string, unknown>) => string
+  /** Presses Cancel on the progress notification of the request in flight. */
+  let cancel: () => void
 
   const select = (start: number, end: number) => {
     const s = doc.positionAt(start)
@@ -177,7 +192,15 @@ describe("inline edit in the editor", () => {
       createTextEditorDecorationType: () => ({ dispose() {} }),
       showInputBox: async () => inputs.shift(),
       withProgress: async (_options: unknown, task: (p: unknown, t: unknown) => Promise<unknown>) =>
-        task({}, { onCancellationRequested: () => ({ dispose() {} }) }),
+        task(
+          {},
+          {
+            onCancellationRequested: (listener: () => void) => {
+              cancel = listener
+              return { dispose() {} }
+            },
+          },
+        ),
       showErrorMessage: async (text: string) => void messages.push(text),
       showWarningMessage: async (text: string) => void messages.push(text),
       showInformationMessage: async (text: string) => void messages.push(text),
@@ -229,14 +252,22 @@ describe("inline edit in the editor", () => {
     const connection = {
       getClientAsync: async () => ({
         inlineEdit: {
-          generate: async (params: Record<string, unknown>) => {
+          generate: async (params: Record<string, unknown>, options: { signal: AbortSignal }) => {
             requests.push(params)
-            return { data: { text: reply(params) } }
+            const text = reply(params)
+            // A reply that never comes: only aborting the request ends it.
+            if (text === NEVER)
+              return new Promise((_resolve, reject) =>
+                options.signal.addEventListener("abort", () => reject(new Error("The operation was aborted"))),
+              )
+            return { data: { text } }
           },
         },
       }),
     }
-    registerInlineEdit({ subscriptions: [] } as unknown as vscode.ExtensionContext, connection as never)
+    registerInlineEdit({ subscriptions: [] } as unknown as vscode.ExtensionContext, connection as never, {
+      timeoutMs: 200,
+    })
   })
 
   afterEach(() => {
@@ -353,6 +384,40 @@ describe("inline edit in the editor", () => {
     await commands.get(INLINE_EDIT_COMMAND)!()
     expect(doc.text).toBe("function f() {\n  return 0\n}\n")
     expect(messages[0]).toContain("file changed")
+  })
+
+  it("says so when no answer comes in time", async () => {
+    selectReturn()
+    inputs.push("return 1")
+    reply = () => NEVER
+    await commands.get(INLINE_EDIT_COMMAND)!()
+    expect(messages).toHaveLength(1)
+    expect(messages[0]).toMatch(/^CannonBolt could not edit the code: no answer within \d+ seconds\.$/)
+    expect(doc.text).toBe("function f() {\n  return 0\n}\n")
+  })
+
+  it("stays quiet when the user cancels", async () => {
+    selectReturn()
+    inputs.push("return 1")
+    reply = () => NEVER
+    const running = commands.get(INLINE_EDIT_COMMAND)!() as Promise<void>
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    cancel()
+    await running
+    expect(messages).toEqual([])
+    expect(doc.text).toBe("function f() {\n  return 0\n}\n")
+  })
+
+  // Seen in the dev runtime (2026-12-12): selected from the first character after the indentation,
+  // the model saw the line unindented and wrote its new lines one level too far left.
+  it("sends a selection that starts in its line's indentation from the start of the line", async () => {
+    const start = doc.text.indexOf("return 0")
+    select(start, start + "return 0".length)
+    inputs.push("return 1")
+    reply = () => "  return 1"
+    await commands.get(INLINE_EDIT_COMMAND)!()
+    expect(requests[0]).toMatchObject({ before: "function f() {\n", selection: "  return 0" })
+    expect(doc.text).toBe("function f() {\n  return 1\n}\n")
   })
 
   it("puts the original back exactly in a CRLF file when the reply has LF line breaks", async () => {

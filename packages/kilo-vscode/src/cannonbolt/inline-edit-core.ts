@@ -43,6 +43,18 @@ export function sliceContext(text: string, start: number, end: number, limit = C
   return { before, selection: text.slice(start, end), after }
 }
 
+/**
+ * Where a selection that starts inside its line's indentation is sent from: the start of the
+ * line. The model then sees the code at its real indentation and writes the new lines to match;
+ * from the first character after the indentation it saw the line unindented, and its new lines
+ * came out one level too far left. Any other start, and an empty selection, stay as they are.
+ */
+export function fromIndentation(text: string, start: number, end: number) {
+  if (start >= end) return start
+  const line = text.lastIndexOf("\n", start - 1) + 1
+  return /^[ \t]*$/.test(text.slice(line, start)) ? line : start
+}
+
 /** A suggested edit waiting to be accepted or rejected, by character offsets in its document. */
 export interface PendingRange {
   start: number
