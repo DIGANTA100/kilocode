@@ -1,15 +1,27 @@
 import { Flag } from "@opencode-ai/core/flag/flag"
 import { Effect } from "effect"
 import path from "path"
+import fs from "fs" // kilocode_change - CannonBolt QA-021
 import os from "os" // kilocode_change - CannonBolt QA-021
+
+// kilocode_change start (CannonBolt QA-021) - where the harness keeps its files. Not "/tmp": on Windows that
+// has no drive, so the engine read it on the current drive and git, started elsewhere, on C:. And on Windows
+// in its long form: a CI runner's temp folder is C:\Users\RUNNER~1\..., which the engine compares as
+// given while git lists the long form. Either way the worktree the harness made was "not found".
+const tempRoot = (() => {
+  const dir = process.env.TMPDIR ?? os.tmpdir()
+  if (process.platform !== "win32") return dir
+  try {
+    return fs.realpathSync.native(dir)
+  } catch {
+    return dir
+  }
+})()
+// kilocode_change end
 
 const preserveExerciseGlobalRoot = !!process.env.KILO_HTTPAPI_EXERCISE_GLOBAL
 export const exerciseGlobalRoot =
-  process.env.KILO_HTTPAPI_EXERCISE_GLOBAL ??
-  // kilocode_change start (CannonBolt QA-021) - os.tmpdir(), not "/tmp": on Windows "/tmp" has no drive, so the engine
-  // read it on the current drive and git, started elsewhere, on C:. The worktree it made was then "not found".
-  path.join(process.env.TMPDIR ?? os.tmpdir(), `opencode-httpapi-global-${process.pid}`)
-// kilocode_change end
+  process.env.KILO_HTTPAPI_EXERCISE_GLOBAL ?? path.join(tempRoot, `opencode-httpapi-global-${process.pid}`) // kilocode_change - CannonBolt QA-021
 process.env.XDG_DATA_HOME = path.join(exerciseGlobalRoot, "data")
 process.env.XDG_CONFIG_HOME = path.join(exerciseGlobalRoot, "config")
 process.env.XDG_STATE_HOME = path.join(exerciseGlobalRoot, "state")
@@ -24,8 +36,7 @@ export const exerciseDataDirectory = path.join(exerciseGlobalRoot, "data", "kilo
 
 const preserveExerciseDatabase = !!process.env.KILO_HTTPAPI_EXERCISE_DB
 export const exerciseDatabasePath =
-  process.env.KILO_HTTPAPI_EXERCISE_DB ??
-  path.join(process.env.TMPDIR ?? os.tmpdir(), `opencode-httpapi-exercise-${process.pid}.db`) // kilocode_change - CannonBolt QA-021
+  process.env.KILO_HTTPAPI_EXERCISE_DB ?? path.join(tempRoot, `opencode-httpapi-exercise-${process.pid}.db`) // kilocode_change - CannonBolt QA-021
 process.env.KILO_DB = exerciseDatabasePath
 Flag.KILO_DB = exerciseDatabasePath
 
