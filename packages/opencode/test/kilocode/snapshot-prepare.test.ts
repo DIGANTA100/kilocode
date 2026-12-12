@@ -380,8 +380,10 @@ it.live(
   30_000,
 )
 
-test("does not prepare disabled snapshots or directories outside git", async () => {
-  for (const opts of [{ git: true, config: { snapshot: false } }, {}]) {
+// kilocode_change start - CannonBolt AG-011: a folder outside git has checkpoints now, so only
+// disabled snapshots are not prepared (with or without git), and a plain folder is prepared.
+test("does not prepare disabled snapshots", async () => {
+  for (const opts of [{ git: true, config: { snapshot: false } }, { config: { snapshot: false } }]) {
     await using tmp = await tmpdir(opts)
     const ctx = await reloadTestInstance({ directory: tmp.path })
     const response = await Server.Default().app.request("/kilocode/snapshot/prepare", {
@@ -391,5 +393,25 @@ test("does not prepare disabled snapshots or directories outside git", async () 
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ prepared: false, durationMs: expect.any(Number) })
     expect(existsSync(path.join(Global.Path.data, "snapshot", ctx.project.id, Hash.fast(ctx.worktree)))).toBe(false)
+    expect(existsSync(path.join(Global.Path.data, "snapshot", ctx.project.id, Hash.fast(ctx.directory)))).toBe(false)
   }
 }, 30_000)
+
+test("prepares a folder outside git, in a snapshot repository of its own", async () => {
+  await using tmp = await tmpdir()
+  await Bun.write(path.join(tmp.path, "note.txt"), "plain\n")
+  const ctx = await reloadTestInstance({ directory: tmp.path })
+  expect(ctx.project.vcs).toBeUndefined()
+  const response = await Server.Default().app.request("/kilocode/snapshot/prepare", {
+    method: "POST",
+    headers: { "x-kilo-directory": tmp.path },
+  })
+  expect(response.status).toBe(200)
+  expect(await response.json()).toEqual({ prepared: true, durationMs: expect.any(Number) })
+  // Keyed by the folder, not by the engine's "/" worktree for folders outside git.
+  expect(existsSync(path.join(Global.Path.data, "snapshot", ctx.project.id, Hash.fast(ctx.directory), "HEAD"))).toBe(
+    true,
+  )
+  expect(existsSync(path.join(Global.Path.data, "snapshot", ctx.project.id, Hash.fast(ctx.worktree)))).toBe(false)
+}, 30_000)
+// kilocode_change end

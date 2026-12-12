@@ -299,7 +299,9 @@ describe("workspace revert status", () => {
   )
 
   it.live(
-    "reports not-a-git-repo when the workspace is not a Git repository",
+    // kilocode_change - CannonBolt AG-011: a folder without git has checkpoints now; a turn that
+    // recorded none is "unavailable", no longer "not-a-git-repo".
+    "reports unavailable when a turn in a folder without git recorded no checkpoint",
     provideTmpdirInstance((dir) =>
       Effect.gen(function* () {
         const sessions = yield* Session.Service
@@ -326,7 +328,7 @@ describe("workspace revert status", () => {
 
         const result = yield* revert.revert({ sessionID: session.id, messageID: user.id })
 
-        expect(result.revert?.workspace).toBe("not-a-git-repo")
+        expect(result.revert?.workspace).toBe("unavailable") // kilocode_change - CannonBolt AG-011
         expect(yield* Effect.promise(() => fs.readFile(file, "utf8"))).toBe("created")
       }),
     ),
