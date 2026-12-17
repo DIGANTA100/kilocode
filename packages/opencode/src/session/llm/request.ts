@@ -29,6 +29,7 @@ import { KiloSession } from "@/kilocode/session"
 import { stripInternalOptions } from "@/kilocode/agent/options"
 import { KilocodeSystemPrompt } from "@/kilocode/system-prompt"
 import { KiloLLM } from "@/kilocode/session/llm"
+import { cannonboltGatewayHeaders } from "@/kilocode/cannonbolt-gateway" // CannonBolt AG-017
 // kilocode_change end
 
 type PrepareInput = {
@@ -263,6 +264,13 @@ export const prepare = Effect.fn("LLMRequestPrep.prepare")(function* (input: Pre
       ...(isKilo ? { [HEADER_TASKID]: input.sessionID } : {}),
       ...(isKilo && parent ? { [HEADER_PARENT_TASKID]: parent } : {}),
       ...(isKilo && attr.feature ? { [HEADER_FEATURE]: attr.feature } : {}),
+      // kilocode_change end
+      // kilocode_change start - CannonBolt AG-017
+      ...cannonboltGatewayHeaders(
+        input.model.providerID,
+        input.provider.options?.endpoint ?? input.provider.options?.baseURL,
+        input.sessionID,
+      ),
       // kilocode_change end
       ...(input.parentSessionID ? { "x-parent-session-id": input.parentSessionID } : {}),
       ...input.model.headers,
