@@ -1342,6 +1342,10 @@ it.live(
             return (yield* permission.list()).find((item) => item.permission === "read")
           }),
           "subagent never requested read permission",
+          // kilocode_change start (CannonBolt QA-022): the read comes after the parent's first step and the
+          // subagent's first two; on Windows the parent's first step alone took about 5 seconds (AG-034)
+          "20 seconds",
+          // kilocode_change end
         )
         expect(pending.sessionID).not.toBe(root.id)
         expect(pending.patterns).toEqual([".env"])
