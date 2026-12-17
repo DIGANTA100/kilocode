@@ -14,6 +14,10 @@ import { LLMRequestPrep } from "@/session/llm/request"
 import { MessageID, SessionID } from "@/session/schema"
 import { SystemPrompt } from "@/session/system"
 import { testEffect } from "../lib/effect"
+// kilocode_change start - CannonBolt AG-017
+import { KiloSessionPrompt } from "@/kilocode/session/prompt"
+import { cannonboltTask } from "@/kilocode/cannonbolt-gateway"
+// kilocode_change end
 
 const it = testEffect(RuntimeFlags.layer({ client: "test" }))
 
@@ -334,3 +338,86 @@ describe("LLM request headers", () => {
     )
   }
 })
+
+// kilocode_change start - CannonBolt AG-017: only CannonBolt's gateway is told the session, as X-CB-Task
+describe("CannonBolt gateway task header", () => {
+  for (const entry of [
+    { name: "cannonbolt", baseURL: "http://127.0.0.1:20128/v1", task: "ses_test" },
+    { name: "cannonbolt", baseURL: undefined, task: "ses_test" },
+    // Without a Kilo account, the extension points "kilo" at Gateway-Lite on this machine.
+    { name: "kilo", baseURL: "http://127.0.0.1:20128/v1", task: "ses_test" },
+    { name: "kilo", baseURL: "http://localhost:20128/v1", task: "ses_test" },
+    { name: "kilo", baseURL: "http://[::1]:20128/v1", task: "ses_test" },
+    { name: "kilo", baseURL: "https://api.kilo.ai/api/gateway", task: undefined },
+    { name: "kilo", baseURL: "http://127.0.0.1.example.com/v1", task: undefined },
+    { name: "kilo", baseURL: "not a url", task: undefined },
+    { name: "kilo", baseURL: undefined, task: undefined },
+    { name: "ollama", baseURL: "http://127.0.0.1:11434/v1", task: undefined },
+    { name: "test", baseURL: undefined, task: undefined },
+    { name: "opencode", baseURL: undefined, task: undefined },
+  ]) {
+    it.instance(
+      `${entry.task ? "sends" : "does not send"} X-CB-Task to ${entry.name} at ${entry.baseURL ?? "its default address"}`,
+      () =>
+        Effect.gen(function* () {
+          const id = ProviderV2.ID.make(entry.name)
+          const result = yield* LLMRequestPrep.prepare({
+            user: { ...user("code"), model: { providerID: id, modelID: model.id } },
+            sessionID: "ses_test",
+            parentSessionID: "ses_parent",
+            model: { ...model, providerID: id },
+            agent: agent("code"),
+            system: [],
+            messages: [],
+            tools: {},
+            provider: {
+              id,
+              name: entry.name,
+              source: "config",
+              env: [],
+              options: entry.baseURL ? { baseURL: entry.baseURL } : {},
+              models: {},
+            },
+            auth: undefined,
+            plugin,
+            flags: yield* RuntimeFlags.Service,
+            isWorkflow: false,
+          })
+          const task = Object.entries(result.headers).filter(([key]) => key.toLowerCase() === "x-cb-task")
+          expect(task).toEqual(entry.task ? [["X-CB-Task", entry.task]] : [])
+        }),
+      { git: true },
+    )
+  }
+
+  it.instance(
+    "counts the title request under its session",
+    () =>
+      Effect.gen(function* () {
+        const id = ProviderV2.ID.make("cannonbolt")
+        const result = yield* LLMRequestPrep.prepare({
+          user: { ...user("code"), model: { providerID: id, modelID: model.id } },
+          sessionID: KiloSessionPrompt.titleID(SessionID.make("ses_test")),
+          model: { ...model, providerID: id },
+          agent: agent("code"),
+          system: [],
+          messages: [],
+          tools: {},
+          provider: { id, name: "cannonbolt", source: "config", env: [], options: {}, models: {} },
+          auth: undefined,
+          plugin,
+          flags: yield* RuntimeFlags.Service,
+          isWorkflow: false,
+        })
+        expect((result.headers as Record<string, string>)["X-CB-Task"]).toBe("ses_test")
+      }),
+    { git: true },
+  )
+
+  test("leaves other ids as they are", () => {
+    expect(cannonboltTask("ses_test")).toBe("ses_test")
+    expect(cannonboltTask("title-")).toBe("title-")
+    expect(cannonboltTask("subtitle-ses_test")).toBe("subtitle-ses_test")
+  })
+})
+// kilocode_change end

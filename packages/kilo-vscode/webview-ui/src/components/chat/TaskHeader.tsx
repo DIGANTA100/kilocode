@@ -301,7 +301,15 @@ export const TaskHeader: Component<TaskHeaderProps> = (props) => {
               aria-label="Toggle timeline"
             />
           </Show>
-          <Show when={tokens()}>{(tk) => <TaskUsage tokens={tk()} usage={session.modelUsage()} />}</Show>
+          <Show when={tokens()}>
+            {(tk) => (
+              <TaskUsage
+                tokens={tk()}
+                usage={session.modelUsage()}
+                sessionID={session.currentSession()?.id} // kilocode_change - CannonBolt AG-017
+              />
+            )}
+          </Show>
         </div>
       </div>
       {/* Standalone search bar, directly under the header, so it has room for
