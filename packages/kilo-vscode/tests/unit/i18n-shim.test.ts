@@ -20,7 +20,7 @@ describe("extension host i18n", () => {
   it("interpolates a single variable", () => {
     const result = t("kilocode:autocomplete.statusBar.tooltip.noUsableProvider", {
       providers: "OpenAI, Anthropic",
-      command: "command:kilo-code.new.settingsButtonClicked",
+      command: "command:cannonbolt.agent.settingsButtonClicked",
     })
     expect(result).toContain("OpenAI, Anthropic")
     expect(result).not.toContain("{{providers}}")
@@ -77,12 +77,12 @@ describe("extension host i18n", () => {
     expect(resolveLocale("sv-SE")).toBe("en")
   })
 
-  it("prefers Kilo new language setting over VS Code language", () => {
+  it("prefers the agent language setting over VS Code language", () => {
     const vscode = {
       env: { language: "en" },
       workspace: {
         getConfiguration: (section: string) => ({
-          get: () => (section === "kilo-code.new" ? "de" : undefined),
+          get: () => (section === "cannonbolt.agent" ? "de" : undefined),
         }),
       },
     } as unknown as typeof import("vscode")
