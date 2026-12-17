@@ -18,6 +18,7 @@ import { KiloSnapshotCleanup } from "../../src/kilocode/snapshot/cleanup"
 import { KiloSnapshotPrepare } from "../../src/kilocode/snapshot/prepare"
 import { tmpdirScoped, testInstanceStoreLayer } from "../fixture/fixture"
 import { testEffect } from "../lib/effect"
+import { whenSymlinks } from "../lib/symlink" // kilocode_change (CannonBolt QA-022)
 import path from "path"
 import { eq } from "drizzle-orm"
 
@@ -28,6 +29,8 @@ const env = Layer.mergeAll(
   testInstanceStoreLayer,
 )
 const it = testEffect(env)
+// kilocode_change (CannonBolt QA-022): tests that create a symlink are skipped where Windows refuses one
+const linked = whenSymlinks(it.live, it.live.skip, import.meta.path)
 
 const git = (args: string[], opts?: { cwd?: string; env?: Record<string, string> }) =>
   Effect.gen(function* () {
@@ -268,7 +271,7 @@ it.live("preserves a pending quarantine and completes cleanup after materializat
   }),
 )
 
-it.live("rejects a symlinked cleanup quarantine during a retry", () =>
+linked("rejects a symlinked cleanup quarantine during a retry", () =>
   Effect.gen(function* () {
     const base = yield* tmpdirScoped()
     const input = item(base, "project", "retry-symlink")
@@ -402,7 +405,7 @@ it.live("rechecks worktree absence after waiting for the lock", () =>
   }),
 )
 
-it.live("rejects a symlinked snapshot root", () =>
+linked("rejects a symlinked snapshot root", () =>
   Effect.gen(function* () {
     const base = yield* tmpdirScoped()
     const outside = path.join(base, "outside-root")
@@ -415,7 +418,7 @@ it.live("rejects a symlinked snapshot root", () =>
   }),
 )
 
-it.live("rejects symlinks in ancestors of the workspace and snapshot root", () =>
+linked("rejects symlinks in ancestors of the workspace and snapshot root", () =>
   Effect.gen(function* () {
     const base = yield* tmpdirScoped()
     const ancestor = path.join(base, "ancestor")
@@ -432,7 +435,7 @@ it.live("rejects symlinks in ancestors of the workspace and snapshot root", () =
   }),
 )
 
-it.live("rejects a symlinked snapshot project", () =>
+linked("rejects a symlinked snapshot project", () =>
   Effect.gen(function* () {
     const base = yield* tmpdirScoped()
     const outside = path.join(base, "outside-project")
@@ -446,7 +449,7 @@ it.live("rejects a symlinked snapshot project", () =>
   }),
 )
 
-it.live("rejects a symlinked snapshot repository", () =>
+linked("rejects a symlinked snapshot repository", () =>
   Effect.gen(function* () {
     const base = yield* tmpdirScoped()
     const outside = path.join(base, "outside-repository")
@@ -462,7 +465,7 @@ it.live("rejects a symlinked snapshot repository", () =>
   }),
 )
 
-it.live("rejects a dangling managed worktree symlink", () =>
+linked("rejects a dangling managed worktree symlink", () =>
   Effect.gen(function* () {
     const base = yield* tmpdirScoped()
     const input = item(base, "dangling-worktree", "dangling-worktree")
@@ -479,7 +482,7 @@ it.live("rejects a dangling managed worktree symlink", () =>
 )
 
 for (const name of [".kilo", "worktrees"]) {
-  it.live(`rejects a symlinked managed ${name} directory`, () =>
+  linked(`rejects a symlinked managed ${name} directory`, () =>
     Effect.gen(function* () {
       const base = yield* tmpdirScoped()
       const input = item(base, `managed-${name}`, `managed-${name}`)

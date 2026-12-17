@@ -138,7 +138,9 @@ it.live("tool execution produces non-empty session diff (snapshot race)", () =>
       })
 
       // Use bash tool (always registered) to create a file
-      const command = `echo 'snapshot race test content' > ${path.join(dir, "race-test.txt")}`
+      // kilocode_change start (CannonBolt QA-022): quote the path, or Git Bash on Windows drops its backslashes
+      const command = `echo 'snapshot race test content' > "${path.join(dir, "race-test.txt")}"`
+      // kilocode_change end
       yield* llm.toolMatch((hit) => JSON.stringify(hit.body).includes("create the file"), "bash", {
         command,
       })

@@ -15,10 +15,13 @@ import {
   tmpdirScoped,
 } from "../fixture/fixture"
 import { testEffect } from "../lib/effect"
+import { whenSymlinks } from "../lib/symlink" // kilocode_change (CannonBolt QA-022)
 
 const it = testEffect(
   Layer.mergeAll(LayerNode.compile(LayerNode.group([Snapshot.node, FSUtil.node])), testInstanceStoreLayer),
 )
+// kilocode_change (CannonBolt QA-022): tests that create a symlink are skipped where Windows refuses one
+const linked = whenSymlinks(it.instance, it.instance.skip, import.meta.path)
 // Windows forbids both * and : in directory names.
 const nonWindowsIt = process.platform === "win32" ? it.live.skip : it.live
 
@@ -188,7 +191,7 @@ it.instance(
   { git: true },
 )
 
-it.instance(
+linked(
   "symlink handling",
   withTrackedSnapshot(({ tmp, snapshot, before }) =>
     Effect.gen(function* () {
@@ -381,7 +384,7 @@ it.instance(
   { git: true },
 )
 
-it.instance(
+linked(
   "nested symlinks",
   withTrackedSnapshot(({ tmp, snapshot, before }) =>
     Effect.gen(function* () {

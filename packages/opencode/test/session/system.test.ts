@@ -91,8 +91,9 @@ describe("session.system", () => {
   test("selects the Meta prompt for Muse Spark model IDs", () => {
     for (const id of ["meta/muse-spark-preview", "muse-spark-1.1", "muse-spark-1.2"]) {
       const prompt = SystemPrompt.provider({ api: { id } } as Provider.Model)[0]
-      expect(prompt).toContain("powered by Muse Spark,")
-      expect(prompt).toContain("using Meta Muse Spark.")
+      // kilocode_change start (CannonBolt QA-022): meta.txt names the model once, in CannonBolt's identity line
+      expect(prompt).toContain("The selected model, Muse Spark, is a large language model trained by Meta MSL.")
+      // kilocode_change end
       expect(prompt).not.toContain("{{MODEL_NAME}}")
     }
   })
@@ -100,8 +101,9 @@ describe("session.system", () => {
   test("selects the Meta prompt for Muse Glimmer model IDs", () => {
     for (const id of ["meta/muse-glimmer", "meta/muse-glimmer-30b", "muse-glimmer-30b"]) {
       const prompt = SystemPrompt.provider({ api: { id } } as Provider.Model)[0]
-      expect(prompt).toContain("powered by Muse Glimmer,")
-      expect(prompt).toContain("using Meta Muse Glimmer.")
+      // kilocode_change start (CannonBolt QA-022): meta.txt names the model once, in CannonBolt's identity line
+      expect(prompt).toContain("The selected model, Muse Glimmer, is a large language model trained by Meta MSL.")
+      // kilocode_change end
       expect(prompt).not.toContain("{{MODEL_NAME}}")
     }
   })
