@@ -4101,6 +4101,10 @@ export type ConfigRulesResponse = {
     editable: boolean
     content: string
   }>
+  loaded: Array<{
+    path: string
+    scope: "project" | "global"
+  }>
 }
 
 export type ConfigModelStateResponse = {

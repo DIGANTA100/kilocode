@@ -8,6 +8,8 @@ import { KilocodeConfigWriter } from "@/kilocode/config/writer"
 import { KilocodeConfigSources } from "@/kilocode/config/sources"
 import { KilocodeModelState } from "@/kilocode/config/model-state"
 import { ConfigRules } from "@/kilocode/server/routes/config-rules"
+import { Instruction } from "@/session/instruction" // kilocode_change - CannonBolt AG-013
+import path from "path" // kilocode_change - CannonBolt AG-013
 import { KilocodeKeybinds } from "@/kilocode/tui/keybinds"
 import { KilocodeTuiConfig } from "@/kilocode/tui/config"
 import { disposeAllInstancesAndEmitGlobalDisposed } from "@/server/global-lifecycle"
@@ -36,6 +38,21 @@ export const configConsoleHandlers = HttpApiBuilder.group(InstanceHttpApi, "conf
     const auth = yield* Auth.Service
     const account = yield* Account.Service
     const flock = yield* EffectFlock.Service
+    const instruction = yield* Instruction.Service // kilocode_change - CannonBolt AG-013
+
+    // kilocode_change start - CannonBolt AG-013: the rule files the agent loads, as it finds them
+    // (AGENTS.md or CLAUDE.md, rule folders, the instructions setting), each marked project or global.
+    const loaded = Effect.fnUntraced(function* () {
+      const instance = yield* InstanceState.context
+      const root = instance.worktree === "/" ? instance.directory : instance.worktree
+      const paths = yield* instruction.systemPaths().pipe(Effect.orElseSucceed(() => new Set<string>()))
+      return [...paths].map((item) => {
+        const rel = path.relative(root, item)
+        const inside = rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel)
+        return { path: item, scope: inside ? ("project" as const) : ("global" as const) }
+      })
+    })
+    // kilocode_change end
 
     const overlay = Effect.fn("ConfigConsoleHttpApi.overlay")(function* (ctx: {
       query: typeof ConfigOverlayQuery.Type
@@ -203,22 +220,24 @@ export const configConsoleHandlers = HttpApiBuilder.group(InstanceHttpApi, "conf
 
     const rules = Effect.fn("ConfigConsoleHttpApi.rules")(function* () {
       const instance = yield* InstanceState.context
-      return yield* Effect.promise(() =>
+      const read = yield* Effect.promise(() =>
         ConfigRules.read({ directory: instance.directory, worktree: instance.worktree }),
       )
+      return { ...read, loaded: yield* loaded() } // kilocode_change - CannonBolt AG-013
     })
 
     const rulesUpdate = Effect.fn("ConfigConsoleHttpApi.rulesUpdate")(function* (ctx: {
       payload: typeof ConfigRulesPatch.Type
     }) {
       const instance = yield* InstanceState.context
-      return yield* Effect.promise(() =>
+      const updated = yield* Effect.promise(() =>
         ConfigRules.update({
           directory: instance.directory,
           worktree: instance.worktree,
           content: ctx.payload.content,
         }),
       )
+      return { ...updated, loaded: yield* loaded() } // kilocode_change - CannonBolt AG-013
     })
 
     const modelState = Effect.fn("ConfigConsoleHttpApi.modelState")(function* () {

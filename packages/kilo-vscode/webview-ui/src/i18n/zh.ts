@@ -1078,6 +1078,13 @@ export const dict = {
   "settings.agentBehaviour.removeSkill.button": "移除",
   "settings.agentBehaviour.rules.description":
     "规则是指导代理行为的指令文件。它们会被包含在每次对话的系统提示词中。在下方添加文件路径以包含额外的规则。",
+  "settings.agentBehaviour.rulesInUse": "正在使用的规则",
+  "settings.agentBehaviour.rulesInUse.description": "代理为此项目读入指令的文件，按其读取顺序排列。打开文件即可编辑。",
+  "settings.agentBehaviour.rulesInUse.empty":
+    "未加载任何规则文件。请添加 AGENTS.md 文件，或在 .cannonbolt/rules 中添加 Markdown 文件。",
+  "settings.agentBehaviour.rulesInUse.project": "项目",
+  "settings.agentBehaviour.rulesInUse.global": "全局",
+  "settings.agentBehaviour.rulesInUse.open": "打开",
   "settings.agentBehaviour.instructionFiles": "附加指令文件",
   "settings.agentBehaviour.instructionFiles.description": "包含在系统提示词中的附加指令文件路径",
   "settings.agentBehaviour.pushFixes.title": "推送拉取请求修复",
@@ -1190,6 +1197,10 @@ export const dict = {
   "settings.context.memory.storage.path": "{{path}}",
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "检查",
+  "settings.context.memory.file.project": "关于此项目的事实",
+  "settings.context.memory.file.environment": "工具、命令和设置",
+  "settings.context.memory.file.corrections": "你给代理的纠正",
+  "settings.context.memory.open": "打开",
   "chat.memory.project.disabled": "项目记忆已禁用",
   "chat.memory.project.empty":
     "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",

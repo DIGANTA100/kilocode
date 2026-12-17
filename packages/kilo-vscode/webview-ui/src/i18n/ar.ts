@@ -1104,6 +1104,14 @@ export const dict = {
   "settings.agentBehaviour.removeSkill.button": "إزالة",
   "settings.agentBehaviour.rules.description":
     "القواعد هي ملفات تعليمات توجه سلوك الوكيل. يتم تضمينها في موجه النظام لكل محادثة. أضف مسارات الملفات أدناه لتضمين قواعد إضافية.",
+  "settings.agentBehaviour.rulesInUse": "القواعد المستخدمة",
+  "settings.agentBehaviour.rulesInUse.description":
+    "الملفات التي يقرؤها الوكيل ضمن تعليماته لهذا المشروع، بالترتيب الذي يقرؤها به. افتح أحدها لتعديله.",
+  "settings.agentBehaviour.rulesInUse.empty":
+    "لا توجد ملفات قواعد محمّلة. أضف ملف AGENTS.md أو ملفات Markdown في .cannonbolt/rules.",
+  "settings.agentBehaviour.rulesInUse.project": "المشروع",
+  "settings.agentBehaviour.rulesInUse.global": "عام",
+  "settings.agentBehaviour.rulesInUse.open": "فتح",
   "settings.agentBehaviour.instructionFiles": "ملفات تعليمات إضافية",
   "settings.agentBehaviour.instructionFiles.description": "مسارات ملفات التعليمات الإضافية في موجه النظام",
   "settings.agentBehaviour.pushFixes.title": "دفع إصلاحات طلب السحب",
@@ -1229,6 +1237,10 @@ export const dict = {
   "settings.context.memory.storage.path": "{{path}}",
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "فحص",
+  "settings.context.memory.file.project": "حقائق عن هذا المشروع",
+  "settings.context.memory.file.environment": "الأدوات والأوامر والإعداد",
+  "settings.context.memory.file.corrections": "التصحيحات التي قدّمتها للوكيل",
+  "settings.context.memory.open": "فتح",
   "chat.memory.project.disabled": "ذاكرة المشروع معطّلة",
   "chat.memory.project.empty":
     "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",

@@ -1130,6 +1130,14 @@ export const dict = {
   "settings.agentBehaviour.removeSkill.button": "Fjern",
   "settings.agentBehaviour.rules.description":
     "Regler er instruksjonsfiler som styrer agentens atferd. De inkluderes i systemprompten for hver samtale. Legg til filstier nedenfor for å inkludere ekstra regler.",
+  "settings.agentBehaviour.rulesInUse": "Regler i bruk",
+  "settings.agentBehaviour.rulesInUse.description":
+    "Filene agenten leser inn i instruksjonene sine for dette prosjektet, i rekkefølgen den leser dem. Åpne en for å redigere den.",
+  "settings.agentBehaviour.rulesInUse.empty":
+    "Ingen regelfiler er lastet inn. Legg til en AGENTS.md-fil eller Markdown-filer i .cannonbolt/rules.",
+  "settings.agentBehaviour.rulesInUse.project": "Prosjekt",
+  "settings.agentBehaviour.rulesInUse.global": "Global",
+  "settings.agentBehaviour.rulesInUse.open": "Åpne",
   "settings.agentBehaviour.instructionFiles": "Ekstra instruksjonsfiler",
   "settings.agentBehaviour.instructionFiles.description": "Stier til ekstra instruksjonsfiler i systemprompten",
   "settings.agentBehaviour.pushFixes.title": "Push pull request-rettelser",
@@ -1261,6 +1269,10 @@ export const dict = {
   "settings.context.memory.storage.path": "{{path}}",
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "Inspiser",
+  "settings.context.memory.file.project": "Fakta om dette prosjektet",
+  "settings.context.memory.file.environment": "Verktøy, kommandoer og oppsett",
+  "settings.context.memory.file.corrections": "Rettelser du har gitt agenten",
+  "settings.context.memory.open": "Åpne",
   "chat.memory.project.disabled": "Prosjektminne deaktivert",
   "chat.memory.project.empty":
     "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",

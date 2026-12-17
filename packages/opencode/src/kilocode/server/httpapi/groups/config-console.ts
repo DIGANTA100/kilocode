@@ -114,10 +114,17 @@ const ConfigRulesFile = Schema.Struct({
   editable: Schema.Boolean,
   content: Schema.String,
 })
+// kilocode_change start - CannonBolt AG-013: the rule files the agent loads into its instructions
+const ConfigRulesLoaded = Schema.Struct({
+  path: Schema.String,
+  scope: Schema.Literals(["project", "global"]),
+})
+// kilocode_change end
 export const ConfigRulesResponse = Schema.Struct({
   scope: Schema.Literal("project"),
   target: Schema.String,
   files: Schema.Array(ConfigRulesFile),
+  loaded: Schema.Array(ConfigRulesLoaded), // kilocode_change - CannonBolt AG-013
 }).annotate({ identifier: "ConfigRulesResponse" })
 export const ConfigRulesPatch = Schema.Struct({
   scope: Schema.optional(ProjectScope),

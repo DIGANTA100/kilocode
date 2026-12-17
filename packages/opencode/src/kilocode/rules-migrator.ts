@@ -8,8 +8,11 @@ export namespace RulesMigrator {
   const home = () => process.env.KILO_TEST_HOME || process.env.HOME || process.env.USERPROFILE || os.homedir()
 
   // Directory-based rules (read from both .kilo and .kilocode)
-  const KILO_RULES_DIRS = [".kilo/rules", ".kilocode/rules"]
-  const globalRulesDirs = () => [path.join(home(), ".kilo", "rules"), path.join(home(), ".kilocode", "rules")]
+  // kilocode_change start - CannonBolt AG-013: .cannonbolt first, so it wins for the same file name
+  const PREFIXES = [".cannonbolt", ".kilo", ".kilocode"]
+  const KILO_RULES_DIRS = PREFIXES.map((prefix) => `${prefix}/rules`)
+  const globalRulesDirs = () => PREFIXES.map((prefix) => path.join(home(), prefix, "rules"))
+  // kilocode_change end
 
   // Known modes for mode-specific rule discovery
   const KNOWN_MODES = ["code", "architect", "ask", "debug", "orchestrator"]
@@ -89,7 +92,8 @@ export namespace RulesMigrator {
     for (const mode of KNOWN_MODES) {
       // Mode-specific directories (.kilo/rules-{mode}/*.md and .kilocode/rules-{mode}/*.md)
       const modeSeen = new Set<string>()
-      for (const prefix of [".kilo", ".kilocode"]) {
+      // kilocode_change - CannonBolt AG-013: .cannonbolt/rules-{mode} too
+      for (const prefix of PREFIXES) {
         const modeDir = path.join(projectDir, `${prefix}/rules-${mode}`)
         if (await isDirectory(modeDir)) {
           const files = await findMarkdownFiles(modeDir)

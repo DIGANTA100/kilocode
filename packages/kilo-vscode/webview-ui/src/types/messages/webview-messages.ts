@@ -425,6 +425,24 @@ export interface RequestMcpBundlesMessage {
   type: "requestMcpBundles"
 }
 
+// kilocode_change start - CannonBolt AG-013: rules the agent loads, and opening rule and memory files
+export interface RequestRulesMessage {
+  type: "requestRules"
+}
+
+export interface OpenRuleFileRequest {
+  type: "openRuleFile"
+  /** One of the paths the last rulesLoaded message listed; any other path is ignored. */
+  path: string
+}
+
+export interface OpenMemoryFileRequest {
+  type: "openMemoryFile"
+  file: "project.md" | "environment.md" | "corrections.md"
+  sessionID?: string
+}
+// kilocode_change end
+
 export interface SetLanguageRequest {
   type: "setLanguage"
   locale: string
@@ -1865,6 +1883,9 @@ export type WebviewMessage =
   | CancelMcpSignInMessage
   | ResetMcpAuthMessage
   | RequestMcpBundlesMessage
+  | RequestRulesMessage // kilocode_change - CannonBolt AG-013
+  | OpenRuleFileRequest // kilocode_change - CannonBolt AG-013
+  | OpenMemoryFileRequest // kilocode_change - CannonBolt AG-013
   | SetLanguageRequest
   | QuestionReplyRequest
   | QuestionRejectRequest

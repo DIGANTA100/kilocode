@@ -1116,6 +1116,14 @@ export const dict = {
   "settings.agentBehaviour.removeSkill.button": "ลบ",
   "settings.agentBehaviour.rules.description":
     "กฎคือไฟล์คำสั่งที่แนะนำพฤติกรรมของเอเจนต์ กฎเหล่านี้จะถูกรวมอยู่ในพรอมต์ระบบสำหรับทุกการสนทนา เพิ่มเส้นทางไฟล์ด้านล่างเพื่อรวมกฎเพิ่มเติม",
+  "settings.agentBehaviour.rulesInUse": "กฎที่ใช้อยู่",
+  "settings.agentBehaviour.rulesInUse.description":
+    "ไฟล์ที่เอเจนต์อ่านเข้าเป็นคำสั่งสำหรับโปรเจกต์นี้ ตามลำดับที่อ่าน เปิดไฟล์เพื่อแก้ไข",
+  "settings.agentBehaviour.rulesInUse.empty":
+    "ไม่มีไฟล์กฎที่โหลด เพิ่มไฟล์ AGENTS.md หรือไฟล์ Markdown ใน .cannonbolt/rules",
+  "settings.agentBehaviour.rulesInUse.project": "โปรเจกต์",
+  "settings.agentBehaviour.rulesInUse.global": "ส่วนกลาง",
+  "settings.agentBehaviour.rulesInUse.open": "เปิด",
   "settings.agentBehaviour.instructionFiles": "ไฟล์คำสั่งเพิ่มเติม",
   "settings.agentBehaviour.instructionFiles.description": "เส้นทางไฟล์คำสั่งเพิ่มเติมในพรอมต์ระบบ",
   "settings.agentBehaviour.pushFixes.title": "พุชการแก้ไขของคำขอดึง",
@@ -1241,6 +1249,10 @@ export const dict = {
   "settings.context.memory.storage.path": "{{path}}",
   "settings.context.memory.storage.enable": "Enable memory to create project memory files.",
   "settings.context.memory.inspect": "ตรวจสอบ",
+  "settings.context.memory.file.project": "ข้อเท็จจริงเกี่ยวกับโปรเจกต์นี้",
+  "settings.context.memory.file.environment": "เครื่องมือ คำสั่ง และการตั้งค่า",
+  "settings.context.memory.file.corrections": "การแก้ไขที่คุณให้เอเจนต์",
+  "settings.context.memory.open": "เปิด",
   "chat.memory.project.disabled": "ปิดใช้ความจำของโปรเจกต์แล้ว",
   "chat.memory.project.empty":
     "This project doesn't have any memory yet. It will start showing after you use CannonBolt.",

@@ -151,6 +151,7 @@ import { feedbackMetadata, parseFeedback, type BrowserFeedbackData } from "./sha
 import { mergeInjected } from "./shared/injected-prompt"
 import { completesWithoutStatus, goalControl } from "./kilo-provider/command-completion"
 import { KiloProviderMemory } from "./kilo-provider/memory"
+import { KiloProviderRules } from "./kilo-provider/rules" // kilocode_change - CannonBolt AG-013
 
 import {
   buildActionContext,
@@ -570,6 +571,13 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     dir: (sessionID) => this.getProjectDirectory(sessionID),
     post: (message) => this.postMessage(message),
   })
+  // kilocode_change start - CannonBolt AG-013: the rule files the agent loads, for the Rules subtab
+  private readonly rules = new KiloProviderRules({
+    client: () => this.client ?? undefined,
+    dir: () => this.getProjectDirectory(this.currentSession?.id),
+    post: (message) => this.postMessage(message),
+  })
+  // kilocode_change end
   private unsubscribeEvent: (() => void) | null = null
   private unsubscribeState: (() => void) | null = null
   private unsubscribeMcpAuth: (() => void) | null = null
@@ -3375,7 +3383,8 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   }
 
   private async handleMemoryMessage(message: Record<string, unknown>): Promise<boolean> {
-    return this.memory.handle(message)
+    // kilocode_change - CannonBolt AG-013: rules messages too (here, to keep the message switch's complexity)
+    return (await this.memory.handle(message)) || this.rules.handle(message)
   }
 
   /**

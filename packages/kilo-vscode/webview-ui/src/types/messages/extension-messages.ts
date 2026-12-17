@@ -1720,6 +1720,14 @@ export interface McpBundlesMessage {
   bundles: McpBundle[]
 }
 
+// kilocode_change start - CannonBolt AG-013: the rule files the agent loads for the project
+export interface RulesLoadedMessage {
+  type: "rulesLoaded"
+  loaded: Array<{ path: string; scope: "project" | "global" }>
+  error?: string
+}
+// kilocode_change end
+
 export interface McpRemovedMessage {
   type: "mcpRemoved"
   name: string
@@ -2094,6 +2102,7 @@ export type ExtensionMessage =
   | McpAuthStateMessage
   | McpAuthResultMessage
   | McpBundlesMessage
+  | RulesLoadedMessage // kilocode_change - CannonBolt AG-013
   | McpRemovedMessage
   | McpInstalledMessage
   | McpRemovalStateMessage

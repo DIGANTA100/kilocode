@@ -138,8 +138,41 @@ export class KiloProviderMemory {
       await this.run(parsed.value)
       return true
     }
+    // kilocode_change start - CannonBolt AG-013: open a memory file from the settings, to read or edit it
+    if (message.type === "openMemoryFile") {
+      await this.openFile(message)
+      return true
+    }
+    // kilocode_change end
     return false
   }
+
+  // kilocode_change start - CannonBolt AG-013
+  /** Opens project.md, environment.md or corrections.md from the project's memory folder; nothing else. */
+  private async openFile(message: Record<string, unknown>) {
+    const name = file(message.file)
+    if (!name) return
+    const directory = this.input.dir(
+      typeof message.sessionID === "string" ? message.sessionID : this.input.session()?.id,
+    )
+    const api = memory(this.input.client())
+    if (!api || !directory) {
+      void vscode.window.showWarningMessage(api ? NO_PROJECT : "Not connected to CLI backend")
+      return
+    }
+    try {
+      const { data: status } = await retry(() => api.status({ directory }, { throwOnError: true }))
+      if (!status.state.enabled) {
+        void vscode.window.showWarningMessage("Memory is disabled. Run /memory on first.")
+        return
+      }
+      const doc = await vscode.workspace.openTextDocument(vscode.Uri.joinPath(vscode.Uri.file(status.root), name))
+      await vscode.window.showTextDocument(doc, { preview: false })
+    } catch (err) {
+      void vscode.window.showErrorMessage(`Could not open ${name}: ${getErrorMessage(err)}`)
+    }
+  }
+  // kilocode_change end
 
   fetch(sessionID?: string): Promise<void> {
     return this.serial(() => this.load(sessionID))

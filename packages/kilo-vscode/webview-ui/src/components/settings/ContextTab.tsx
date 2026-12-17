@@ -1,4 +1,4 @@
-import { Component, Show } from "solid-js"
+import { Component, For, Show } from "solid-js" // kilocode_change - CannonBolt AG-013: For
 import { Switch } from "@kilocode/kilo-ui/switch"
 import { TextField } from "@kilocode/kilo-ui/text-field"
 import { Card } from "@kilocode/kilo-ui/card"
@@ -7,6 +7,7 @@ import { Button } from "@kilocode/kilo-ui/button"
 import { useConfig } from "../../context/config"
 import { useLanguage } from "../../context/language"
 import { useMemory } from "../../context/memory"
+import { useVSCode } from "../../context/vscode" // kilocode_change - CannonBolt AG-013
 import SettingsRow from "./SettingsRow"
 import PatternList from "./PatternList"
 
@@ -14,6 +15,7 @@ const ContextTab: Component<{ onNavigateToModels?: () => void }> = (props) => {
   const { config, updateConfig } = useConfig()
   const memory = useMemory()
   const language = useLanguage()
+  const vscode = useVSCode() // kilocode_change - CannonBolt AG-013
 
   const patterns = () => config().watcher?.ignore ?? []
   const limit = () => {
@@ -70,6 +72,25 @@ const ContextTab: Component<{ onNavigateToModels?: () => void }> = (props) => {
             {language.t("settings.context.memory.autoSave.title")}
           </Switch>
         </SettingsRow>
+        {/* kilocode_change start - CannonBolt AG-013: the memory files, each opened to read or edit */}
+        <Show when={memory.enabled()}>
+          <For each={["project", "environment", "corrections"] as const}>
+            {(name) => (
+              <SettingsRow title={`${name}.md`} description={language.t(`settings.context.memory.file.${name}`)}>
+                <Button
+                  variant="secondary"
+                  size="small"
+                  data-memory-file={`${name}.md`}
+                  disabled={memory.pending()}
+                  onClick={() => vscode.postMessage({ type: "openMemoryFile", file: `${name}.md` })}
+                >
+                  {language.t("settings.context.memory.open")}
+                </Button>
+              </SettingsRow>
+            )}
+          </For>
+        </Show>
+        {/* kilocode_change end */}
         <SettingsRow
           title={language.t("settings.context.memory.storage.title")}
           description={
