@@ -1,7 +1,7 @@
 /**
  * Architecture test: webview font-size token usage.
  *
- * Kilo's VS Code webviews use the `kilo-code.new.fontSize` setting, not
+ * Kilo's VS Code webviews use the `cannonbolt.agent.fontSize` setting, not
  * VS Code editor font-size or raw pixel declarations. This keeps the Kilo UI
  * independently scalable across sidebar, settings, Agent Manager,
  * diff viewers, code blocks, and shared kilo-ui controls.
@@ -32,6 +32,22 @@ const WATCHED_PROVIDERS = [
 
 const ALLOWED_DIRS = new Set(["stories"])
 const EXTENSIONS = new Set([".css", ".ts", ".tsx"])
+
+// kilocode_change start (CannonBolt QA-020): raw font sizes that were already there when this test
+// joined CI (2026-12-17), counted per file. UX-017 moves them onto the font-size tokens. A file with
+// more than its count, or a file not listed, fails; so does one with fewer, until its count is
+// lowered here, so the list only ever shrinks.
+const KNOWN: Record<string, number> = {
+  "packages/kilo-vscode/webview-ui/agent-manager/agent-manager.css": 20,
+  "packages/kilo-vscode/webview-ui/agent-manager/control-center/control-center.css": 93,
+  "packages/kilo-vscode/webview-ui/agent-manager/providers-modal.css": 58,
+  "packages/kilo-vscode/webview-ui/src/components/profile/ProfileView.tsx": 5,
+  "packages/kilo-vscode/webview-ui/src/styles/model-selector.css": 6,
+  "packages/kilo-vscode/webview-ui/src/styles/prompt-input.css": 13,
+  "packages/kilo-vscode/webview-ui/src/styles/session-actions.css": 1,
+  "packages/kilo-vscode/webview-ui/src/styles/task-header.css": 4,
+}
+// kilocode_change end
 
 const FORBIDDEN = [
   {
@@ -82,16 +98,24 @@ function rel(file: string): string {
 describe("webview font-size architecture", () => {
   it("does not use raw font-size pixels or VS Code editor font-size variables in runtime webview UI", () => {
     const violations: string[] = []
+    const stale: string[] = [] // kilocode_change (CannonBolt QA-020)
 
     for (const file of TARGETS.flatMap(collect)) {
       const src = stripComments(fs.readFileSync(file, "utf-8"))
+      // kilocode_change start (CannonBolt QA-020): a file within its KNOWN count passes
+      const found: string[] = []
       for (const rule of FORBIDDEN) {
         for (const match of src.matchAll(rule.pattern)) {
-          violations.push(`${rel(file)}:${line(src, match.index ?? 0)} uses ${rule.name}: ${match[0]}`)
+          found.push(`${rel(file)}:${line(src, match.index ?? 0)} uses ${rule.name}: ${match[0]}`)
         }
       }
+      const known = KNOWN[rel(file).split(path.sep).join("/")] ?? 0
+      if (found.length > known) violations.push(...found)
+      if (found.length < known) stale.push(`${rel(file)}: ${found.length} left, KNOWN says ${known}; lower it`)
+      // kilocode_change end
     }
 
+    expect(stale).toEqual([]) // kilocode_change (CannonBolt QA-020)
     expect(
       violations,
       `Use the Kilo webview font-size tokens instead of raw pixels or VS Code editor font-size variables.\n` +
@@ -133,7 +157,7 @@ describe("webview font-size architecture", () => {
     const missing = WATCHED_PROVIDERS.filter((file) => !fs.readFileSync(file, "utf-8").includes("watchFontSizeConfig"))
     expect(
       missing.map(rel),
-      `Webview providers that stay open must broadcast fontSizeChanged when kilo-code.new.fontSize changes.\n` +
+      `Webview providers that stay open must broadcast fontSizeChanged when cannonbolt.agent.fontSize changes.\n` +
         missing.map((file) => `  - ${rel(file)}`).join("\n"),
     ).toEqual([])
   })

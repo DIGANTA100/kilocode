@@ -112,7 +112,7 @@ function config(options: Configure = {}) {
     messages,
     errors,
     commands,
-    emit(key = "kilo-code.new.autoApprove.enabled") {
+    emit(key = "cannonbolt.agent.autoApprove.enabled") {
       for (const handler of handlers) handler({ affectsConfiguration: (name) => name === key })
     },
   }
@@ -426,7 +426,7 @@ describe("registerToggleAutoApprove", () => {
     expect(await quiet(() => ctrl.toggle())).toBe(false)
     expect(ctrl.active()).toBe(false)
     expect(changes).toEqual([false])
-    expect(env.errors).toEqual(["Kilo Code could not save the auto-approve setting, so auto-approve stays off."])
+    expect(env.errors).toEqual(["CannonBolt AI could not save the auto-approve setting, so auto-approve stays off."])
     expect(env.messages).toEqual([])
 
     expect(await ctrl.approve(asked("perm_1"), "/workspace")).toBe(false)
@@ -465,7 +465,7 @@ describe("registerToggleAutoApprove", () => {
     expect(await quiet(() => ctrl.toggle())).toBe(false)
     expect(ctrl.active()).toBe(false)
     expect(env.errors).toEqual([
-      "Kilo Code could not save the auto-approve setting. Auto-approve is off now and turns on again after a restart until that setting is saved.",
+      "CannonBolt AI could not save the auto-approve setting. Auto-approve is off now and turns on again after a restart until that setting is saved.",
     ])
 
     expect(await ctrl.approve(asked("perm_1"), "/workspace")).toBe(false)
@@ -541,7 +541,7 @@ describe("registerToggleAutoApprove", () => {
 
 describe("auto-approve setting contribution", () => {
   it("declares a user-scoped boolean that starts disabled", () => {
-    expect(PACKAGE.contributes.configuration.properties["kilo-code.new.autoApprove.enabled"]).toEqual({
+    expect(PACKAGE.contributes.configuration.properties["cannonbolt.agent.autoApprove.enabled"]).toEqual({
       type: "boolean",
       default: false,
       scope: "application",
