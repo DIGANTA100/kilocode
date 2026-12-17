@@ -240,6 +240,53 @@ const redactRecordedBody = (body: string) =>
     .replace(/"safety_identifier"\s*:\s*"user-[^"]+"/g, '"safety_identifier":"user_redacted"')
     .replace(/"(access|access_token|refresh|refresh_token|accountId|account_id)"\s*:\s*"[^"]+"/g, '"$1":"redacted"')
 
+// kilocode_change start (CannonBolt QA-022)
+// Kilo recorded these cassettes with Kilo's system prompt, and CannonBolt's prompt is its own, so the
+// prompt text is left out when a request is matched to a recording. Everything else (method, URL,
+// headers, model, messages, tools and the number of prompt parts) must still match exactly.
+const PROMPT = "<system prompt>"
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === "object" && !Array.isArray(value)
+const canonical = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(canonical)
+  if (!isRecord(value)) return value
+  return Object.fromEntries(
+    Object.keys(value)
+      .toSorted()
+      .map((key) => [key, canonical(value[key])]),
+  )
+}
+const withoutPrompt = (body: unknown): unknown => {
+  if (!isRecord(body)) return body
+  return {
+    ...body,
+    ...(typeof body.instructions === "string" ? { instructions: PROMPT } : {}),
+    ...(Array.isArray(body.system)
+      ? { system: body.system.map((part) => (isRecord(part) && "text" in part ? { ...part, text: PROMPT } : part)) }
+      : {}),
+    ...(Array.isArray(body.input)
+      ? {
+          input: body.input.map((item) =>
+            isRecord(item) && item.role === "system" ? { ...item, content: PROMPT } : item,
+          ),
+        }
+      : {}),
+  }
+}
+const requestKey = (request: HttpRecorder.RequestSnapshot) => {
+  const body = (() => {
+    try {
+      return withoutPrompt(JSON.parse(request.body))
+    } catch {
+      return request.body
+    }
+  })()
+  return JSON.stringify(canonical({ method: request.method, url: request.url, headers: request.headers, body }))
+}
+const matchIgnoringPrompt: HttpRecorder.RequestMatcher = (incoming, recorded) =>
+  requestKey(incoming) === requestKey(recorded)
+// kilocode_change end
+
 function authLayer(scenario: RecordedScenario) {
   const replayAuth = shouldRecord ? scenario.recordAuth?.() : scenario.replayAuth
   if (!replayAuth) return undefined
@@ -282,7 +329,12 @@ function recordedNativeLLMLayer(scenario: RecordedScenario) {
         metadata,
         redactor: HttpRecorderInternal.Redactor.make(redact),
       })
-    : HttpRecorder.http(scenario.cassette, { directory: KILO_FIXTURES_DIR, metadata, redact }) // kilocode_change
+    : HttpRecorder.http(scenario.cassette, {
+        directory: KILO_FIXTURES_DIR,
+        metadata,
+        redact,
+        match: matchIgnoringPrompt,
+      }) // kilocode_change
   return AppNodeBuilder.build(LayerNode.group([Provider.node, LLM.node]), [
     [LayerNodePlatform.requestExecutor, RequestExecutor.layer.pipe(Layer.provide(recordedHttp))],
     [RuntimeFlags.node, RuntimeFlags.layer({ experimentalNativeLlm: true })],
