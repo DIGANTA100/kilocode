@@ -18,6 +18,7 @@ export type GatewayAction =
   | "combos.stats"
   | "usage.summary"
   | "usage.requests"
+  | "usage.task"
   | "usage.reset"
 
 export interface GatewayRequestMessage {

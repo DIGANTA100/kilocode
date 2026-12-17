@@ -7,17 +7,29 @@ import { useProvider } from "../../context/provider"
 import type { SessionModelUsage } from "../../types/messages"
 import { cacheRate, groupModelUsage, modelUsageName, type TokenSummary } from "../../context/model-usage"
 import { formatCompactCount } from "../../utils/format"
+// kilocode_change start - CannonBolt AG-017: the session's Gateway-Lite totals
+import { GatewaySessionUsage } from "./GatewaySessionUsage"
+import { gatewayTaskIds } from "../../context/gateway-task-usage"
+// kilocode_change end
 
 interface TaskUsageProps {
   tokens: TokenSummary
   usage?: SessionModelUsage
   defaultOpen?: boolean
+  sessionID?: string // kilocode_change - CannonBolt AG-017
 }
 
 export const TaskUsage: Component<TaskUsageProps> = (props) => {
   const language = useLanguage()
   const provider = useProvider()
   const groups = createMemo(() => groupModelUsage(props.usage?.models ?? [], provider.providers()))
+  // kilocode_change start - CannonBolt AG-017: the session's Gateway-Lite totals, if it used Gateway-Lite
+  const gateway = createMemo(() =>
+    props.sessionID
+      ? { ids: gatewayTaskIds(props.sessionID, props.usage), steps: props.usage?.totals.steps ?? 0 }
+      : undefined,
+  )
+  // kilocode_change end
   const money = createMemo(
     () =>
       new Intl.NumberFormat(language.locale(), {
@@ -95,6 +107,8 @@ export const TaskUsage: Component<TaskUsageProps> = (props) => {
                 </section>
               )}
             </For>
+            {/* kilocode_change - CannonBolt AG-017 */}
+            <Show when={gateway()}>{(info) => <GatewaySessionUsage ids={info().ids} steps={info().steps} />}</Show>
           </div>
         </Collapsible.Content>
       </Collapsible>
