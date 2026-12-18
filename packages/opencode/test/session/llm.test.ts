@@ -942,6 +942,84 @@ describe("session.llm.stream", () => {
     },
   )
 
+  // kilocode_change start - CannonBolt IQ-005: Gateway-Lite models carry the efforts Gateway-Lite can map
+  for (const [variant, effort] of [
+    ["none", "none"],
+    [undefined, undefined],
+  ] as const) {
+    it.instance(
+      `sends a config variant's reasoning effort as given (${variant ?? "no variant"})`,
+      () =>
+        Effect.gen(function* () {
+          const request = waitRequest(
+            "/chat/completions",
+            new Response(createChatStream("Hello"), { status: 200, headers: { "Content-Type": "text/event-stream" } }),
+          )
+          const resolved = yield* Provider.use.getModel(
+            ProviderV2.ID.make("cannonbolt"),
+            ModelV2.ID.make("gemini/gemini-2.5-flash"),
+          )
+          // Only the efforts the config lists: none of the generated low/medium/high are added.
+          expect(Object.keys(resolved.variants ?? {})).toEqual(["none", "low", "high"])
+          const sessionID = SessionID.make("session-gateway-effort")
+          const agent = {
+            name: "test",
+            mode: "primary",
+            options: {},
+            permission: [{ permission: "*", pattern: "*", action: "allow" }],
+          } satisfies Agent.Info
+          const user = {
+            id: MessageID.make("msg_user-gateway-effort"),
+            sessionID,
+            role: "user",
+            time: { created: Date.now() },
+            agent: agent.name,
+            model: {
+              providerID: ProviderV2.ID.make("cannonbolt"),
+              modelID: resolved.id,
+              ...(variant ? { variant } : {}),
+            },
+          } satisfies SessionV1.User
+          yield* drain({
+            user,
+            sessionID,
+            model: resolved,
+            agent,
+            system: ["You are a helpful assistant."],
+            messages: [{ role: "user", content: "Hello" }],
+            tools: {},
+          })
+          const body = (yield* Effect.promise(() => request)).body
+          expect(body.model).toBe("gemini/gemini-2.5-flash")
+          expect(body.reasoning_effort).toBe(effort)
+        }),
+      {
+        config: () => ({
+          enabled_providers: ["cannonbolt"],
+          provider: {
+            cannonbolt: {
+              name: "CannonBolt Gateway-Lite",
+              npm: "@ai-sdk/openai-compatible",
+              options: { apiKey: "test-key", baseURL: `${state.server!.url.origin}/v1` },
+              models: {
+                "gemini/gemini-2.5-flash": {
+                  name: "Gemini 2.5 Flash",
+                  reasoning: true,
+                  variants: {
+                    none: { reasoningEffort: "none" },
+                    low: { reasoningEffort: "low" },
+                    high: { reasoningEffort: "high" },
+                  },
+                },
+              },
+            },
+          },
+        }),
+      },
+    )
+  }
+  // kilocode_change end
+
   it.instance(
     "surfaces network_error finish reasons as retryable stream failures",
     () =>

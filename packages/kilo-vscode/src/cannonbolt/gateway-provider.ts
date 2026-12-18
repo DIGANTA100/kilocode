@@ -18,8 +18,14 @@ const PROVIDER_SDK = "@ai-sdk/openai-compatible"
 /** The core extension's command that answers Control Center requests. */
 export const PROVIDERS_REQUEST_COMMAND = "cannonbolt.providers.request"
 
-type GatewayModels = Record<string, { name: string; tool_call?: boolean }>
-type ModelList = { data?: Array<{ id?: string; name?: string }> }
+type GatewayModel = {
+  name: string
+  tool_call?: boolean
+  reasoning?: boolean
+  variants?: Record<string, { reasoningEffort: string }>
+}
+type GatewayModels = Record<string, GatewayModel>
+type ModelList = { data?: Array<{ id?: string; name?: string; reasoning_efforts?: unknown }> }
 type GatewayClient = Pick<KiloClient, "global" | "config" | "kilo" | "experimental">
 type SnapshotSettings = Parameters<typeof fetchSnapshot>[2]
 
@@ -34,6 +40,19 @@ export interface GatewayHost {
 }
 
 const trimSlash = (url: string) => url.replace(/\/$/, "")
+
+/**
+ * IQ-005: a model's reasoning efforts, as Gateway-Lite lists them, become the agent's effort choices.
+ * Each choice sends that `reasoning_effort` and nothing else; a model listed without efforts gets no
+ * choice, so the agent never sends an effort Gateway-Lite can't map.
+ */
+function reasoningFields(efforts: unknown): Pick<GatewayModel, "reasoning" | "variants"> {
+  const list = Array.isArray(efforts)
+    ? efforts.filter((effort): effort is string => typeof effort === "string" && !!effort)
+    : []
+  if (!list.length) return {}
+  return { reasoning: true, variants: Object.fromEntries(list.map((effort) => [effort, { reasoningEffort: effort }])) }
+}
 
 /** The models Gateway-Lite serves to the agent, or none when it cannot be reached in time. */
 export async function fetchGatewayModels(
@@ -54,7 +73,11 @@ export async function fetchGatewayModels(
         ? [
             [
               model.id,
-              options.toolCall ? { name: model.name || model.id, tool_call: true } : { name: model.name || model.id },
+              {
+                name: model.name || model.id,
+                ...(options.toolCall ? { tool_call: true } : {}),
+                ...reasoningFields(model.reasoning_efforts),
+              },
             ],
           ]
         : [],

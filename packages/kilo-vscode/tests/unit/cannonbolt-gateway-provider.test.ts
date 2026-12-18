@@ -13,7 +13,10 @@ import { GATEWAY_KEY_REF } from "../../src/cannonbolt/gateway-key"
 
 const KEY = "a".repeat(64)
 
-function host(models: Array<{ id: string; name?: string }> = [{ id: "groq/llama", name: "Llama" }], ok = true) {
+function host(
+  models: Array<{ id: string; name?: string; reasoning_efforts?: unknown }> = [{ id: "groq/llama", name: "Llama" }],
+  ok = true,
+) {
   const requests: Array<{ url: string; auth?: string }> = []
   const commands: unknown[][] = []
   const value: GatewayHost = {
@@ -93,6 +96,29 @@ describe("GatewayProviderSync", () => {
     expect(provider.kilo.name).toBe("CannonBolt Gateway")
     expect(provider.kilo.models).toEqual({ "auto-max": { name: "auto-max" }, "groq/llama": { name: "Llama" } })
     expect(JSON.stringify(c.updates)).not.toContain(KEY)
+  })
+
+  // IQ-005: Gateway-Lite lists the efforts it can map; they become the agent's effort choices.
+  it("offers a model's reasoning efforts as choices that send that effort, and none when it lists none", async () => {
+    const h = host([
+      { id: "gemini/gemini-2.5-flash", name: "Gemini 2.5 Flash", reasoning_efforts: ["none", "low", "high"] },
+      { id: "openai-codex/gpt-6-astra-high", name: "GPT-6 Astra High" },
+      { id: "grok-build/grok-4.7", reasoning_efforts: [] },
+    ])
+    const c = client({ profile: { email: "a@example.com" } })
+    await new GatewayProviderSync(h.host).ensure(c.client, "/work", settings)
+    const models = (c.updates[0] as { provider: Record<string, any> }).provider.cannonbolt.models
+    expect(models["gemini/gemini-2.5-flash"]).toEqual({
+      name: "Gemini 2.5 Flash",
+      reasoning: true,
+      variants: {
+        none: { reasoningEffort: "none" },
+        low: { reasoningEffort: "low" },
+        high: { reasoningEffort: "high" },
+      },
+    })
+    expect(models["openai-codex/gpt-6-astra-high"]).toEqual({ name: "GPT-6 Astra High" })
+    expect(models["grok-build/grok-4.7"]).toEqual({ name: "grok-build/grok-4.7" })
   })
 
   it("for a signed-in account writes only Gateway-Lite and removes an old anonymous kilo route", async () => {
