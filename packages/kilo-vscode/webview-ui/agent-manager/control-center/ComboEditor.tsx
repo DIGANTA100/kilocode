@@ -229,6 +229,18 @@ export const ComboEditor: Component<{
                   : "Off: every request asks a provider."}
               </span>
             </div>
+            <div class="am-cc-inline">
+              <Toggle
+                checked={draft.failoverOn403}
+                label="Move on after a 403"
+                onChange={(failoverOn403) => setDraft("failoverOn403", failoverOn403)}
+              />
+              <span classList={{ "am-cc-tone-warn": draft.failoverOn403 }}>
+                {draft.failoverOn403
+                  ? "A 403 rests the account for a while and the request moves on. A 403 usually means the provider banned or refused the key: it is not marked as needing you, and it is tried again after each rest."
+                  : "Off: a 403 stops the request, and Providers marks the account as needing you. A 403 that names a limit moves on either way."}
+              </span>
+            </div>
           </section>
 
           <section class="am-cc-section">
