@@ -31,6 +31,8 @@ export interface Combo {
   enabled?: boolean
   strategy: ComboStrategy
   steps: ComboStep[]
+  /** Answer a request the combo already answered from Gateway-Lite's response cache (GW-018). Off by default. */
+  cache?: boolean
 }
 
 export type UsageRange = "24h" | "7d" | "30d" | "90d"
@@ -156,6 +158,9 @@ export interface UsageSummary {
     p95LatencyMs: number
     estimatedShare: number
     tokensSaved: number
+    /** Requests answered from the response cache, and the tokens they did not spend (GW-018; older gateways leave them out). */
+    cacheHits?: number
+    cacheSavedTokens?: number
   }
   series: UsagePoint[]
   byProvider: UsageRow[]
@@ -188,6 +193,9 @@ export interface UsageEvent {
   stream: boolean
   error?: string
   cancelled?: boolean
+  /** Answered from the response cache: no provider was asked (GW-018). */
+  cached?: boolean
+  cacheSavedTokens?: number
 }
 
 export interface GatewayAccount {

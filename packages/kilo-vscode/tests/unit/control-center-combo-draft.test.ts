@@ -65,6 +65,27 @@ describe("combo drafts", () => {
     expect(comboFromDraft(draft)).toEqual({ ...combo, steps: [combo.steps[0]!, combo.steps[1]!, { provider: "groq", pattern: "llama-*" }] })
   })
 
+  // GW-018: the response cache is switched per combo, off unless the user turns it on.
+  it("keeps a combo's response cache setting through the editor, an export and a copy", () => {
+    const combo: Combo = {
+      id: "kept",
+      name: "Kept",
+      strategy: "priority",
+      steps: [{ provider: "groq", model: "llama-70b" }],
+      cache: true,
+    }
+    const draft = draftFromCombo(combo)
+    expect(draft.cache).toBe(true)
+    expect(comboFromDraft(draft)).toEqual(combo)
+    draft.cache = false
+    expect(comboFromDraft(draft)).not.toHaveProperty("cache")
+    expect(emptyDraft().cache).toBe(false)
+    expect(draftFromCombo({ ...combo, cache: undefined }).cache).toBe(false)
+    expect(parseComboImport(exportCombos([combo])).combos).toEqual([combo])
+    expect(parseComboImport(JSON.stringify([{ ...combo, cache: "yes" }])).combos[0]).not.toHaveProperty("cache")
+    expect(duplicateCombo(combo, ["kept"]).cache).toBe(true)
+  })
+
   it("leaves weights out unless the combo is weighted, and drops empty fields", () => {
     const draft = emptyDraft()
     draft.id = " quick "
