@@ -163,23 +163,36 @@ export function resetSeconds(
   return left !== undefined && left > 0 ? left : undefined
 }
 
-/** An account's quota as a short pill. A header quota counts requests; a synced one keeps its own unit. */
-export function accountQuotaLabel(
-  providerId: string,
-  account: { quota?: AccountQuota; usageWindow?: string },
-  now = Date.now(),
-): string {
+/** The windows Codex reports, each shown in its own pill. */
+export const CODEX_WINDOWS = ["5h", "7d", "Monthly"] as const
+
+// GW-047: earlier versions saved a quota's unit where its window belongs.
+const UNITS = new Set(["percent", "credits"])
+
+type QuotaAccount = { quota?: AccountQuota; usageWindow?: string; quotaByModel?: Record<string, number> }
+
+/** A quota an account sync reported, named by the window its provider counts in, if any. */
+function syncedQuotaLabel(providerId: string, account: QuotaAccount): string | undefined {
+  const remaining = account.quota?.remaining
+  if (providerId === "codebuddy-intl") return `Monthly ${100 - (remaining ?? 100)}% used`
+  if (providerId === "openai-codex" && CODEX_WINDOWS.some((window) => account.quotaByModel?.[window] !== undefined))
+    return undefined
+  if (providerId === "github-copilot" && account.usageWindow === "credits") return `${remaining} credits left`
+  const window = account.usageWindow && !UNITS.has(account.usageWindow) ? account.usageWindow : undefined
+  return window ? `${window} ${remaining}% left` : `${remaining}% left`
+}
+
+/**
+ * An account's quota as a short pill, or undefined when other pills already show it.
+ * A header quota counts requests; a synced one names the window its provider counts in, if any.
+ */
+export function accountQuotaLabel(providerId: string, account: QuotaAccount, now = Date.now()): string | undefined {
   const quota = account.quota
-  if (quota?.source === "headers" && quota.remaining !== undefined) {
-    const left =
-      quota.limit !== undefined
-        ? `${quota.remaining} of ${quota.limit} requests left`
-        : `${quota.remaining} request${quota.remaining === 1 ? "" : "s"} left`
-    const reset = resetSeconds(quota.resetAt, quota.observedAt, now)
-    return reset === undefined ? left : `${left} · resets in ${formatWait(reset)}`
-  }
-  if (providerId === "codebuddy-intl") return `Monthly ${100 - (quota?.remaining ?? 100)}% used`
-  if (providerId === "github-copilot" && account.usageWindow === "credits")
-    return `${quota?.remaining} credits remaining`
-  return `${account.usageWindow ?? "7d"} ${quota?.remaining}% remaining`
+  if (quota?.source !== "headers" || quota.remaining === undefined) return syncedQuotaLabel(providerId, account)
+  const left =
+    quota.limit !== undefined
+      ? `${quota.remaining} of ${quota.limit} requests left`
+      : `${quota.remaining} request${quota.remaining === 1 ? "" : "s"} left`
+  const reset = resetSeconds(quota.resetAt, quota.observedAt, now)
+  return reset === undefined ? left : `${left} · resets in ${formatWait(reset)}`
 }
