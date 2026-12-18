@@ -3,6 +3,7 @@ import { describe, expect, it } from "bun:test"
 import {
   accountMatchesFilter,
   accountQuotaLabel,
+  CODEX_WINDOWS,
   accountStatus,
   breakerNotice,
   formatWait,
@@ -146,11 +147,38 @@ describe("Providers: an account's quota", () => {
     )
   })
 
-  it("keeps the labels of quotas an account sync reports", () => {
-    expect(accountQuotaLabel("codebuddy-intl", { quota: { remaining: 40 } })).toBe("Monthly 60% used")
-    expect(accountQuotaLabel("github-copilot", { usageWindow: "credits", quota: { remaining: 40 } })).toBe(
-      "40 credits remaining",
+  // GW-047: a synced quota names the window its provider counts in, or none, and never a unit as a window.
+  it("names the window each synced provider counts its quota in", () => {
+    const percent = (remaining: number, usageWindow?: string) => ({ usageWindow, quota: { remaining, limit: 100 } })
+    expect(accountQuotaLabel("cursor", percent(80, "Billing period"))).toBe("Billing period 80% left")
+    expect(accountQuotaLabel("github-copilot", percent(64, "Monthly"))).toBe("Monthly 64% left")
+    expect(accountQuotaLabel("grok-build", percent(75, "7d"))).toBe("7d 75% left")
+    expect(accountQuotaLabel("codebuddy-intl", { usageWindow: "Monthly", quota: { remaining: 40 } })).toBe(
+      "Monthly 60% used",
     )
-    expect(accountQuotaLabel("antigravity", { quota: { remaining: 40, limit: 100 } })).toBe("7d 40% remaining")
+  })
+
+  it("counts Copilot credits as credits", () => {
+    expect(accountQuotaLabel("github-copilot", { usageWindow: "credits", quota: { remaining: 40 } })).toBe(
+      "40 credits left",
+    )
+  })
+
+  it("names no window when the provider reports none", () => {
+    expect(accountQuotaLabel("antigravity", { quota: { remaining: 40 } })).toBe("40% left")
+    expect(accountQuotaLabel("openai-codex", { quota: { remaining: 35, limit: 100 } })).toBe("35% left")
+  })
+
+  it("leaves Codex to its own window pills when it has them", () => {
+    expect(CODEX_WINDOWS).toEqual(["5h", "7d", "Monthly"])
+    const codex = { quota: { remaining: 35, limit: 100 }, quotaByModel: { "5h": 35, "7d": 60 } }
+    expect(accountQuotaLabel("openai-codex", codex)).toBeUndefined()
+  })
+
+  it("never shows a unit saved by earlier versions as a window", () => {
+    const old = (usageWindow: string) => ({ usageWindow, quota: { remaining: 80, limit: 100 } })
+    expect(accountQuotaLabel("cursor", old("percent"))).toBe("80% left")
+    expect(accountQuotaLabel("github-copilot", old("percent"))).toBe("80% left")
+    expect(accountQuotaLabel("grok-build", old("credits"))).toBe("80% left")
   })
 })
