@@ -91,6 +91,14 @@
 .am-providers-test-ok{background:color-mix(in srgb, var(--vscode-testing-iconPassed, #73c991) 12%, transparent);color:var(--vscode-testing-iconPassed, #73c991)}
 .am-providers-test-error{background:color-mix(in srgb, var(--vscode-errorForeground, #f48771) 12%, transparent);color:var(--vscode-errorForeground, #f48771)}
 .am-providers-quota{color:var(--cb-text-muted);font-size:10px;white-space:nowrap}
+.am-providers-lock{padding:2px 7px;border-radius:999px;background:color-mix(in srgb, var(--vscode-editorWarning-foreground, #cca700) 12%, transparent);color:var(--vscode-editorWarning-foreground, #cca700);cursor:help}
+.am-providers-breaker{display:flex;flex-direction:column;gap:8px}
+.am-providers-breaker>div:first-child{display:flex;flex-direction:column;gap:3px}
+.am-providers-breaker>div>strong{color:var(--cb-text-strong);font-size:var(--kilo-font-size-13)}
+.am-providers-breaker>div>span{color:var(--cb-text);font-size:var(--kilo-font-size-11)}
+.am-providers-breaker.warn{border-color:color-mix(in srgb, var(--vscode-editorWarning-foreground, #cca700) 45%, transparent)}
+.am-providers-breaker.warn>div>strong{color:var(--vscode-editorWarning-foreground, #cca700)}
+.am-providers-locks{display:flex;flex-wrap:wrap;gap:6px}
 .am-providers-account>button{width:29px;padding:0}
 .am-providers-account>button.danger:hover{color:var(--vscode-errorForeground, #f48771)}
 .am-providers-empty-small{padding:20px;text-align:center;color:var(--cb-text-muted);font-size:11px}
