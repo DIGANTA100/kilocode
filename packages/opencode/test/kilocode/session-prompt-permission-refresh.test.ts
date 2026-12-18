@@ -61,6 +61,15 @@ import { reply, TestLLMServer } from "../lib/llm-server"
 
 void Log.init({ print: false })
 
+// kilocode_change start (CannonBolt QA-023): a model turn in these tests takes engine snapshots, about 100 git
+// commands run one after another. Starting git costs about 90 ms on Windows, so a delegated write measured
+// 11.6 s on a quiet machine and went past its 15 s wait under load. The waits that cross such a turn get
+// TURN_LIMIT, about 3 times the slowest seen. Their tests get TURN_TEST_TIMEOUT, so two such waits in a row
+// still fit and the wait's own message, not a bare test timeout, says what didn't finish.
+const TURN_LIMIT = "45 seconds"
+const TURN_TEST_TIMEOUT = 90_000
+// kilocode_change end
+
 const waitFor = <A, E, R>(label: string, run: Effect.Effect<A | undefined, E, R>) =>
   Effect.gen(function* () {
     const end = Date.now() + 5_000
@@ -1115,7 +1124,7 @@ it.live(
             return list.find((item) => item.sessionID === chat.id)
           }),
           "global skill permission was never surfaced",
-          "10 seconds",
+          TURN_LIMIT, // kilocode_change (CannonBolt QA-023)
         )
         expect(pending?.permission).toBe("external_directory")
         const always = (pending?.always ?? []) as string[]
@@ -1160,7 +1169,7 @@ it.live(
         }),
       },
     ),
-  { timeout: 30_000 },
+  { timeout: TURN_TEST_TIMEOUT }, // kilocode_change (CannonBolt QA-023)
 )
 
 it.live("active tool calls use permissions changed after model streaming starts", () =>
@@ -1249,7 +1258,7 @@ for (const [background, wildcard] of [
               parts: [{ type: "text", text: "Delegate the profile to career-consultant." }],
             }),
             "delegated write did not finish",
-            "15 seconds",
+            TURN_LIMIT, // kilocode_change (CannonBolt QA-023)
           )
           const children = yield* sessions.children(root.id)
           expect(children).toHaveLength(1)
@@ -1303,7 +1312,7 @@ for (const [background, wildcard] of [
           }),
         },
       ),
-    30_000,
+    TURN_TEST_TIMEOUT, // kilocode_change (CannonBolt QA-023)
   )
 }
 
@@ -1342,15 +1351,15 @@ it.live(
             return (yield* permission.list()).find((item) => item.permission === "read")
           }),
           "subagent never requested read permission",
-          // kilocode_change start (CannonBolt QA-022): the read comes after the parent's first step and the
-          // subagent's first two; on Windows the parent's first step alone took about 5 seconds (AG-034)
-          "20 seconds",
+          // kilocode_change start (CannonBolt QA-022, QA-023): the read comes after the parent's first step and
+          // the subagent's first two; on Windows the parent's first step alone took about 5 seconds (AG-034)
+          TURN_LIMIT,
           // kilocode_change end
         )
         expect(pending.sessionID).not.toBe(root.id)
         expect(pending.patterns).toEqual([".env"])
         yield* permission.reply({ requestID: pending.id, reply: "reject" })
-        yield* awaitWithTimeout(Fiber.join(fiber), "exploration did not finish", "10 seconds")
+        yield* awaitWithTimeout(Fiber.join(fiber), "exploration did not finish", TURN_LIMIT) // kilocode_change (CannonBolt QA-023)
 
         const child = yield* sessions.messages({ sessionID: pending.sessionID })
         const tools = child.flatMap((msg) => msg.parts).filter((part) => part.type === "tool")
@@ -1381,7 +1390,7 @@ it.live(
         }),
       },
     ),
-  30_000,
+  TURN_TEST_TIMEOUT, // kilocode_change (CannonBolt QA-023)
 )
 
 for (const continued of [false, true]) {
@@ -1410,7 +1419,7 @@ for (const continued of [false, true]) {
               return (yield* permission.list()).find((item) => item.sessionID === root.id)
             }),
             "root never requested read permission",
-            "15 seconds",
+            TURN_LIMIT, // kilocode_change (CannonBolt QA-023)
           )
           yield* permission.reply({ requestID: pending.id, reply: "reject" })
           const result = yield* awaitWithTimeout(Fiber.join(fiber), "root did not finish", "15 seconds")
@@ -1430,7 +1439,7 @@ for (const continued of [false, true]) {
           }),
         },
       ),
-    30_000,
+    TURN_TEST_TIMEOUT, // kilocode_change (CannonBolt QA-023)
   )
 }
 
