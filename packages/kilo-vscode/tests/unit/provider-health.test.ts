@@ -6,6 +6,8 @@ import {
   CODEX_WINDOWS,
   accountStatus,
   breakerNotice,
+  codexWindowLabel,
+  formatResetIn,
   formatWait,
   modelLockLabel,
   modelLockTitle,
@@ -173,6 +175,46 @@ describe("Providers: an account's quota", () => {
     expect(CODEX_WINDOWS).toEqual(["5h", "7d", "Monthly"])
     const codex = { quota: { remaining: 35, limit: 100 }, quotaByModel: { "5h": 35, "7d": 60 } }
     expect(accountQuotaLabel("openai-codex", codex)).toBeUndefined()
+  })
+
+  // GW-015: people need to know when a quota comes back, including Codex's 5-hour and weekly windows.
+  it("says in days and hours when a weekly or monthly quota comes back", () => {
+    expect(formatResetIn(20)).toBe("20 s")
+    expect(formatResetIn(7800)).toBe("2 h 10 min")
+    expect(formatResetIn(47 * 3600)).toBe("47 h")
+    expect(formatResetIn(48 * 3600)).toBe("2 d")
+    expect(formatResetIn(3 * 86400 + 4 * 3600)).toBe("3 d 4 h")
+    expect(formatResetIn(3 * 86400 + 3 * 3600 + 1)).toBe("3 d 4 h")
+    expect(formatResetIn(30 * 86400)).toBe("30 d")
+  })
+
+  it("adds when a synced quota comes back", () => {
+    const at = (seconds: number) => new Date(now + seconds * 1000).toISOString()
+    const synced = (usageWindow: string, remaining: number, resetAt?: string) => ({
+      usageWindow,
+      quota: { remaining, limit: 100, resetAt, observedAt: seen },
+    })
+    expect(accountQuotaLabel("github-copilot", synced("Monthly", 64, at(13 * 86400)), now)).toBe(
+      "Monthly 64% left · resets in 13 d",
+    )
+    expect(accountQuotaLabel("cursor", synced("Billing period", 80, at(5 * 86400 + 7200)), now)).toBe(
+      "Billing period 80% left · resets in 5 d 2 h",
+    )
+    expect(accountQuotaLabel("github-copilot", synced("credits", 40, at(3600)), now)).toBe(
+      "40 credits left · resets in 1 h",
+    )
+    expect(accountQuotaLabel("github-copilot", synced("Monthly", 64), now)).toBe("Monthly 64% left")
+    expect(accountQuotaLabel("github-copilot", synced("Monthly", 64, at(-60)), now)).toBe("Monthly 64% left")
+  })
+
+  it("says when each Codex window comes back", () => {
+    const at = (seconds: number) => new Date(now + seconds * 1000).toISOString()
+    expect(codexWindowLabel("5h", 65, at(7800), now)).toBe("5h 65% left · resets in 2 h 10 min")
+    expect(codexWindowLabel("7d", 30, at(4 * 86400 + 3600), now)).toBe("7d 30% left · resets in 4 d 1 h")
+    expect(codexWindowLabel("7d", 30, undefined, now)).toBe("7d 30% left")
+    expect(codexWindowLabel("5h", 65, at(-1), now)).toBe("5h 65% left")
+    const codex = { quota: { remaining: 35, limit: 100, resetAt: at(60) }, quotaByModel: { "5h": 35 } }
+    expect(accountQuotaLabel("openai-codex", codex, now)).toBeUndefined()
   })
 
   it("never shows a unit saved by earlier versions as a window", () => {

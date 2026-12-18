@@ -163,6 +163,31 @@ export function resetSeconds(
   return left !== undefined && left > 0 ? left : undefined
 }
 
+// GW-015: when a quota comes back.
+/** How long until a quota resets: in days and hours for a weekly or monthly window, else as a wait. */
+export function formatResetIn(seconds: number): string {
+  const hours = Math.ceil(seconds / 3600)
+  if (hours < 48) return formatWait(seconds)
+  const rest = hours % 24
+  return rest ? `${Math.floor(hours / 24)} d ${rest} h` : `${hours / 24} d`
+}
+
+/** " · resets in …" for a quota whose provider said when it comes back, else nothing. */
+export function resetNote(resetAt: string | undefined, observedAt: string | undefined, now = Date.now()): string {
+  const left = resetSeconds(resetAt, observedAt, now)
+  return left === undefined ? "" : ` · resets in ${formatResetIn(left)}`
+}
+
+/** A Codex window's pill: what is left, and when it comes back if Codex said. */
+export function codexWindowLabel(
+  window: string,
+  remaining: number,
+  resetAt: string | undefined,
+  now = Date.now(),
+): string {
+  return `${window} ${remaining}% left${resetNote(resetAt, undefined, now)}`
+}
+
 /** The windows Codex reports, each shown in its own pill. */
 export const CODEX_WINDOWS = ["5h", "7d", "Monthly"] as const
 
@@ -188,11 +213,14 @@ function syncedQuotaLabel(providerId: string, account: QuotaAccount): string | u
  */
 export function accountQuotaLabel(providerId: string, account: QuotaAccount, now = Date.now()): string | undefined {
   const quota = account.quota
-  if (quota?.source !== "headers" || quota.remaining === undefined) return syncedQuotaLabel(providerId, account)
+  const reset = resetNote(quota?.resetAt, quota?.observedAt, now) // GW-015: synced quotas too
+  if (quota?.source !== "headers" || quota.remaining === undefined) {
+    const synced = syncedQuotaLabel(providerId, account)
+    return synced === undefined ? undefined : synced + reset
+  }
   const left =
     quota.limit !== undefined
       ? `${quota.remaining} of ${quota.limit} requests left`
       : `${quota.remaining} request${quota.remaining === 1 ? "" : "s"} left`
-  const reset = resetSeconds(quota.resetAt, quota.observedAt, now)
-  return reset === undefined ? left : `${left} · resets in ${formatWait(reset)}`
+  return left + reset
 }
