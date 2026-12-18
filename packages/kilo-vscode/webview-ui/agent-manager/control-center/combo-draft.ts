@@ -27,6 +27,8 @@ export interface ComboDraft {
   name: string
   description: string
   enabled: boolean
+  /** Move on after a 403 instead of stopping and marking the account banned. */
+  failoverOn403: boolean
   /** Reuse answers to repeated requests (Gateway-Lite's response cache). */
   cache: boolean
   strategy: ComboStrategy
@@ -44,7 +46,16 @@ export function emptyStep(provider = "", model = ""): StepDraft {
 }
 
 export function emptyDraft(): ComboDraft {
-  return { id: "", name: "", description: "", enabled: true, cache: false, strategy: "priority", steps: [emptyStep()] }
+  return {
+    id: "",
+    name: "",
+    description: "",
+    enabled: true,
+    failoverOn403: false,
+    cache: false,
+    strategy: "priority",
+    steps: [emptyStep()],
+  }
 }
 
 /** A readable name made into a combo id: "Fast & Cheap!" → "fast-cheap". */
@@ -82,6 +93,7 @@ export function draftFromCombo(combo: Combo): ComboDraft {
     name: combo.name,
     description: combo.description ?? "",
     enabled: combo.enabled !== false,
+    failoverOn403: combo.failoverOn403 === true,
     cache: combo.cache === true,
     strategy: combo.strategy,
     steps: combo.steps.map((step) => ({
@@ -122,6 +134,7 @@ export function comboFromDraft(draft: ComboDraft): Combo {
       if (draft.strategy === "weighted" && step.weight.trim()) result.weight = Number(step.weight)
       return result
     }),
+    ...(draft.failoverOn403 ? { failoverOn403: true } : {}),
     ...(draft.cache ? { cache: true } : {}),
   }
 }
@@ -224,6 +237,7 @@ export function draftFromTemplate(template: ComboTemplate, takenIds: Iterable<st
     name: template.name,
     description: template.summary,
     enabled: true,
+    failoverOn403: false,
     cache: false,
     strategy: template.strategy,
     steps: template.steps.map((step) => emptyStep(step.provider, step.model)),
@@ -283,6 +297,7 @@ export function parseComboImport(text: string): ImportResult {
       ...(combo.enabled === false ? { enabled: false } : {}),
       strategy: ["priority", "round-robin", "weighted", "quota-aware", "fastest"].includes(combo.strategy as string) ? (combo.strategy as ComboStrategy) : "priority",
       steps: combo.steps,
+      ...(combo.failoverOn403 === true ? { failoverOn403: true } : {}),
       ...(combo.cache === true ? { cache: true } : {}),
     })
   })

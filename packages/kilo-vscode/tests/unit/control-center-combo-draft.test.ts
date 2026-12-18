@@ -86,6 +86,36 @@ describe("combo drafts", () => {
     expect(duplicateCombo(combo, ["kept"]).cache).toBe(true)
   })
 
+  // GW-043: saving replaces the whole combo in Gateway-Lite, so the editor must carry failoverOn403
+  // through, or every save and every import turns it off.
+  it("keeps a combo's move-on-after-403 setting through the editor, an export, an import and a copy", () => {
+    const combo: Combo = {
+      id: "lenient",
+      name: "Lenient",
+      strategy: "priority",
+      steps: [{ provider: "groq", model: "llama-70b" }],
+      failoverOn403: true,
+    }
+    const draft = draftFromCombo(combo)
+    expect(draft.failoverOn403).toBe(true)
+    expect(comboFromDraft(draft)).toEqual(combo)
+    draft.failoverOn403 = false
+    expect(comboFromDraft(draft)).not.toHaveProperty("failoverOn403")
+    expect(emptyDraft().failoverOn403).toBe(false)
+    expect(draftFromCombo({ ...combo, failoverOn403: undefined }).failoverOn403).toBe(false)
+    const [template] = comboTemplates(providers)
+    expect(draftFromTemplate(template!, []).failoverOn403).toBe(false)
+    expect(parseComboImport(exportCombos([combo])).combos).toEqual([combo])
+    expect(parseComboImport(JSON.stringify([{ ...combo, failoverOn403: "yes" }])).combos[0]).not.toHaveProperty(
+      "failoverOn403",
+    )
+    expect(duplicateCombo(combo, ["lenient"]).failoverOn403).toBe(true)
+    // Both settings travel together.
+    const both: Combo = { ...combo, cache: true }
+    expect(comboFromDraft(draftFromCombo(both))).toEqual(both)
+    expect(parseComboImport(exportCombos([both])).combos).toEqual([both])
+  })
+
   it("leaves weights out unless the combo is weighted, and drops empty fields", () => {
     const draft = emptyDraft()
     draft.id = " quick "

@@ -31,6 +31,11 @@ export interface Combo {
   enabled?: boolean
   strategy: ComboStrategy
   steps: ComboStep[]
+  /**
+   * A 403 rests the account for a while and the request moves on, instead of stopping and marking the
+   * account banned (GW-013). Off by default: a 403 usually means a banned or refused key (GW-043).
+   */
+  failoverOn403?: boolean
   /** Answer a request the combo already answered from Gateway-Lite's response cache (GW-018). Off by default. */
   cache?: boolean
 }
