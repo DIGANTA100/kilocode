@@ -17,9 +17,27 @@ import {
 import { testEffect } from "../lib/effect"
 import { whenSymlinks } from "../lib/symlink" // kilocode_change (CannonBolt QA-022)
 
-const it = testEffect(
-  Layer.mergeAll(LayerNode.compile(LayerNode.group([Snapshot.node, FSUtil.node])), testInstanceStoreLayer),
+// kilocode_change start (CannonBolt QA-024): a first snapshot slower than KILO_SNAPSHOT_TRACK_TIMEOUT_MS (10 s)
+// is skipped by the slow-repo guard when no session can be asked, and track() returns undefined. Git starts
+// slowly on a loaded Windows machine, so these tests sometimes crossed it. They test what a snapshot holds,
+// not the guard (snapshot-track-timeout.test.ts does), so track waits as Agent Manager's turns do.
+const waitingSnapshot = Layer.effect(
+  Snapshot.Service,
+  Effect.gen(function* () {
+    const snapshot = yield* Snapshot.Service
+    return Snapshot.Service.of({
+      ...snapshot,
+      track: (opts) => snapshot.track({ snapshotInitialization: "wait", ...opts }),
+    })
+  }),
 )
+const it = testEffect(
+  Layer.mergeAll(
+    waitingSnapshot.pipe(Layer.provideMerge(LayerNode.compile(LayerNode.group([Snapshot.node, FSUtil.node])))),
+    testInstanceStoreLayer,
+  ),
+)
+// kilocode_change end
 // kilocode_change (CannonBolt QA-022): tests that create a symlink are skipped where Windows refuses one
 const linked = whenSymlinks(it.instance, it.instance.skip, import.meta.path)
 // Windows forbids both * and : in directory names.
