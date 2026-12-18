@@ -217,6 +217,18 @@ export const ComboEditor: Component<{
               <Toggle checked={draft.enabled} label="Offer this combo to agents" onChange={(enabled) => setDraft("enabled", enabled)} />
               <span>{draft.enabled ? "Agents can select this combo." : "Off: kept, but not offered to agents."}</span>
             </div>
+            <div class="am-cc-inline">
+              <Toggle
+                checked={draft.cache}
+                label="Reuse answers to repeated requests"
+                onChange={(cache) => setDraft("cache", cache)}
+              />
+              <span>
+                {draft.cache
+                  ? "A request this combo answered in the last few minutes gets the same answer again, without using quota. Retrying a bad answer returns it again until it expires."
+                  : "Off: every request asks a provider."}
+              </span>
+            </div>
           </section>
 
           <section class="am-cc-section">

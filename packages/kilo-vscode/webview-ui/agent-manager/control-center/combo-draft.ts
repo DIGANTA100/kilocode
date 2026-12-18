@@ -27,6 +27,8 @@ export interface ComboDraft {
   name: string
   description: string
   enabled: boolean
+  /** Reuse answers to repeated requests (Gateway-Lite's response cache). */
+  cache: boolean
   strategy: ComboStrategy
   steps: StepDraft[]
 }
@@ -42,7 +44,7 @@ export function emptyStep(provider = "", model = ""): StepDraft {
 }
 
 export function emptyDraft(): ComboDraft {
-  return { id: "", name: "", description: "", enabled: true, strategy: "priority", steps: [emptyStep()] }
+  return { id: "", name: "", description: "", enabled: true, cache: false, strategy: "priority", steps: [emptyStep()] }
 }
 
 /** A readable name made into a combo id: "Fast & Cheap!" → "fast-cheap". */
@@ -80,6 +82,7 @@ export function draftFromCombo(combo: Combo): ComboDraft {
     name: combo.name,
     description: combo.description ?? "",
     enabled: combo.enabled !== false,
+    cache: combo.cache === true,
     strategy: combo.strategy,
     steps: combo.steps.map((step) => ({
       key: nextKey(),
@@ -119,6 +122,7 @@ export function comboFromDraft(draft: ComboDraft): Combo {
       if (draft.strategy === "weighted" && step.weight.trim()) result.weight = Number(step.weight)
       return result
     }),
+    ...(draft.cache ? { cache: true } : {}),
   }
 }
 
@@ -220,6 +224,7 @@ export function draftFromTemplate(template: ComboTemplate, takenIds: Iterable<st
     name: template.name,
     description: template.summary,
     enabled: true,
+    cache: false,
     strategy: template.strategy,
     steps: template.steps.map((step) => emptyStep(step.provider, step.model)),
   }
@@ -278,6 +283,7 @@ export function parseComboImport(text: string): ImportResult {
       ...(combo.enabled === false ? { enabled: false } : {}),
       strategy: ["priority", "round-robin", "weighted", "quota-aware", "fastest"].includes(combo.strategy as string) ? (combo.strategy as ComboStrategy) : "priority",
       steps: combo.steps,
+      ...(combo.cache === true ? { cache: true } : {}),
     })
   })
   return { combos, skipped }

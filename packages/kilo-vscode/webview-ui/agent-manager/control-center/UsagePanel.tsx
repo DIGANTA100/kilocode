@@ -178,6 +178,14 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
                   <Show when={data().totals.tokensSaved > 0}>
                     <Kpi label="Tokens saved" value={formatCount(data().totals.tokensSaved)} detail="by prompt compression" tone="good" />
                   </Show>
+                  <Show when={(data().totals.cacheHits ?? 0) > 0}>
+                    <Kpi
+                      label="Cache hits"
+                      value={formatCount(data().totals.cacheHits ?? 0)}
+                      detail={`${formatCount(data().totals.cacheSavedTokens ?? 0)} tokens not spent again`}
+                      tone="good"
+                    />
+                  </Show>
                 </div>
                 <Show when={data().totals.estimatedShare > 0}>
                   <p class="am-cc-footnote">
@@ -350,6 +358,14 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
                                       </span>
                                     </Show>
                                     <Show when={event.stream}><span class="am-cc-muted" title="Streamed answer">stream</span></Show>
+                                    <Show when={event.cached}>
+                                      <span
+                                        class="am-cc-muted"
+                                        title="Answered from the response cache: no provider was asked"
+                                      >
+                                        cached
+                                      </span>
+                                    </Show>
                                   </span>
                                   <Show when={!event.ok && !event.cancelled && event.error}><span class="am-cc-log-error">{event.error}</span></Show>
                                 </td>
