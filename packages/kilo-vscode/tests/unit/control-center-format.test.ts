@@ -9,11 +9,14 @@ import {
   gatewayStatus,
   pointLabel,
   rateTone,
+  readyAccountCount,
   rowParts,
+  stepLockNote,
   stepStatusLabel,
   stepTone,
   strategyLabel,
 } from "../../webview-ui/agent-manager/control-center/format"
+import type { StepPreview } from "../../webview-ui/agent-manager/control-center/types"
 
 describe("Control Center formatting", () => {
   it("formats counts in full below ten thousand and compactly above", () => {
@@ -75,6 +78,33 @@ describe("Control Center formatting", () => {
     expect(rateTone(0.97, 10)).toBe("good")
     expect(rateTone(0.85, 10)).toBe("warn")
     expect(rateTone(0.4, 10)).toBe("bad")
+  })
+
+  it("names a resting provider and a locked model, and counts only accounts the next request would use (GW-042)", () => {
+    expect(stepStatusLabel("resting")).toBe("Provider resting")
+    expect(stepStatusLabel("locked")).toBe("Model locked")
+    expect(stepTone("resting")).toBe("warn")
+    expect(stepTone("locked")).toBe("warn")
+    const step: StepPreview = {
+      index: 0,
+      provider: "alpha",
+      providerName: "Alpha",
+      model: "m1",
+      status: "ready",
+      accounts: [
+        {
+          id: "a",
+          label: "Work",
+          state: "ready",
+          modelLock: { model: "m1", reason: "rate limited (HTTP 429)", secondsLeft: 30 },
+        },
+        { id: "b", label: "Home", state: "ready" },
+        { id: "c", label: "Spare", state: "cooling", cooldownSecondsLeft: 40 },
+      ],
+    }
+    expect(readyAccountCount(step)).toBe(1)
+    expect(stepLockNote(step)).toBe("Locked on Work for 30 s: rate limited (HTTP 429)")
+    expect(stepLockNote({ ...step, accounts: [step.accounts[1]!] })).toBeUndefined()
   })
 
   it("splits usage row ids and builds combo model ids", () => {

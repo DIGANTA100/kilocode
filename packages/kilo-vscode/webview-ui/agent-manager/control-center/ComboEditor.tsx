@@ -22,7 +22,7 @@ import {
   type StepDraft,
   type ToolNeed,
 } from "./combo-draft"
-import { formatPercent, stepStatusLabel, stepTone, strategies } from "./format"
+import { formatPercent, readyAccountCount, stepLockNote, stepStatusLabel, stepTone, strategies } from "./format"
 import type { GatewayClient } from "./gateway-client"
 import { ConfirmDialog, PanelHeader, Toggle, ToneDot } from "./parts"
 import type { Combo, ComboPreview, ComboStrategy, GatewayProvider, StepPreview } from "./types"
@@ -328,10 +328,13 @@ export const ComboEditor: Component<{
                                 {stepStatusLabel(step.status)}
                                 <Show when={step.accounts.length && step.status === "ready"}>
                                   {" · "}
-                                  {step.accounts.filter((account) => account.state === "ready").length} of {step.accounts.length} accounts ready
+                                  {readyAccountCount(step)} of {step.accounts.length} accounts ready
                                 </Show>
                               </span>
                               <Show when={step.reason}><span class="am-cc-preview-reason">{step.reason}</span></Show>
+                              <Show when={step.status === "ready" && stepLockNote(step)}>
+                                {(note) => <span class="am-cc-preview-reason">{note()}</span>}
+                              </Show>
                             </div>
                             <Show when={step.share !== undefined}><span class="am-cc-hop-tag">{formatPercent(step.share ?? 0)}</span></Show>
                           </li>

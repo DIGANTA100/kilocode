@@ -1,5 +1,6 @@
 /** Display helpers shared by the Control Center panels. Pure, so they are unit tested. */
-import type { ComboStrategy, GatewayProvider, StepStatus, UsageRange } from "./types"
+import { formatWait } from "../provider-health"
+import type { ComboStrategy, GatewayProvider, StepPreview, StepStatus, UsageRange } from "./types"
 
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 })
 const whole = new Intl.NumberFormat("en")
@@ -93,16 +94,34 @@ const statusLabels: Record<StepStatus, string> = {
   "provider-off": "Provider off",
   "missing-provider": "Provider removed",
   duplicate: "Duplicate",
+  resting: "Provider resting",
+  locked: "Model locked",
 }
 
 export const stepStatusLabel = (status: StepStatus) => statusLabels[status] ?? status
+
+/** Accounts of a step that would take the next request: ready, and the step's model not locked there. */
+export const readyAccountCount = (step: StepPreview) =>
+  step.accounts.filter((account) => account.state === "ready" && !account.modelLock).length
+
+/** A ready step whose model is locked on some of its accounts says where, and for how long. */
+export function stepLockNote(step: StepPreview): string | undefined {
+  const locked = step.accounts.filter((account) => account.modelLock)
+  if (!locked.length) return undefined
+  return locked
+    .map(
+      (account) =>
+        `Locked on ${account.label} for ${formatWait(account.modelLock!.secondsLeft)}: ${account.modelLock!.reason}`,
+    )
+    .join(" · ")
+}
 
 export type Tone = "good" | "warn" | "bad" | "muted"
 
 /** Ready steps are good, recoverable ones a warning, broken ones bad; duplicates add nothing. */
 export function stepTone(status: StepStatus): Tone {
   if (status === "ready") return "good"
-  if (status === "cooling" || status === "error") return "warn"
+  if (status === "cooling" || status === "error" || status === "resting" || status === "locked") return "warn"
   if (status === "duplicate") return "muted"
   return "bad"
 }

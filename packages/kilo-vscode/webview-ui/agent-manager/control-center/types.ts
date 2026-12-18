@@ -62,12 +62,18 @@ export type StepStatus =
   | "provider-off"
   | "missing-provider"
   | "duplicate"
+  /** The provider rests: its breaker opened, or a limit its accounts share was reached. */
+  | "resting"
+  /** The step's model is locked on every account that would serve it. */
+  | "locked"
 
 export interface StepAccountPreview {
   id: string
   label: string
   state: "ready" | "cooling" | "needs-key" | "error"
   cooldownSecondsLeft?: number
+  /** The step's model is locked on this account. */
+  modelLock?: { model: string; reason: string; secondsLeft: number }
 }
 
 export interface StepPreview {
