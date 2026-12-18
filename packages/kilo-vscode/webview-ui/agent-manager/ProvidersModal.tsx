@@ -2,6 +2,7 @@
 
 import { For, Show, createEffect, createMemo, createSignal, onCleanup, onMount, type Component } from "solid-js"
 import { useVSCode } from "../src/context/vscode"
+import { CodexConnect } from "./codex-connect" // kilocode_change (CannonBolt PV-033)
 import { accountMatchesFilter, accountQuotaLabel, accountStatus, CODEX_WINDOWS, codexWindowLabel, breakerNotice, modelLockLabel, modelLockTitle, type AccountQuota, type AttentionReason, type ModelLock, type ProviderBreaker } from "./provider-health"
 
 type Account = {
@@ -42,7 +43,7 @@ type Provider = {
   breaker?: ProviderBreaker
   lockedModels?: ModelLock[]
 }
-type GatewayAction = "providers.list" | "provider.patch" | "provider.test" | "provider.testAll" | "provider.refreshModels" | "account.add" | "account.patch" | "account.remove" | "account.reorder" | "account.test" | "account.testAll" | "models.patch" | "models.add" | "models.remove" | "models.testAll" | "grok.device.start" | "grok.device.poll" | "grok.browser.start" | "grok.browser.poll" | "grok.browser.exchange" | "grok.browser.open" | "grok.auth.discover" | "account.sync" | "antigravity.oauth.start" | "antigravity.oauth.poll" | "antigravity.oauth.exchange" | "codex.oauth.start" | "codex.oauth.poll" | "codex.oauth.exchange" | "codex.auth.discover" | "copilot.oauth.start" | "copilot.oauth.poll" | "cursor.oauth.start" | "cursor.oauth.open" | "cursor.oauth.poll" | "cursor.oauth.import" | "codebuddy.oauth.start" | "codebuddy.oauth.poll"
+type GatewayAction = "providers.list" | "provider.patch" | "provider.test" | "provider.testAll" | "provider.refreshModels" | "account.add" | "account.patch" | "account.remove" | "account.reorder" | "account.test" | "account.testAll" | "models.patch" | "models.add" | "models.remove" | "models.testAll" | "grok.device.start" | "grok.device.poll" | "grok.browser.start" | "grok.browser.poll" | "grok.browser.exchange" | "grok.browser.open" | "grok.auth.discover" | "account.sync" | "antigravity.oauth.start" | "antigravity.oauth.poll" | "antigravity.oauth.exchange" | "codex.oauth.start" | "codex.oauth.poll" | "codex.oauth.exchange" | "codex.oauth.cancel" | "codex.auth.discover" | "copilot.oauth.start" | "copilot.oauth.poll" | "cursor.oauth.start" | "cursor.oauth.open" | "cursor.oauth.poll" | "cursor.oauth.import" | "codebuddy.oauth.start" | "codebuddy.oauth.poll"
 type GatewayResult = { type: "gateway.result"; id: string; ok: boolean; data?: unknown; error?: string; errorCode?: string }
 type Filter = "all" | "active" | "error" | "banned" | "exhausted"
 const filters: Array<[Filter, string]> = [["all", "All"], ["active", "Active"], ["error", "Error"], ["banned", "Banned"], ["exhausted", "Credits exhausted"]]
@@ -268,7 +269,7 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
     const provider = providers().find((item) => item.id === "openai-codex")
     const identifier = value.identifier ?? value.email ?? ""
     const saved = await request("account.add", "openai-codex", undefined, { key: value.credential, identifier, label: identifier ? maskedIdentifier(identifier) : `OpenAI Codex account ${(provider?.accounts.length ?? 0) + 1}`, priority: provider?.accounts.length ?? 0 })
-    if (saved.ok) { setCodexWait(false); setCodexConnect(false); setCodexSession(undefined); setCodexAuthJson(""); refresh() }
+    if (saved.ok) { codexFlow.done(); setCodexWait(false); setCodexConnect(false); setCodexSession(undefined); setCodexAuthJson(""); refresh() }
     else setNotice(saved.error ?? "OpenAI Codex credentials could not be saved.")
   }
   const saveCodeBuddyAccount = async (value: { credential?: string; label?: string; identifier?: string; tier?: string }) => {
@@ -334,7 +335,8 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
     return true
   }
   const handleCodexResult = (action: GatewayAction, result: GatewayResult) => {
-    if (action === "codex.oauth.start") { setCodexSession(result.data as CodexOAuthSession); setCodexWait(true); setCodexCallback(""); return true }
+    // PV-033: the sign-in flow shows a started session itself (a start answered after Cancel is ended).
+    if (action === "codex.oauth.start" || action === "codex.oauth.cancel") return true
     if (action === "codex.oauth.poll" || action === "codex.oauth.exchange") {
       const value = result.data as { pending?: boolean; authorized?: boolean; credential?: string; email?: string; identifier?: string; tier?: string }
       if (value?.authorized) void saveCodexAccount(value)
@@ -586,14 +588,28 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
     if (!result.ok) setNotice(result.error ?? "Could not start Grok Build authorization.")
   }
   const startAntigravityAuth = () => { setAntigravityWait(true); setAntigravitySession(undefined); setAntigravityCallback(""); void request("antigravity.oauth.start", "antigravity") }
-  const startCodexAuth = () => { setCodexConnect(true); setCodexTab("browser"); setCodexWait(true); setCodexSession(undefined); setCodexAuthJson(""); void request("codex.oauth.start", "openai-codex") }
+  // kilocode_change start (CannonBolt PV-033): the dialog opens on a choice; only Browser login starts a sign-in session
+  const codexFlow = new CodexConnect({
+    start: async () => {
+      setCodexCallback("")
+      const result = await request("codex.oauth.start", "openai-codex")
+      return result.ok ? (result.data as CodexOAuthSession) : undefined
+    },
+    cancel: (sessionId) => { void request("codex.oauth.cancel", "openai-codex", undefined, { sessionId }) },
+    show: (session, waiting) => { setCodexSession(session); setCodexWait(waiting) },
+  })
+  const openCodexConnect = () => { setCodexConnect(true); setCodexTab("browser"); setCodexAuthJson(""); setCodexCallback(""); codexFlow.open() }
+  const startCodexAuth = () => { void codexFlow.signIn() }
+  const closeCodexConnect = () => { codexFlow.end(); setCodexConnect(false) }
+  const selectCodexTab = (tab: "browser" | "import") => { setCodexTab(tab); if (tab === "import") codexFlow.end() }
+  // kilocode_change end
   const startCopilotAuth = () => { setCopilotConnect(true); setCopilotSession(undefined); setCopilotWait(false); setNotice(""); void request("copilot.oauth.start", "github-copilot") }
   const startCodeBuddyAuth = () => { setCodebuddyConnect(true); setCodebuddySession(undefined); setCodebuddyWait(false); setNotice(""); void request("codebuddy.oauth.start", "codebuddy-intl") }
   const openCursorConnect = () => { setCursorConnect(true); setCursorTab("login"); setCursorSession(undefined); setCursorWait(false); setCursorToken(""); setCursorLabel(""); setNotice("") }; const startCursorAuth = () => { setCursorSession(undefined); setCursorWait(false); void request("cursor.oauth.start", "cursor") }
   const addAccount = (provider: Provider) => {
     if (provider.id === "grok-build") { setReconnectAccountId(undefined); setGrokConnect(true); setGrokTab("browser"); return }
     if (provider.id === "antigravity") { startAntigravityAuth(); return }
-    if (provider.id === "openai-codex") { startCodexAuth(); return }
+    if (provider.id === "openai-codex") { openCodexConnect(); return } // kilocode_change (CannonBolt PV-033)
     if (provider.id === "github-copilot") { startCopilotAuth(); return }
     if (provider.id === "cursor") { openCursorConnect(); return }
     if (provider.id === "codebuddy-intl") { startCodeBuddyAuth(); return }
@@ -721,13 +737,14 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
             </div>
           </Show>
           <Show when={codexConnect()}>
-            <div class="am-codex-connect-scrim" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setCodexConnect(false); setCodexWait(false) } }}>
+            <div class="am-codex-connect-scrim" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeCodexConnect() }}>
               <section class="am-codex-connect" role="dialog" aria-modal="true" aria-labelledby="cb-codex-connect-title">
-                <header><h2 id="cb-codex-connect-title">Connect OpenAI Codex</h2><button aria-label="Close" onClick={() => { setCodexConnect(false); setCodexWait(false) }}>×</button></header>
-                <nav class="am-grok-tabs" aria-label="Connection method"><button classList={{ active: codexTab() === "browser" }} onClick={() => setCodexTab("browser")}>Browser login</button><button classList={{ active: codexTab() === "import" }} onClick={() => setCodexTab("import")}>Import auth.json</button></nav>
-                <Show when={codexTab() === "browser"}><div class="am-codex-wait"><span class="am-antigravity-spinner" aria-hidden="true"/><strong>Waiting for authorization</strong><p>Complete authorization in popup.</p><Show when={codexSession()?.authorizationUrl}><div class="am-grok-url"><a href={codexSession()?.authorizationUrl} target="_blank" rel="noreferrer">Open OpenAI authorization</a><button onClick={() => void navigator.clipboard?.writeText(codexSession()?.authorizationUrl ?? "")}>Copy URL</button></div></Show><label>Popup blocked? Enter URL manually<input aria-label="OAuth callback URL" value={codexCallback()} onInput={(event) => setCodexCallback(event.currentTarget.value)} placeholder="Paste the redirected callback URL" /></label><div class="am-providers-actions"><button onClick={() => { setCodexConnect(false); setCodexWait(false) }}>Cancel</button><button class="primary" disabled={busy() || !codexCallback().trim()} onClick={submitCodexCallback}>Complete authorization</button></div></div></Show>
-                <Show when={codexTab() === "import"}><div class="am-grok-import"><p>Import the full <code>~/.codex/auth.json</code> contents. Tokens are saved through VS Code secure storage.</p><button onClick={() => request("codex.auth.discover")}>Import from ~/.codex/auth.json</button><textarea aria-label="Codex auth.json contents" value={codexAuthJson()} onInput={(event) => setCodexAuthJson(event.currentTarget.value)} placeholder={'{"tokens":{"access_token":"…","refresh_token":"…"}}'} /><div class="am-providers-actions"><button onClick={() => setCodexConnect(false)}>Cancel</button><button class="primary" disabled={busy()} onClick={() => void importCodexAuth()}>Save connection</button></div></div></Show>
-                <footer><span class="am-grok-auth-note">OpenAI Codex uses OAuth with PKCE. Existing Codex CLI credentials can be imported.</span><button onClick={() => { setCodexConnect(false); setCodexWait(false) }}>Cancel</button></footer>
+                <header><h2 id="cb-codex-connect-title">Connect OpenAI Codex</h2><button aria-label="Close" onClick={closeCodexConnect}>×</button></header>
+                <nav class="am-grok-tabs" aria-label="Connection method"><button classList={{ active: codexTab() === "browser" }} onClick={() => selectCodexTab("browser")}>Browser login</button><button classList={{ active: codexTab() === "import" }} onClick={() => selectCodexTab("import")}>Import auth.json</button></nav>
+                <Show when={codexTab() === "browser" && !codexWait() && !codexSession()}><div class="am-grok-device"><p>Sign in with your ChatGPT account. OpenAI's sign-in page opens in your browser, and CannonBolt waits for it on this computer.</p><div class="am-providers-actions"><button onClick={closeCodexConnect}>Cancel</button><button class="primary" disabled={busy()} onClick={startCodexAuth}>Sign in with OpenAI</button></div></div></Show>
+                <Show when={codexTab() === "browser" && (codexWait() || codexSession())}><div class="am-codex-wait"><span class="am-antigravity-spinner" aria-hidden="true"/><strong>Waiting for authorization</strong><p>Complete authorization in popup.</p><Show when={codexSession()?.authorizationUrl}><div class="am-grok-url"><a href={codexSession()?.authorizationUrl} target="_blank" rel="noreferrer">Open OpenAI authorization</a><button onClick={() => void navigator.clipboard?.writeText(codexSession()?.authorizationUrl ?? "")}>Copy URL</button></div></Show><label>Popup blocked? Enter URL manually<input aria-label="OAuth callback URL" value={codexCallback()} onInput={(event) => setCodexCallback(event.currentTarget.value)} placeholder="Paste the redirected callback URL" /></label><div class="am-providers-actions"><button onClick={closeCodexConnect}>Cancel</button><button class="primary" disabled={busy() || !codexCallback().trim()} onClick={submitCodexCallback}>Complete authorization</button></div></div></Show>
+                <Show when={codexTab() === "import"}><div class="am-grok-import"><p>Import the full <code>~/.codex/auth.json</code> contents. Tokens are saved through VS Code secure storage.</p><button onClick={() => request("codex.auth.discover")}>Import from ~/.codex/auth.json</button><textarea aria-label="Codex auth.json contents" value={codexAuthJson()} onInput={(event) => setCodexAuthJson(event.currentTarget.value)} placeholder={'{"tokens":{"access_token":"…","refresh_token":"…"}}'} /><div class="am-providers-actions"><button onClick={closeCodexConnect}>Cancel</button><button class="primary" disabled={busy()} onClick={() => void importCodexAuth()}>Save connection</button></div></div></Show>
+                <footer><span class="am-grok-auth-note">OpenAI Codex uses OAuth with PKCE. Existing Codex CLI credentials can be imported.</span><button onClick={closeCodexConnect}>Cancel</button></footer>
               </section>
             </div>
           </Show>
