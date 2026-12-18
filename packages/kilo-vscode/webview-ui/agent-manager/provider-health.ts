@@ -121,3 +121,65 @@ export function accountMatchesFilter(account: AccountHealth, filter: AccountFilt
   if (filter === "banned") return account.waitsForUser === "banned" || /banned/i.test(account.lastError ?? "")
   return state === "cooling" || account.waitsForUser === "out-of-credit"
 }
+
+/** An account's quota, from /admin/providers. */
+export interface AccountQuota {
+  remaining?: number
+  limit?: number
+  resetAt?: string
+  observedAt?: string
+  /** "headers": read from the provider's rate-limit headers (GW-046); unset: an account sync reported it. */
+  source?: "headers"
+}
+
+const DURATION = /^(?:(\d+(?:\.\d+)?)h)?(?:(\d+(?:\.\d+)?)m)?(?:(\d+(?:\.\d+)?)s)?(?:(\d+)ms)?$/
+
+/**
+ * Seconds until a rate limit resets, from the forms providers send: seconds or a duration ("6m0s")
+ * counted from when it was seen, a Unix time in seconds or milliseconds, or a date. Nothing once it
+ * has passed, or when it can't be read.
+ */
+export function resetSeconds(
+  resetAt: string | undefined,
+  observedAt: string | undefined,
+  now = Date.now(),
+): number | undefined {
+  const value = resetAt?.trim()
+  if (!value) return undefined
+  const seen = observedAt ? Date.parse(observedAt) : Number.NaN
+  const fromSeen = (seconds: number) => (Number.isFinite(seen) ? (seen + seconds * 1000 - now) / 1000 : undefined)
+  let left: number | undefined
+  const duration = value.match(DURATION)
+  if (/^\d+(?:\.\d+)?$/.test(value)) {
+    const number = Number(value)
+    left = number > 1e12 ? (number - now) / 1000 : number > 1e9 ? (number * 1000 - now) / 1000 : fromSeen(number)
+  } else if (duration) {
+    const [, hours = "0", minutes = "0", seconds = "0", millis = "0"] = duration
+    left = fromSeen(Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds) + Number(millis) / 1000)
+  } else {
+    const date = Date.parse(value)
+    left = Number.isFinite(date) ? (date - now) / 1000 : undefined
+  }
+  return left !== undefined && left > 0 ? left : undefined
+}
+
+/** An account's quota as a short pill. A header quota counts requests; a synced one keeps its own unit. */
+export function accountQuotaLabel(
+  providerId: string,
+  account: { quota?: AccountQuota; usageWindow?: string },
+  now = Date.now(),
+): string {
+  const quota = account.quota
+  if (quota?.source === "headers" && quota.remaining !== undefined) {
+    const left =
+      quota.limit !== undefined
+        ? `${quota.remaining} of ${quota.limit} requests left`
+        : `${quota.remaining} request${quota.remaining === 1 ? "" : "s"} left`
+    const reset = resetSeconds(quota.resetAt, quota.observedAt, now)
+    return reset === undefined ? left : `${left} · resets in ${formatWait(reset)}`
+  }
+  if (providerId === "codebuddy-intl") return `Monthly ${100 - (quota?.remaining ?? 100)}% used`
+  if (providerId === "github-copilot" && account.usageWindow === "credits")
+    return `${quota?.remaining} credits remaining`
+  return `${account.usageWindow ?? "7d"} ${quota?.remaining}% remaining`
+}

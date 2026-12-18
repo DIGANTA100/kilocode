@@ -2,11 +2,13 @@
 import { describe, expect, it } from "bun:test"
 import {
   accountMatchesFilter,
+  accountQuotaLabel,
   accountStatus,
   breakerNotice,
   formatWait,
   modelLockLabel,
   modelLockTitle,
+  resetSeconds,
 } from "../../webview-ui/agent-manager/provider-health"
 
 describe("Providers: what Gateway-Lite benched", () => {
@@ -103,5 +105,52 @@ describe("Providers: what Gateway-Lite benched", () => {
     expect(accountMatchesFilter({ ...fine, enabled: false }, "active")).toBe(false)
     expect(accountMatchesFilter(banned, "error")).toBe(true)
     expect([banned, broke, cooling, fine].every((account) => accountMatchesFilter(account, "all"))).toBe(true)
+  })
+})
+
+// GW-046: a quota from a provider's rate-limit headers counts requests of its limit, usually per minute.
+describe("Providers: an account's quota", () => {
+  const seen = "2026-12-18T10:00:00.000Z"
+  const now = Date.parse(seen) + 10_000
+  const headers = (quota: Record<string, unknown>) => ({
+    quota: { source: "headers" as const, observedAt: seen, ...quota },
+  })
+
+  it("reads a header quota as requests left of the limit", () => {
+    expect(accountQuotaLabel("groq", headers({ remaining: 40, limit: 1000 }), now)).toBe("40 of 1000 requests left")
+    expect(accountQuotaLabel("groq", headers({ remaining: 12 }), now)).toBe("12 requests left")
+    expect(accountQuotaLabel("groq", headers({ remaining: 1 }), now)).toBe("1 request left")
+    expect(accountQuotaLabel("groq", headers({ remaining: 0, limit: 30 }), now)).toBe("0 of 30 requests left")
+  })
+
+  it("adds when it resets, in any form providers send it", () => {
+    expect(accountQuotaLabel("groq", headers({ remaining: 40, limit: 1000, resetAt: "30s" }), now)).toBe(
+      "40 of 1000 requests left · resets in 20 s",
+    )
+    expect(resetSeconds("6m0s", seen, now)).toBe(350)
+    expect(resetSeconds("1h2m3s", seen, now)).toBe(3713)
+    expect(resetSeconds("500ms", seen, Date.parse(seen))).toBe(0.5)
+    expect(resetSeconds("60", seen, now)).toBe(50)
+    expect(resetSeconds(String(Date.parse(seen) / 1000 + 120), seen, now)).toBe(110)
+    expect(resetSeconds(String(Date.parse(seen) + 120_000), seen, now)).toBe(110)
+    expect(resetSeconds("2026-12-18T10:02:00.000Z", seen, now)).toBe(110)
+  })
+
+  it("leaves the reset out once it has passed, or when it can't be read", () => {
+    expect(resetSeconds("5s", seen, now)).toBeUndefined()
+    expect(resetSeconds("soon", seen, now)).toBeUndefined()
+    expect(resetSeconds("", seen, now)).toBeUndefined()
+    expect(resetSeconds("30s", undefined, now)).toBeUndefined()
+    expect(accountQuotaLabel("groq", headers({ remaining: 40, limit: 1000, resetAt: "5s" }), now)).toBe(
+      "40 of 1000 requests left",
+    )
+  })
+
+  it("keeps the labels of quotas an account sync reports", () => {
+    expect(accountQuotaLabel("codebuddy-intl", { quota: { remaining: 40 } })).toBe("Monthly 60% used")
+    expect(accountQuotaLabel("github-copilot", { usageWindow: "credits", quota: { remaining: 40 } })).toBe(
+      "40 credits remaining",
+    )
+    expect(accountQuotaLabel("antigravity", { quota: { remaining: 40, limit: 100 } })).toBe("7d 40% remaining")
   })
 })
