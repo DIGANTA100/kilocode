@@ -5,6 +5,7 @@ import {
   gatewayPickerOptions,
   selectionLabel,
   tokenCount,
+  type PickerAuto,
   type PickerCombo,
 } from "../../src/shared/gateway-picker"
 import { gatewayAddableModelOptions, gatewayAgentModelOptions } from "../../src/shared/provider-models"
@@ -160,6 +161,51 @@ describe("gateway model picker options", () => {
     expect(tokenCount(2000000)).toBe("2M")
     expect(tokenCount(400000)).toBe("400K")
     expect(capabilityNote({ id: "x", known: { vision: false, tools: true } })).toBe("")
+  })
+
+  // GW-049: Gateway-Lite's `GET /admin/auto` lists the auto models it can serve now.
+  const autos: PickerAuto[] = [
+    {
+      id: "cannonbolt/auto",
+      name: "Auto",
+      description: "Balances health, quota, speed and tool calling across your Agent models",
+    },
+    { id: "cannonbolt/auto/fast", name: "Auto · fast", description: "The Agent model that answers fastest" },
+  ]
+
+  it("lists the auto models first, under Auto, with what each picks", () => {
+    const options = gatewayPickerOptions(models, combos, "", [], autos)
+    expect(options.map((option) => option.modelID)).toEqual([
+      "cannonbolt/auto",
+      "cannonbolt/auto/fast",
+      "cannonbolt/fast",
+      "cannonbolt/spread",
+      "groq/llama-3.3-70b",
+      "gemini/models/gemini-2.5-pro",
+    ])
+    expect(options[1]).toEqual({
+      kind: "auto",
+      modelID: "cannonbolt/auto/fast",
+      gatewayProviderID: "cannonbolt",
+      name: "Auto · fast",
+      detail: "The Agent model that answers fastest",
+      group: "Auto",
+      note: "Picks among your Agent models",
+    })
+    // Choosing one sends its id as is; the extension registers it under the cannonbolt provider.
+    for (const option of options) expect(option.modelID.startsWith(`${option.gatewayProviderID}/`)).toBe(true)
+    expect(gatewayPickerOptions(models, combos, "fastest", [], autos).map((option) => option.modelID)).toEqual([
+      "cannonbolt/auto/fast",
+    ])
+    // Nothing Gateway-Lite didn't list, and nothing that isn't an auto model.
+    expect(gatewayPickerOptions(models, [], "", [], [])[0]!.kind).toBe("model")
+    const odd = [{ id: "groq/llama-3.3-70b", name: "Odd", description: "x" }]
+    expect(gatewayPickerOptions(models, [], "", [], odd).some((option) => option.kind === "auto")).toBe(false)
+  })
+
+  it("names an auto selection by its name, and by its id when Gateway-Lite no longer lists it", () => {
+    expect(selectionLabel("cannonbolt/auto/fast", providers, combos, autos)).toBe("Auto · fast")
+    expect(selectionLabel("cannonbolt/auto/vision", providers, combos, autos)).toBe("auto/vision")
   })
 
   it("names a selection the picker no longer lists in words", () => {

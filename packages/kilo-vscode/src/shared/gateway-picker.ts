@@ -1,7 +1,7 @@
 /**
- * Options for the Gateway-Lite model picker: enabled combos first, then the tested provider
- * models agents may use, then tested models that one choice adds to Agent. Pure, so the
- * picker's contents and search are unit tested.
+ * Options for the Gateway-Lite model picker: the auto models Gateway-Lite can serve now, enabled
+ * combos, then the tested provider models agents may use, then tested models that one choice
+ * adds to Agent. Pure, so the picker's contents and search are unit tested.
  */
 import type { GatewayAgentModelOption, GatewayModelForAgent, GatewayProviderForAgent } from "./provider-models"
 
@@ -14,10 +14,18 @@ export interface PickerCombo {
   steps: Array<{ provider: string; model?: string; pattern?: string }>
 }
 
+/** GW-049: an auto model Gateway-Lite lists (`GET /admin/auto`): it picks among the Agent models. */
+export interface PickerAuto {
+  /** `cannonbolt/auto`, `cannonbolt/auto/fast` and so on. */
+  id: string
+  name: string
+  description: string
+}
+
 export interface PickerOption {
-  /** combo: a Gateway-Lite combo. model: in Agent already. add: tested, added to Agent when chosen. */
-  kind: "combo" | "model" | "add"
-  /** The Agent model id: `cannonbolt/<combo>` or `<provider>/<model>`. */
+  /** auto: Gateway-Lite picks the model. combo: a Gateway-Lite combo. model: in Agent already. add: tested, added to Agent when chosen. */
+  kind: "auto" | "combo" | "model" | "add"
+  /** The Agent model id: `cannonbolt/auto...`, `cannonbolt/<combo>` or `<provider>/<model>`. */
   modelID: string
   /** The gateway provider the model is registered under: `cannonbolt` for a combo. */
   gatewayProviderID: string
@@ -67,7 +75,19 @@ export function gatewayPickerOptions(
   combos: PickerCombo[],
   query: string,
   addable: GatewayAgentModelOption[] = [],
+  autos: PickerAuto[] = [],
 ): PickerOption[] {
+  const autoOptions: PickerOption[] = autos
+    .filter((auto) => auto.id.startsWith("cannonbolt/auto"))
+    .map((auto) => ({
+      kind: "auto",
+      modelID: auto.id,
+      gatewayProviderID: "cannonbolt",
+      name: auto.name,
+      detail: auto.description,
+      group: "Auto",
+      note: "Picks among your Agent models",
+    }))
   const comboOptions: PickerOption[] = combos
     .filter((combo) => combo.enabled !== false && combo.steps.length > 0)
     .map((combo) => ({
@@ -99,7 +119,7 @@ export function gatewayPickerOptions(
     note: "Tested on your accounts",
     providerModel: option.model.id,
   }))
-  const all = [...comboOptions, ...modelOptions, ...addOptions]
+  const all = [...autoOptions, ...comboOptions, ...modelOptions, ...addOptions]
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
   if (!terms.length) return all
   return all.filter((option) => {
@@ -112,11 +132,17 @@ export function gatewayPickerOptions(
  * Words for a Gateway-Lite model id the picker no longer lists, such as a combo that was
  * switched off or a model whose account was removed: `Antigravity · gemini-3.1-flash-lite`.
  */
-export function selectionLabel(modelID: string, providers: GatewayProviderForAgent[], combos: PickerCombo[]): string {
+export function selectionLabel(
+  modelID: string,
+  providers: GatewayProviderForAgent[],
+  combos: PickerCombo[],
+  autos: PickerAuto[] = [],
+): string {
   const [head = "", ...rest] = modelID.split("/")
   const tail = rest.join("/")
   if (!tail) return modelID
-  if (head === "cannonbolt") return combos.find((combo) => combo.id === tail)?.name ?? tail
+  if (head === "cannonbolt")
+    return autos.find((auto) => auto.id === modelID)?.name ?? combos.find((combo) => combo.id === tail)?.name ?? tail
   const provider = providers.find((entry) => entry.id === head)
   const model = provider?.models.find((entry) => entry.id === tail)
   return `${provider?.friendlyName ?? head} · ${model ? modelName(model) : tail.replace(/^(?:models\/)+/, "")}`
