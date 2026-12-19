@@ -324,8 +324,9 @@ export class AutocompleteServiceManager {
   private handleFatalAutocompleteError(status: number | null): void {
     // kilocode_change start - CannonBolt AG-008: no Kilo credits or sign-in; point at Providers.
     if (!KILO_ACCOUNT_FEATURES) {
-      // CannonBolt SC-027: the hosted default refuses every request here; the way out is Mistral.
-      if (!getAutocompleteModel(this.settings?.provider, this.settings?.model).directProvider) {
+      // CannonBolt SC-027: the hosted service refuses every request here; the way out is Gateway-Lite
+      // or Mistral. AG-015: a refusal through Gateway-Lite is about a provider, so it goes to Providers.
+      if (getAutocompleteModel(this.settings?.provider, this.settings?.model).providerID === "kilo") {
         vscode.window
           .showWarningMessage(AUTOCOMPLETE_HOSTED_MESSAGE, OPEN_AUTOCOMPLETE_SETTINGS_ACTION, OPEN_PROVIDERS_ACTION)
           .then((choice) => {

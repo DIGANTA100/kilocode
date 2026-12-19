@@ -25,7 +25,7 @@ async function getProviderKey(Auth: Auth, provider: DirectAutocompleteProviderID
 }
 
 async function fetchFim(
-  target: FimTarget,
+  target: Exclude<FimTarget, { provider: "cannonbolt" }>, // kilocode_change - CannonBolt AG-015
   key: string,
   input: {
     prefix: string
@@ -68,6 +68,12 @@ export function createFimHandler(Auth: Auth) {
   return async (c: any) => {
     const { prefix, suffix, provider, model, maxTokens, temperature } = c.req.valid("json")
     const target = resolveFimTarget(provider, model)
+    // kilocode_change start - CannonBolt AG-015: Gateway-Lite's address and key are in the agent
+    // engine's config, which this standalone route doesn't have; the engine's own /kilo/fim serves it.
+    if (target.provider === "cannonbolt") {
+      return c.json({ error: "Gateway-Lite autocomplete goes through the agent engine's /kilo/fim route." }, 501)
+    }
+    // kilocode_change end
     const fimMaxTokens = maxTokens ?? 256
     const fimTemperature = temperature ?? 0.2
     const proxy = target.provider === "kilo" ? await getProxyAuth(Auth) : undefined

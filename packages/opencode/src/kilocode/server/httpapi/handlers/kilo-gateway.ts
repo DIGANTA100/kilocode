@@ -39,6 +39,7 @@ import { InstanceStore } from "@/project/instance-store"
 import { ModelCache } from "@/provider/model-cache"
 import { InstanceHttpApi } from "@/server/routes/instance/httpapi/api"
 import { AudioTranscriptionsBody, CloudSessionImportError, FimBody } from "../groups/kilo-gateway"
+import { CANNONBOLT_GATEWAY_PROVIDER, cannonboltFimEndpoint } from "@/kilocode/cannonbolt-gateway" // kilocode_change - CannonBolt AG-015
 
 const FIM_TIMEOUT_MS = 30_000
 const log = Log.create({ service: "kilo-gateway" })
@@ -114,8 +115,15 @@ export const kiloGatewayHandlers = HttpApiBuilder.group(InstanceHttpApi, "kilo",
     const fim = Effect.fn("KiloGatewayHttpApi.fim")(function* (ctx: { payload: typeof FimBody.Type }) {
       const target = resolveFimTarget(ctx.payload.provider, ctx.payload.model)
       const info = target.provider === "kilo" ? yield* proxyAuth() : undefined
+      // kilocode_change start - CannonBolt AG-015: Gateway-Lite, at the agent's configured address
+      const gateway =
+        target.provider === "cannonbolt"
+          ? cannonboltFimEndpoint((yield* config.get()).provider?.[CANNONBOLT_GATEWAY_PROVIDER]?.options, process.env)
+          : undefined
+      // kilocode_change end
       const token = yield* Effect.gen(function* () {
         if (target.provider === "kilo") return info?.token
+        if (target.provider === "cannonbolt") return gateway?.token // kilocode_change - CannonBolt AG-015
         const item = yield* auth.get(target.provider).pipe(Effect.mapError(() => new HttpApiError.Unauthorized({})))
         if (item?.type === "api") return item.key
         return DIRECT_FIM_ENV[target.provider].map((key) => process.env[key]).find(Boolean)
@@ -155,6 +163,7 @@ export const kiloGatewayHandlers = HttpApiBuilder.group(InstanceHttpApi, "kilo",
             })
           }
           if (target.provider === "mistral") return requestMistralFim(run)
+          if (target.provider === "cannonbolt") return run(gateway!.url) // kilocode_change - CannonBolt AG-015
           return run(target.url)
         } catch (err) {
           if (err instanceof DOMException && err.name === "TimeoutError")
