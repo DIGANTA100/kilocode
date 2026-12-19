@@ -1,8 +1,9 @@
 /** @jsxImportSource solid-js */
 
-import { For, Show, createEffect, createMemo, createSignal, onCleanup, onMount, type Component } from "solid-js"
+import { For, Show, createEffect, createMemo, createSignal, on, onCleanup, onMount, untrack, type Component } from "solid-js" // kilocode_change (CannonBolt PV-014): on, untrack
 import { useVSCode } from "../src/context/vscode"
 import { CodexConnect } from "./codex-connect" // kilocode_change (CannonBolt PV-033)
+import { accountsWithKey, connectedSince, connectGuide, countText, keyFormProblem, methodText, modelsToAdd, stepLabels, testableModels, WIZARD_STEPS, wizardTestModels, type WizardStep } from "./connect-wizard" // kilocode_change (CannonBolt PV-014)
 import { accountMatchesFilter, accountQuotaLabel, accountStatus, CODEX_WINDOWS, codexWindowLabel, breakerNotice, modelLockLabel, modelLockTitle, type AccountQuota, type AttentionReason, type ModelLock, type ProviderBreaker } from "./provider-health"
 
 type Account = {
@@ -39,6 +40,11 @@ type Provider = {
   models: Model[]
   liveModelCount?: number
   riskClass?: string
+  // kilocode_change start (CannonBolt PV-014): how Gateway-Lite reaches it, for the connect wizard
+  type?: string
+  authStyle?: string
+  baseUrl?: string
+  // kilocode_change end
   /** GW-042: the provider's breaker, and the models locked on its own key. */
   breaker?: ProviderBreaker
   lockedModels?: ModelLock[]
@@ -152,6 +158,10 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
   const [testResults, setTestResults] = createSignal<Record<string, { text: string; ok: boolean; neutral?: boolean }>>({})
   const [testingModels, setTestingModels] = createSignal<Record<string, boolean>>({})
   const [batchState, setBatchState] = createSignal<{ running: boolean; total: number; done: number }>({ running: false, total: 0, done: 0 })
+  // kilocode_change start (CannonBolt PV-014): the connect wizard: its step, the keyed accounts before it, what it tested and added
+  type Wizard = { providerId: string; step: WizardStep; accountsBefore: number; tested: string[]; testing: boolean; skip: Record<string, boolean>; added?: number }
+  const [wizard, setWizard] = createSignal<Wizard>()
+  // kilocode_change end
   const pending = new Map<string, { action: GatewayAction; providerId?: string; accountId?: string; payload?: Record<string, unknown>; resolve: (result: GatewayResult) => void }>()
   const selected = createMemo(() => providers().find((provider) => provider.id === selectedId()))
 
@@ -553,8 +563,8 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
     try { await request("provider.test", provider.id, undefined, { modelId }) }
     finally { setTestingModels((current) => ({ ...current, [key]: false })) }
   }
-  const testAllModels = async (provider: Provider) => {
-    const models = provider.models.filter((model) => model.chatEligible !== false && (provider.id !== "antigravity" || !/^gemini-4-hydrogen(?:-(?:xhigh|high|medium|low))?$/.test(model.id) || model.id === "gemini-4-hydrogen-high"))
+  const testAllModels = async (provider: Provider, only?: Model[]) => {
+    const models = only ?? testableModels(provider) // kilocode_change (CannonBolt PV-014): the filter is in connect-wizard.ts; the wizard tests a few
     if (!models.length || batchState().running) return
     setTestResults((current) => { const next = { ...current }; for (const model of models) delete next[`${provider.id}:model:${model.id}`]; return next })
     let cursor = 0
@@ -577,7 +587,10 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
   }
   const saveAccount = () => {
     const provider = selected()
-    if (!provider || (!label().trim() && provider.id !== "codebuddy-intl") || !secret().trim()) { setNotice("Enter a credential to continue."); return }
+    // kilocode_change start (CannonBolt PV-014): the label is optional, as the form says
+    const problem = keyFormProblem({ secret: secret() })
+    if (!provider || problem) { setNotice(problem ?? "Choose a provider first."); return }
+    // kilocode_change end
     request("account.add", provider.id, undefined, { label: label().trim() || `Manual API key ${provider.accounts.length + 1}`, identifier: identifier().trim(), key: secret(), priority: Number(priority()) || provider.accounts.length })
     setSecret(""); setLabel(""); setIdentifier(""); setPriority(""); setAccountForm(false)
   }
@@ -606,15 +619,172 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
   const startCopilotAuth = () => { setCopilotConnect(true); setCopilotSession(undefined); setCopilotWait(false); setNotice(""); void request("copilot.oauth.start", "github-copilot") }
   const startCodeBuddyAuth = () => { setCodebuddyConnect(true); setCodebuddySession(undefined); setCodebuddyWait(false); setNotice(""); void request("codebuddy.oauth.start", "codebuddy-intl") }
   const openCursorConnect = () => { setCursorConnect(true); setCursorTab("login"); setCursorSession(undefined); setCursorWait(false); setCursorToken(""); setCursorLabel(""); setNotice("") }; const startCursorAuth = () => { setCursorSession(undefined); setCursorWait(false); void request("cursor.oauth.start", "cursor") }
-  const addAccount = (provider: Provider) => {
+  // kilocode_change start (CannonBolt PV-014): Add account opens the connect wizard: About, then the provider's own
+  // sign-in (or a key, or nothing for a local runtime), then a test of its models that adds the working ones to Agent.
+  const startConnect = (provider: Provider) => {
     if (provider.id === "grok-build") { setReconnectAccountId(undefined); setGrokConnect(true); setGrokTab("browser"); return }
     if (provider.id === "antigravity") { startAntigravityAuth(); return }
     if (provider.id === "openai-codex") { openCodexConnect(); return } // kilocode_change (CannonBolt PV-033)
     if (provider.id === "github-copilot") { startCopilotAuth(); return }
     if (provider.id === "cursor") { openCursorConnect(); return }
     if (provider.id === "codebuddy-intl") { startCodeBuddyAuth(); return }
-    setAccountForm(!accountForm())
   }
+  const wizardProvider = () => providers().find((provider) => provider.id === wizard()?.providerId)
+  const wizardGuide = () => { const provider = wizardProvider(); return provider ? connectGuide(provider) : undefined }
+  const openWizard = (provider: Provider, step: WizardStep = "about") => {
+    setAccountForm(false); setSecret(""); setLabel(""); setIdentifier(""); setPriority(""); setNotice("")
+    setWizard({ providerId: provider.id, step, accountsBefore: accountsWithKey(provider), tested: [], testing: false, skip: {} })
+  }
+  const addAccount = (provider: Provider) => openWizard(provider)
+  const closeSignIns = () => {
+    setGrokConnect(false); setDeviceWait(false)
+    setAntigravityWait(false); setAntigravitySession(undefined)
+    if (codexConnect()) closeCodexConnect()
+    setCopilotConnect(false); setCopilotWait(false)
+    setCursorConnect(false); setCursorWait(false); setCursorSession(undefined)
+    setCodebuddyConnect(false); setCodebuddyWait(false)
+  }
+  const closeWizard = () => { setWizard(undefined); closeSignIns(); setSecret(""); setLabel("") }
+  const continueWizard = () => {
+    const current = wizard(); const provider = wizardProvider(); const guide = wizardGuide()
+    if (!current || !provider || !guide) return
+    setNotice("")
+    setWizard({ ...current, step: "connect" })
+    if (guide.method === "oauth" || guide.method === "device") startConnect(provider)
+  }
+  const runWizardTests = async () => {
+    const current = wizard()
+    if (!current || current.step === "test") return
+    let provider = wizardProvider()
+    if (!provider) return
+    closeSignIns()
+    setWizard({ ...current, step: "test", testing: true })
+    // A provider that lists its models live lists them once it has a credential.
+    if (!testableModels(provider).length) { await request("provider.refreshModels", provider.id); await refresh(); provider = wizardProvider() ?? provider }
+    const models = wizardTestModels(provider)
+    setWizard((now) => now && now.providerId === current.providerId ? { ...now, tested: models.map((model) => model.id) } : now)
+    try { if (models.length) await testAllModels(provider, models) }
+    finally { setWizard((now) => now && now.providerId === current.providerId ? { ...now, testing: false } : now) }
+  }
+  const wizardOffer = () => {
+    const current = wizard(); const provider = wizardProvider()
+    if (!current || !provider || current.testing) return []
+    return modelsToAdd(provider, current.tested, (id) => testResults()[`${provider.id}:model:${id}`]?.ok === true)
+  }
+  const wizardChosen = () => wizardOffer().filter((model) => !wizard()?.skip[model.id])
+  const addWizardModels = async () => {
+    const provider = wizardProvider()
+    if (!provider) return
+    let added = 0
+    for (const model of wizardChosen()) {
+      const result = await request("models.patch", provider.id, undefined, { modelId: model.id, agentEnabled: true })
+      if (result.ok) added++
+    }
+    setWizard((now) => now && { ...now, added })
+  }
+  // The key form, or a sign-in, saved an account: test the provider's models.
+  createEffect(() => {
+    const current = wizard()
+    if (current?.step !== "connect") return
+    if (connectedSince(current.accountsBefore, providers().find((provider) => provider.id === current.providerId))) untrack(() => void runWizardTests())
+  })
+  // A sign-in dialog closed: after it saved an account, test; when it was closed without one, the wizard ends.
+  const signInOpen = () => grokConnect() || antigravityWait() || codexConnect() || copilotConnect() || cursorConnect() || codebuddyConnect()
+  const settleSignIn = async () => {
+    const current = wizard()
+    if (current?.step !== "connect") return
+    await refresh()
+    const now = wizard()
+    if (now?.step !== "connect" || now.providerId !== current.providerId) return
+    if (connectedSince(now.accountsBefore, wizardProvider())) await runWizardTests()
+    else setWizard(undefined)
+  }
+  createEffect(on(signInOpen, (open, wasOpen) => { if (wasOpen && !open) untrack(() => void settleSignIn()) }, { defer: true }))
+  const wizardSteps = () => (
+    <Show when={wizard()}>
+      {(current) => {
+        const labels = () => stepLabels(wizardGuide()?.method ?? "key")
+        const at = () => WIZARD_STEPS.indexOf(current().step)
+        return <ol class="am-wizard-steps" aria-label="Connect steps"><For each={WIZARD_STEPS}>{(step, index) => <li classList={{ active: at() === index(), done: at() > index() }} aria-current={at() === index() ? "step" : undefined}><span>{index() + 1}</span>{labels()[step]}</li>}</For></ol>
+      }}
+    </Show>
+  )
+  // The wizard's own steps (About, a key, a local runtime, Test and add); a sign-in step shows in the provider's dialog.
+  const wizardAt = (step: WizardStep, method?: string) => wizard()?.step === step && (!method || wizardGuide()?.method === method)
+  const wizardOwnStep = () => Boolean(wizard() && wizardProvider()) && (wizardAt("about") || wizardAt("test") || wizardAt("connect", "key") || wizardAt("connect", "local"))
+  const wizardAbout = () => (
+    <div class="am-grok-device am-wizard-about">
+      <dl>
+        <dt>What it gives</dt><dd>{wizardGuide()!.gives}</dd>
+        <dt>What it costs</dt><dd>{wizardGuide()!.cost}</dd>
+        <dt>How you connect</dt><dd>{methodText(wizardGuide()!.method)}</dd>
+      </dl>
+      <Show when={wizardGuide()!.note}>{(note) => <p class="am-wizard-note">{note()}</p>}</Show>
+      <Show when={wizardGuide()!.keyPage}>{(page) => <a class="am-wizard-link" href={page().url} target="_blank" rel="noreferrer">{page().label} ↗</a>}</Show>
+    </div>
+  )
+  const wizardKey = () => (
+    <div class="am-grok-import am-wizard-key">
+      <Show when={wizardGuide()!.keyPage} fallback={<p>Paste the service's API key.</p>}>{(page) => <p>Create a key on the provider's page, then paste it here: <a href={page().url} target="_blank" rel="noreferrer">{page().label} ↗</a></p>}</Show>
+      <label>API key<input type="password" autocomplete="new-password" value={secret()} onInput={(event) => setSecret(event.currentTarget.value)} placeholder="Paste API key"/></label>
+      <label>Account label (optional)<input value={label()} onInput={(event) => setLabel(event.currentTarget.value)} placeholder={`Manual API key ${wizardProvider()!.accounts.length + 1}`}/></label>
+    </div>
+  )
+  const wizardLocal = () => (
+    <div class="am-grok-device">
+      <p>Nothing to sign in to. Gateway-Lite looks for {wizardProvider()!.friendlyName} at <code>{wizardProvider()!.baseUrl ?? "its default address"}</code>{wizardProvider()!.liveModelCount ? ` and lists ${countText(wizardProvider()!.liveModelCount!, "model")} there` : ""}.</p>
+      <p>Start {wizardProvider()!.friendlyName} on this PC with at least one model loaded, then test.</p>
+    </div>
+  )
+  const wizardTotal = () => testableModels(wizardProvider()!).length
+  const wizardOfferList = () => (
+    <Show when={wizardOffer().length} fallback={<p>None of the {countText(wizard()!.tested.length, "tested model")} answered. Check the credential, or test models from the provider's model list.</p>}>
+      <p>{wizardOffer().length} of {countText(wizard()!.tested.length, "tested model")} answered. Add them to Agent:</p>
+      <ul class="am-wizard-models"><For each={wizardOffer()}>{(model) => <li><label><input type="checkbox" checked={!wizard()!.skip[model.id]} onChange={(event) => { const checked = event.currentTarget.checked; setWizard((now) => now && { ...now, skip: { ...now.skip, [model.id]: !checked } }) }}/>{model.name ?? model.id}</label></li>}</For></ul>
+    </Show>
+  )
+  const wizardResults = () => (
+    <Show when={wizard()!.tested.length} fallback={<p>{wizardProvider()!.friendlyName} lists no chat models yet. {wizardGuide()!.method === "local" ? "Check that it is running with a model loaded" : "Check the credential"}, then test from the provider's model list.</p>}>
+      <Show when={wizard()!.added === undefined} fallback={<p class="am-wizard-note">Added {countText(wizard()!.added!, "model")} to Agent. Pick {wizard()!.added === 1 ? "it" : "them"} in the composer under Combos &amp; models.</p>}>{wizardOfferList()}</Show>
+      <Show when={wizardTotal() > wizard()!.tested.length}><p class="am-wizard-more">Tested the first {wizard()!.tested.length} of {wizardTotal()} models. Test the rest from the provider's model list.</p></Show>
+    </Show>
+  )
+  const wizardTest = () => (
+    <div class="am-grok-device am-wizard-test">
+      <Show when={!wizard()!.testing} fallback={<div class="am-grok-wait"><span class="am-providers-spinner" aria-hidden="true"/><strong>{batchState().total ? `Testing models: ${batchState().done} of ${batchState().total}` : "Loading models…"}</strong></div>}>{wizardResults()}</Show>
+    </div>
+  )
+  const wizardCanAdd = () => !wizard()?.testing && wizard()?.added === undefined && wizardOffer().length > 0
+  const wizardFooter = () => (
+    <footer>
+      <span class="am-grok-auth-note">{wizardAt("test") ? "Models stay in Agent until you turn them off in the provider's model list." : "Credentials are held by Gateway-Lite."}</span>
+      <Show when={wizardAt("about")}><button onClick={closeWizard}>Cancel</button><button class="primary" onClick={continueWizard}>Continue</button></Show>
+      <Show when={wizardAt("connect", "key")}><button onClick={closeWizard}>Cancel</button><button class="primary" disabled={busy() || !secret().trim()} onClick={saveAccount}>Save and test</button></Show>
+      <Show when={wizardAt("connect", "local")}><button onClick={closeWizard}>Cancel</button><button class="primary" disabled={busy()} onClick={() => void runWizardTests()}>Test models</button></Show>
+      <Show when={wizardAt("test")}>
+        <Show when={wizardCanAdd()} fallback={<button class="primary" disabled={wizard()?.testing} onClick={closeWizard}>Done</button>}>
+          <button onClick={closeWizard}>Skip</button><button class="primary" disabled={busy() || !wizardChosen().length} onClick={() => void addWizardModels()}>Add {countText(wizardChosen().length, "model")} to Agent</button>
+        </Show>
+      </Show>
+    </footer>
+  )
+  const wizardDialog = () => (
+    <Show when={wizardOwnStep()}>
+      <div class="am-grok-connect-scrim" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeWizard() }}>
+        <section class="am-grok-connect am-connect-wizard" role="dialog" aria-modal="true" aria-labelledby="cb-connect-wizard-title">
+          <header><h2 id="cb-connect-wizard-title">Connect {wizardProvider()!.friendlyName}</h2><button aria-label="Close" onClick={closeWizard}>×</button></header>
+          {wizardSteps()}
+          <Show when={wizardAt("about")}>{wizardAbout()}</Show>
+          <Show when={wizardAt("connect", "key")}>{wizardKey()}</Show>
+          <Show when={wizardAt("connect", "local")}>{wizardLocal()}</Show>
+          <Show when={wizardAt("test")}>{wizardTest()}</Show>
+          <Show when={!wizardAt("about") && notice()}><p class="am-wizard-notice" role="status">{notice()}</p></Show>
+          {wizardFooter()}
+        </section>
+      </div>
+    </Show>
+  )
+  // kilocode_change end
   const submitCodexCallback = () => { const session = codexSession(); if (session && codexCallback().trim()) void request("codex.oauth.exchange", "openai-codex", undefined, { sessionId: session.sessionId, url: codexCallback().trim() }) }
   const importCodexAuth = async () => {
     if (!codexAuthJson().trim()) { setNotice("Paste the full ~/.codex/auth.json contents first."); return }
@@ -684,7 +854,7 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
                 <div class="am-providers-section-heading am-providers-section-toolbar"><div><h3>Connections</h3><p>{provider.accounts.length} saved account{provider.accounts.length === 1 ? "" : "s"}</p></div><div class="am-providers-actions"><button onClick={() => request("account.testAll", provider.id)}>▷ Test all</button><button onClick={() => request("account.reorder", provider.id, undefined, { ids: ordered().reverse().map((account) => account.id) })}>↕ Reorder</button><Show when={provider.id === "codebuddy-intl"}><button class="primary" onClick={() => addAccount(provider)}>Connect</button><button onClick={() => setAccountForm(!accountForm())}>＋ Manual API key</button></Show><Show when={provider.id !== "codebuddy-intl"}><button class="primary" onClick={() => addAccount(provider)}>＋ Add account</button></Show></div></div>
                 <div class="am-providers-filters"><input aria-label="Search accounts" value={search()} onInput={(event) => setSearch(event.currentTarget.value)} placeholder="Search accounts"/><For each={filters}>{([key, title]) => <button classList={{ selected: filter() === key }} onClick={() => setFilter(key)}>{title}</button>}</For></div>
                 <Show when={accountForm() && provider.id !== "cursor"}><div class="am-providers-add-form"><strong>{provider.id === "codebuddy-intl" ? "Add manual API key" : "Add provider account"}</strong><p>Credentials go to Gateway-Lite and are excluded from metadata files.</p><div class="am-providers-form-grid"><label>Account label (optional)<input value={label()} onInput={(event) => setLabel(event.currentTarget.value)} placeholder="OAuth Account"/></label><label>Identifier (optional)<input value={identifier()} onInput={(event) => setIdentifier(event.currentTarget.value)} placeholder="Account ID or email"/></label><label>API key<input type="password" autocomplete="new-password" value={secret()} onInput={(event) => setSecret(event.currentTarget.value)} placeholder="Paste API key"/></label><label>Priority<input inputmode="numeric" value={priority()} onInput={(event) => setPriority(event.currentTarget.value)} placeholder={`${provider.accounts.length}`}/></label></div><div class="am-providers-actions"><button onClick={() => { setAccountForm(false); setSecret("") }}>Cancel</button><button class="primary" onClick={saveAccount}>Save connection</button></div></div></Show>
-            <div class="am-providers-account-list"><For each={provider.accounts.filter(accountMatches)}>{(account, index) => <div class="am-providers-account"><div class="am-providers-order"><button aria-label="Move account up" onClick={() => reorder(account.id, -1)}>⌃</button><button aria-label="Move account down" onClick={() => reorder(account.id, 1)}>⌄</button></div><i classList={{ ready: account.hasKey, error: account.state === "error", cooling: account.state === "cooling" }}/><div class="am-providers-account-label"><strong>{account.identifier ? maskedIdentifier(account.identifier) : account.label}</strong><span>{account.id.slice(0, 8)} · Priority {account.priority}</span></div><span class="am-providers-status">{accountStatus(account)}</span><For each={account.lockedModels ?? []}>{(lock) => <span class="am-providers-quota am-providers-lock" title={modelLockTitle(lock, "account")}>{modelLockLabel(lock)}</span>}</For><Show when={account.quota?.remaining !== undefined && accountQuotaLabel(provider.id, account)}>{(label) => <span class="am-providers-quota">{label()}</span>}</Show><Show when={account.tier}><span class="am-providers-quota">{accountPlanLabel(provider, account)}</span></Show><Show when={(provider.id === "github-copilot" || account.waitsForUser) && account.lastError}><span class="am-providers-model-neutral">{account.lastError}</span></Show><Show when={provider.id === "github-copilot" && account.usageWindow === undefined}><span class="am-providers-quota">Quota unavailable</span></Show><Show when={provider.id === "openai-codex" && account.quotaByModel}>{CODEX_WINDOWS.map((window) => account.quotaByModel?.[window] !== undefined ? <span class="am-providers-quota">{codexWindowLabel(window, account.quotaByModel[window], account.quotaResets?.[window])}</span> : null)}</Show>{cursorQuotaPills(provider, account)}<Show when={provider.id === "antigravity" && account.quotaByModel}>{Object.entries(account.quotaByModel ?? {}).slice(0, 3).map(([model, remaining]) => <span class="am-providers-quota">{model} · {remaining}%</span>)}</Show><Show when={testResults()[`${provider.id}:${account.id}`]}>{(test) => <span classList={{ "am-providers-status": true, "am-providers-test-ok": test().ok, "am-providers-test-error": !test().ok }}>{test().text}</span>}</Show><button class="am-providers-toggle" aria-label={`${account.enabled ? "Disable" : "Enable"} ${account.label}`} aria-pressed={account.enabled} onClick={() => request("account.patch", provider.id, account.id, { enabled: !account.enabled })}><i classList={{ on: account.enabled }}/></button><Show when={provider.id === "grok-build" || provider.id === "openai-codex" || provider.id === "codebuddy-intl"}><button aria-label={`Sync ${account.label}`} onClick={() => request("account.sync", provider.id, account.id)}>↻ Sync</button></Show><Show when={provider.id === "grok-build"}><button aria-label={`Reconnect ${account.label}`} onClick={() => { setGrokConnect(true); setGrokTab("browser"); void startGrokAuth(true, account.id) }}>Reconnect</button></Show><Show when={supportsAccountSync(provider.id)}><button aria-label={`Sync ${account.label}`} onClick={() => request("account.sync", provider.id, account.id)}>↻ Sync</button></Show><button aria-label={`Test ${account.label}`} onClick={() => request("account.test", provider.id, account.id)}>▷ Retest</button><button class="danger" aria-label={`Remove ${account.label}`} onClick={() => { if (window.confirm(`Remove ${account.label}?`)) request("account.remove", provider.id, account.id) }}>×</button></div>}</For><Show when={!provider.accounts.filter(accountMatches).length}><div class="am-providers-empty-small">No accounts match this filter.</div></Show></div>
+            <div class="am-providers-account-list"><For each={provider.accounts.filter(accountMatches)}>{(account, index) => <div class="am-providers-account"><div class="am-providers-order"><button aria-label="Move account up" onClick={() => reorder(account.id, -1)}>⌃</button><button aria-label="Move account down" onClick={() => reorder(account.id, 1)}>⌄</button></div><i classList={{ ready: account.hasKey, error: account.state === "error", cooling: account.state === "cooling" }}/><div class="am-providers-account-label"><strong>{account.identifier ? maskedIdentifier(account.identifier) : account.label}</strong><span>{account.id.slice(0, 8)} · Priority {account.priority}</span></div><span class="am-providers-status">{accountStatus(account)}</span><For each={account.lockedModels ?? []}>{(lock) => <span class="am-providers-quota am-providers-lock" title={modelLockTitle(lock, "account")}>{modelLockLabel(lock)}</span>}</For><Show when={account.quota?.remaining !== undefined && accountQuotaLabel(provider.id, account)}>{(label) => <span class="am-providers-quota">{label()}</span>}</Show><Show when={account.tier}><span class="am-providers-quota">{accountPlanLabel(provider, account)}</span></Show><Show when={(provider.id === "github-copilot" || account.waitsForUser) && account.lastError}><span class="am-providers-model-neutral">{account.lastError}</span></Show><Show when={provider.id === "github-copilot" && account.usageWindow === undefined}><span class="am-providers-quota">Quota unavailable</span></Show><Show when={provider.id === "openai-codex" && account.quotaByModel}>{CODEX_WINDOWS.map((window) => account.quotaByModel?.[window] !== undefined ? <span class="am-providers-quota">{codexWindowLabel(window, account.quotaByModel[window], account.quotaResets?.[window])}</span> : null)}</Show>{cursorQuotaPills(provider, account)}<Show when={provider.id === "antigravity" && account.quotaByModel}>{Object.entries(account.quotaByModel ?? {}).slice(0, 3).map(([model, remaining]) => <span class="am-providers-quota">{model} · {remaining}%</span>)}</Show><Show when={testResults()[`${provider.id}:${account.id}`]}>{(test) => <span classList={{ "am-providers-status": true, "am-providers-test-ok": test().ok, "am-providers-test-error": !test().ok }}>{test().text}</span>}</Show><button class="am-providers-toggle" aria-label={`${account.enabled ? "Disable" : "Enable"} ${account.label}`} aria-pressed={account.enabled} onClick={() => request("account.patch", provider.id, account.id, { enabled: !account.enabled })}><i classList={{ on: account.enabled }}/></button><Show when={provider.id === "grok-build" || provider.id === "openai-codex" || provider.id === "codebuddy-intl"}><button aria-label={`Sync ${account.label}`} onClick={() => request("account.sync", provider.id, account.id)}>↻ Sync</button></Show><Show when={provider.id === "grok-build"}><button aria-label={`Reconnect ${account.label}`} onClick={() => { openWizard(provider, "connect"); setGrokConnect(true); setGrokTab("browser"); void startGrokAuth(true, account.id) }}>Reconnect</button></Show><Show when={supportsAccountSync(provider.id)}><button aria-label={`Sync ${account.label}`} onClick={() => request("account.sync", provider.id, account.id)}>↻ Sync</button></Show><button aria-label={`Test ${account.label}`} onClick={() => request("account.test", provider.id, account.id)}>▷ Retest</button><button class="danger" aria-label={`Remove ${account.label}`} onClick={() => { if (window.confirm(`Remove ${account.label}?`)) request("account.remove", provider.id, account.id) }}>×</button></div>}</For><Show when={!provider.accounts.filter(accountMatches).length}><div class="am-providers-empty-small">No accounts match this filter.</div></Show></div>
               </section>
               <section class="am-providers-card"><div class="am-providers-section-heading am-providers-section-toolbar"><div><h3>Available models</h3><p>{provider.models.length} model options · {provider.models.filter((model) => modelIsWorking(provider, model)).length} working on connected accounts</p></div><div class="am-providers-actions"><button disabled={batchState().running} onClick={() => void testAllModels(provider)}><Show when={batchState().running}><span class="am-providers-spinner" aria-hidden="true"/>Testing {batchState().done}/{batchState().total}…</Show><Show when={!batchState().running}>▷ Test all models</Show></button><button onClick={() => request("models.patch", provider.id, undefined, { visibility: false })}>Hide all</button></div></div><div class="am-providers-filters"><input aria-label="Filter models" value={search()} onInput={(event) => setSearch(event.currentTarget.value)} placeholder="Filter models"/><For each={[["all", "All"], ["visible", "Visible only"], ["hidden", "Hidden only"], ["free", "Free only"], ["paid", "Paid only"], ["working", "Working only"]]}>{([key, title]) => <button classList={{ selected: modelFilter() === key }} onClick={() => setModelFilter(key)}>{title}</button>}</For></div><div class="am-providers-model-grid"><For each={visibleModels()}>{(model) => <article><strong title={model.id}>{model.name ?? model.id}</strong><code>{provider.id === "codebuddy-intl" ? `cbai/${model.id}` : model.id}</code><For each={model.capabilities?.length ? model.capabilities : [model.chatEligible === false ? "Non-chat" : model.custom ? "Custom" : model.free ? "Free" : "Model"]}>{(capability) => <span class="am-providers-model-capability">{capability}</span>}</For><Show when={!testResults()[`${provider.id}:model:${model.id}`] && model.verified}><span class="am-providers-model-verified">✓ Working{model.verifiedAccountIds?.length ? ` · ${verifiedAccountLabels(provider, model)}` : ""}</span></Show><Show when={!testResults()[`${provider.id}:model:${model.id}`] && model.verification && model.verification !== "working"}><span classList={savedVerificationClasses(model.verification)}>{savedVerificationText(model.verification)}</span></Show><Show when={testResults()[`${provider.id}:model:${model.id}`]}>{(test) => <span classList={{ "am-providers-model-verified": test().ok, "am-providers-model-failed": !test().ok && !test().neutral, "am-providers-model-neutral": !test().ok && test().neutral }}>{test().text}</span>}</Show><div><button disabled={testingModels()[modelTestKey(provider.id, model.id)]} aria-label={`Test ${model.id}`} onClick={() => void testModel(provider, model.id)}><Show when={testingModels()[modelTestKey(provider.id, model.id)]}><span class="am-providers-spinner" aria-hidden="true"/>Testing…</Show><Show when={!testingModels()[modelTestKey(provider.id, model.id)]}>▷ Test</Show></button><button classList={{ "am-providers-agent-enabled": model.agentEnabled }} disabled={!model.verified || model.chatEligible === false} title={model.chatEligible === false ? "This model does not support Agent chat." : undefined} aria-label={`${model.agentEnabled ? "Remove from" : "Add to"} Agent ${model.id}`} onClick={() => request("models.patch", provider.id, undefined, { modelId: model.id, agentEnabled: !model.agentEnabled })}>{model.agentEnabled ? "Shown in Agent" : "Add to Agent"}</button><button aria-label={`${model.visible === false ? "Show" : "Hide"} ${model.id}`} onClick={() => request("models.patch", provider.id, undefined, { modelId: model.id, visible: model.visible === false })}>{model.visible === false ? "◌" : "◉"}</button><Show when={model.custom}><button aria-label={`Remove ${model.id}`} onClick={() => request("models.remove", provider.id, undefined, { modelId: model.id })}>×</button></Show></div></article>}</For><Show when={!visibleModels().length}><div class="am-providers-empty-small">No models are listed yet. Add a provider credential and refresh models, or add a custom model ID below.</div></Show></div><div class="am-providers-custom"><div><strong>Custom models</strong><p>Add a model ID that is not included in the upstream list.</p></div><label>Model ID<input value={customModel()} onInput={(event) => setCustomModel(event.currentTarget.value)} placeholder="e.g. cbai/custom-model"/></label><label>Display name<input value={displayName()} onInput={(event) => setDisplayName(event.currentTarget.value)} placeholder="Optional"/></label><button class="primary" onClick={() => { if (!customModel().trim()) return; request("models.add", provider.id, undefined, { id: customModel().trim(), name: displayName().trim() }); setCustomModel(""); setDisplayName("") }}>＋ Add model</button></div></section>
             </div>
@@ -692,10 +862,11 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
               )
             }}
           </Show>
+          {wizardDialog()}{/* kilocode_change (CannonBolt PV-014): the connect wizard's own steps; a sign-in step shows in the provider's dialog */}
           <Show when={codebuddyConnect()}>
             <div class="am-codebuddy-connect-scrim" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setCodebuddyConnect(false); setCodebuddyWait(false) } }}>
               <section class="am-codebuddy-connect" role="dialog" aria-modal="true" aria-labelledby="cb-codebuddy-connect-title">
-                <header><h2 id="cb-codebuddy-connect-title">Connect CodeBuddy Intl</h2><button aria-label="Close" onClick={() => { setCodebuddyConnect(false); setCodebuddyWait(false) }}>×</button></header>
+                <header><h2 id="cb-codebuddy-connect-title">Connect CodeBuddy Intl</h2><button aria-label="Close" onClick={() => { setCodebuddyConnect(false); setCodebuddyWait(false) }}>×</button></header>{wizardSteps()}{/* kilocode_change (CannonBolt PV-014) */}
                 <p>Sign in through the CodeBuddy Intl browser flow. The account tokens are saved securely by Gateway-Lite.</p>
                 <Show when={codebuddySession()} fallback={<button class="primary" disabled={busy()} onClick={startCodeBuddyAuth}>Connect</button>}>
                   {(session) => <><a class="am-codebuddy-url" href={session().verificationUrl} target="_blank" rel="noreferrer">Open CodeBuddy Intl sign-in</a><button onClick={() => void navigator.clipboard?.writeText(session().verificationUrl)}>Copy URL</button><div class="am-codebuddy-code"><span>Sign-in code</span><strong>{session().userCode}</strong><button onClick={() => void navigator.clipboard?.writeText(session().userCode)}>Copy code</button></div><div class="am-grok-wait"><Show when={codebuddyWait()}><span class="am-providers-spinner" aria-hidden="true"/>Waiting for authorization…</Show><Show when={!codebuddyWait() && codebuddyRemaining() === 0}><span>Code expired</span><button onClick={startCodeBuddyAuth}>Generate a new code</button></Show><small>{Math.floor(codebuddyRemaining() / 60)}:{String(codebuddyRemaining() % 60).padStart(2, "0")}</small></div></>}
@@ -707,7 +878,7 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
           <Show when={cursorConnect()}>
             <div class="am-cursor-connect-scrim" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setCursorConnect(false); setCursorWait(false); setCursorSession(undefined) } }}>
               <section class="am-cursor-connect" role="dialog" aria-modal="true" aria-labelledby="cb-cursor-connect-title">
-                <header><h2 id="cb-cursor-connect-title">Connect Cursor</h2><button aria-label="Close" onClick={() => { setCursorConnect(false); setCursorWait(false); setCursorSession(undefined) }}>×</button></header>
+                <header><h2 id="cb-cursor-connect-title">Connect Cursor</h2><button aria-label="Close" onClick={() => { setCursorConnect(false); setCursorWait(false); setCursorSession(undefined) }}>×</button></header>{wizardSteps()}{/* kilocode_change (CannonBolt PV-014) */}
                 <nav class="am-grok-tabs" aria-label="Connection method"><button classList={{ active: cursorTab() === "login" }} onClick={() => setCursorTab("login")}>Login with Cursor</button><button classList={{ active: cursorTab() === "import" }} onClick={() => setCursorTab("import")}>Import token</button></nav>
                 <Show when={cursorTab() === "login"}>
                   <div class="am-cursor-login-content">
@@ -727,7 +898,7 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
           <Show when={copilotConnect()}>
             <div class="am-copilot-connect-scrim" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setCopilotConnect(false); setCopilotWait(false) } }}>
               <section class="am-copilot-connect" role="dialog" aria-modal="true" aria-labelledby="cb-copilot-connect-title">
-                <header><h2 id="cb-copilot-connect-title">Connect GitHub Copilot</h2><button aria-label="Close" onClick={() => { setCopilotConnect(false); setCopilotWait(false) }}>×</button></header>
+                <header><h2 id="cb-copilot-connect-title">Connect GitHub Copilot</h2><button aria-label="Close" onClick={() => { setCopilotConnect(false); setCopilotWait(false) }}>×</button></header>{wizardSteps()}{/* kilocode_change (CannonBolt PV-014) */}
                 <p>GitHub device authorization keeps OAuth and Copilot session tokens inside Gateway-Lite.</p>
                 <Show when={copilotSession()} fallback={<button class="primary" disabled={busy()} onClick={startCopilotAuth}>Start GitHub sign-in</button>}>
                   {(session) => <><a class="am-copilot-verification" href={session().verificationUrl} target="_blank" rel="noreferrer">Open GitHub device activation</a><div class="am-copilot-code"><strong>{session().userCode}</strong><button onClick={() => void navigator.clipboard?.writeText(session().userCode)}>Copy code</button></div><p>Enter this code on GitHub. This window will connect the account automatically.</p><div class="am-grok-wait"><Show when={copilotWait()}><span class="am-providers-spinner" aria-hidden="true"/>Waiting for authorization…</Show><Show when={!copilotWait() && copilotRemaining() === 0}><span>Code expired</span><button onClick={startCopilotAuth}>Generate a new code</button></Show><small>{Math.floor(copilotRemaining() / 60)}:{String(copilotRemaining() % 60).padStart(2, "0")}</small></div></>}
@@ -739,7 +910,7 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
           <Show when={codexConnect()}>
             <div class="am-codex-connect-scrim" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeCodexConnect() }}>
               <section class="am-codex-connect" role="dialog" aria-modal="true" aria-labelledby="cb-codex-connect-title">
-                <header><h2 id="cb-codex-connect-title">Connect OpenAI Codex</h2><button aria-label="Close" onClick={closeCodexConnect}>×</button></header>
+                <header><h2 id="cb-codex-connect-title">Connect OpenAI Codex</h2><button aria-label="Close" onClick={closeCodexConnect}>×</button></header>{wizardSteps()}{/* kilocode_change (CannonBolt PV-014) */}
                 <nav class="am-grok-tabs" aria-label="Connection method"><button classList={{ active: codexTab() === "browser" }} onClick={() => selectCodexTab("browser")}>Browser login</button><button classList={{ active: codexTab() === "import" }} onClick={() => selectCodexTab("import")}>Import auth.json</button></nav>
                 <Show when={codexTab() === "browser" && !codexWait() && !codexSession()}><div class="am-grok-device"><p>Sign in with your ChatGPT account. OpenAI's sign-in page opens in your browser, and CannonBolt waits for it on this computer.</p><div class="am-providers-actions"><button onClick={closeCodexConnect}>Cancel</button><button class="primary" disabled={busy()} onClick={startCodexAuth}>Sign in with OpenAI</button></div></div></Show>
                 <Show when={codexTab() === "browser" && (codexWait() || codexSession())}><div class="am-codex-wait"><span class="am-antigravity-spinner" aria-hidden="true"/><strong>Waiting for authorization</strong><p>Complete authorization in popup.</p><Show when={codexSession()?.authorizationUrl}><div class="am-grok-url"><a href={codexSession()?.authorizationUrl} target="_blank" rel="noreferrer">Open OpenAI authorization</a><button onClick={() => void navigator.clipboard?.writeText(codexSession()?.authorizationUrl ?? "")}>Copy URL</button></div></Show><label>Popup blocked? Enter URL manually<input aria-label="OAuth callback URL" value={codexCallback()} onInput={(event) => setCodexCallback(event.currentTarget.value)} placeholder="Paste the redirected callback URL" /></label><div class="am-providers-actions"><button onClick={closeCodexConnect}>Cancel</button><button class="primary" disabled={busy() || !codexCallback().trim()} onClick={submitCodexCallback}>Complete authorization</button></div></div></Show>
@@ -753,7 +924,7 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
               <section class="am-antigravity-connect" role="dialog" aria-modal="true" aria-labelledby="cb-antigravity-connect-title">
                 <button class="am-antigravity-close" aria-label="Close" onClick={() => { setAntigravityWait(false); setAntigravitySession(undefined) }}>×</button>
                 <span class="am-antigravity-spinner" aria-hidden="true" />
-                <h2 id="cb-antigravity-connect-title">Waiting for authorization</h2>
+                <h2 id="cb-antigravity-connect-title">Waiting for authorization</h2>{wizardSteps()}{/* kilocode_change (CannonBolt PV-014) */}
                 <p>Complete authorization in the Google sign-in popup.</p>
                 <Show when={antigravitySession()?.authorizationUrl}><div class="am-antigravity-url"><a href={antigravitySession()?.authorizationUrl} target="_blank" rel="noreferrer">Open Google authorization</a><button onClick={() => void navigator.clipboard?.writeText(antigravitySession()?.authorizationUrl ?? "")}>Copy URL</button></div></Show>
                 <label>Popup blocked? Enter URL manually<input aria-label="OAuth callback URL" value={antigravityCallback()} onInput={(event) => setAntigravityCallback(event.currentTarget.value)} placeholder="Paste the redirected callback URL" /></label>
@@ -764,7 +935,7 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
           <Show when={grokConnect()}>
             <div class="am-grok-connect-scrim" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setGrokConnect(false); setDeviceWait(false) } }}>
               <section class="am-grok-connect" role="dialog" aria-modal="true" aria-labelledby="cb-grok-connect-title">
-                <header><h2 id="cb-grok-connect-title">Connect Grok Build</h2><button aria-label="Close" onClick={() => { setGrokConnect(false); setDeviceWait(false) }}>×</button></header>
+                <header><h2 id="cb-grok-connect-title">Connect Grok Build</h2><button aria-label="Close" onClick={() => { setGrokConnect(false); setDeviceWait(false) }}>×</button></header>{wizardSteps()}{/* kilocode_change (CannonBolt PV-014) */}
                 <nav class="am-grok-tabs" aria-label="Connection method"><button classList={{ active: grokTab() === "device" }} onClick={() => selectGrokTab("device")}>Device Code</button><button classList={{ active: grokTab() === "browser" }} onClick={() => selectGrokTab("browser")}>Browser Login</button><button classList={{ active: grokTab() === "import" }} onClick={() => selectGrokTab("import")}>Import auth.json</button></nav>
                 <Show when={grokTab() === "device"}>
                   <div class="am-grok-device"><p>Use the Grok Build device-code flow. If xAI displays “Request could not be verified,” return here and use Browser Login instead.</p><Show when={deviceSession()?.flow === "device" ? deviceSession() : undefined} fallback={<button class="primary" disabled={busy()} onClick={() => void startGrokAuth(false)}>Generate device code</button>}>
