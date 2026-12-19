@@ -1070,26 +1070,30 @@
         "cannonbolt.agent.autocomplete.model": {
           "type": "string",
           "enum": [
+            "cannonbolt/instant-tab",
             "mistralai/codestral-2508",
             "codestral-2508"
           ],
           "enumDescriptions": [
+            "Gateway-Lite's instant-tab combo: your local models first (Ollama, LM Studio), then Groq and Cerebras, with your own accounts",
             "Codestral through the hosted autocomplete service, which needs an account CannonBolt doesn't offer yet: no suggestions",
             "Codestral, sent to Mistral with your Mistral API key"
           ],
-          "description": "Model to use for inline autocomplete suggestions. If unset, Codestral through the provider below is used."
+          "description": "Model to use for inline autocomplete suggestions. If unset, Gateway-Lite's instant-tab combo is used."
         },
         "cannonbolt.agent.autocomplete.provider": {
           "type": "string",
           "enum": [
+            "cannonbolt",
             "kilo",
             "mistral"
           ],
           "enumDescriptions": [
+            "Gateway-Lite: the code around the cursor goes to the instant-tab combo, so to your local model or to Groq or Cerebras with your own accounts.",
             "The hosted autocomplete service. It needs an account CannonBolt doesn't offer yet, so it makes no suggestions and no code is sent.",
             "Mistral: the code around the cursor is sent to Mistral with your Mistral API key."
           ],
-          "description": "Where inline autocomplete sends the code around the cursor. If unset, the hosted service is used, which makes no suggestions in CannonBolt yet; choose Mistral to use your own Mistral API key. Autocomplete does not go through CannonBolt Gateway yet."
+          "description": "Where inline autocomplete sends the code around the cursor. If unset, Gateway-Lite is used: its instant-tab combo picks your local model first, then Groq or Cerebras. Choose Mistral to use your own Mistral API key directly."
         },
         "cannonbolt.agent.autocomplete.enableAutoTrigger": {
           "type": "boolean",

@@ -93,27 +93,34 @@ describe("Autocomplete's destination", () => {
     (JSON.parse(read("package.json")) as { contributes: { configuration: { properties: Record<string, Setting> } } })
       .contributes.configuration.properties
 
-  it("is never described as going through CannonBolt Gateway", () => {
+  it("names Gateway-Lite as the default and says where each choice sends the code", () => {
     const { "cannonbolt.agent.autocomplete.provider": provider, "cannonbolt.agent.autocomplete.model": model } =
       settings()
     for (const text of [...provider.enumDescriptions, ...model.enumDescriptions])
       expect(text).not.toContain("CannonBolt Gateway")
-    expect(provider.description).toContain("does not go through CannonBolt Gateway yet")
-    // The hosted default makes no suggestions; Mistral sends code to Mistral with the user's key.
-    expect(provider.enumDescriptions[0]).toContain("makes no suggestions")
-    expect(provider.enumDescriptions[1]).toContain("sent to Mistral")
-    expect(model.enumDescriptions[1]).toContain("sent to Mistral")
+    // AG-015: unset means Gateway-Lite's instant-tab combo; the hosted service makes no suggestions;
+    // Mistral sends code to Mistral with the user's key.
+    expect(provider.description).toContain("If unset, Gateway-Lite is used")
+    expect(provider.enumDescriptions[0]).toContain("Gateway-Lite")
+    expect(provider.enumDescriptions[1]).toContain("makes no suggestions")
+    expect(provider.enumDescriptions[2]).toContain("sent to Mistral")
+    expect(model.enumDescriptions[0]).toContain("instant-tab combo")
+    expect(model.enumDescriptions[2]).toContain("sent to Mistral")
     expect(read("src/services/autocomplete/AutocompleteStatusBar.ts")).not.toContain('"CannonBolt Gateway"')
-    expect(AUTOCOMPLETE_USABLE_PROVIDERS).toBe("Mistral (with your API key)")
+    expect(AUTOCOMPLETE_USABLE_PROVIDERS).toBe("Gateway-Lite or Mistral (with your API key)")
   })
 
-  it("sends a refused hosted default to Mistral, and other refusals to Providers", () => {
-    // The default has no direct provider: it is the hosted service the hosted message is about.
-    expect(DEFAULT_AUTOCOMPLETE_MODEL.directProvider).toBeUndefined()
-    expect(getAutocompleteModel(undefined, undefined).directProvider).toBeUndefined()
+  it("sends a refused hosted service to the autocomplete settings, and other refusals to Providers", () => {
+    // AG-015: the default is Gateway-Lite; a refusal there is about a provider, not the hosted service.
+    expect(DEFAULT_AUTOCOMPLETE_MODEL.providerID).toBe("cannonbolt")
+    expect(getAutocompleteModel(undefined, undefined).providerID).toBe("cannonbolt")
+    expect(getAutocompleteModel("kilo", "mistralai/codestral-2508").providerID).toBe("kilo")
     expect(getAutocompleteModel("mistral", "codestral-2508").directProvider).toBe("mistral")
     expect(AUTOCOMPLETE_HOSTED_MESSAGE).not.toMatch(/credits|sign in|kilo/i)
-    expect(AUTOCOMPLETE_HOSTED_MESSAGE).toContain("Choose Mistral in the autocomplete settings")
+    expect(AUTOCOMPLETE_HOSTED_MESSAGE).toContain("Choose Gateway-Lite in the autocomplete settings")
+    expect(read("src/services/autocomplete/AutocompleteServiceManager.ts")).toContain(
+      'getAutocompleteModel(this.settings?.provider, this.settings?.model).providerID === "kilo"',
+    )
     expect(AUTOCOMPLETE_SETTINGS_TAB).toBe("autocomplete")
     const manager = read("src/services/autocomplete/AutocompleteServiceManager.ts")
     const hosted = manager.indexOf("AUTOCOMPLETE_HOSTED_MESSAGE, OPEN_AUTOCOMPLETE_SETTINGS_ACTION")
