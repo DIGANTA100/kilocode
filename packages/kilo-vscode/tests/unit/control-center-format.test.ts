@@ -1,5 +1,7 @@
 import { describe, expect, it } from "bun:test"
 import {
+  cachedNote,
+  cachedShare,
   comboModelId,
   formatClock,
   formatCount,
@@ -124,5 +126,29 @@ describe("Control Center formatting", () => {
     expect(
       gatewayStatus([{ accounts: [account(true, true), account(true, true), account(false, true)] }, { accounts: [account(true, true)] }], false),
     ).toEqual({ state: "online", text: "2 providers · 3 accounts" })
+  })
+})
+
+describe("GW-048: prompt-cache hits", () => {
+  it("gives the share of tokens in a provider read from its prompt cache", () => {
+    expect(cachedShare(64, 100)).toBe(0.64)
+    expect(cachedShare(1024, 1024)).toBe(1)
+    // A count larger than the prompt never reads as more than all of it.
+    expect(cachedShare(500, 100)).toBe(1)
+  })
+
+  it("says nothing when no hit was reported", () => {
+    expect(cachedShare(undefined, 100)).toBeUndefined()
+    expect(cachedShare(0, 100)).toBeUndefined()
+    expect(cachedShare(10, 0)).toBeUndefined()
+    expect(cachedShare(Number.NaN, 100)).toBeUndefined()
+    expect(cachedNote(undefined, 100)).toBeUndefined()
+    expect(cachedNote(0, 100)).toBeUndefined()
+  })
+
+  it("writes a short note for a row or a request", () => {
+    expect(cachedNote(64, 100)).toBe("64 cached (64%)")
+    expect(cachedNote(150, 200)).toBe("150 cached (75%)")
+    expect(cachedNote(12_400, 13_000)).toBe("12.4K cached (95.4%)")
   })
 })

@@ -3,6 +3,8 @@
 import { For, Show, createEffect, createMemo, createSignal, on, onCleanup, onMount, type Component, type JSX } from "solid-js"
 import { Icon } from "@kilocode/kilo-ui/icon"
 import {
+  cachedNote,
+  cachedShare,
   comboModelId,
   formatClock,
   formatCount,
@@ -178,6 +180,16 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
                   <Show when={data().totals.tokensSaved > 0}>
                     <Kpi label="Tokens saved" value={formatCount(data().totals.tokensSaved)} detail="by prompt compression" tone="good" />
                   </Show>
+                  <Show when={cachedShare(data().totals.cachedTokensIn, data().totals.tokensIn)}>
+                    {(share) => (
+                      <Kpi
+                        label="Prompt cache"
+                        value={formatPercent(share())}
+                        detail={`${formatCount(data().totals.cachedTokensIn ?? 0)} of ${formatCount(data().totals.tokensIn)} tokens in`}
+                        tone="good"
+                      />
+                    )}
+                  </Show>
                   <Show when={(data().totals.cacheHits ?? 0) > 0}>
                     <Kpi
                       label="Cache hits"
@@ -268,7 +280,19 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
                                   </td>
                                   <td class="am-cc-num" classList={toneClasses(rateTone(row.successRate, row.requests))}>{formatPercent(row.successRate)}</td>
                                   <td class="am-cc-num">{formatLatency(row.avgLatencyMs)}</td>
-                                  <td class="am-cc-num">{formatCount(row.tokensIn + row.tokensOut)}</td>
+                                  <td
+                                    class="am-cc-num"
+                                    title={
+                                      cachedNote(row.cachedTokensIn, row.tokensIn)
+                                        ? `Tokens in: ${cachedNote(row.cachedTokensIn, row.tokensIn)} from the provider's prompt cache`
+                                        : undefined
+                                    }
+                                  >
+                                    {formatCount(row.tokensIn + row.tokensOut)}
+                                    <Show when={cachedShare(row.cachedTokensIn, row.tokensIn)}>
+                                      {(share) => <span class="am-cc-muted"> · {formatPercent(share())} cached</span>}
+                                    </Show>
+                                  </td>
                                   <td class="am-cc-num">{row.failoverRate > 0 ? formatPercent(row.failoverRate) : "—"}</td>
                                 </tr>
                               )}
@@ -373,6 +397,17 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
                                 <td class="am-cc-num">
                                   {event.estimated ? "≈ " : ""}
                                   {formatCount(event.tokensIn)} → {formatCount(event.tokensOut)}
+                                  <Show when={cachedNote(event.cachedTokensIn, event.tokensIn)}>
+                                    {(note) => (
+                                      <span
+                                        class="am-cc-muted"
+                                        title="Prompt tokens the provider read from its prompt cache"
+                                      >
+                                        {" "}
+                                        · {note()}
+                                      </span>
+                                    )}
+                                  </Show>
                                 </td>
                               </tr>
                             )}
