@@ -22,6 +22,22 @@ export function formatPercent(ratio: number): string {
   return `${Number.isInteger(value) ? value.toFixed(0) : value.toFixed(1)}%`
 }
 
+/**
+ * GW-048: of the tokens in, the share a provider read from its prompt cache (0..1). Undefined when
+ * no hit was reported, so the Usage view says nothing rather than "0% cached".
+ */
+export function cachedShare(cached: number | undefined, tokensIn: number): number | undefined {
+  if (cached === undefined || !Number.isFinite(cached) || cached <= 0) return undefined
+  if (!Number.isFinite(tokensIn) || tokensIn <= 0) return undefined
+  return Math.min(1, cached / tokensIn)
+}
+
+/** GW-048: 64 of 100 tokens in from the prompt cache → "64 cached (64%)"; undefined without a hit. */
+export function cachedNote(cached: number | undefined, tokensIn: number): string | undefined {
+  const share = cachedShare(cached, tokensIn)
+  return share === undefined ? undefined : `${formatCount(cached ?? 0)} cached (${formatPercent(share)})`
+}
+
 /** 0 → "—", 840 → "840 ms", 1_520 → "1.52 s", 64_000 → "1 min 4 s". */
 export function formatLatency(ms: number | undefined): string {
   if (ms === undefined || !Number.isFinite(ms) || ms <= 0) return "—"

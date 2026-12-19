@@ -136,6 +136,8 @@ export interface UsageRow {
   successRate: number
   tokensIn: number
   tokensOut: number
+  /** Of tokensIn, the prompt tokens providers read from their prompt caches (IQ-011; older gateways leave it out). */
+  cachedTokensIn?: number
   failovers: number
   failoverRate: number
   avgLatencyMs: number
@@ -172,6 +174,8 @@ export interface UsageSummary {
     /** Requests answered from the response cache, and the tokens they did not spend (GW-018; older gateways leave them out). */
     cacheHits?: number
     cacheSavedTokens?: number
+    /** Of tokensIn, the prompt tokens providers read from their prompt caches (IQ-011; older gateways leave it out). */
+    cachedTokensIn?: number
   }
   series: UsagePoint[]
   byProvider: UsageRow[]
@@ -199,6 +203,8 @@ export interface UsageEvent {
   tokensIn: number
   tokensOut: number
   estimated: boolean
+  /** Of tokensIn, the prompt tokens the provider read from its prompt cache, when it said (IQ-011). */
+  cachedTokensIn?: number
   failovers: number
   tokensSaved?: number
   stream: boolean
