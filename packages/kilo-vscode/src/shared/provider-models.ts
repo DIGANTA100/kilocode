@@ -5,6 +5,8 @@ export interface GatewayModelForAgent {
   agentEnabled?: boolean
   visible?: boolean
   chatEligible?: boolean
+  /** IQ-017: what Gateway-Lite's capability registry knows about the model; absent when nothing is. */
+  known?: { context?: number; output?: number; tools?: boolean; vision?: boolean }
 }
 
 export interface GatewayProviderForAgent {

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "bun:test"
-import { ADD_GROUP, gatewayPickerOptions, selectionLabel, type PickerCombo } from "../../src/shared/gateway-picker"
+import {
+  ADD_GROUP,
+  capabilityNote,
+  gatewayPickerOptions,
+  selectionLabel,
+  tokenCount,
+  type PickerCombo,
+} from "../../src/shared/gateway-picker"
 import { gatewayAddableModelOptions, gatewayAgentModelOptions } from "../../src/shared/provider-models"
 
 const providers = [
@@ -109,6 +116,50 @@ describe("gateway model picker options", () => {
     expect(
       gatewayPickerOptions(models, combos, "qwen", gatewayAddableModelOptions(withTested)).map((option) => option.kind),
     ).toEqual(["add"])
+  })
+
+  // IQ-017: Gateway-Lite's capability registry says what each catalog model can take.
+  it("shows a model's known context window and image input after its id, and nothing unknown", () => {
+    const known = [
+      {
+        id: "codebuddy-intl",
+        friendlyName: "CodeBuddy Intl",
+        accounts: [{ enabled: true, hasKey: true }],
+        models: [
+          {
+            id: "hy4-preview",
+            name: "Hy4-Preview",
+            verified: true,
+            agentEnabled: true,
+            chatEligible: true,
+            known: { context: 256000, output: 64000, vision: true },
+          },
+          {
+            id: "gpt-6-astra",
+            verified: true,
+            agentEnabled: true,
+            chatEligible: true,
+            known: { context: 1000000, output: 64000 },
+          },
+          { id: "unknown", verified: true, agentEnabled: true, chatEligible: true },
+          { id: "tested", verified: true, agentEnabled: false, chatEligible: true, known: { context: 131072 } },
+        ],
+      },
+    ]
+    const options = gatewayPickerOptions(gatewayAgentModelOptions(known), [], "", gatewayAddableModelOptions(known))
+    expect(options.map((option) => option.detail)).toEqual([
+      "hy4-preview · 256K context · images",
+      "gpt-6-astra · 1M context",
+      "unknown",
+      "CodeBuddy Intl · tested · 131K context",
+    ])
+    expect(gatewayPickerOptions(gatewayAgentModelOptions(known), [], "images").map((o) => o.modelID)).toEqual([
+      "codebuddy-intl/hy4-preview",
+    ])
+    expect(tokenCount(1050000)).toBe("1.05M")
+    expect(tokenCount(2000000)).toBe("2M")
+    expect(tokenCount(400000)).toBe("400K")
+    expect(capabilityNote({ id: "x", known: { vision: false, tools: true } })).toBe("")
   })
 
   it("names a selection the picker no longer lists in words", () => {
