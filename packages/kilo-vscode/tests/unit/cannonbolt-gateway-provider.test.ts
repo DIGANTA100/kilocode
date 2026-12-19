@@ -14,7 +14,7 @@ import { GATEWAY_KEY_REF } from "../../src/cannonbolt/gateway-key"
 const KEY = "a".repeat(64)
 
 function host(
-  models: Array<{ id: string; name?: string; reasoning_efforts?: unknown }> = [{ id: "groq/llama", name: "Llama" }],
+  models: Array<Record<string, unknown> & { id: string }> = [{ id: "groq/llama", name: "Llama" }],
   ok = true,
 ) {
   const requests: Array<{ url: string; auth?: string }> = []
@@ -119,6 +119,43 @@ describe("GatewayProviderSync", () => {
     })
     expect(models["openai-codex/gpt-6-astra-high"]).toEqual({ name: "GPT-6 Astra High" })
     expect(models["grok-build/grok-4.7"]).toEqual({ name: "grok-build/grok-4.7" })
+  })
+
+  // IQ-017: Gateway-Lite's capability registry gives the agent each model's context, limits and vision.
+  it("gives a model its known context, limits and image input, and nothing it does not know", async () => {
+    const h = host([
+      {
+        id: "openai-codex/gpt-5.5",
+        context_length: 400000,
+        max_input_tokens: 272000,
+        max_output_tokens: 128000,
+        tool_call: true,
+        vision: true,
+      },
+      { id: "codebuddy-intl/gpt-6-astra", context_length: 256000, max_output_tokens: 64000 },
+      { id: "grok-build/grok-4.7", context_length: 2000000, vision: false },
+      { id: "cursor/auto" },
+      { id: "odd/values", context_length: -1, max_output_tokens: "128000", max_input_tokens: 9000, vision: "yes" },
+    ])
+    const c = client({ profile: { email: "a@example.com" } })
+    await new GatewayProviderSync(h.host).ensure(c.client, "/work", settings)
+    const models = (c.updates[0] as { provider: Record<string, any> }).provider.cannonbolt.models
+    expect(models["openai-codex/gpt-5.5"]).toEqual({
+      name: "openai-codex/gpt-5.5",
+      limit: { context: 400000, input: 272000, output: 128000 },
+      attachment: true,
+      modalities: { input: ["text", "image"] },
+    })
+    expect(models["codebuddy-intl/gpt-6-astra"]).toEqual({
+      name: "codebuddy-intl/gpt-6-astra",
+      limit: { context: 256000, output: 64000 },
+    })
+    expect(models["grok-build/grok-4.7"]).toEqual({
+      name: "grok-build/grok-4.7",
+      limit: { context: 2000000, output: 0 },
+    })
+    expect(models["cursor/auto"]).toEqual({ name: "cursor/auto" })
+    expect(models["odd/values"]).toEqual({ name: "odd/values" })
   })
 
   it("for a signed-in account writes only Gateway-Lite and removes an old anonymous kilo route", async () => {

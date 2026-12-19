@@ -23,9 +23,21 @@ type GatewayModel = {
   tool_call?: boolean
   reasoning?: boolean
   variants?: Record<string, { reasoningEffort: string }>
+  limit?: { context: number; input?: number; output: number }
+  attachment?: boolean
+  modalities?: { input: Array<"text" | "image"> }
 }
 type GatewayModels = Record<string, GatewayModel>
-type ModelList = { data?: Array<{ id?: string; name?: string; reasoning_efforts?: unknown }> }
+type ListedModel = {
+  id?: string
+  name?: string
+  reasoning_efforts?: unknown
+  context_length?: unknown
+  max_input_tokens?: unknown
+  max_output_tokens?: unknown
+  vision?: unknown
+}
+type ModelList = { data?: Array<ListedModel> }
 type GatewayClient = Pick<KiloClient, "global" | "config" | "kilo" | "experimental">
 type SnapshotSettings = Parameters<typeof fetchSnapshot>[2]
 
@@ -54,6 +66,33 @@ function reasoningFields(efforts: unknown): Pick<GatewayModel, "reasoning" | "va
   return { reasoning: true, variants: Object.fromEntries(list.map((effort) => [effort, { reasoningEffort: effort }])) }
 }
 
+const tokens = (value: unknown) =>
+  typeof value === "number" && Number.isInteger(value) && value > 0 ? value : undefined
+
+/**
+ * IQ-017: what Gateway-Lite's capability registry knows about a model. The context window gives the
+ * agent its context bar and auto-compaction; an output limit can only lower what the agent asks for;
+ * a model known to take images gets attachments. An unknown value is left out, never guessed: the
+ * agent's own defaults stay (0 means "not known" to it).
+ */
+function capabilityFields(model: ListedModel): Pick<GatewayModel, "limit" | "attachment" | "modalities"> {
+  const context = tokens(model.context_length)
+  const output = tokens(model.max_output_tokens)
+  const input = tokens(model.max_input_tokens)
+  return {
+    ...(context !== undefined || output !== undefined
+      ? {
+          limit: {
+            context: context ?? 0,
+            ...(input !== undefined && context !== undefined && input < context ? { input } : {}),
+            output: output ?? 0,
+          },
+        }
+      : {}),
+    ...(model.vision === true ? { attachment: true, modalities: { input: ["text", "image"] } } : {}),
+  }
+}
+
 /** The models Gateway-Lite serves to the agent, or none when it cannot be reached in time. */
 export async function fetchGatewayModels(
   host: GatewayHost,
@@ -77,6 +116,7 @@ export async function fetchGatewayModels(
                 name: model.name || model.id,
                 ...(options.toolCall ? { tool_call: true } : {}),
                 ...reasoningFields(model.reasoning_efforts),
+                ...capabilityFields(model), // kilocode_change (CannonBolt IQ-017)
               },
             ],
           ]
