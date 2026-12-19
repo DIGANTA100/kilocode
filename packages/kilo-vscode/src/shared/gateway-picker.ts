@@ -3,7 +3,7 @@
  * models agents may use, then tested models that one choice adds to Agent. Pure, so the
  * picker's contents and search are unit tested.
  */
-import type { GatewayAgentModelOption, GatewayProviderForAgent } from "./provider-models"
+import type { GatewayAgentModelOption, GatewayModelForAgent, GatewayProviderForAgent } from "./provider-models"
 
 export interface PickerCombo {
   id: string
@@ -22,7 +22,7 @@ export interface PickerOption {
   /** The gateway provider the model is registered under: `cannonbolt` for a combo. */
   gatewayProviderID: string
   name: string
-  /** Second line: how a combo routes, or the provider's model id. */
+  /** Second line: how a combo routes, or the provider's model id and what is known about it. */
   detail: string
   /** Heading the option is listed under. */
   group: string
@@ -43,6 +43,24 @@ const strategyNames: Record<string, string> = {
 }
 
 const modelName = (model: { id: string; name?: string }) => model.name ?? model.id.replace(/^(?:models\/)+/, "")
+
+/** A token count in a few characters: 131072 -> "131K", 1050000 -> "1.05M". */
+export function tokenCount(tokens: number): string {
+  if (tokens >= 1_000_000) return `${Number((tokens / 1_000_000).toFixed(2))}M`
+  return `${Math.round(tokens / 1000)}K`
+}
+
+/**
+ * IQ-017: what Gateway-Lite knows about a model, after its id on the second line: its context
+ * window and whether it takes images. Nothing is said about what nobody has checked.
+ */
+export function capabilityNote(model: GatewayModelForAgent): string {
+  const notes = [
+    ...(model.known?.context ? [`${tokenCount(model.known.context)} context`] : []),
+    ...(model.known?.vision ? ["images"] : []),
+  ]
+  return notes.map((note) => ` · ${note}`).join("")
+}
 
 export function gatewayPickerOptions(
   models: GatewayAgentModelOption[],
@@ -66,7 +84,7 @@ export function gatewayPickerOptions(
     modelID: option.selection.modelID,
     gatewayProviderID: option.providerId,
     name: modelName(option.model),
-    detail: option.model.id,
+    detail: `${option.model.id}${capabilityNote(option.model)}`,
     group: option.providerName,
     note: `${option.connectedAccounts} connected`,
     providerModel: option.model.id,
@@ -76,7 +94,7 @@ export function gatewayPickerOptions(
     modelID: option.selection.modelID,
     gatewayProviderID: option.providerId,
     name: modelName(option.model),
-    detail: `${option.providerName} · ${option.model.id}`,
+    detail: `${option.providerName} · ${option.model.id}${capabilityNote(option.model)}`,
     group: ADD_GROUP,
     note: "Tested on your accounts",
     providerModel: option.model.id,
