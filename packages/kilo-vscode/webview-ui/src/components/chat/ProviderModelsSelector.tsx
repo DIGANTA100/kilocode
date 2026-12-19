@@ -16,6 +16,7 @@ import {
 import {
   gatewayPickerOptions,
   selectionLabel,
+  type PickerAuto,
   type PickerCombo,
   type PickerOption,
 } from "../../../../src/shared/gateway-picker"
@@ -48,6 +49,7 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
   const vscode = useVSCode()
   const [providers, setProviders] = createSignal<ProviderEntry[]>([])
   const [combos, setCombos] = createSignal<PickerCombo[]>([])
+  const [autos, setAutos] = createSignal<PickerAuto[]>([])
   const [loaded, setLoaded] = createSignal(false)
   const [loading, setLoading] = createSignal(false)
   const [loadError, setLoadError] = createSignal("")
@@ -59,6 +61,7 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
   const nonce = Math.random().toString(36).slice(2)
   const providersRequest = `agent-models-list-${nonce}`
   const combosRequest = `agent-combos-list-${nonce}`
+  const autosRequest = `agent-auto-list-${nonce}`
   let selectionRequestId = ""
   let addRequestId = ""
   // Gateway-Lite starts with CannonBolt, so a first failure is often just early: ask again soon.
@@ -73,6 +76,7 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
     setLoading(true)
     vscode.postMessage({ type: "gateway.request", id: providersRequest, action: "providers.list" })
     vscode.postMessage({ type: "gateway.request", id: combosRequest, action: "combos.list" })
+    vscode.postMessage({ type: "gateway.request", id: autosRequest, action: "auto.list" })
   }
   const register = (item: PickerOption) => {
     selectionRequestId = `provider-model-register-${Math.random().toString(36).slice(2)}`
@@ -89,6 +93,11 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
     setRegistering("")
     setRegisterError(friendly(error))
     pendingSelection = undefined
+  }
+  // The combos and the auto models (GW-049) Gateway-Lite lists, by the request they answer.
+  const receiveList = (id: string, data: unknown[]) => {
+    if (id === combosRequest) setCombos(data as PickerCombo[])
+    if (id === autosRequest) setAutos(data as PickerAuto[])
   }
   const unsubscribe = vscode.onMessage((message) => {
     if (message.type === "providerModelRegistered" && message.requestId === selectionRequestId) {
@@ -128,26 +137,32 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
           )
         }
       }
-    } else if (message.id === combosRequest && message.ok && Array.isArray(message.data)) {
-      setCombos(message.data as PickerCombo[])
+    } else if (message.ok && Array.isArray(message.data)) {
+      receiveList(message.id, message.data)
     }
   })
 
   const selected = () => session.selected(props.sessionID)
   const active = () => isGatewayAgentSelection(selected())
   const listed = (text: string) =>
-    gatewayPickerOptions(gatewayAgentModelOptions(providers()), combos(), text, gatewayAddableModelOptions(providers()))
+    gatewayPickerOptions(
+      gatewayAgentModelOptions(providers()),
+      combos(),
+      text,
+      gatewayAddableModelOptions(providers()),
+      autos(),
+    )
   const options = createMemo(() => listed(""))
   const visible = createMemo(() => listed(query()))
   // A model waiting under "Add to Agent" is not usable yet, so it never counts as the choice.
   const chosen = () =>
     options().find((item) => item.kind !== "add" && isGatewayAgentSelection(selected(), item.modelID))
   const stale = () => active() && loaded() && !loadError() && !chosen()
-  const staleLabel = () => selectionLabel(selected()?.modelID ?? "", providers(), combos())
+  const staleLabel = () => selectionLabel(selected()?.modelID ?? "", providers(), combos(), autos())
   const staleCombo = () => selected()?.modelID.startsWith("cannonbolt/") ?? false
   const triggerLabel = () => {
     const item = chosen()
-    if (item) return item.kind === "combo" ? item.name : `${item.group} · ${item.name}`
+    if (item) return item.kind === "combo" || item.kind === "auto" ? item.name : `${item.group} · ${item.name}`
     // Active but not listed (a combo switched off, an account removed): say what the session holds.
     if (active()) return staleLabel()
     return "Combos & models"
@@ -158,6 +173,7 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
   }
   const triggerIcon = () => {
     if (stale()) return "warning" as const
+    if (chosen()?.kind === "auto") return "star" as const
     return chosen()?.kind === "model" || (active() && !staleCombo()) ? ("providers" as const) : ("layers" as const)
   }
 
@@ -358,7 +374,10 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
                             onClick={() => choose(item)}
                           >
                             <span class="provider-model-option-icon">
-                              <Icon name={item.kind === "combo" ? "layers" : "models"} size="small" />
+                              <Icon
+                                name={item.kind === "auto" ? "star" : item.kind === "combo" ? "layers" : "models"}
+                                size="small"
+                              />
                             </span>
                             <span class="provider-model-option-text">
                               <span class="provider-model-option-name">{item.name}</span>
