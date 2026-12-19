@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test } from "bun:test"
+import { afterEach, beforeEach, expect, setDefaultTimeout, test } from "bun:test" // kilocode_change
 import { createHash } from "node:crypto"
 import { mkdir, mkdtemp, readdir, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
@@ -8,6 +8,14 @@ import { TELEMETRY_SINK_CONFIGURED } from "../client"
 // kilocode_change start - CannonBolt builds have no analytics sink (SC-001), so tests that expect an
 // upload only run in a build that configures one. cannonbolt-no-telemetry.test.ts covers ours.
 const sends = TELEMETRY_SINK_CONFIGURED ? test : test.skip
+// kilocode_change end
+
+// kilocode_change start - CannonBolt QA-025: each case starts a Bun process. That takes about 0.4 s on an
+// idle machine but about 7 s with the CPU oversubscribed (process start and module import; nothing waits on
+// I/O), past bun's 5 s default. A child gets CHILD_LIMIT_MS, a case starts at most two, and a child still
+// running at the limit is stopped and fails its case with what it printed.
+const CHILD_LIMIT_MS = 20_000
+setDefaultTimeout(2 * CHILD_LIMIT_MS + 10_000)
 // kilocode_change end
 
 let dir: string
@@ -40,9 +48,18 @@ async function run(env: Record<string, string> = {}) {
     stdout: "pipe",
     stderr: "pipe",
   })
+  const limit = setTimeout(() => child.kill(), CHILD_LIMIT_MS) // kilocode_change
   const output = await new Response(child.stdout).text()
   const error = await new Response(child.stderr).text()
-  expect(await child.exited, error).toBe(0)
+  // kilocode_change start
+  const code = await child.exited
+  clearTimeout(limit)
+  expect(
+    child.signalCode,
+    `identity-process.ts was still running after ${CHILD_LIMIT_MS} ms and was stopped. It printed: ${error}`,
+  ).toBeNull()
+  expect(code, error).toBe(0)
+  // kilocode_change end
   const result: {
     event: string
     distinct_id: string
