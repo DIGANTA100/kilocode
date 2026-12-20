@@ -9,15 +9,15 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgb(4 6 10 / 58%);
+  background: color-mix(in srgb, var(--cannonbolt-surface-sunken) 58%, transparent);
   backdrop-filter: blur(6px) saturate(115%);
   animation: am-cc-fade 0.16s ease-out;
 }
 
 .am-cc {
-  --cb-good: var(--vscode-testing-iconPassed, #4fbf8b);
-  --cb-warn: var(--vscode-editorWarning-foreground, #d6a03c);
-  --cb-bad: var(--vscode-errorForeground, #f0767a);
+  --cb-good: var(--vscode-testing-iconPassed, var(--cannonbolt-success));
+  --cb-warn: var(--vscode-editorWarning-foreground, var(--cannonbolt-warning));
+  --cb-bad: var(--vscode-errorForeground, var(--cannonbolt-danger));
   --cb-field-bg: var(--vscode-input-background, var(--cb-surface));
   --cb-mono: var(--vscode-editor-font-family, ui-monospace, "Cascadia Code", Consolas, monospace);
   position: relative;

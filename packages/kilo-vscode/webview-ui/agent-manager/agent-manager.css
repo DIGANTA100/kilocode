@@ -4,29 +4,29 @@
    Agent Manager follows the active CannonBolt theme (Obsidian, Mirage or Daylight)
    instead of fixed neutral greys, so it reads as part of the same workbench as
    the editor and the CannonBolt AI tab. Surfaces are the editor background mixed
-   with the theme's steel accent, which every CannonBolt theme defines; that keeps
-   them navy on the dark themes and blue-grey on Daylight. Gold marks focus and
-   the primary action, exactly like the active editor tab. The literal fallbacks
-   are the Obsidian values. */
+   with a little of the text colour, so they stay neutral on every theme (zinc on
+   Obsidian and Daylight, navy on Mirage). The accent (amber on Obsidian and
+   Daylight) marks focus and the primary action, exactly like the active editor tab.
+   The fallbacks are the design tokens (kilocode_change, CannonBolt UX-006). */
 :root {
-  --cb-steel: var(--vscode-button-background, #485c77);
-  --cb-steel-hover: var(--vscode-button-hoverBackground, #566d8d);
-  --cb-gold: var(--vscode-tab-activeBorderTop, #e3b341);
-  --cb-gold-ink: #14110a;
-  --cb-focus: var(--vscode-focusBorder, #5d7ba3);
-  --cb-text: var(--vscode-foreground, #c9d1de);
-  --cb-text-strong: var(--vscode-editor-foreground, #e6eaf2);
-  --cb-text-muted: var(--vscode-descriptionForeground, #8b97ad);
-  --cb-sidebar-bg: var(--vscode-sideBar-background, #0a0d13);
-  --cb-canvas-bg: var(--vscode-editor-background, #0d1017);
-  --cb-surface: color-mix(in srgb, var(--cb-canvas-bg) 92%, var(--cb-steel));
-  --cb-elevated: color-mix(in srgb, var(--cb-canvas-bg) 84%, var(--cb-steel));
+  --cb-steel: var(--vscode-button-background, var(--cannonbolt-accent-strong));
+  --cb-steel-hover: var(--vscode-button-hoverBackground, var(--cannonbolt-accent-hover));
+  --cb-gold: var(--vscode-tab-activeBorderTop, var(--cannonbolt-accent));
+  --cb-gold-ink: var(--cannonbolt-on-accent);
+  --cb-focus: var(--vscode-focusBorder, var(--cannonbolt-accent));
+  --cb-text: var(--vscode-foreground, var(--cannonbolt-text-2));
+  --cb-text-strong: var(--vscode-editor-foreground, var(--cannonbolt-text));
+  --cb-text-muted: var(--vscode-descriptionForeground, var(--cannonbolt-text-muted));
+  --cb-sidebar-bg: var(--vscode-sideBar-background, var(--cannonbolt-surface-sunken));
+  --cb-canvas-bg: var(--vscode-editor-background, var(--cannonbolt-surface-base));
+  --cb-surface: color-mix(in srgb, var(--cb-canvas-bg) 95%, var(--cb-text-strong));
+  --cb-elevated: color-mix(in srgb, var(--cb-canvas-bg) 91%, var(--cb-text-strong));
   --cb-sep: color-mix(in srgb, var(--cb-text-strong) 8%, transparent);
   --cb-border: color-mix(in srgb, var(--cb-text-strong) 13%, transparent);
   --cb-border-strong: color-mix(in srgb, var(--cb-text-strong) 22%, transparent);
   --cb-hover-bg: color-mix(in srgb, var(--cb-text-strong) 5%, transparent);
   --cb-active-bg: color-mix(in srgb, var(--cb-steel) 24%, transparent);
-  --cb-selected-bg: var(--vscode-list-activeSelectionBackground, #263449);
+  --cb-selected-bg: var(--vscode-list-activeSelectionBackground, var(--cannonbolt-surface-5));
   --cb-nav-text: color-mix(in srgb, var(--cb-text) 84%, transparent);
   --cb-nav-active: var(--cb-text-strong);
   --cb-shadow: 0 12px 32px rgb(0 0 0 / 28%);
@@ -6958,7 +6958,7 @@ body.vscode-high-contrast-light {
 .am-antigravity-connect h2 { font-size: 18px; }
 .am-antigravity-connect p { color: var(--text-weak); }
 .am-antigravity-close { position: absolute; top: 10px; right: 12px; border: 0; background: transparent; color: inherit; font-size: 20px; }
-.am-antigravity-spinner { width: 32px; height: 32px; border: 3px solid var(--border-weak-base); border-top-color: #e9a676; border-radius: 50%; animation: am-antigravity-spin 800ms linear infinite; }
+.am-antigravity-spinner { width: 32px; height: 32px; border: 3px solid var(--border-weak-base); border-top-color: var(--cannonbolt-accent); border-radius: 50%; animation: am-antigravity-spin 800ms linear infinite; } /* kilocode_change (UX-006) */
 .am-antigravity-url { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .am-antigravity-connect label { display: grid; gap: 7px; color: var(--text-weak); font-size: 12px; }
 .am-antigravity-connect input { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid var(--border-weak-base); border-radius: 6px; background: var(--surface-raised-base); color: var(--text-base); }
