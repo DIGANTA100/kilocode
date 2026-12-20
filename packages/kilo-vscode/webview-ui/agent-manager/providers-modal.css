@@ -1,5 +1,5 @@
 /* CannonBolt provider manager: compact modal over the active Agent Manager workspace. */
-.am-providers-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:32px;background:rgba(3,4,7,.68);backdrop-filter:blur(5px);animation:am-providers-fade-in .14s ease-out}
+.am-providers-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:32px;background:var(--cannonbolt-scrim);backdrop-filter:blur(5px);animation:am-providers-fade-in .14s ease-out}
 .am-providers-dialog{width:min(1100px,calc(100vw - 64px));height:min(82vh,900px);max-height:82vh;min-height:360px;display:flex;flex-direction:column;overflow:hidden;background:var(--cb-canvas-bg);color:var(--vscode-foreground,var(--cb-text-strong));border:1px solid color-mix(in srgb, var(--cb-text-strong) 12%, transparent);border-radius:16px;box-shadow:0 28px 90px rgba(0,0,0,.68),0 2px 12px rgba(0,0,0,.38);animation:am-providers-rise-in .18s cubic-bezier(.22,1,.36,1)}
 .am-providers-header{height:66px;flex:0 0 66px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 20px;background:var(--cb-sidebar-bg);border-bottom:1px solid color-mix(in srgb, var(--cb-text-strong) 8%, transparent)}
 .am-providers-header h1{font-size:15px;font-weight:650;letter-spacing:-.01em;color:var(--cb-text-strong)}
@@ -39,7 +39,7 @@
 .am-providers-provider-head>div:nth-child(2){min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
 .am-providers-provider-head strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--cb-text-strong)}
 .am-providers-provider-head span,.am-providers-account-label span{color:var(--cb-text-muted);font-size:10px}
-.am-providers-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.07);border-radius:10px;background:#23262d;color:#e8ad80;font-size:18px;font-weight:700}
+.am-providers-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border:1px solid var(--cannonbolt-line);border-radius:10px;background:var(--cannonbolt-surface-4);color:var(--cannonbolt-accent-hover);font-size:18px;font-weight:700}
 .am-providers-capabilities{height:38px;display:flex;align-items:center;gap:5px;overflow:hidden}
 .am-providers-capabilities span,.am-providers-status{padding:4px 8px;border-radius:999px;background:var(--cb-elevated);color:var(--cb-text);font-size:10px;white-space:nowrap}
 .am-providers-card-foot{padding-top:9px;border-top:1px solid color-mix(in srgb, var(--cb-text-strong) 7%, transparent);color:var(--cb-text);font-size:10px}
@@ -82,7 +82,7 @@
 .am-providers-order{display:flex;flex-direction:column}
 .am-providers-order button{padding:0 3px;border:0;background:transparent;color:var(--cb-text-muted);font-size:10px;cursor:pointer}
 .am-providers-account>i{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--cb-text-muted)}
-.am-providers-account>i.ready{background:var(--vscode-testing-iconPassed, #73c991);box-shadow:0 0 7px #8ac7b355}
+.am-providers-account>i.ready{background:var(--vscode-testing-iconPassed, #73c991);box-shadow:0 0 7px color-mix(in srgb,var(--cannonbolt-success) 33%,transparent)}
 .am-providers-account>i.error{background:var(--vscode-errorForeground, #f48771)}
 .am-providers-account>i.cooling{background:var(--vscode-editorWarning-foreground, #cca700)}
 .am-providers-account-label{min-width:120px;flex:1;display:flex;flex-direction:column;gap:2px}
@@ -205,7 +205,7 @@
 .am-providers-model-grid article>div button:disabled{opacity:.85;cursor:progress}
 @keyframes am-providers-spin{to{transform:rotate(360deg)}}
 .am-providers-codebuddy-icon{background:#0c1b2b!important;color:#0878ff!important;font-size:25px!important;font-weight:900!important;transform:skew(-9deg)}
-.am-codebuddy-connect-scrim{position:fixed;inset:0;z-index:10010;display:grid;place-items:center;padding:20px;background:#050605c9;backdrop-filter:blur(8px)}
+.am-codebuddy-connect-scrim{position:fixed;inset:0;z-index:10010;display:grid;place-items:center;padding:20px;background:var(--cannonbolt-scrim);backdrop-filter:blur(8px)}
 .am-codebuddy-connect{width:min(520px,100%);padding:22px;border:1px solid var(--cb-border);border-radius:14px;background:var(--cb-surface);color:var(--cb-text-strong);box-shadow:0 28px 90px #0009}
 .am-codebuddy-connect>header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
 .am-codebuddy-connect>header h2{margin:0;font-size:19px}
