@@ -851,12 +851,12 @@ export const dict = {
   "settings.aboutKiloCode.support.prefix": "Za pitanja o naplati ili računu, kontaktirajte korisničku podršku na",
   "settings.aboutKiloCode.resetSettings.title": "Resetovanje postavki",
   "settings.aboutKiloCode.resetSettings.description":
-    "Ovo resetuje samo postavke specifične za VS Code ekstenziju na njihove zadane vrijednosti. Postavke koje se dijele s CLI-jem, kao što su načini rada i pravila automatskog odobravanja, pohranjene su u CLI konfiguraciji i neće biti resetovane.",
+    "Ovo resetuje samo postavke specifične za CannonBolt ekstenziju na njihove zadane vrijednosti. Postavke koje se dijele s CLI-jem, kao što su načini rada i pravila automatskog odobravanja, pohranjene su u CLI konfiguraciji i neće biti resetovane.",
   "settings.aboutKiloCode.resetSettings.button": "Resetuj sve postavke",
   "settings.aboutKiloCode.resetSettings.notificationsButton": "Reset Read Notifications",
   "settings.aboutKiloCode.settingsTransfer.title": "Prijenos postavki",
   "settings.aboutKiloCode.settingsTransfer.description":
-    "Izvezite ili uvezite postavke za prijenos između VS Code instanci.",
+    "Izvezite ili uvezite postavke za prijenos između CannonBolt instanci.",
   "settings.aboutKiloCode.exportSettings": "Izvezi",
   "settings.aboutKiloCode.importSettings": "Uvezi",
   "settings.aboutKiloCode.importSettings.invalidJson": "Nevažeći JSON fajl. Odaberite važeći fajl s postavkama.",
@@ -869,7 +869,7 @@ export const dict = {
 
   "settings.aboutKiloCode.telemetry.title": "Telemetrija",
   "settings.aboutKiloCode.telemetry.description":
-    "Koristite ovaj prekidač za promjenu postavke telemetrije u CannonBolt-u. Telemetrija ostaje isključena ako je isključi VS Code ili okruženje.",
+    "Koristite ovaj prekidač za promjenu postavke telemetrije u CannonBolt-u. Telemetrija ostaje isključena ako je isključi CannonBolt ili okruženje.",
   "settings.aboutKiloCode.telemetry.toggle": "Uključi telemetriju",
   "settings.aboutKiloCode.telemetry.saveFailed": "Nije bilo moguće ažurirati postavku telemetrije",
 
@@ -890,8 +890,9 @@ export const dict = {
   "settings.browser.headless.title": "Headless način",
   "settings.browser.headless.description": "Pokreni u headless načinu (bez vidljivog prozora preglednika).",
 
-  "settings.language.description": 'Odaberite jezik za CannonBolt AI sučelje. "Auto" koristi jezik prikaza VS Code-a.',
-  "settings.language.auto": "Auto (VS Code jezik)",
+  "settings.language.description":
+    'Odaberite jezik za CannonBolt AI sučelje. "Auto" koristi jezik prikaza CannonBolt-a.',
+  "settings.language.auto": "Auto (CannonBolt jezik)",
   "settings.language.current": "Trenutni:",
 
   "common.add": "Dodaj",
@@ -908,12 +909,12 @@ export const dict = {
   "settings.notifications.enable.title": "Omogući zvučne obavijesti",
   "settings.notifications.enable.description":
     "Reproduciraj zvukove kada se sesije završe, naiđu na grešku ili trebaju vaš unos",
-  "settings.notifications.workbench.title": "Omogući VS Code obavijesti",
+  "settings.notifications.workbench.title": "Omogući CannonBolt obavijesti",
   "settings.notifications.workbench.description":
-    "Prikaži VS Code obavijesti kada CannonBolt završi zadatak ili treba vaš unos",
+    "Prikaži CannonBolt obavijesti kada CannonBolt završi zadatak ili treba vaš unos",
   "settings.notifications.os.title": "Omogući obavijesti operativnog sistema",
   "settings.notifications.os.description":
-    "Prikaži izvorna obavještenja operativnog sistema kada CannonBolt završi zadatak ili treba vaš unos dok VS Code nije aktivan.",
+    "Prikaži izvorna obavještenja operativnog sistema kada CannonBolt završi zadatak ili treba vaš unos dok CannonBolt nije aktivan.",
   "settings.notifications.testSound": "Testiraj",
   "settings.notifications.testOS": "Testiraj",
   "settings.notifications.testOS.testing": "Slanje testnog obavještenja…",
@@ -963,7 +964,7 @@ export const dict = {
     "Odaberite CannonBolt Gateway model za transkripciju za glasovni unos.",
   "settings.experimental.nativeNotebookTools.title": "Izvorni alati za bilježnice",
   "settings.experimental.nativeNotebookTools.description":
-    "Omogući eksperimentalne alate za čitanje, uređivanje i izvršavanje VS Code bilježnica",
+    "Omogući eksperimentalne alate za čitanje, uređivanje i izvršavanje CannonBolt bilježnica",
   "settings.experimental.globIncludeIgnored.title": "Pretraga ignorisanih putanja",
   "settings.experimental.globIncludeIgnored.description":
     "Direktoriji ili datoteke koje glob alat treba pretraživati čak i kada ih .gitignore ili druge ignore datoteke isključuju. Koristite obrasce u gitignore stilu relativne u odnosu na radni prostor; ignorisani direktoriji unutar njih ostaju preskočeni.",
@@ -1316,7 +1317,7 @@ export const dict = {
   "settings.display.username.description": "Prilagođeno korisničko ime u razgovorima",
   "settings.display.fontSize.title": "Veličina fonta",
   "settings.display.fontSize.description":
-    "Prilagodite veličinu fonta za CannonBolt webview UI nezavisno od VS Code-a.",
+    "Prilagodite veličinu fonta za CannonBolt webview UI nezavisno od CannonBolt Editor-a.",
   "settings.display.reasoningDisplay.title": "Blokovi razmišljanja",
   "settings.display.reasoningDisplay.description":
     "Odaberite kako blokovi razmišljanja počinju. Prošireni prikazuje cijeli tekst, Pregled ga ograničava na kratak pregled s pomicanjem, a Naslov prikazuje samo naslov i indikator strujanja dok ga ne otvorite.",

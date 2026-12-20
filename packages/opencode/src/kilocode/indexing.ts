@@ -33,7 +33,7 @@ const auth = makeRuntime(Auth.Service, Auth.defaultLayer)
 const consent = new Map<string, boolean>()
 const missing = () => disabledIndexingStatus("Indexing plugin is not enabled for this workspace.")
 const noWorkspace = () =>
-  disabledIndexingStatus("Codebase indexing is disabled because no workspace folder is open in VS Code.")
+  disabledIndexingStatus("Codebase indexing is disabled because no workspace folder is open in CannonBolt.")
 const unsafeRoot = () => disabledIndexingStatus(message)
 const noConsent = () =>
   disabledIndexingStatus("Codebase indexing is disabled until you enable it for this project in Kilo Settings.")

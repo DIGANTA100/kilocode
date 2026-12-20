@@ -18,7 +18,8 @@ export interface Onboarding {
 }
 
 function trusted(deps: Onboarding) {
-  if (!deps.host.isTrusted()) throw new Error("Trust this VS Code window before creating or initializing a repository.")
+  if (!deps.host.isTrusted())
+    throw new Error("Trust this CannonBolt window before creating or initializing a repository.")
 }
 
 /** Default parent folder: the primary checkout's parent. */

@@ -9,5 +9,5 @@ export const dict = {
   "kilocode:attention.test": "Dit is een testmelding van CannonBolt AI.",
   "kilocode:attention.unsupported": "Meldingen van het besturingssysteem worden op dit platform niet ondersteund.",
   "kilocode:attention.identity":
-    "De meldingsidentiteit van deze editor kon niet worden bepaald, dus native meldingen zijn niet beschikbaar. VS Code-meldingen werken nog steeds.",
+    "De meldingsidentiteit van deze editor kon niet worden bepaald, dus native meldingen zijn niet beschikbaar. CannonBolt-meldingen werken nog steeds.",
 }

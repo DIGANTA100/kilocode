@@ -823,12 +823,12 @@ export const dict = {
   "settings.aboutKiloCode.support.prefix": "For billing or account questions, contact Customer Support at",
   "settings.aboutKiloCode.resetSettings.title": "Reset Settings",
   "settings.aboutKiloCode.resetSettings.description":
-    "This resets only VS Code extension-specific settings to their default values. Settings shared with the CLI, such as modes and auto-approve rules, are stored in the CLI configuration and will not be reset.",
+    "This resets only CannonBolt extension-specific settings to their default values. Settings shared with the CLI, such as modes and auto-approve rules, are stored in the CLI configuration and will not be reset.",
   "settings.aboutKiloCode.resetSettings.button": "Reset All Settings",
   "settings.aboutKiloCode.resetSettings.notificationsButton": "Reset Read Notifications",
   "settings.aboutKiloCode.settingsTransfer.title": "Settings Transfer",
   "settings.aboutKiloCode.settingsTransfer.description":
-    "Export or import your settings to transfer them between VS Code instances.",
+    "Export or import your settings to transfer them between CannonBolt instances.",
   "settings.aboutKiloCode.exportSettings": "Export",
   "settings.aboutKiloCode.importSettings": "Import",
   "settings.aboutKiloCode.importSettings.invalidJson": "Invalid JSON file. Please select a valid settings file.",
@@ -840,7 +840,7 @@ export const dict = {
 
   "settings.aboutKiloCode.telemetry.title": "Telemetry",
   "settings.aboutKiloCode.telemetry.description":
-    "Use this switch to change your CannonBolt telemetry preference. Telemetry stays off if VS Code or the environment disables it.",
+    "Use this switch to change your CannonBolt telemetry preference. Telemetry stays off if CannonBolt or the environment disables it.",
   "settings.aboutKiloCode.telemetry.toggle": "Enable telemetry",
   "settings.aboutKiloCode.telemetry.saveFailed": "Could not update telemetry setting",
 
@@ -861,8 +861,8 @@ export const dict = {
   "settings.browser.headless.description": "Run in headless mode (no visible browser window).",
 
   "settings.language.description":
-    'Choose the language for the CannonBolt AI UI. "Auto" uses your VS Code display language.',
-  "settings.language.auto": "Auto (VS Code language)",
+    'Choose the language for the CannonBolt AI UI. "Auto" uses your CannonBolt display language.',
+  "settings.language.auto": "Auto (CannonBolt language)",
   "settings.language.current": "Current:",
 
   "common.add": "Add",
@@ -881,12 +881,12 @@ export const dict = {
   "settings.notifications.enable.title": "Enable Sound Notifications",
   "settings.notifications.enable.description":
     "Play sounds when sessions complete, encounter an error, or need your input",
-  "settings.notifications.workbench.title": "Enable VS Code Notifications",
+  "settings.notifications.workbench.title": "Enable CannonBolt Notifications",
   "settings.notifications.workbench.description":
-    "Show VS Code notifications when CannonBolt completes a task or needs your input",
+    "Show CannonBolt notifications when CannonBolt completes a task or needs your input",
   "settings.notifications.os.title": "Enable OS Notifications",
   "settings.notifications.os.description":
-    "Show native OS notification alerts when CannonBolt completes a task or needs your input while VS Code is not active.",
+    "Show native OS notification alerts when CannonBolt completes a task or needs your input while CannonBolt is not active.",
   "settings.notifications.testSound": "Test",
   "settings.notifications.testOS": "Test",
   "settings.notifications.testOS.testing": "Sending test notification…",
@@ -937,7 +937,7 @@ export const dict = {
   "settings.models.speechToTextApiKey.placeholder": "sk-...",
   "settings.experimental.nativeNotebookTools.title": "Native Notebook Tools",
   "settings.experimental.nativeNotebookTools.description":
-    "Enable experimental tools for reading, editing, and executing VS Code notebooks",
+    "Enable experimental tools for reading, editing, and executing CannonBolt notebooks",
   "settings.experimental.globIncludeIgnored.title": "Search Ignored Paths",
   "settings.experimental.globIncludeIgnored.description":
     "Folders or files the glob tool should search even when .gitignore or other ignore files exclude them. Use gitignore-style patterns relative to the workspace; ignored folders inside them stay skipped.",
@@ -1295,7 +1295,8 @@ export const dict = {
   "settings.display.username.title": "Username",
   "settings.display.username.description": "Custom username displayed in conversations",
   "settings.display.fontSize.title": "Font Size",
-  "settings.display.fontSize.description": "Adjust the CannonBolt webview UI font size independently from VS Code.",
+  "settings.display.fontSize.description":
+    "Adjust the CannonBolt webview UI font size independently from CannonBolt Editor.",
   "settings.display.reasoningDisplay.title": "Reasoning Blocks",
   "settings.display.reasoningDisplay.description":
     "Choose how reasoning blocks start. Expanded shows the full text, Preview caps it to a short scrolling preview, and Headline shows only the title and streaming indicator until you open it.",

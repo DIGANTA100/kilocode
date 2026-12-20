@@ -859,12 +859,12 @@ export const dict = {
   "settings.aboutKiloCode.support.prefix": "Para preguntas de facturación o cuenta, contacta al Soporte al Cliente en",
   "settings.aboutKiloCode.resetSettings.title": "Restablecer configuración",
   "settings.aboutKiloCode.resetSettings.description":
-    "Esto restablece únicamente las configuraciones específicas de la extensión VS Code a sus valores predeterminados. Las configuraciones compartidas con el CLI, como los modos y las reglas de aprobación automática, se almacenan en la configuración del CLI y no serán restablecidas.",
+    "Esto restablece únicamente las configuraciones específicas de la extensión CannonBolt a sus valores predeterminados. Las configuraciones compartidas con el CLI, como los modos y las reglas de aprobación automática, se almacenan en la configuración del CLI y no serán restablecidas.",
   "settings.aboutKiloCode.resetSettings.button": "Restablecer toda la configuración",
   "settings.aboutKiloCode.resetSettings.notificationsButton": "Reset Read Notifications",
   "settings.aboutKiloCode.settingsTransfer.title": "Transferencia de ajustes",
   "settings.aboutKiloCode.settingsTransfer.description":
-    "Exporta o importa tus ajustes para transferirlos entre instancias de VS Code.",
+    "Exporta o importa tus ajustes para transferirlos entre instancias de CannonBolt.",
   "settings.aboutKiloCode.exportSettings": "Exportar",
   "settings.aboutKiloCode.importSettings": "Importar",
   "settings.aboutKiloCode.importSettings.invalidJson":
@@ -879,7 +879,7 @@ export const dict = {
 
   "settings.aboutKiloCode.telemetry.title": "Telemetría",
   "settings.aboutKiloCode.telemetry.description":
-    "Usa este interruptor para cambiar tu preferencia de telemetría en CannonBolt. La telemetría seguirá desactivada si VS Code o el entorno la desactivan.",
+    "Usa este interruptor para cambiar tu preferencia de telemetría en CannonBolt. La telemetría seguirá desactivada si CannonBolt o el entorno la desactivan.",
   "settings.aboutKiloCode.telemetry.toggle": "Activar la telemetría",
   "settings.aboutKiloCode.telemetry.saveFailed": "No se pudo actualizar la configuración de telemetría",
 
@@ -901,8 +901,8 @@ export const dict = {
   "settings.browser.headless.description": "Ejecutar en modo headless (sin ventana de navegador visible).",
 
   "settings.language.description":
-    'Elige el idioma de la interfaz de CannonBolt AI. "Auto" utiliza el idioma de visualización de VS Code.',
-  "settings.language.auto": "Auto (idioma de VS Code)",
+    'Elige el idioma de la interfaz de CannonBolt AI. "Auto" utiliza el idioma de visualización de CannonBolt.',
+  "settings.language.auto": "Auto (idioma de CannonBolt)",
   "settings.language.current": "Actual:",
 
   "common.add": "Añadir",
@@ -919,12 +919,12 @@ export const dict = {
   "settings.notifications.enable.title": "Activar las notificaciones sonoras",
   "settings.notifications.enable.description":
     "Reproducir sonidos cuando las sesiones finalicen, se produzca un error o se requiera tu intervención",
-  "settings.notifications.workbench.title": "Activar las notificaciones de VS Code",
+  "settings.notifications.workbench.title": "Activar las notificaciones de CannonBolt",
   "settings.notifications.workbench.description":
-    "Mostrar notificaciones de VS Code cuando CannonBolt complete una tarea o requiera tu intervención",
+    "Mostrar notificaciones de CannonBolt cuando CannonBolt complete una tarea o requiera tu intervención",
   "settings.notifications.os.title": "Activar las notificaciones del sistema operativo",
   "settings.notifications.os.description":
-    "Mostrar alertas de notificación nativas del sistema operativo cuando CannonBolt complete una tarea o requiera tu intervención mientras VS Code no está activo.",
+    "Mostrar alertas de notificación nativas del sistema operativo cuando CannonBolt complete una tarea o requiera tu intervención mientras CannonBolt no está activo.",
   "settings.notifications.testSound": "Probar",
   "settings.notifications.testOS": "Probar",
   "settings.notifications.testOS.testing": "Enviando notificación de prueba…",
@@ -974,7 +974,7 @@ export const dict = {
     "Elige el modelo de transcripción de CannonBolt Gateway para la entrada de voz.",
   "settings.experimental.nativeNotebookTools.title": "Herramientas nativas de notebook",
   "settings.experimental.nativeNotebookTools.description":
-    "Habilitar herramientas experimentales para leer, editar y ejecutar notebooks de VS Code",
+    "Habilitar herramientas experimentales para leer, editar y ejecutar notebooks de CannonBolt",
   "settings.experimental.globIncludeIgnored.title": "Buscar rutas ignoradas",
   "settings.experimental.globIncludeIgnored.description":
     "Carpetas o archivos que la herramienta glob debe buscar aunque .gitignore u otros archivos de exclusión los ignoren. Usa patrones de estilo gitignore relativos al espacio de trabajo; las carpetas ignoradas dentro de ellos se siguen omitiendo.",
@@ -1332,7 +1332,7 @@ export const dict = {
   "settings.display.username.description": "Nombre de usuario personalizado en conversaciones",
   "settings.display.fontSize.title": "Tamaño de fuente",
   "settings.display.fontSize.description":
-    "Ajusta el tamaño de fuente de la webview UI de CannonBolt de forma independiente a VS Code.",
+    "Ajusta el tamaño de fuente de la webview UI de CannonBolt de forma independiente a CannonBolt Editor.",
   "settings.display.reasoningDisplay.title": "Bloques de razonamiento",
   "settings.display.reasoningDisplay.description":
     "Elige cómo empiezan los bloques de razonamiento. Expandidos muestra el texto completo, Vista previa lo limita a una vista previa breve con desplazamiento, y Encabezado muestra solo el título y el indicador de streaming hasta que lo abras.",

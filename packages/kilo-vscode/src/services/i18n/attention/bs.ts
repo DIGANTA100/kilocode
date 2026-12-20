@@ -9,5 +9,5 @@ export const dict = {
   "kilocode:attention.test": "Ovo je probno obavještenje iz CannonBolt AI.",
   "kilocode:attention.unsupported": "Obavještenja operativnog sistema nisu podržana na ovoj platformi.",
   "kilocode:attention.identity":
-    "Nije bilo moguće utvrditi identitet obavještenja ovog uređivača, pa nativna obavještenja nisu dostupna. VS Code obavještenja i dalje rade.",
+    "Nije bilo moguće utvrditi identitet obavještenja ovog uređivača, pa nativna obavještenja nisu dostupna. CannonBolt obavještenja i dalje rade.",
 }

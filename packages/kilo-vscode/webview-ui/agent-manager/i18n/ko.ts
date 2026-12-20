@@ -70,7 +70,7 @@ export const dict = {
   "agentManager.project.missing": "저장소를 찾을 수 없음",
   "agentManager.project.settings": "프로젝트 설정",
   "agentManager.project.restricted":
-    "현재 VS Code 작업 영역이 홈 폴더 또는 파일 시스템 루트입니다. Agent Manager를 사용하려면 VS Code에서 특정 프로젝트 폴더를 여세요.",
+    "현재 CannonBolt 작업 영역이 홈 폴더 또는 파일 시스템 루트입니다. Agent Manager를 사용하려면 CannonBolt에서 특정 프로젝트 폴더를 여세요.",
   "agentManager.updateBase.title": "베이스에서 업데이트",
   "agentManager.updateBase.selectWorktree": "먼저 관리 중인 worktree를 선택하세요.",
 
@@ -88,7 +88,7 @@ export const dict = {
   "agentManager.worktree.defaultBaseBranchAuto": "자동 감지",
   "agentManager.worktree.copyPath": "경로 복사",
   "agentManager.worktree.continueInCloud": "Continue in Cloud",
-  "agentManager.worktree.openInVscode": "VS Code에서 열기",
+  "agentManager.worktree.openInVscode": "CannonBolt Editor에서 열기",
   "agentManager.worktree.rename": "이름 바꾸기",
   "agentManager.worktree.pin": "고정",
   "agentManager.worktree.unpin": "고정 해제",
@@ -144,13 +144,13 @@ export const dict = {
   "agentManager.terminal.empty": "아직 여기에 터미널이 없습니다",
   "agentManager.terminal.start": "터미널 시작",
   "agentManager.terminal.destination": "터미널 버튼으로 열 위치 선택",
-  "agentManager.terminal.openInVscode": "VS Code 터미널",
+  "agentManager.terminal.openInVscode": "CannonBolt 터미널",
   "agentManager.terminal.openInPanel": "Agent Manager 패널",
   "agentManager.terminal.errorTitle": "터미널 오류",
   "agentManager.setup.failed": "워크스페이스 설정 실패",
   "agentManager.setup.settingUp": "워크스페이스 설정 중",
   "agentManager.setup.error.git_not_found":
-    "Git이 설치되어 있지 않거나 PATH에서 찾을 수 없습니다. Git을 설치하고 VS Code를 다시 시작하세요.",
+    "Git이 설치되어 있지 않거나 PATH에서 찾을 수 없습니다. Git을 설치하고 CannonBolt를 다시 시작하세요.",
   "agentManager.setup.error.not_git_repo": "worktrees를 사용하려면 git 리포지토리가 포함된 폴더를 여세요.",
   "agentManager.setup.error.lfs_missing":
     "이 리포지토리는 Git LFS를 사용하지만 git-lfs를 찾을 수 없습니다. Git LFS를 설치하세요.",
@@ -229,7 +229,7 @@ export const dict = {
   "agentManager.diff.applyBranchOnly":
     "적용은 전체 브랜치 diff에서만 작동합니다. 적용하려면 범위를 Branch로 전환하세요.",
   "agentManager.open.button": "열기",
-  "agentManager.open.tooltip": "이 Worktree를 VS Code에서 열기",
+  "agentManager.open.tooltip": "이 Worktree를 CannonBolt Editor에서 열기",
   "agentManager.apply.globalButton": "적용",
   "agentManager.apply.tooltip": "선택한 워크트리 변경사항을 로컬 브랜치에 적용",
   "agentManager.apply.dialogTitle": "로컬 브랜치에 변경사항 적용",

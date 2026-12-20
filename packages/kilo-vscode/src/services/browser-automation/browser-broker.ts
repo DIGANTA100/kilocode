@@ -177,7 +177,7 @@ function reason(entry: Entry, error: unknown, url: URL): unknown {
   if (entry.unreachable) return new BrowserNavigationError(unreachable(url.href), entry.response)
   if (entry.waiting.size === 0 || !TIMEOUT.test(error instanceof Error ? error.message : String(error))) return error
   return new BrowserNavigationError(
-    "Browser navigation stopped while waiting for approval in VS Code. Dismiss the approval prompt and retry.",
+    "Browser navigation stopped while waiting for approval in CannonBolt. Dismiss the approval prompt and retry.",
   )
 }
 

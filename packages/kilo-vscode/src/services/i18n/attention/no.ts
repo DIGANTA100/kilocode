@@ -9,5 +9,5 @@ export const dict = {
   "kilocode:attention.test": "Dette er et testvarsel fra CannonBolt AI.",
   "kilocode:attention.unsupported": "Operativsystemvarsler støttes ikke på denne plattformen.",
   "kilocode:attention.identity":
-    "Klarte ikke å fastslå varslingsidentiteten til denne editoren, så native varsler er utilgjengelige. VS Code-varsler fungerer fortsatt.",
+    "Klarte ikke å fastslå varslingsidentiteten til denne editoren, så native varsler er utilgjengelige. CannonBolt-varsler fungerer fortsatt.",
 }

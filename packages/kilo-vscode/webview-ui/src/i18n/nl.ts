@@ -843,12 +843,12 @@ export const dict = {
     "Voor vragen over facturering of je account, neem contact op met Klantenservice op",
   "settings.aboutKiloCode.resetSettings.title": "Instellingen resetten",
   "settings.aboutKiloCode.resetSettings.description":
-    "Dit reset alleen VS Code-extensiespecifieke instellingen naar hun standaardwaarden. Instellingen die gedeeld worden met de CLI, zoals modi en regels voor automatisch goedkeuren, worden opgeslagen in de CLI-configuratie en worden niet gereset.",
+    "Dit reset alleen CannonBolt-extensiespecifieke instellingen naar hun standaardwaarden. Instellingen die gedeeld worden met de CLI, zoals modi en regels voor automatisch goedkeuren, worden opgeslagen in de CLI-configuratie en worden niet gereset.",
   "settings.aboutKiloCode.resetSettings.button": "Alle instellingen resetten",
   "settings.aboutKiloCode.resetSettings.notificationsButton": "Reset Read Notifications",
   "settings.aboutKiloCode.settingsTransfer.title": "Instellingen overdragen",
   "settings.aboutKiloCode.settingsTransfer.description":
-    "Exporteer of importeer uw instellingen om ze tussen VS Code-instanties over te dragen.",
+    "Exporteer of importeer uw instellingen om ze tussen CannonBolt-instanties over te dragen.",
   "settings.aboutKiloCode.exportSettings": "Exporteren",
   "settings.aboutKiloCode.importSettings": "Importeren",
   "settings.aboutKiloCode.importSettings.invalidJson":
@@ -863,7 +863,7 @@ export const dict = {
 
   "settings.aboutKiloCode.telemetry.title": "Telemetrie",
   "settings.aboutKiloCode.telemetry.description":
-    "Gebruik deze schakelaar om uw telemetrievoorkeur voor CannonBolt te wijzigen. Telemetrie blijft uitgeschakeld als VS Code of de omgeving deze uitschakelt.",
+    "Gebruik deze schakelaar om uw telemetrievoorkeur voor CannonBolt te wijzigen. Telemetrie blijft uitgeschakeld als CannonBolt of de omgeving deze uitschakelt.",
   "settings.aboutKiloCode.telemetry.toggle": "Telemetrie inschakelen",
   "settings.aboutKiloCode.telemetry.saveFailed": "De telemetrie-instelling kon niet worden gewijzigd",
 
@@ -884,8 +884,8 @@ export const dict = {
   "settings.browser.headless.title": "Headless Modus",
   "settings.browser.headless.description": "Draai in headless modus (geen zichtbaar browservenster).",
 
-  "settings.language.description": 'Kies de taal voor de CannonBolt AI UI. "Auto" gebruikt je VS Code schermtaal.',
-  "settings.language.auto": "Auto (VS Code taal)",
+  "settings.language.description": 'Kies de taal voor de CannonBolt AI UI. "Auto" gebruikt je CannonBolt schermtaal.',
+  "settings.language.auto": "Auto (CannonBolt taal)",
   "settings.language.current": "Huidig:",
 
   "common.add": "Toevoegen",
@@ -906,12 +906,12 @@ export const dict = {
   "settings.notifications.enable.title": "Geluidsmeldingen inschakelen",
   "settings.notifications.enable.description":
     "Geluiden afspelen wanneer sessies worden voltooid, er een fout optreedt of uw invoer vereist is",
-  "settings.notifications.workbench.title": "VS Code-meldingen inschakelen",
+  "settings.notifications.workbench.title": "CannonBolt-meldingen inschakelen",
   "settings.notifications.workbench.description":
-    "VS Code-meldingen tonen wanneer CannonBolt een taak voltooit of uw invoer vereist",
+    "CannonBolt-meldingen tonen wanneer CannonBolt een taak voltooit of uw invoer vereist",
   "settings.notifications.os.title": "Besturingssysteemmeldingen inschakelen",
   "settings.notifications.os.description":
-    "Systeemeigen meldingswaarschuwingen tonen wanneer CannonBolt een taak voltooit of uw invoer vereist terwijl VS Code niet actief is.",
+    "Systeemeigen meldingswaarschuwingen tonen wanneer CannonBolt een taak voltooit of uw invoer vereist terwijl CannonBolt niet actief is.",
   "settings.notifications.testSound": "Testen",
   "settings.notifications.testOS": "Testen",
   "settings.notifications.testOS.testing": "Testmelding wordt verzonden…",
@@ -961,7 +961,7 @@ export const dict = {
   "settings.models.speechToTextModel.description": "Kies het CannonBolt Gateway-transcriptiemodel voor spraakinvoer.",
   "settings.experimental.nativeNotebookTools.title": "Native notebooktools",
   "settings.experimental.nativeNotebookTools.description":
-    "Experimentele tools inschakelen voor het lezen, bewerken en uitvoeren van VS Code-notebooks",
+    "Experimentele tools inschakelen voor het lezen, bewerken en uitvoeren van CannonBolt-notebooks",
   "settings.experimental.globIncludeIgnored.title": "Genegeerde paden doorzoeken",
   "settings.experimental.globIncludeIgnored.description":
     "Mappen of bestanden die de glob-tool moet doorzoeken, ook als .gitignore of andere ignore-bestanden ze uitsluiten. Gebruik patronen in gitignore-stijl relatief aan de werkruimte; genegeerde mappen daarbinnen worden nog steeds overgeslagen.",
@@ -1287,7 +1287,7 @@ export const dict = {
   "settings.display.username.description": "Aangepaste gebruikersnaam weergegeven in gesprekken",
   "settings.display.fontSize.title": "Lettergrootte",
   "settings.display.fontSize.description":
-    "Pas de lettergrootte van de CannonBolt webview UI onafhankelijk van VS Code aan.",
+    "Pas de lettergrootte van de CannonBolt webview UI onafhankelijk van CannonBolt Editor aan.",
   "settings.display.reasoningDisplay.title": "Redeneringsblokken",
   "settings.display.reasoningDisplay.description":
     "Kies hoe redeneringsblokken starten. Uitgeklapt toont de volledige tekst, Voorbeeld beperkt het tot een kort, scrollbaar voorbeeld, en Kop toont alleen de titel en streamingindicator totdat je het opent.",

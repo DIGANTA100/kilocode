@@ -48,7 +48,7 @@ export const anacondaDesktopDict = {
   "provider.anaconda.action.continue": "Yine de devam et",
   "provider.anaconda.action.manage": "Yönet / Yenile",
   "provider.anaconda.toast.refreshed.title": "Anaconda Desktop yenilendi",
-  "provider.anaconda.toast.refreshed.description": "Etkin yerel sunucu ve modeller CannonBolt'da güncel.",
+  "provider.anaconda.toast.refreshed.description": "Etkin yerel sunucu ve modeller CannonBolt'ta güncel.",
   "settings.providers.note.anacondaDesktop": "Anaconda Desktop tarafından yerel olarak sunulan bir model çalıştırın.",
   "settings.providers.tag.local": "Yerel",
 } as const
@@ -122,7 +122,7 @@ export const dict = {
   "provider.connect.status.waiting": "Yetkilendirme bekleniyor...",
   "provider.connect.status.failed": "Yetkilendirme başarısız: {{error}}",
   "provider.connect.apiKey.description":
-    "{{provider}} hesabınızı bağlamak ve CannonBolt'da {{provider}} modellerini kullanmak için {{provider}} API anahtarınızı girin.",
+    "{{provider}} hesabınızı bağlamak ve CannonBolt'ta {{provider}} modellerini kullanmak için {{provider}} API anahtarınızı girin.",
   "provider.connect.apiKey.description.local":
     "Connect to your local {{provider}} server. Leave the API key empty if the server does not require one (default for localhost).",
   "provider.connect.atomicChat.description":
@@ -143,7 +143,7 @@ export const dict = {
   "provider.connect.azure.baseURL.label": "Azure OpenAI uç nokta URL'si",
   "provider.connect.azure.baseURL.placeholder": "örn. https://my-models.openai.azure.com/openai",
   "provider.connect.oauth.code.visit.prefix":
-    "Hesabınızı bağlamak ve CannonBolt'da {{provider}} modellerini kullanmak için ",
+    "Hesabınızı bağlamak ve CannonBolt'ta {{provider}} modellerini kullanmak için ",
   "provider.connect.oauth.code.visit.link": "bu bağlantıya",
   "provider.connect.oauth.code.visit.suffix": " tıklayarak yetkilendirme kodunuzu alın.",
   "provider.connect.oauth.code.label": "{{method}} yetkilendirme kodu",
@@ -152,7 +152,7 @@ export const dict = {
   "provider.connect.oauth.auto.visit.prefix": "",
   "provider.connect.oauth.auto.visit.link": "Bu bağlantıya",
   "provider.connect.oauth.auto.visit.suffix":
-    " tıklayarak aşağıdaki kodu girin ve hesabınızı bağlayarak CannonBolt'da {{provider}} modellerini kullanın.",
+    " tıklayarak aşağıdaki kodu girin ve hesabınızı bağlayarak CannonBolt'ta {{provider}} modellerini kullanın.",
   "provider.connect.oauth.auto.confirmationCode": "Onay kodu",
   "provider.connect.toast.connected.title": "{{provider}} bağlandı",
   "provider.connect.toast.connected.description": "{{provider}} modelleri artık kullanımda.",
@@ -839,25 +839,25 @@ export const dict = {
   "settings.aboutKiloCode.support.prefix": "Faturalama veya hesap soruları için Müşteri Desteği ile iletişime geçin:",
   "settings.aboutKiloCode.resetSettings.title": "Ayarları Sıfırla",
   "settings.aboutKiloCode.resetSettings.description":
-    "Bu, yalnızca VS Code uzantısına özgü ayarları varsayılan değerlerine sıfırlar. Modlar ve otomatik onay kuralları gibi CLI ile paylaşılan ayarlar, CLI yapılandırmasında depolanır ve sıfırlanmaz.",
+    "Bu, yalnızca CannonBolt uzantısına özgü ayarları varsayılan değerlerine sıfırlar. Modlar ve otomatik onay kuralları gibi CLI ile paylaşılan ayarlar, CLI yapılandırmasında depolanır ve sıfırlanmaz.",
   "settings.aboutKiloCode.resetSettings.button": "Tüm Ayarları Sıfırla",
   "settings.aboutKiloCode.resetSettings.notificationsButton": "Reset Read Notifications",
   "settings.aboutKiloCode.settingsTransfer.title": "Ayar Aktarımı",
   "settings.aboutKiloCode.settingsTransfer.description":
-    "Ayarlarınızı VS Code örnekleri arasında aktarmak için dışa veya içe aktarın.",
+    "Ayarlarınızı CannonBolt örnekleri arasında aktarmak için dışa veya içe aktarın.",
   "settings.aboutKiloCode.exportSettings": "Dışa Aktar",
   "settings.aboutKiloCode.importSettings": "İçe Aktar",
   "settings.aboutKiloCode.importSettings.invalidJson": "Geçersiz JSON dosyası. Lütfen geçerli bir ayar dosyası seçin.",
   "settings.aboutKiloCode.importSettings.invalidConfig": "Dosya geçerli CannonBolt ayarları içermiyor.",
   "settings.aboutKiloCode.importSettings.tooLarge": "Dosya çok büyük. Ayar dosyaları 1 MB altında olmalıdır.",
   "settings.aboutKiloCode.importSettings.newerVersion":
-    "Bu dosya CannonBolt'nun daha yeni bir sürümünden dışa aktarılmış. Bazı ayarlar göz ardı edilebilir.",
+    "Bu dosya CannonBolt'un daha yeni bir sürümünden dışa aktarılmış. Bazı ayarlar göz ardı edilebilir.",
   "settings.aboutKiloCode.importSettings.success":
     "Ayarlar içe aktarıldı. Yukarıdaki değişiklikleri gözden geçirin, ardından Kaydet'e tıklayın.",
 
   "settings.aboutKiloCode.telemetry.title": "Telemetri",
   "settings.aboutKiloCode.telemetry.description":
-    "CannonBolt'nun telemetri ayarını değiştirmek için bu anahtarı kullanın. VS Code veya çalışma ortamı telemetriyi devre dışı bırakırsa telemetri kapalı kalır.",
+    "CannonBolt'un telemetri ayarını değiştirmek için bu anahtarı kullanın. CannonBolt veya çalışma ortamı telemetriyi devre dışı bırakırsa telemetri kapalı kalır.",
   "settings.aboutKiloCode.telemetry.toggle": "Telemetriyi etkinleştir",
   "settings.aboutKiloCode.telemetry.saveFailed": "Telemetri ayarı güncellenemedi",
 
@@ -878,8 +878,8 @@ export const dict = {
   "settings.browser.headless.description": "Başsız modda çalıştır (görünür tarayıcı penceresi yok).",
 
   "settings.language.description":
-    '"Otomatik" VS Code görüntüleme dilinizi kullanır. CannonBolt AI arayüzü için dil seçin.',
-  "settings.language.auto": "Otomatik (VS Code dili)",
+    '"Otomatik" CannonBolt görüntüleme dilinizi kullanır. CannonBolt AI arayüzü için dil seçin.',
+  "settings.language.auto": "Otomatik (CannonBolt dili)",
   "settings.language.current": "Mevcut:",
 
   "common.add": "Ekle",
@@ -897,12 +897,12 @@ export const dict = {
   "settings.notifications.enable.title": "Sesli bildirimleri etkinleştir",
   "settings.notifications.enable.description":
     "Oturumlar tamamlandığında, bir hatayla karşılaşıldığında veya sizden giriş beklendiğinde ses çal",
-  "settings.notifications.workbench.title": "VS Code bildirimlerini etkinleştir",
+  "settings.notifications.workbench.title": "CannonBolt bildirimlerini etkinleştir",
   "settings.notifications.workbench.description":
-    "CannonBolt bir görevi tamamladığında veya sizden giriş beklendiğinde VS Code bildirimlerini göster",
+    "CannonBolt bir görevi tamamladığında veya sizden giriş beklendiğinde CannonBolt bildirimlerini göster",
   "settings.notifications.os.title": "İşletim sistemi bildirimlerini etkinleştir",
   "settings.notifications.os.description":
-    "VS Code etkin değilken CannonBolt bir görevi tamamladığında veya sizden giriş beklendiğinde yerel işletim sistemi bildirim uyarılarını göster.",
+    "CannonBolt etkin değilken CannonBolt bir görevi tamamladığında veya sizden giriş beklendiğinde yerel işletim sistemi bildirim uyarılarını göster.",
   "settings.notifications.testSound": "Test et",
   "settings.notifications.testOS": "Test et",
   "settings.notifications.testOS.testing": "Test bildirimi gönderiliyor…",
@@ -952,7 +952,7 @@ export const dict = {
   "settings.models.speechToTextModel.description": "Sesli giriş için CannonBolt Gateway transkripsiyon modelini seçin.",
   "settings.experimental.nativeNotebookTools.title": "Yerel Not Defteri Araçları",
   "settings.experimental.nativeNotebookTools.description":
-    "VS Code not defterlerini okumak, düzenlemek ve çalıştırmak için deneysel araçları etkinleştir",
+    "CannonBolt not defterlerini okumak, düzenlemek ve çalıştırmak için deneysel araçları etkinleştir",
   "settings.experimental.globIncludeIgnored.title": "Yok sayılan yollarda ara",
   "settings.experimental.globIncludeIgnored.description":
     ".gitignore veya diğer yok sayma dosyaları hariç tutsa bile glob aracının araması gereken klasörler veya dosyalar. Çalışma alanına göre gitignore tarzı desenler kullanın; bunların içindeki yok sayılan klasörler atlanmaya devam eder.",
@@ -1062,7 +1062,7 @@ export const dict = {
   "settings.agentBehaviour.claudeCompat.heading": "Claude Code Uyumluluğu",
   "settings.agentBehaviour.claudeCompat.title": "Claude Code Dosyalarını Yükle",
   "settings.agentBehaviour.claudeCompat.description":
-    "Claude Code yapılandırma dizininizdeki CLAUDE.md talimatlarını ve becerilerini oturumlara yükleyin. CannonBolt'nun Claude Code talimatlarınızı ve becerilerinizi kullanmasını istiyorsanız bunu etkinleştirin. Yeniden başlatma gerektirir.",
+    "Claude Code yapılandırma dizininizdeki CLAUDE.md talimatlarını ve becerilerini oturumlara yükleyin. CannonBolt'un Claude Code talimatlarınızı ve becerilerinizi kullanmasını istiyorsanız bunu etkinleştirin. Yeniden başlatma gerektirir.",
   "settings.agentBehaviour.removeMcp.title": "MCP sunucusunu kaldır",
   "settings.agentBehaviour.removeMcp.confirm":
     '"{{name}}" MCP sunucusu kaldırılsın mı? Bu, yapılandırmanızdan kaldırılacak.',
@@ -1272,7 +1272,7 @@ export const dict = {
   "settings.display.username.description": "Sohbetlerde görüntülenen özel kullanıcı adı",
   "settings.display.fontSize.title": "Yazı Tipi Boyutu",
   "settings.display.fontSize.description":
-    "CannonBolt webview UI yazı tipi boyutunu VS Code'dan bağımsız olarak ayarlayın.",
+    "CannonBolt webview UI yazı tipi boyutunu CannonBolt Editor'dan bağımsız olarak ayarlayın.",
   "settings.display.reasoningDisplay.title": "Akıl Yürütme Blokları",
   "settings.display.reasoningDisplay.description":
     "Akıl yürütme bloklarının nasıl başlayacağını seçin. Genişletilmiş tam metni gösterir, Önizleme kısa ve kaydırılabilir bir önizlemeyle sınırlar, Başlık ise siz açana kadar yalnızca başlığı ve akış göstergesini gösterir.",
@@ -1433,7 +1433,7 @@ export const dict = {
   "settings.indexing.kiloModel.title": "CannonBolt model önayarı",
   "settings.indexing.kiloModel.description": "Desteklenen bir CannonBolt-hosted embeddings modeli seçin.",
   "settings.indexing.kiloSignIn.title": "CannonBolt oturumu açmak gerekiyor",
-  "settings.indexing.kiloSignIn.description": "Hosted embeddings kullanmak için CannonBolt'da oturum açın.",
+  "settings.indexing.kiloSignIn.description": "Hosted embeddings kullanmak için CannonBolt'ta oturum açın.",
   // Missing translations - English fallbacks until translated
   "profile.switchingAccount": "Hesap değiştiriliyor…",
   "profile.unavailableAccount": "Kullanılamayan hesap",

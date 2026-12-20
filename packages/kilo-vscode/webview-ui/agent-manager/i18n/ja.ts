@@ -70,7 +70,7 @@ export const dict = {
   "agentManager.project.missing": "リポジトリが見つかりません",
   "agentManager.project.settings": "プロジェクト設定",
   "agentManager.project.restricted":
-    "現在の VS Code ワークスペースはホームフォルダーまたはファイルシステムのルートです。Agent Manager を使用するには、VS Code で特定のプロジェクトフォルダーを開いてください。",
+    "現在の CannonBolt ワークスペースはホームフォルダーまたはファイルシステムのルートです。Agent Manager を使用するには、CannonBolt で特定のプロジェクトフォルダーを開いてください。",
   "agentManager.updateBase.title": "ベースから更新",
   "agentManager.updateBase.selectWorktree": "最初に管理対象の worktree を選択してください。",
 
@@ -88,7 +88,7 @@ export const dict = {
   "agentManager.worktree.defaultBaseBranchAuto": "自動検出",
   "agentManager.worktree.copyPath": "パスをコピー",
   "agentManager.worktree.continueInCloud": "Continue in Cloud",
-  "agentManager.worktree.openInVscode": "VS Codeで開く",
+  "agentManager.worktree.openInVscode": "CannonBolt Editorで開く",
   "agentManager.worktree.rename": "名前を変更",
   "agentManager.worktree.pin": "ピン留め",
   "agentManager.worktree.unpin": "ピン留めを解除",
@@ -146,13 +146,13 @@ export const dict = {
   "agentManager.terminal.empty": "ここにはまだターミナルがありません",
   "agentManager.terminal.start": "ターミナルを開始",
   "agentManager.terminal.destination": "ターミナルボタンで開く場所を選択",
-  "agentManager.terminal.openInVscode": "VS Codeのターミナル",
+  "agentManager.terminal.openInVscode": "CannonBoltのターミナル",
   "agentManager.terminal.openInPanel": "Agent Managerパネル",
   "agentManager.terminal.errorTitle": "ターミナルエラー",
   "agentManager.setup.failed": "ワークスペースのセットアップに失敗しました",
   "agentManager.setup.settingUp": "ワークスペースをセットアップ中",
   "agentManager.setup.error.git_not_found":
-    "Gitがインストールされていないか、PATHに見つかりません。GitをインストールしてVS Codeを再起動してください。",
+    "Gitがインストールされていないか、PATHに見つかりません。GitをインストールしてCannonBoltを再起動してください。",
   "agentManager.setup.error.not_git_repo": "worktreesを使用するには、gitリポジトリを含むフォルダーを開いてください。",
   "agentManager.setup.error.lfs_missing":
     "このリポジトリはGit LFSを使用していますが、git-lfsが見つかりませんでした。Git LFSをインストールしてください。",
@@ -231,7 +231,7 @@ export const dict = {
   "agentManager.diff.applyBranchOnly":
     "適用はブランチ全体の差分に対してのみ利用できます。適用するにはスコープを Branch に切り替えてください。",
   "agentManager.open.button": "開く",
-  "agentManager.open.tooltip": "このWorktreeをVS Codeで開く",
+  "agentManager.open.tooltip": "このWorktreeをCannonBolt Editorで開く",
   "agentManager.apply.globalButton": "適用",
   "agentManager.apply.tooltip": "選択したワークツリーの変更をローカルブランチに適用",
   "agentManager.apply.dialogTitle": "ローカルブランチに変更を適用",

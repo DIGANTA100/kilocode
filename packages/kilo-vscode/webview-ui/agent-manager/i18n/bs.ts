@@ -70,7 +70,7 @@ export const dict = {
   "agentManager.project.missing": "Repozitorij nije pronađen",
   "agentManager.project.settings": "Postavke projekta",
   "agentManager.project.restricted":
-    "Vaš trenutni VS Code radni prostor je vaša početna fascikla ili korijen sistema datoteka. Otvorite određenu projektnu fasciklu u VS Code-u da koristite Agent Manager.",
+    "Vaš trenutni CannonBolt radni prostor je vaša početna fascikla ili korijen sistema datoteka. Otvorite određenu projektnu fasciklu u CannonBolt-u da koristite Agent Manager.",
   "agentManager.updateBase.title": "Ažuriraj iz baze",
   "agentManager.updateBase.selectWorktree": "Prvo odaberite worktree kojim upravlja Agent Manager.",
 
@@ -88,7 +88,7 @@ export const dict = {
   "agentManager.worktree.defaultBaseBranchAuto": "Automatsko otkrivanje",
   "agentManager.worktree.copyPath": "Kopiraj putanju",
   "agentManager.worktree.continueInCloud": "Continue in Cloud",
-  "agentManager.worktree.openInVscode": "Otvori u VS Code",
+  "agentManager.worktree.openInVscode": "Otvori u CannonBolt Editor",
   "agentManager.worktree.rename": "Preimenuj",
   "agentManager.worktree.pin": "Zakači",
   "agentManager.worktree.unpin": "Otkači",
@@ -144,13 +144,13 @@ export const dict = {
   "agentManager.terminal.empty": "Ovdje još nema terminala",
   "agentManager.terminal.start": "Pokreni terminal",
   "agentManager.terminal.destination": "Odaberite šta otvara dugme terminala",
-  "agentManager.terminal.openInVscode": "VS Code terminal",
+  "agentManager.terminal.openInVscode": "CannonBolt terminal",
   "agentManager.terminal.openInPanel": "Panel Agent Managera",
   "agentManager.terminal.errorTitle": "Greška terminala",
   "agentManager.setup.failed": "Postavljanje radnog prostora neuspješno",
   "agentManager.setup.settingUp": "Postavljanje radnog prostora",
   "agentManager.setup.error.git_not_found":
-    "Git nije instaliran ili nije pronađen u PATH-u. Molimo instalirajte Git i ponovo pokrenite VS Code.",
+    "Git nije instaliran ili nije pronađen u PATH-u. Molimo instalirajte Git i ponovo pokrenite CannonBolt.",
   "agentManager.setup.error.not_git_repo":
     "Otvorite fasciklu koja sadrži git repozitorijum da biste koristili worktrees.",
   "agentManager.setup.error.lfs_missing":
@@ -231,7 +231,7 @@ export const dict = {
   "agentManager.diff.applyBranchOnly":
     "Primijeni radi samo s kompletnim diffom grane. Prebacite se na opseg Branch da biste primijenili.",
   "agentManager.open.button": "Otvori",
-  "agentManager.open.tooltip": "Otvori ovaj worktree u VS Code-u",
+  "agentManager.open.tooltip": "Otvori ovaj worktree u CannonBolt Editor-u",
   "agentManager.apply.globalButton": "Primijeni",
   "agentManager.apply.tooltip": "Primijeni promjene odabranog radnog stabla na lokalnu granu",
   "agentManager.apply.dialogTitle": "Primijeni promjene na lokalnu granu",

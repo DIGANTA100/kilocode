@@ -9,5 +9,5 @@ export const dict = {
   "kilocode:attention.test": "Bu, CannonBolt AI'dan bir test bildirimidir.",
   "kilocode:attention.unsupported": "İşletim sistemi bildirimleri bu platformda desteklenmiyor.",
   "kilocode:attention.identity":
-    "Bu düzenleyicinin bildirim kimliği belirlenemedi, bu nedenle yerel bildirimler kullanılamıyor. VS Code bildirimleri çalışmaya devam ediyor.",
+    "Bu düzenleyicinin bildirim kimliği belirlenemedi, bu nedenle yerel bildirimler kullanılamıyor. CannonBolt bildirimleri çalışmaya devam ediyor.",
 }

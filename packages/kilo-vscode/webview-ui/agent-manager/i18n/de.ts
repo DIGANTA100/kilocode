@@ -77,7 +77,7 @@ export const dict = {
   "agentManager.project.missing": "Repository nicht gefunden",
   "agentManager.project.settings": "Projekteinstellungen",
   "agentManager.project.restricted":
-    "Ihr aktueller VS Code-Arbeitsbereich ist Ihr Home-Ordner oder das Dateisystemstammverzeichnis. Öffnen Sie einen bestimmten Projektordner in VS Code, um den Agent Manager zu verwenden.",
+    "Ihr aktueller CannonBolt-Arbeitsbereich ist Ihr Home-Ordner oder das Dateisystemstammverzeichnis. Öffnen Sie einen bestimmten Projektordner in CannonBolt, um den Agent Manager zu verwenden.",
   "agentManager.updateBase.title": "Von der Basis aktualisieren",
   "agentManager.updateBase.selectWorktree": "Wählen Sie zuerst einen verwalteten Worktree aus.",
 
@@ -95,7 +95,7 @@ export const dict = {
   "agentManager.worktree.defaultBaseBranchAuto": "Automatisch erkennen",
   "agentManager.worktree.copyPath": "Pfad kopieren",
   "agentManager.worktree.continueInCloud": "Continue in Cloud",
-  "agentManager.worktree.openInVscode": "In VS Code öffnen",
+  "agentManager.worktree.openInVscode": "In CannonBolt Editor öffnen",
   "agentManager.worktree.rename": "Umbenennen",
   "agentManager.worktree.pin": "Anheften",
   "agentManager.worktree.unpin": "Lösen",
@@ -153,13 +153,13 @@ export const dict = {
   "agentManager.terminal.empty": "Hier ist noch kein Terminal",
   "agentManager.terminal.start": "Terminal starten",
   "agentManager.terminal.destination": "Auswählen, was die Terminal-Schaltfläche öffnet",
-  "agentManager.terminal.openInVscode": "VS Code-Terminal",
+  "agentManager.terminal.openInVscode": "CannonBolt-Terminal",
   "agentManager.terminal.openInPanel": "Agent Manager-Panel",
   "agentManager.terminal.errorTitle": "Terminal-Fehler",
   "agentManager.setup.failed": "Einrichtung des Arbeitsbereichs fehlgeschlagen",
   "agentManager.setup.settingUp": "Arbeitsbereich wird eingerichtet",
   "agentManager.setup.error.git_not_found":
-    "Git ist nicht installiert oder wurde nicht im PATH gefunden. Bitte installieren Sie Git und starten Sie VS Code neu.",
+    "Git ist nicht installiert oder wurde nicht im PATH gefunden. Bitte installieren Sie Git und starten Sie CannonBolt neu.",
   "agentManager.setup.error.not_git_repo":
     "Öffnen Sie einen Ordner, der ein Git-Repository enthält, um Worktrees zu verwenden.",
   "agentManager.setup.error.lfs_missing":
@@ -240,7 +240,7 @@ export const dict = {
   "agentManager.diff.applyBranchOnly":
     "Anwenden funktioniert nur für den vollständigen Branch-Diff. Wechsle zum Bereich Branch, um anzuwenden.",
   "agentManager.open.button": "Öffnen",
-  "agentManager.open.tooltip": "Dieses Worktree in VS Code öffnen",
+  "agentManager.open.tooltip": "Dieses Worktree in CannonBolt Editor öffnen",
   "agentManager.apply.globalButton": "Anwenden",
   "agentManager.apply.tooltip": "Ausgewählte Worktree-Änderungen auf den lokalen Branch anwenden",
   "agentManager.apply.dialogTitle": "Änderungen auf den lokalen Branch anwenden",

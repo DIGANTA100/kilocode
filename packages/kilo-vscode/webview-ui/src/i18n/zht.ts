@@ -778,11 +778,11 @@ export const dict = {
   "settings.aboutKiloCode.support.prefix": "如有帳單或帳戶問題，請聯繫客戶支援",
   "settings.aboutKiloCode.resetSettings.title": "重置設定",
   "settings.aboutKiloCode.resetSettings.description":
-    "此操作僅將 VS Code 擴充功能專屬設定重置為預設值。與 CLI 共享的設定（例如模式和自動核准規則）儲存在 CLI 設定中，不會被重置。",
+    "此操作僅將 CannonBolt 擴充功能專屬設定重置為預設值。與 CLI 共享的設定（例如模式和自動核准規則）儲存在 CLI 設定中，不會被重置。",
   "settings.aboutKiloCode.resetSettings.button": "重置所有設定",
   "settings.aboutKiloCode.resetSettings.notificationsButton": "Reset Read Notifications",
   "settings.aboutKiloCode.settingsTransfer.title": "設定轉移",
-  "settings.aboutKiloCode.settingsTransfer.description": "匯出或匯入設定，以便在 VS Code 實例之間轉移。",
+  "settings.aboutKiloCode.settingsTransfer.description": "匯出或匯入設定，以便在 CannonBolt 實例之間轉移。",
   "settings.aboutKiloCode.exportSettings": "匯出",
   "settings.aboutKiloCode.importSettings": "匯入",
   "settings.aboutKiloCode.importSettings.invalidJson": "無效的 JSON 檔案。請選擇有效的設定檔。",
@@ -793,7 +793,7 @@ export const dict = {
 
   "settings.aboutKiloCode.telemetry.title": "遙測",
   "settings.aboutKiloCode.telemetry.description":
-    "使用此開關變更 CannonBolt 的遙測設定。如果 VS Code 或執行環境停用了遙測，遙測將維持關閉。",
+    "使用此開關變更 CannonBolt 的遙測設定。如果 CannonBolt 或執行環境停用了遙測，遙測將維持關閉。",
   "settings.aboutKiloCode.telemetry.toggle": "啟用遙測",
   "settings.aboutKiloCode.telemetry.saveFailed": "無法更新遙測設定",
 
@@ -813,8 +813,8 @@ export const dict = {
   "settings.browser.headless.title": "無頭模式",
   "settings.browser.headless.description": "以無頭模式執行（無可見瀏覽器視窗）。",
 
-  "settings.language.description": "選擇 CannonBolt AI 介面的語言。「自動」使用 VS Code 的顯示語言。",
-  "settings.language.auto": "自動（VS Code 語言）",
+  "settings.language.description": "選擇 CannonBolt AI 介面的語言。「自動」使用 CannonBolt 的顯示語言。",
+  "settings.language.auto": "自動（CannonBolt 語言）",
   "settings.language.current": "目前：",
 
   "common.add": "新增",
@@ -829,11 +829,11 @@ export const dict = {
   "settings.notifications.sounds": "聲音",
   "settings.notifications.enable.title": "啟用聲音通知",
   "settings.notifications.enable.description": "在工作階段完成、遇到錯誤或需要你輸入時播放聲音",
-  "settings.notifications.workbench.title": "啟用 VS Code 通知",
-  "settings.notifications.workbench.description": "在 CannonBolt 完成工作或需要你輸入時顯示 VS Code 通知",
+  "settings.notifications.workbench.title": "啟用 CannonBolt 通知",
+  "settings.notifications.workbench.description": "在 CannonBolt 完成工作或需要你輸入時顯示 CannonBolt 通知",
   "settings.notifications.os.title": "啟用作業系統通知",
   "settings.notifications.os.description":
-    "在 VS Code 未處於使用中狀態時，若 CannonBolt 完成工作或需要你輸入，則顯示原生作業系統通知提醒。",
+    "在 CannonBolt 未處於使用中狀態時，若 CannonBolt 完成工作或需要你輸入，則顯示原生作業系統通知提醒。",
   "settings.notifications.testSound": "測試",
   "settings.notifications.testOS": "測試",
   "settings.notifications.testOS.testing": "正在傳送測試通知…",
@@ -880,7 +880,7 @@ export const dict = {
   "settings.models.speechToTextModel.title": "語音轉文字模型",
   "settings.models.speechToTextModel.description": "選擇用於語音輸入的 CannonBolt Gateway 轉錄模型。",
   "settings.experimental.nativeNotebookTools.title": "原生筆記本工具",
-  "settings.experimental.nativeNotebookTools.description": "啟用用於讀取、編輯和執行 VS Code 筆記本的實驗性工具",
+  "settings.experimental.nativeNotebookTools.description": "啟用用於讀取、編輯和執行 CannonBolt 筆記本的實驗性工具",
   "settings.experimental.globIncludeIgnored.title": "搜尋被忽略的路徑",
   "settings.experimental.globIncludeIgnored.description":
     "即使被 .gitignore 或其他忽略檔案排除，glob 工具仍應搜尋的資料夾或檔案。使用相對於工作區的 gitignore 風格模式；其中被忽略的子資料夾仍會被略過。",
@@ -1202,7 +1202,7 @@ export const dict = {
   "settings.display.username.title": "使用者名稱",
   "settings.display.username.description": "對話中顯示的自訂使用者名稱",
   "settings.display.fontSize.title": "字體大小",
-  "settings.display.fontSize.description": "獨立於 VS Code 調整 CannonBolt webview UI 的字體大小。",
+  "settings.display.fontSize.description": "獨立於 CannonBolt Editor 調整 CannonBolt webview UI 的字體大小。",
   "settings.display.reasoningDisplay.title": "推理區塊",
   "settings.display.reasoningDisplay.description":
     "選擇推理區塊的起始顯示方式。展開會顯示完整文字，預覽會將其限制為簡短的可捲動預覽，標題僅顯示標題和串流指示器，直到你開啟它。",

@@ -9,5 +9,5 @@ export const dict = {
   "kilocode:attention.test": "これは CannonBolt AI のテスト通知です。",
   "kilocode:attention.unsupported": "このプラットフォームでは OS 通知はサポートされていません。",
   "kilocode:attention.identity":
-    "このエディターの通知 ID を特定できなかったため、ネイティブ通知は利用できません。VS Code の通知は引き続き利用できます。",
+    "このエディターの通知 ID を特定できなかったため、ネイティブ通知は利用できません。CannonBolt の通知は引き続き利用できます。",
 }

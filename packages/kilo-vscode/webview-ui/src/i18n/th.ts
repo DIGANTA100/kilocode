@@ -841,12 +841,12 @@ export const dict = {
   "settings.aboutKiloCode.support.prefix": "สำหรับคำถามเกี่ยวกับการเรียกเก็บเงินหรือบัญชี ติดต่อฝ่ายสนับสนุนลูกค้าที่",
   "settings.aboutKiloCode.resetSettings.title": "รีเซ็ตการตั้งค่า",
   "settings.aboutKiloCode.resetSettings.description":
-    "การดำเนินการนี้จะรีเซ็ตเฉพาะการตั้งค่าเฉพาะของส่วนขยาย VS Code กลับเป็นค่าเริ่มต้นเท่านั้น การตั้งค่าที่ใช้ร่วมกับ CLI เช่น โหมดและกฎการอนุมัติอัตโนมัติ จะถูกเก็บไว้ในการกำหนดค่า CLI และจะไม่ถูกรีเซ็ต",
+    "การดำเนินการนี้จะรีเซ็ตเฉพาะการตั้งค่าเฉพาะของส่วนขยาย CannonBolt กลับเป็นค่าเริ่มต้นเท่านั้น การตั้งค่าที่ใช้ร่วมกับ CLI เช่น โหมดและกฎการอนุมัติอัตโนมัติ จะถูกเก็บไว้ในการกำหนดค่า CLI และจะไม่ถูกรีเซ็ต",
   "settings.aboutKiloCode.resetSettings.button": "รีเซ็ตการตั้งค่าทั้งหมด",
   "settings.aboutKiloCode.resetSettings.notificationsButton": "Reset Read Notifications",
   "settings.aboutKiloCode.settingsTransfer.title": "ถ่ายโอนการตั้งค่า",
   "settings.aboutKiloCode.settingsTransfer.description":
-    "ส่งออกหรือนำเข้าการตั้งค่าเพื่อถ่ายโอนระหว่างอินสแตนซ์ VS Code",
+    "ส่งออกหรือนำเข้าการตั้งค่าเพื่อถ่ายโอนระหว่างอินสแตนซ์ CannonBolt",
   "settings.aboutKiloCode.exportSettings": "ส่งออก",
   "settings.aboutKiloCode.importSettings": "นำเข้า",
   "settings.aboutKiloCode.importSettings.invalidJson": "ไฟล์ JSON ไม่ถูกต้อง กรุณาเลือกไฟล์การตั้งค่าที่ถูกต้อง",
@@ -858,7 +858,7 @@ export const dict = {
 
   "settings.aboutKiloCode.telemetry.title": "Telemetry",
   "settings.aboutKiloCode.telemetry.description":
-    "ใช้สวิตช์นี้เพื่อเปลี่ยนการตั้งค่าการส่งข้อมูลเทเลเมทรีของ CannonBolt หาก VS Code หรือสภาพแวดล้อมปิดการส่งข้อมูลเทเลเมทรี การส่งข้อมูลจะยังคงปิดอยู่",
+    "ใช้สวิตช์นี้เพื่อเปลี่ยนการตั้งค่าการส่งข้อมูลเทเลเมทรีของ CannonBolt หาก CannonBolt หรือสภาพแวดล้อมปิดการส่งข้อมูลเทเลเมทรี การส่งข้อมูลจะยังคงปิดอยู่",
   "settings.aboutKiloCode.telemetry.toggle": "เปิดการส่งข้อมูลเทเลเมทรี",
   "settings.aboutKiloCode.telemetry.saveFailed": "ไม่สามารถอัปเดตการตั้งค่าการส่งข้อมูลเทเลเมทรีได้",
 
@@ -878,8 +878,8 @@ export const dict = {
   "settings.browser.headless.title": "โหมด Headless",
   "settings.browser.headless.description": "ทำงานในโหมด headless (ไม่มีหน้าต่างเบราว์เซอร์ที่มองเห็นได้)",
 
-  "settings.language.description": 'เลือกภาษาสำหรับ UI ของ CannonBolt AI "อัตโนมัติ" จะใช้ภาษาการแสดงผลของ VS Code',
-  "settings.language.auto": "อัตโนมัติ (ภาษา VS Code)",
+  "settings.language.description": 'เลือกภาษาสำหรับ UI ของ CannonBolt AI "อัตโนมัติ" จะใช้ภาษาการแสดงผลของ CannonBolt',
+  "settings.language.auto": "อัตโนมัติ (ภาษา CannonBolt)",
   "settings.language.current": "ปัจจุบัน:",
 
   "common.add": "เพิ่ม",
@@ -895,12 +895,12 @@ export const dict = {
   "settings.notifications.enable.title": "เปิดใช้การแจ้งเตือนด้วยเสียง",
   "settings.notifications.enable.description":
     "เล่นเสียงเมื่อเซสชันเสร็จสิ้น เกิดข้อผิดพลาด หรือต้องการให้คุณป้อนข้อมูล",
-  "settings.notifications.workbench.title": "เปิดใช้การแจ้งเตือนของ VS Code",
+  "settings.notifications.workbench.title": "เปิดใช้การแจ้งเตือนของ CannonBolt",
   "settings.notifications.workbench.description":
-    "แสดงการแจ้งเตือนของ VS Code เมื่อ CannonBolt ทำงานเสร็จหรือต้องการให้คุณป้อนข้อมูล",
+    "แสดงการแจ้งเตือนของ CannonBolt เมื่อ CannonBolt ทำงานเสร็จหรือต้องการให้คุณป้อนข้อมูล",
   "settings.notifications.os.title": "เปิดใช้การแจ้งเตือนของระบบปฏิบัติการ",
   "settings.notifications.os.description":
-    "แสดงการแจ้งเตือนแบบเนทีฟของระบบปฏิบัติการเมื่อ CannonBolt ทำงานเสร็จหรือต้องการให้คุณป้อนข้อมูลขณะที่ VS Code ไม่ได้ใช้งานอยู่",
+    "แสดงการแจ้งเตือนแบบเนทีฟของระบบปฏิบัติการเมื่อ CannonBolt ทำงานเสร็จหรือต้องการให้คุณป้อนข้อมูลขณะที่ CannonBolt ไม่ได้ใช้งานอยู่",
   "settings.notifications.testSound": "ทดสอบ",
   "settings.notifications.testOS": "ทดสอบ",
   "settings.notifications.testOS.testing": "กำลังส่งการแจ้งเตือนทดสอบ…",
@@ -950,7 +950,7 @@ export const dict = {
     "เลือกโมเดลการถอดเสียง CannonBolt Gateway สำหรับการป้อนข้อมูลด้วยเสียง",
   "settings.experimental.nativeNotebookTools.title": "เครื่องมือโน้ตบุ๊กดั้งเดิม",
   "settings.experimental.nativeNotebookTools.description":
-    "เปิดใช้งานเครื่องมือทดลองสำหรับการอ่าน แก้ไข และเรียกใช้โน้ตบุ๊ก VS Code",
+    "เปิดใช้งานเครื่องมือทดลองสำหรับการอ่าน แก้ไข และเรียกใช้โน้ตบุ๊ก CannonBolt",
   "settings.experimental.globIncludeIgnored.title": "ค้นหาพาธที่ถูกละเว้น",
   "settings.experimental.globIncludeIgnored.description":
     "โฟลเดอร์หรือไฟล์ที่เครื่องมือ glob ควรค้นหาแม้ว่า .gitignore หรือไฟล์ ignore อื่นๆ จะยกเว้นไว้ ใช้รูปแบบสไตล์ gitignore ที่อ้างอิงจากเวิร์กสเปซ โฟลเดอร์ที่ถูกละเว้นภายในจะยังคงถูกข้าม",
@@ -1289,7 +1289,7 @@ export const dict = {
   "settings.display.username.title": "ชื่อผู้ใช้",
   "settings.display.username.description": "ชื่อผู้ใช้กำหนดเองในบทสนทนา",
   "settings.display.fontSize.title": "ขนาดฟอนต์",
-  "settings.display.fontSize.description": "ปรับขนาดฟอนต์ webview UI ของ CannonBolt แยกเป็นอิสระจาก VS Code.",
+  "settings.display.fontSize.description": "ปรับขนาดฟอนต์ webview UI ของ CannonBolt แยกเป็นอิสระจาก CannonBolt Editor.",
   "settings.display.reasoningDisplay.title": "บล็อกเหตุผล",
   "settings.display.reasoningDisplay.description":
     "เลือกวิธีที่บล็อกเหตุผลเริ่มต้น ขยายจะแสดงข้อความเต็ม ตัวอย่างจะจำกัดให้เป็นตัวอย่างสั้นที่เลื่อนได้ และหัวข้อจะแสดงเฉพาะชื่อเรื่องและตัวบ่งชี้การสตรีมจนกว่าคุณจะเปิดมัน",

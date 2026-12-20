@@ -832,11 +832,11 @@ export const dict = {
   "settings.aboutKiloCode.support.prefix": "لأسئلة الفوترة أو الحساب، تواصل مع دعم العملاء على",
   "settings.aboutKiloCode.resetSettings.title": "إعادة تعيين الإعدادات",
   "settings.aboutKiloCode.resetSettings.description":
-    "يؤدي هذا إلى إعادة تعيين الإعدادات الخاصة بامتداد VS Code فقط إلى قيمها الافتراضية. الإعدادات المشتركة مع CLI، مثل الأوضاع وقواعد الموافقة التلقائية، مخزّنة في تكوين CLI ولن تتأثر.",
+    "يؤدي هذا إلى إعادة تعيين الإعدادات الخاصة بامتداد CannonBolt فقط إلى قيمها الافتراضية. الإعدادات المشتركة مع CLI، مثل الأوضاع وقواعد الموافقة التلقائية، مخزّنة في تكوين CLI ولن تتأثر.",
   "settings.aboutKiloCode.resetSettings.button": "إعادة تعيين جميع الإعدادات",
   "settings.aboutKiloCode.resetSettings.notificationsButton": "Reset Read Notifications",
   "settings.aboutKiloCode.settingsTransfer.title": "نقل الإعدادات",
-  "settings.aboutKiloCode.settingsTransfer.description": "تصدير أو استيراد إعداداتك لنقلها بين نُسخ VS Code.",
+  "settings.aboutKiloCode.settingsTransfer.description": "تصدير أو استيراد إعداداتك لنقلها بين نُسخ CannonBolt.",
   "settings.aboutKiloCode.exportSettings": "تصدير",
   "settings.aboutKiloCode.importSettings": "استيراد",
   "settings.aboutKiloCode.importSettings.invalidJson": "ملف JSON غير صالح. يرجى اختيار ملف إعدادات صالح.",
@@ -848,7 +848,7 @@ export const dict = {
 
   "settings.aboutKiloCode.telemetry.title": "Telemetry",
   "settings.aboutKiloCode.telemetry.description":
-    "استخدم هذا المفتاح لتغيير إعداد القياس عن بُعد في CannonBolt. يظل القياس عن بُعد معطّلًا إذا عطّله VS Code أو عطّلته بيئة التشغيل.",
+    "استخدم هذا المفتاح لتغيير إعداد القياس عن بُعد في CannonBolt. يظل القياس عن بُعد معطّلًا إذا عطّله CannonBolt أو عطّلته بيئة التشغيل.",
   "settings.aboutKiloCode.telemetry.toggle": "تفعيل القياس عن بُعد",
   "settings.aboutKiloCode.telemetry.saveFailed": "تعذّر تحديث إعداد القياس عن بُعد",
 
@@ -868,8 +868,8 @@ export const dict = {
   "settings.browser.headless.title": "الوضع بدون واجهة",
   "settings.browser.headless.description": "التشغيل في الوضع بدون واجهة (بدون نافذة متصفح مرئية).",
 
-  "settings.language.description": 'اختر اللغة لواجهة CannonBolt AI. "تلقائي" يستخدم لغة عرض VS Code.',
-  "settings.language.auto": "تلقائي (لغة VS Code)",
+  "settings.language.description": 'اختر اللغة لواجهة CannonBolt AI. "تلقائي" يستخدم لغة عرض CannonBolt.',
+  "settings.language.auto": "تلقائي (لغة CannonBolt)",
   "settings.language.current": "الحالية:",
 
   "common.add": "إضافة",
@@ -884,11 +884,12 @@ export const dict = {
   "settings.notifications.sounds": "أصوات",
   "settings.notifications.enable.title": "تمكين الإشعارات الصوتية",
   "settings.notifications.enable.description": "تشغيل أصوات عند اكتمال الجلسات أو حدوث خطأ أو الحاجة إلى ردّك",
-  "settings.notifications.workbench.title": "تفعيل إشعارات VS Code",
-  "settings.notifications.workbench.description": "عرض إشعارات VS Code عند اكتمال مهمة CannonBolt أو الحاجة إلى ردّك",
+  "settings.notifications.workbench.title": "تفعيل إشعارات CannonBolt",
+  "settings.notifications.workbench.description":
+    "عرض إشعارات CannonBolt عند اكتمال مهمة CannonBolt أو الحاجة إلى ردّك",
   "settings.notifications.os.title": "تفعيل إشعارات نظام التشغيل",
   "settings.notifications.os.description":
-    "عرض تنبيهات إشعارات نظام التشغيل الأصلية عند اكتمال مهمة CannonBolt أو الحاجة إلى ردّك بينما يكون VS Code غير نشط.",
+    "عرض تنبيهات إشعارات نظام التشغيل الأصلية عند اكتمال مهمة CannonBolt أو الحاجة إلى ردّك بينما يكون CannonBolt غير نشط.",
   "settings.notifications.testSound": "اختبار",
   "settings.notifications.testOS": "اختبار",
   "settings.notifications.testOS.testing": "جارٍ إرسال إشعار تجريبي…",
@@ -937,7 +938,7 @@ export const dict = {
   "settings.models.speechToTextModel.description": "اختر نموذج نسخ CannonBolt Gateway للإدخال الصوتي.",
   "settings.experimental.nativeNotebookTools.title": "أدوات الدفاتر الأصلية",
   "settings.experimental.nativeNotebookTools.description":
-    "تمكين الأدوات التجريبية لقراءة دفاتر VS Code وتحريرها وتنفيذها",
+    "تمكين الأدوات التجريبية لقراءة دفاتر CannonBolt وتحريرها وتنفيذها",
   "settings.experimental.globIncludeIgnored.title": "البحث في المسارات المتجاهلة",
   "settings.experimental.globIncludeIgnored.description":
     "المجلدات أو الملفات التي يجب أن تبحث فيها أداة glob حتى عندما يستبعدها .gitignore أو ملفات التجاهل الأخرى. استخدم أنماطًا بأسلوب gitignore نسبةً إلى مساحة العمل؛ تبقى المجلدات المتجاهلة داخلها مستبعدة.",
@@ -1277,7 +1278,8 @@ export const dict = {
   "settings.display.username.title": "اسم المستخدم",
   "settings.display.username.description": "اسم مستخدم مخصص في المحادثات",
   "settings.display.fontSize.title": "حجم الخط",
-  "settings.display.fontSize.description": "اضبط حجم خط webview UI الخاص بـ CannonBolt بشكل مستقل عن VS Code.",
+  "settings.display.fontSize.description":
+    "اضبط حجم خط webview UI الخاص بـ CannonBolt بشكل مستقل عن CannonBolt Editor.",
   "settings.display.reasoningDisplay.title": "كتل الاستدلال",
   "settings.display.reasoningDisplay.description":
     "اختر كيفية بدء كتل الاستدلال. يعرض موسّعة النص الكامل، ويحدّ معاينة منه إلى معاينة قصيرة قابلة للتمرير، ويعرض عنوان ومؤشر البث فقط حتى تفتحه.",

@@ -72,7 +72,7 @@ export const dict = {
   "agentManager.project.missing": "Depo bulunamadı",
   "agentManager.project.settings": "Proje ayarları",
   "agentManager.project.restricted":
-    "Mevcut VS Code çalışma alanınız ana klasörünüz veya dosya sistemi köküdür. Agent Manager'ı kullanmak için VS Code'da belirli bir proje klasörü açın.",
+    "Mevcut CannonBolt çalışma alanınız ana klasörünüz veya dosya sistemi köküdür. Agent Manager'ı kullanmak için CannonBolt'ta belirli bir proje klasörü açın.",
   "agentManager.updateBase.title": "Temel daldan güncelle",
   "agentManager.updateBase.selectWorktree": "Önce yönetilen bir worktree seçin.",
 
@@ -90,7 +90,7 @@ export const dict = {
   "agentManager.worktree.defaultBaseBranchAuto": "Otomatik algıla",
   "agentManager.worktree.copyPath": "Yolu Kopyala",
   "agentManager.worktree.continueInCloud": "Continue in Cloud",
-  "agentManager.worktree.openInVscode": "VS Code'da Aç",
+  "agentManager.worktree.openInVscode": "CannonBolt Editor'da Aç",
   "agentManager.worktree.rename": "Yeniden Adlandır",
   "agentManager.worktree.pin": "Sabitle",
   "agentManager.worktree.unpin": "Sabitlemeyi kaldır",
@@ -151,14 +151,14 @@ export const dict = {
   "agentManager.terminal.empty": "Burada henüz terminal yok",
   "agentManager.terminal.start": "Terminali başlat",
   "agentManager.terminal.destination": "Terminal düğmesinin ne açacağını seçin",
-  "agentManager.terminal.openInVscode": "VS Code terminali",
+  "agentManager.terminal.openInVscode": "CannonBolt terminali",
   "agentManager.terminal.openInPanel": "Agent Manager paneli",
   "agentManager.terminal.errorTitle": "Terminal hatası",
 
   "agentManager.setup.failed": "Worktree kurulumu başarısız",
   "agentManager.setup.settingUp": "Worktree kuruluyor",
   "agentManager.setup.error.git_not_found":
-    "Git yüklü değil veya PATH içinde bulunamadı. Lütfen Git'i yükleyin ve VS Code'u yeniden başlatın.",
+    "Git yüklü değil veya PATH içinde bulunamadı. Lütfen Git'i yükleyin ve CannonBolt'u yeniden başlatın.",
   "agentManager.setup.error.not_git_repo": "Worktree'leri kullanmak için bir git deposu içeren bir klasör açın.",
   "agentManager.setup.error.lfs_missing":
     "Bu depo Git LFS kullanıyor, ancak git-lfs bulunamadı. Lütfen Git LFS'yi yükleyin.",
@@ -239,7 +239,7 @@ export const dict = {
   "agentManager.diff.applyBranchOnly":
     "Uygula yalnızca tam Branch diff'inde çalışır. Uygulamak için Branch kapsamına geçin.",
   "agentManager.open.button": "Aç",
-  "agentManager.open.tooltip": "Bu worktree'yi VS Code'da aç",
+  "agentManager.open.tooltip": "Bu worktree'yi CannonBolt Editor'da aç",
   "agentManager.apply.globalButton": "Uygula",
   "agentManager.apply.tooltip": "Seçilen worktree değişikliklerini yerel dala uygula",
   "agentManager.apply.dialogTitle": "Değişiklikleri yerel dala uygula",

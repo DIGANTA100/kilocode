@@ -40,7 +40,7 @@ export const dict = {
   "marketplace.install.about.agent":
     "Bir ajan, kendi talimatları ve izinleri olan yeniden kullanılabilir bir rol ekler.",
   "marketplace.install.about.skill":
-    "Bir yetenek, CannonBolt'nun gerektiğinde yükleyebileceği göreve özel talimatlar ve kaynaklar ekler.",
+    "Bir yetenek, CannonBolt'un gerektiğinde yükleyebileceği göreve özel talimatlar ve kaynaklar ekler.",
   "marketplace.install.mcp.warning":
     "MCP sunucuları yerel komutları çalıştırabilir veya harici hizmetlere bağlanabilir. İzinleriniz otomatik olarak izin vermediği sürece CannonBolt, araçlarını kullanmadan önce izin ister.",
   "marketplace.install.project.warning":

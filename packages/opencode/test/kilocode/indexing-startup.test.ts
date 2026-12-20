@@ -594,7 +594,7 @@ describe("indexing startup degradation", () => {
         if (disabled) {
           expect(status).toMatchObject({
             state: "Disabled",
-            message: "Codebase indexing is disabled because no workspace folder is open in VS Code.",
+            message: "Codebase indexing is disabled because no workspace folder is open in CannonBolt.",
           })
           return
         }
@@ -1072,7 +1072,7 @@ describe("indexing startup degradation", () => {
 
           expect(status).toMatchObject({
             state: "Disabled",
-            message: "Codebase indexing is disabled because no workspace folder is open in VS Code.",
+            message: "Codebase indexing is disabled because no workspace folder is open in CannonBolt.",
           })
           expect(await KiloIndexing.available()).toBe(false)
           expect(KiloIndexing.ready()).toBe(false)

@@ -9,5 +9,5 @@ export const dict = {
   "kilocode:attention.test": "هذا إشعار تجريبي من CannonBolt AI.",
   "kilocode:attention.unsupported": "إشعارات نظام التشغيل غير مدعومة على هذه المنصة.",
   "kilocode:attention.identity":
-    "تعذّر تحديد هوية الإشعارات لهذا المحرر، لذا فإن الإشعارات الأصلية غير متاحة. لا تزال إشعارات VS Code تعمل.",
+    "تعذّر تحديد هوية الإشعارات لهذا المحرر، لذا فإن الإشعارات الأصلية غير متاحة. لا تزال إشعارات CannonBolt تعمل.",
 }
