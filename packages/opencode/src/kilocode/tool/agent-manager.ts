@@ -541,7 +541,7 @@ export const AgentManagerTool = Tool.define<
               `request_id: ${requestID}`,
               ...(params.worktreeID != null ? [`Existing managed worktree: ${params.worktreeID}`] : []),
               ...(resolved.length ? ["Resolved models:", ...resolved] : []),
-              "The VS Code extension will create the sessions asynchronously and show progress in Agent Manager.",
+              "CannonBolt will create the sessions asynchronously and show progress in Agent Manager.",
             ].join("\n"),
             metadata: { action: "start", requestID, count: tasks.length },
           }
