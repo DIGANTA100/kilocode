@@ -841,12 +841,12 @@ export const dict = {
   "settings.aboutKiloCode.support.prefix": "결제 또는 계정 관련 문의는 고객 지원팀에 문의하세요",
   "settings.aboutKiloCode.resetSettings.title": "설정 초기화",
   "settings.aboutKiloCode.resetSettings.description":
-    "이 기능은 VS Code 확장 프로그램 전용 설정만 기본값으로 초기화합니다. 모드 및 자동 승인 규칙과 같이 CLI와 공유되는 설정은 CLI 구성에 저장되며 초기화되지 않습니다.",
+    "이 기능은 CannonBolt 확장 프로그램 전용 설정만 기본값으로 초기화합니다. 모드 및 자동 승인 규칙과 같이 CLI와 공유되는 설정은 CLI 구성에 저장되며 초기화되지 않습니다.",
   "settings.aboutKiloCode.resetSettings.button": "모든 설정 초기화",
   "settings.aboutKiloCode.resetSettings.notificationsButton": "Reset Read Notifications",
   "settings.aboutKiloCode.settingsTransfer.title": "설정 이전",
   "settings.aboutKiloCode.settingsTransfer.description":
-    "VS Code 인스턴스 간에 설정을 전송하려면 내보내기 또는 가져오기하세요.",
+    "CannonBolt 인스턴스 간에 설정을 전송하려면 내보내기 또는 가져오기하세요.",
   "settings.aboutKiloCode.exportSettings": "내보내기",
   "settings.aboutKiloCode.importSettings": "가져오기",
   "settings.aboutKiloCode.importSettings.invalidJson":
@@ -859,7 +859,7 @@ export const dict = {
 
   "settings.aboutKiloCode.telemetry.title": "원격 측정",
   "settings.aboutKiloCode.telemetry.description":
-    "이 스위치로 CannonBolt의 원격 측정 설정을 변경할 수 있습니다. VS Code나 실행 환경에서 원격 측정을 비활성화하면 계속 꺼진 상태로 유지됩니다.",
+    "이 스위치로 CannonBolt의 원격 측정 설정을 변경할 수 있습니다. CannonBolt나 실행 환경에서 원격 측정을 비활성화하면 계속 꺼진 상태로 유지됩니다.",
   "settings.aboutKiloCode.telemetry.toggle": "원격 측정 사용",
   "settings.aboutKiloCode.telemetry.saveFailed": "원격 측정 설정을 업데이트하지 못했습니다",
 
@@ -879,8 +879,8 @@ export const dict = {
   "settings.browser.headless.title": "헤드리스 모드",
   "settings.browser.headless.description": "헤드리스 모드로 실행합니다 (브라우저 창이 표시되지 않음).",
 
-  "settings.language.description": 'CannonBolt AI UI의 언어를 선택하세요. "자동"은 VS Code 표시 언어를 사용합니다.',
-  "settings.language.auto": "자동 (VS Code 언어)",
+  "settings.language.description": 'CannonBolt AI UI의 언어를 선택하세요. "자동"은 CannonBolt 표시 언어를 사용합니다.',
+  "settings.language.auto": "자동 (CannonBolt 언어)",
   "settings.language.current": "현재:",
 
   "common.add": "추가",
@@ -896,12 +896,12 @@ export const dict = {
   "settings.notifications.enable.title": "소리 알림 활성화",
   "settings.notifications.enable.description":
     "세션이 완료되거나 오류가 발생하거나 사용자 입력이 필요할 때 소리를 재생합니다",
-  "settings.notifications.workbench.title": "VS Code 알림 활성화",
+  "settings.notifications.workbench.title": "CannonBolt 알림 활성화",
   "settings.notifications.workbench.description":
-    "CannonBolt가 작업을 완료하거나 사용자 입력이 필요할 때 VS Code 알림을 표시합니다",
+    "CannonBolt가 작업을 완료하거나 사용자 입력이 필요할 때 CannonBolt 알림을 표시합니다",
   "settings.notifications.os.title": "OS 알림 활성화",
   "settings.notifications.os.description":
-    "VS Code가 활성화되어 있지 않을 때 CannonBolt가 작업을 완료하거나 사용자 입력이 필요하면 기본 운영 체제 알림을 표시합니다.",
+    "CannonBolt가 활성화되어 있지 않을 때 CannonBolt가 작업을 완료하거나 사용자 입력이 필요하면 기본 운영 체제 알림을 표시합니다.",
   "settings.notifications.testSound": "테스트",
   "settings.notifications.testOS": "테스트",
   "settings.notifications.testOS.testing": "테스트 알림을 보내는 중…",
@@ -950,7 +950,7 @@ export const dict = {
   "settings.models.speechToTextModel.description": "음성 입력에 사용할 CannonBolt Gateway 변환 모델을 선택하세요.",
   "settings.experimental.nativeNotebookTools.title": "네이티브 노트북 도구",
   "settings.experimental.nativeNotebookTools.description":
-    "VS Code 노트북을 읽고, 편집하고, 실행하는 실험적 도구를 활성화합니다",
+    "CannonBolt 노트북을 읽고, 편집하고, 실행하는 실험적 도구를 활성화합니다",
   "settings.experimental.globIncludeIgnored.title": "무시된 경로 검색",
   "settings.experimental.globIncludeIgnored.description":
     ".gitignore 또는 기타 무시 파일에서 제외하더라도 glob 도구가 검색할 폴더 또는 파일입니다. 작업 공간 기준의 gitignore 스타일 패턴을 사용하세요. 그 안의 무시된 폴더는 계속 건너뜁니다.",
@@ -1287,7 +1287,8 @@ export const dict = {
   "settings.display.username.title": "사용자 이름",
   "settings.display.username.description": "대화에 표시되는 사용자 정의 사용자 이름",
   "settings.display.fontSize.title": "글꼴 크기",
-  "settings.display.fontSize.description": "VS Code와 독립적으로 CannonBolt webview UI 글꼴 크기를 조정합니다.",
+  "settings.display.fontSize.description":
+    "CannonBolt Editor와 독립적으로 CannonBolt webview UI 글꼴 크기를 조정합니다.",
   "settings.display.reasoningDisplay.title": "추론 블록",
   "settings.display.reasoningDisplay.description":
     "추론 블록의 시작 표시 방식을 선택합니다. 펼침은 전체 텍스트를 표시하고, 미리보기는 짧은 스크롤 미리보기로 제한하며, 헤드라인은 열기 전까지 제목과 스트리밍 표시기만 표시합니다.",

@@ -850,12 +850,12 @@ export const dict = {
   "settings.aboutKiloCode.support.prefix": "For fakturerings- eller kontospørgsmål, kontakt kundesupport på",
   "settings.aboutKiloCode.resetSettings.title": "Nulstil indstillinger",
   "settings.aboutKiloCode.resetSettings.description":
-    "Dette nulstiller kun VS Code-udvidelsesspecifikke indstillinger til deres standardværdier. Indstillinger der deles med CLI, såsom tilstande og regler for automatisk godkendelse, er gemt i CLI-konfigurationen og vil ikke blive nulstillet.",
+    "Dette nulstiller kun CannonBolt-udvidelsesspecifikke indstillinger til deres standardværdier. Indstillinger der deles med CLI, såsom tilstande og regler for automatisk godkendelse, er gemt i CLI-konfigurationen og vil ikke blive nulstillet.",
   "settings.aboutKiloCode.resetSettings.button": "Nulstil alle indstillinger",
   "settings.aboutKiloCode.resetSettings.notificationsButton": "Reset Read Notifications",
   "settings.aboutKiloCode.settingsTransfer.title": "Overførsel af indstillinger",
   "settings.aboutKiloCode.settingsTransfer.description":
-    "Eksportér eller importér dine indstillinger for at overføre dem mellem VS Code-instanser.",
+    "Eksportér eller importér dine indstillinger for at overføre dem mellem CannonBolt-instanser.",
   "settings.aboutKiloCode.exportSettings": "Eksportér",
   "settings.aboutKiloCode.importSettings": "Importér",
   "settings.aboutKiloCode.importSettings.invalidJson": "Ugyldig JSON-fil. Vælg venligst en gyldig indstillingsfil.",
@@ -868,7 +868,7 @@ export const dict = {
 
   "settings.aboutKiloCode.telemetry.title": "Telemetri",
   "settings.aboutKiloCode.telemetry.description":
-    "Brug denne til/fra-knap til at ændre din telemetriindstilling i CannonBolt. Telemetri forbliver slået fra, hvis VS Code eller miljøet deaktiverer den.",
+    "Brug denne til/fra-knap til at ændre din telemetriindstilling i CannonBolt. Telemetri forbliver slået fra, hvis CannonBolt eller miljøet deaktiverer den.",
   "settings.aboutKiloCode.telemetry.toggle": "Aktivér telemetri",
   "settings.aboutKiloCode.telemetry.saveFailed": "Telemetriindstillingen kunne ikke opdateres",
 
@@ -890,7 +890,7 @@ export const dict = {
   "settings.browser.headless.description": "Kør i headless-tilstand (intet synligt browservindue).",
 
   "settings.language.description": 'Vælg sproget til CannonBolt AI-brugerfladen. "Auto" bruger VS Codes visningssprog.',
-  "settings.language.auto": "Auto (VS Code-sprog)",
+  "settings.language.auto": "Auto (CannonBolt-sprog)",
   "settings.language.current": "Nuværende:",
 
   "common.add": "Tilføj",
@@ -907,12 +907,12 @@ export const dict = {
   "settings.notifications.enable.title": "Aktivér lydnotifikationer",
   "settings.notifications.enable.description":
     "Afspil lyde, når sessioner fuldføres, der opstår en fejl, eller der er brug for input fra dig",
-  "settings.notifications.workbench.title": "Aktivér VS Code-notifikationer",
+  "settings.notifications.workbench.title": "Aktivér CannonBolt-notifikationer",
   "settings.notifications.workbench.description":
-    "Vis VS Code-notifikationer, når CannonBolt fuldfører en opgave eller har brug for input fra dig",
+    "Vis CannonBolt-notifikationer, når CannonBolt fuldfører en opgave eller har brug for input fra dig",
   "settings.notifications.os.title": "Aktivér OS-notifikationer",
   "settings.notifications.os.description":
-    "Vis oprindelige OS-notifikationsadvarsler, når CannonBolt fuldfører en opgave eller har brug for input fra dig, mens VS Code ikke er aktiv.",
+    "Vis oprindelige OS-notifikationsadvarsler, når CannonBolt fuldfører en opgave eller har brug for input fra dig, mens CannonBolt ikke er aktiv.",
   "settings.notifications.testSound": "Test",
   "settings.notifications.testOS": "Test",
   "settings.notifications.testOS.testing": "Sender testnotifikation…",
@@ -961,7 +961,7 @@ export const dict = {
   "settings.models.speechToTextModel.description": "Vælg CannonBolt Gateway-transskriptionsmodellen til stemmeinput.",
   "settings.experimental.nativeNotebookTools.title": "Indbyggede notebook-værktøjer",
   "settings.experimental.nativeNotebookTools.description":
-    "Aktivér eksperimentelle værktøjer til at læse, redigere og køre VS Code-notebooks",
+    "Aktivér eksperimentelle værktøjer til at læse, redigere og køre CannonBolt-notebooks",
   "settings.experimental.globIncludeIgnored.title": "Søg i ignorerede stier",
   "settings.experimental.globIncludeIgnored.description":
     "Mapper eller filer, som glob-værktøjet skal søge i, selv når .gitignore eller andre ignore-filer udelukker dem. Brug mønstre i gitignore-stil relativt til arbejdsområdet; ignorerede mapper inde i dem springes stadig over.",
@@ -1309,7 +1309,8 @@ export const dict = {
   "settings.display.username.title": "Brugernavn",
   "settings.display.username.description": "Brugerdefineret brugernavn i samtaler",
   "settings.display.fontSize.title": "Skriftstørrelse",
-  "settings.display.fontSize.description": "Juster skriftstørrelsen for CannonBolt webview UI uafhængigt af VS Code.",
+  "settings.display.fontSize.description":
+    "Juster skriftstørrelsen for CannonBolt webview UI uafhængigt af CannonBolt Editor.",
   "settings.display.reasoningDisplay.title": "Ræsonnementsblokke",
   "settings.display.reasoningDisplay.description":
     "Vælg, hvordan ræsonnementsblokke starter. Foldet ud viser hele teksten, Forhåndsvisning begrænser den til en kort rulbar forhåndsvisning, og Overskrift viser kun titlen og streamingindikatoren, indtil du åbner den.",

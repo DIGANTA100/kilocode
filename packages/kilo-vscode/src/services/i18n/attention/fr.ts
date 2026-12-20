@@ -10,5 +10,5 @@ export const dict = {
   "kilocode:attention.unsupported":
     "Les notifications du système d'exploitation ne sont pas prises en charge sur cette plateforme.",
   "kilocode:attention.identity":
-    "Impossible de déterminer l'identité de notification de cet éditeur, les notifications natives sont donc indisponibles. Les notifications VS Code fonctionnent toujours.",
+    "Impossible de déterminer l'identité de notification de cet éditeur, les notifications natives sont donc indisponibles. Les notifications CannonBolt fonctionnent toujours.",
 }

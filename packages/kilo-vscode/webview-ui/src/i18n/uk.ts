@@ -839,12 +839,12 @@ export const dict = {
   "settings.aboutKiloCode.support.prefix": "З питань виставлення рахунків або акаунту зверніться до служби підтримки:",
   "settings.aboutKiloCode.resetSettings.title": "Скидання налаштувань",
   "settings.aboutKiloCode.resetSettings.description":
-    "Це скине лише налаштування, специфічні для розширення VS Code, до стандартних значень. Налаштування, що зберігаються в конфігурації CLI (такі як режими та правила автоматичного схвалення), не будуть скинуті.",
+    "Це скине лише налаштування, специфічні для розширення CannonBolt, до стандартних значень. Налаштування, що зберігаються в конфігурації CLI (такі як режими та правила автоматичного схвалення), не будуть скинуті.",
   "settings.aboutKiloCode.resetSettings.button": "Скинути всі налаштування",
   "settings.aboutKiloCode.resetSettings.notificationsButton": "Reset Read Notifications",
   "settings.aboutKiloCode.settingsTransfer.title": "Перенесення налаштувань",
   "settings.aboutKiloCode.settingsTransfer.description":
-    "Експортуйте або імпортуйте налаштування для перенесення між екземплярами VS Code.",
+    "Експортуйте або імпортуйте налаштування для перенесення між екземплярами CannonBolt.",
   "settings.aboutKiloCode.exportSettings": "Експортувати",
   "settings.aboutKiloCode.importSettings": "Імпортувати",
   "settings.aboutKiloCode.importSettings.invalidJson":
@@ -858,7 +858,7 @@ export const dict = {
 
   "settings.aboutKiloCode.telemetry.title": "Телеметрія",
   "settings.aboutKiloCode.telemetry.description":
-    "Скористайтеся цим перемикачем, щоб змінити налаштування телеметрії в CannonBolt. Якщо телеметрію вимкнено у VS Code або в середовищі виконання, вона залишиться вимкненою.",
+    "Скористайтеся цим перемикачем, щоб змінити налаштування телеметрії в CannonBolt. Якщо телеметрію вимкнено у CannonBolt або в середовищі виконання, вона залишиться вимкненою.",
   "settings.aboutKiloCode.telemetry.toggle": "Увімкнути телеметрію",
   "settings.aboutKiloCode.telemetry.saveFailed": "Не вдалося оновити налаштування телеметрії",
 
@@ -880,8 +880,8 @@ export const dict = {
   "settings.browser.headless.description": "Запускати в безголовому режимі (без видимого вікна браузера).",
 
   "settings.language.description":
-    '"Автоматично" використовує мову відображення VS Code. Виберіть мову для інтерфейсу CannonBolt AI.',
-  "settings.language.auto": "Автоматично (мова VS Code)",
+    '"Автоматично" використовує мову відображення CannonBolt. Виберіть мову для інтерфейсу CannonBolt AI.',
+  "settings.language.auto": "Автоматично (мова CannonBolt)",
   "settings.language.current": "Поточна:",
 
   "common.add": "Додати",
@@ -899,12 +899,12 @@ export const dict = {
   "settings.notifications.enable.title": "Увімкнути звукові сповіщення",
   "settings.notifications.enable.description":
     "Відтворювати звуки, коли сеанси завершуються, виникає помилка або потрібна ваша відповідь",
-  "settings.notifications.workbench.title": "Увімкнути сповіщення VS Code",
+  "settings.notifications.workbench.title": "Увімкнути сповіщення CannonBolt",
   "settings.notifications.workbench.description":
-    "Показувати сповіщення VS Code, коли CannonBolt завершує завдання або потрібна ваша відповідь",
+    "Показувати сповіщення CannonBolt, коли CannonBolt завершує завдання або потрібна ваша відповідь",
   "settings.notifications.os.title": "Увімкнути сповіщення операційної системи",
   "settings.notifications.os.description":
-    "Показувати нативні сповіщення операційної системи, коли CannonBolt завершує завдання або потрібна ваша відповідь, а VS Code неактивний.",
+    "Показувати нативні сповіщення операційної системи, коли CannonBolt завершує завдання або потрібна ваша відповідь, а CannonBolt неактивний.",
   "settings.notifications.testSound": "Тест",
   "settings.notifications.testOS": "Тест",
   "settings.notifications.testOS.testing": "Надсилання тестового сповіщення…",
@@ -955,7 +955,7 @@ export const dict = {
     "Виберіть модель транскрипції CannonBolt Gateway для голосового введення.",
   "settings.experimental.nativeNotebookTools.title": "Власні інструменти для блокнотів",
   "settings.experimental.nativeNotebookTools.description":
-    "Увімкнути експериментальні інструменти для читання, редагування та виконання блокнотів VS Code",
+    "Увімкнути експериментальні інструменти для читання, редагування та виконання блокнотів CannonBolt",
   "settings.experimental.globIncludeIgnored.title": "Пошук в ігнорованих шляхах",
   "settings.experimental.globIncludeIgnored.description":
     "Папки або файли, у яких інструмент glob має шукати, навіть якщо їх виключає .gitignore чи інші ignore-файли. Використовуйте шаблони у стилі gitignore відносно робочої області; ігноровані папки всередині них і далі пропускаються.",
@@ -1272,7 +1272,8 @@ export const dict = {
   "settings.display.username.title": "Ім'я користувача",
   "settings.display.username.description": "Власне ім'я користувача, що відображається в чатах",
   "settings.display.fontSize.title": "Розмір шрифту",
-  "settings.display.fontSize.description": "Налаштуйте розмір шрифту webview UI для CannonBolt незалежно від VS Code.",
+  "settings.display.fontSize.description":
+    "Налаштуйте розмір шрифту webview UI для CannonBolt незалежно від CannonBolt Editor.",
   "settings.display.reasoningDisplay.title": "Блоки міркувань",
   "settings.display.reasoningDisplay.description":
     "Виберіть, як починаються блоки міркувань. Розгорнуті показує повний текст, Попередній перегляд обмежує його коротким прокручуваним переглядом, а Заголовок показує лише заголовок та індикатор потокового передавання, доки ви не відкриєте його.",

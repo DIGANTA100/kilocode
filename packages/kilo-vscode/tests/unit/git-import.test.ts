@@ -413,7 +413,7 @@ describe("classifyWorktreeError", () => {
 
   it("detects git not found from PATH message", () => {
     expect(
-      classifyWorktreeError("Git is not installed or not found in PATH. Please install Git and restart VS Code."),
+      classifyWorktreeError("Git is not installed or not found in PATH. Please install Git and restart CannonBolt."),
     ).toBe("git_not_found")
   })
 

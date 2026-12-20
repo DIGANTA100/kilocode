@@ -9,5 +9,5 @@ export const dict = {
   "kilocode:attention.test": "Questa è una notifica di prova di CannonBolt AI.",
   "kilocode:attention.unsupported": "Le notifiche del sistema operativo non sono supportate su questa piattaforma.",
   "kilocode:attention.identity":
-    "Non è stato possibile determinare l'identità di notifica di questo editor, quindi le notifiche native non sono disponibili. Le notifiche di VS Code continuano a funzionare.",
+    "Non è stato possibile determinare l'identità di notifica di questo editor, quindi le notifiche native non sono disponibili. Le notifiche di CannonBolt continuano a funzionare.",
 }

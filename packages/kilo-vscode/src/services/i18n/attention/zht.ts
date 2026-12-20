@@ -8,5 +8,5 @@ export const dict = {
   "kilocode:attention.session": "工作階段",
   "kilocode:attention.test": "這是來自 CannonBolt AI 的測試通知。",
   "kilocode:attention.unsupported": "此平台不支援作業系統通知。",
-  "kilocode:attention.identity": "無法確定此編輯器的通知識別，因此原生通知無法使用。VS Code 通知仍然有效。",
+  "kilocode:attention.identity": "無法確定此編輯器的通知識別，因此原生通知無法使用。CannonBolt 通知仍然有效。",
 }

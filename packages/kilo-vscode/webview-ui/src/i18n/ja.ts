@@ -848,12 +848,12 @@ export const dict = {
     "請求やアカウントに関するご質問は、カスタマーサポートまでお問い合わせください",
   "settings.aboutKiloCode.resetSettings.title": "設定をリセット",
   "settings.aboutKiloCode.resetSettings.description":
-    "これはVS Code拡張機能固有の設定のみをデフォルト値にリセットします。モードや自動承認ルールなど、CLIと共有される設定はCLI設定ファイルに保存されており、リセットされません。",
+    "これはCannonBolt拡張機能固有の設定のみをデフォルト値にリセットします。モードや自動承認ルールなど、CLIと共有される設定はCLI設定ファイルに保存されており、リセットされません。",
   "settings.aboutKiloCode.resetSettings.button": "すべての設定をリセット",
   "settings.aboutKiloCode.resetSettings.notificationsButton": "Reset Read Notifications",
   "settings.aboutKiloCode.settingsTransfer.title": "設定の移行",
   "settings.aboutKiloCode.settingsTransfer.description":
-    "VS Code インスタンス間で設定を転送するには、エクスポートまたはインポートしてください。",
+    "CannonBolt インスタンス間で設定を転送するには、エクスポートまたはインポートしてください。",
   "settings.aboutKiloCode.exportSettings": "エクスポート",
   "settings.aboutKiloCode.importSettings": "インポート",
   "settings.aboutKiloCode.importSettings.invalidJson":
@@ -867,7 +867,7 @@ export const dict = {
 
   "settings.aboutKiloCode.telemetry.title": "テレメトリ",
   "settings.aboutKiloCode.telemetry.description":
-    "このスイッチで CannonBolt のテレメトリ設定を変更できます。VS Code や実行環境でテレメトリが無効になっている場合は、無効のままです。",
+    "このスイッチで CannonBolt のテレメトリ設定を変更できます。CannonBolt や実行環境でテレメトリが無効になっている場合は、無効のままです。",
   "settings.aboutKiloCode.telemetry.toggle": "テレメトリを有効にする",
   "settings.aboutKiloCode.telemetry.saveFailed": "テレメトリ設定を更新できませんでした",
 
@@ -888,8 +888,8 @@ export const dict = {
   "settings.browser.headless.title": "ヘッドレスモード",
   "settings.browser.headless.description": "ヘッドレスモードで実行します（ブラウザウィンドウは表示されません）。",
 
-  "settings.language.description": "CannonBolt AI UIの言語を選択します。「自動」はVS Codeの表示言語を使用します。",
-  "settings.language.auto": "自動（VS Code言語）",
+  "settings.language.description": "CannonBolt AI UIの言語を選択します。「自動」はCannonBoltの表示言語を使用します。",
+  "settings.language.auto": "自動（CannonBolt言語）",
   "settings.language.current": "現在：",
 
   "common.add": "追加",
@@ -905,12 +905,12 @@ export const dict = {
   "settings.notifications.enable.title": "サウンド通知を有効にする",
   "settings.notifications.enable.description":
     "セッションの完了時、エラーの発生時、またはユーザー入力が必要なときにサウンドを再生します",
-  "settings.notifications.workbench.title": "VS Code 通知を有効にする",
+  "settings.notifications.workbench.title": "CannonBolt 通知を有効にする",
   "settings.notifications.workbench.description":
-    "CannonBolt がタスクを完了したとき、またはユーザー入力が必要なときに VS Code の通知を表示します",
+    "CannonBolt がタスクを完了したとき、またはユーザー入力が必要なときに CannonBolt の通知を表示します",
   "settings.notifications.os.title": "OS 通知を有効にする",
   "settings.notifications.os.description":
-    "VS Code が非アクティブのときに CannonBolt がタスクを完了した場合、またはユーザー入力が必要な場合にネイティブ OS 通知を表示します。",
+    "CannonBolt が非アクティブのときに CannonBolt がタスクを完了した場合、またはユーザー入力が必要な場合にネイティブ OS 通知を表示します。",
   "settings.notifications.testSound": "テスト",
   "settings.notifications.testOS": "テスト",
   "settings.notifications.testOS.testing": "テスト通知を送信しています…",
@@ -959,7 +959,7 @@ export const dict = {
   "settings.models.speechToTextModel.description": "音声入力に使用するCannonBolt Gateway文字起こしモデルを選択します。",
   "settings.experimental.nativeNotebookTools.title": "ネイティブノートブックツール",
   "settings.experimental.nativeNotebookTools.description":
-    "VS Codeノートブックの読み取り、編集、実行を行う実験的なツールを有効にします",
+    "CannonBoltノートブックの読み取り、編集、実行を行う実験的なツールを有効にします",
   "settings.experimental.globIncludeIgnored.title": "無視されたパスを検索",
   "settings.experimental.globIncludeIgnored.description":
     ".gitignore などの無視ファイルで除外されていても glob ツールが検索するフォルダーまたはファイル。ワークスペースを基準とした gitignore 形式のパターンを使用します。その中にある無視されたフォルダーは引き続きスキップされます。",
@@ -1306,7 +1306,8 @@ export const dict = {
   "settings.display.username.title": "ユーザー名",
   "settings.display.username.description": "会話に表示されるカスタムユーザー名",
   "settings.display.fontSize.title": "フォントサイズ",
-  "settings.display.fontSize.description": "VS Code とは独立して CannonBolt webview UI のフォントサイズを調整します。",
+  "settings.display.fontSize.description":
+    "CannonBolt Editor とは独立して CannonBolt webview UI のフォントサイズを調整します。",
   "settings.display.reasoningDisplay.title": "推論ブロック",
   "settings.display.reasoningDisplay.description":
     "推論ブロックの開始時の表示方法を選択します。展開では全文を表示し、プレビューでは短いスクロール可能なプレビューに制限し、見出しではブロックを開くまでタイトルとストリーミングインジケーターのみを表示します。",

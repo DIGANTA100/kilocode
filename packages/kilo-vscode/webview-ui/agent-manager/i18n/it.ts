@@ -74,7 +74,7 @@ export const dict = {
   "agentManager.project.missing": "Repository non trovata",
   "agentManager.project.settings": "Impostazioni progetto",
   "agentManager.project.restricted":
-    "L'area di lavoro VS Code corrente è la cartella home o la radice del file system. Apri una cartella di progetto specifica in VS Code per usare Agent Manager.",
+    "L'area di lavoro CannonBolt corrente è la cartella home o la radice del file system. Apri una cartella di progetto specifica in CannonBolt per usare Agent Manager.",
   "agentManager.updateBase.title": "Aggiorna dalla base",
   "agentManager.updateBase.selectWorktree": "Seleziona prima un worktree gestito.",
 
@@ -92,7 +92,7 @@ export const dict = {
   "agentManager.worktree.defaultBaseBranchAuto": "Rilevamento automatico",
   "agentManager.worktree.copyPath": "Copia percorso",
   "agentManager.worktree.continueInCloud": "Continue in Cloud",
-  "agentManager.worktree.openInVscode": "Apri in VS Code",
+  "agentManager.worktree.openInVscode": "Apri in CannonBolt Editor",
   "agentManager.worktree.rename": "Rinomina",
   "agentManager.worktree.pin": "Fissa",
   "agentManager.worktree.unpin": "Rimuovi fissaggio",
@@ -153,14 +153,14 @@ export const dict = {
   "agentManager.terminal.empty": "Qui non c'è ancora un terminale",
   "agentManager.terminal.start": "Avvia terminale",
   "agentManager.terminal.destination": "Scegli cosa apre il pulsante del terminale",
-  "agentManager.terminal.openInVscode": "Terminale di VS Code",
+  "agentManager.terminal.openInVscode": "Terminale di CannonBolt",
   "agentManager.terminal.openInPanel": "Pannello Agent Manager",
   "agentManager.terminal.errorTitle": "Errore terminale",
 
   "agentManager.setup.failed": "Setup del worktree non riuscito",
   "agentManager.setup.settingUp": "Setup del worktree",
   "agentManager.setup.error.git_not_found":
-    "Git non è installato o non è presente nel PATH. Installa Git e riavvia VS Code.",
+    "Git non è installato o non è presente nel PATH. Installa Git e riavvia CannonBolt.",
   "agentManager.setup.error.not_git_repo": "Apri una cartella che contiene una repository git per usare i worktree.",
   "agentManager.setup.error.lfs_missing":
     "Questa repository usa Git LFS, ma git-lfs non è stato trovato. Installa Git LFS.",
@@ -241,7 +241,7 @@ export const dict = {
   "agentManager.diff.applyBranchOnly":
     "Applica funziona solo sul diff completo del branch. Passa all'ambito Branch per applicare.",
   "agentManager.open.button": "Apri",
-  "agentManager.open.tooltip": "Apri questo worktree in VS Code",
+  "agentManager.open.tooltip": "Apri questo worktree in CannonBolt Editor",
   "agentManager.apply.globalButton": "Applica",
   "agentManager.apply.tooltip": "Applica le modifiche selezionate del worktree al branch locale",
   "agentManager.apply.dialogTitle": "Applica modifiche al branch locale",

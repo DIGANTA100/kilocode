@@ -949,7 +949,7 @@
         "cannonbolt.agent.language": {
           "type": "string",
           "default": "",
-          "description": "Override the UI language for CannonBolt AI (e.g. en, de, ja). Empty means use VS Code's display language.",
+          "description": "Override the UI language for CannonBolt AI (e.g. en, de, ja). Empty means use CannonBolt's display language.",
           "enum": [
             "",
             "en",
@@ -975,7 +975,7 @@
             "fa"
           ],
           "enumDescriptions": [
-            "Auto (VS Code language)",
+            "Auto (CannonBolt language)",
             "English",
             "简体中文",
             "繁體中文",
@@ -1161,7 +1161,7 @@
             "agentManager"
           ],
           "enumDescriptions": [
-            "Open or focus the VS Code integrated terminal.",
+            "Open or focus the CannonBolt integrated terminal.",
             "Open or focus an embedded terminal in the Agent Manager side panel."
           ],
           "description": "Default destination for the Agent Manager terminal button and Focus Terminal keyboard shortcut. The terminal button's dropdown remembers its own choice per Agent Manager panel; this setting only applies to panels that never picked one."
@@ -1244,7 +1244,7 @@
         "cannonbolt.agent.attention.notifications": {
           "type": "boolean",
           "default": false,
-          "description": "Show VS Code notifications when CannonBolt completes a task or needs input. Notifications are suppressed while a CannonBolt panel is active."
+          "description": "Show CannonBolt notifications when CannonBolt completes a task or needs input. Notifications are suppressed while a CannonBolt panel is active."
         },
         "cannonbolt.agent.attention.OSNotifications": {
           "type": "boolean",

@@ -325,9 +325,7 @@ export class VscodeHost implements Host {
     }
     const version = /^(\d+)\.(\d+)\.(\d+)(?:-|$)/.exec(vscode.version)
     if (!version || !(Number(version.at(1)) > 1 || (Number(version.at(1)) === 1 && Number(version.at(2)) >= 111))) {
-      throw new Error(
-        vscode.l10n.t("Update VS Code to 1.111 or later to clone here. You can still use Open local folder."),
-      )
+      throw new Error(vscode.l10n.t("Update CannonBolt to clone here. You can still use Open local folder."))
     }
     const extension = vscode.extensions.getExtension<{
       enabled: boolean
@@ -339,7 +337,7 @@ export class VscodeHost implements Host {
     const git = extension.isActive ? extension.exports : await extension.activate()
     if (!extension.isActive || !git.enabled || !(await vscode.commands.getCommands(true)).includes("git.clone")) {
       throw new Error(
-        vscode.l10n.t("The Git clone command is unavailable. Enable the built-in Git extension and reload VS Code."),
+        vscode.l10n.t("The Git clone command is unavailable. Enable the built-in Git extension and reload CannonBolt."),
       )
     }
     return git.getAPI(1)

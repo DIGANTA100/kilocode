@@ -830,12 +830,12 @@ export const dict = {
   "settings.aboutKiloCode.support.prefix": "برای سؤالات مربوط به صورت‌حساب یا حساب کاربری، با پشتیبانی مشتریان در",
   "settings.aboutKiloCode.resetSettings.title": "بازنشانی تنظیمات",
   "settings.aboutKiloCode.resetSettings.description":
-    "این گزینه فقط تنظیمات مخصوص افزونه VS Code را به مقادیر پیش‌فرض بازنشانی می‌کند. تنظیمات مشترک با CLI، مانند حالت‌ها و قوانین تأیید خودکار، در پیکربندی CLI ذخیره می‌شوند و بازنشانی نخواهند شد.",
+    "این گزینه فقط تنظیمات مخصوص افزونه CannonBolt را به مقادیر پیش‌فرض بازنشانی می‌کند. تنظیمات مشترک با CLI، مانند حالت‌ها و قوانین تأیید خودکار، در پیکربندی CLI ذخیره می‌شوند و بازنشانی نخواهند شد.",
   "settings.aboutKiloCode.resetSettings.button": "بازنشانی همه تنظیمات",
   "settings.aboutKiloCode.resetSettings.notificationsButton": "بازنشانی اعلان‌های خوانده‌شده",
   "settings.aboutKiloCode.settingsTransfer.title": "انتقال تنظیمات",
   "settings.aboutKiloCode.settingsTransfer.description":
-    "تنظیمات خود را برای انتقال بین نمونه‌های VS Code صادر یا وارد کنید.",
+    "تنظیمات خود را برای انتقال بین نمونه‌های CannonBolt صادر یا وارد کنید.",
   "settings.aboutKiloCode.exportSettings": "صادر کردن",
   "settings.aboutKiloCode.importSettings": "وارد کردن",
   "settings.aboutKiloCode.importSettings.invalidJson":
@@ -850,7 +850,7 @@ export const dict = {
 
   "settings.aboutKiloCode.telemetry.title": "تله‌متری",
   "settings.aboutKiloCode.telemetry.description":
-    "با این کلید می‌توانید تنظیم تله‌متری CannonBolt را تغییر دهید. اگر VS Code یا محیط اجرا تله‌متری را غیرفعال کند، تله‌متری غیرفعال می‌ماند.",
+    "با این کلید می‌توانید تنظیم تله‌متری CannonBolt را تغییر دهید. اگر CannonBolt یا محیط اجرا تله‌متری را غیرفعال کند، تله‌متری غیرفعال می‌ماند.",
   "settings.aboutKiloCode.telemetry.toggle": "فعال کردن تله‌متری",
   "settings.aboutKiloCode.telemetry.saveFailed": "به‌روزرسانی تنظیم تله‌متری ممکن نبود",
 
@@ -872,8 +872,8 @@ export const dict = {
   "settings.browser.headless.description": "در حالت headless اجرا شود (بدون پنجره مرورگر قابل مشاهده).",
 
   "settings.language.description":
-    "زبان رابط کاربری CannonBolt AI را انتخاب کنید. «Auto» از زبان نمایشی VS Code شما استفاده می‌کند.",
-  "settings.language.auto": "خودکار (زبان VS Code)",
+    "زبان رابط کاربری CannonBolt AI را انتخاب کنید. «Auto» از زبان نمایشی CannonBolt شما استفاده می‌کند.",
+  "settings.language.auto": "خودکار (زبان CannonBolt)",
   "settings.language.current": "فعلی:",
 
   "common.add": "افزودن",
@@ -891,12 +891,12 @@ export const dict = {
   "settings.notifications.sounds": "صداها",
   "settings.notifications.enable.title": "فعال‌سازی اعلان‌های صوتی",
   "settings.notifications.enable.description": "پخش صدا هنگام تکمیل جلسات، بروز خطا یا نیاز به ورودی شما",
-  "settings.notifications.workbench.title": "فعال‌سازی اعلان‌های VS Code",
+  "settings.notifications.workbench.title": "فعال‌سازی اعلان‌های CannonBolt",
   "settings.notifications.workbench.description":
-    "نمایش اعلان‌های VS Code هنگام تکمیل یک وظیفه توسط CannonBolt یا نیاز به ورودی شما",
+    "نمایش اعلان‌های CannonBolt هنگام تکمیل یک وظیفه توسط CannonBolt یا نیاز به ورودی شما",
   "settings.notifications.os.title": "فعال‌سازی اعلان‌های سیستم‌عامل",
   "settings.notifications.os.description":
-    "نمایش هشدارهای اعلان بومی سیستم‌عامل هنگام تکمیل یک وظیفه توسط CannonBolt یا نیاز به ورودی شما در زمانی که VS Code فعال نیست.",
+    "نمایش هشدارهای اعلان بومی سیستم‌عامل هنگام تکمیل یک وظیفه توسط CannonBolt یا نیاز به ورودی شما در زمانی که CannonBolt فعال نیست.",
   "settings.notifications.testSound": "آزمایش",
   "settings.notifications.testOS": "آزمایش",
   "settings.notifications.testOS.testing": "در حال ارسال اعلان آزمایشی…",
@@ -946,7 +946,7 @@ export const dict = {
   "settings.models.speechToTextModel.description": "مدل رونویسی CannonBolt Gateway را برای ورودی صوتی انتخاب کنید.",
   "settings.experimental.nativeNotebookTools.title": "ابزارهای بومی Notebook",
   "settings.experimental.nativeNotebookTools.description":
-    "ابزارهای آزمایشی برای خواندن، ویرایش و اجرای VS Code notebooks را فعال کنید",
+    "ابزارهای آزمایشی برای خواندن، ویرایش و اجرای CannonBolt notebooks را فعال کنید",
   "settings.experimental.globIncludeIgnored.title": "جستجوی مسیرهای نادیده‌گرفته‌شده",
   "settings.experimental.globIncludeIgnored.description":
     "پوشه‌ها یا فایل‌هایی که ابزار glob باید حتی وقتی .gitignore یا سایر فایل‌های نادیده‌گیری آن‌ها را مستثنا می‌کنند، جستجو کند. از الگوهای سبک gitignore نسبت به فضای کاری استفاده کنید؛ پوشه‌های نادیده‌گرفته‌شده درون آن‌ها همچنان رد می‌شوند.",
@@ -1293,7 +1293,8 @@ export const dict = {
   "settings.display.username.title": "نام کاربری",
   "settings.display.username.description": "نام کاربری سفارشی که در مکالمات نمایش داده می‌شود",
   "settings.display.fontSize.title": "اندازه قلم",
-  "settings.display.fontSize.description": "اندازه قلم رابط کاربری وب‌ویو CannonBolt را مستقل از VS Code تنظیم کنید.",
+  "settings.display.fontSize.description":
+    "اندازه قلم رابط کاربری وب‌ویو CannonBolt را مستقل از CannonBolt Editor تنظیم کنید.",
   "settings.display.reasoningDisplay.title": "بلوک‌های استدلال",
   "settings.display.reasoningDisplay.description":
     "انتخاب کنید که بلوک‌های استدلال چگونه شروع شوند. باز متن کامل را نشان می‌دهد، پیش‌نمایش آن را به یک پیش‌نمایش کوتاه قابل اسکرول محدود می‌کند، و عنوان تنها عنوان و نشانگر پخش جریانی را تا زمانی که آن را باز کنید نمایش می‌دهد.",

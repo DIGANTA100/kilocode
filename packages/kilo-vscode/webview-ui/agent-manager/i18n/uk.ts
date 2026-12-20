@@ -74,7 +74,7 @@ export const dict = {
   "agentManager.project.missing": "Репозиторій не знайдено",
   "agentManager.project.settings": "Налаштування проєкту",
   "agentManager.project.restricted":
-    "Поточна робоча область VS Code є домашньою папкою або коренем файлової системи. Відкрийте певну папку проєкту у VS Code, щоб використовувати Agent Manager.",
+    "Поточна робоча область CannonBolt є домашньою папкою або коренем файлової системи. Відкрийте певну папку проєкту у CannonBolt, щоб використовувати Agent Manager.",
   "agentManager.updateBase.title": "Оновити з базової гілки",
   "agentManager.updateBase.selectWorktree": "Спочатку виберіть кероване робоче дерево.",
 
@@ -92,7 +92,7 @@ export const dict = {
   "agentManager.worktree.defaultBaseBranchAuto": "Автоматичне визначення",
   "agentManager.worktree.copyPath": "Копіювати шлях",
   "agentManager.worktree.continueInCloud": "Continue in Cloud",
-  "agentManager.worktree.openInVscode": "Відкрити у VS Code",
+  "agentManager.worktree.openInVscode": "Відкрити у CannonBolt Editor",
   "agentManager.worktree.rename": "Перейменувати",
   "agentManager.worktree.pin": "Закріпити",
   "agentManager.worktree.unpin": "Відкріпити",
@@ -153,14 +153,14 @@ export const dict = {
   "agentManager.terminal.empty": "Тут ще немає термінала",
   "agentManager.terminal.start": "Запустити термінал",
   "agentManager.terminal.destination": "Виберіть, що відкриватиме кнопка термінала",
-  "agentManager.terminal.openInVscode": "Термінал VS Code",
+  "agentManager.terminal.openInVscode": "Термінал CannonBolt",
   "agentManager.terminal.openInPanel": "Панель Agent Manager",
   "agentManager.terminal.errorTitle": "Помилка термінала",
 
   "agentManager.setup.failed": "Налаштування робочого дерева не вдалося",
   "agentManager.setup.settingUp": "Налаштування робочого дерева",
   "agentManager.setup.error.git_not_found":
-    "Git не встановлено або не знайдено в PATH. Будь ласка, встановіть Git і перезапустіть VS Code.",
+    "Git не встановлено або не знайдено в PATH. Будь ласка, встановіть Git і перезапустіть CannonBolt.",
   "agentManager.setup.error.not_git_repo":
     "Відкрийте папку, що містить git-репозиторій, щоб використовувати робочі дерева.",
   "agentManager.setup.error.lfs_missing":
@@ -242,7 +242,7 @@ export const dict = {
   "agentManager.diff.applyBranchOnly":
     "Застосування працює лише з повним diff гілки. Щоб застосувати зміни, перемкніться на область Branch.",
   "agentManager.open.button": "Відкрити",
-  "agentManager.open.tooltip": "Відкрити це робоче дерево у VS Code",
+  "agentManager.open.tooltip": "Відкрити це робоче дерево у CannonBolt Editor",
   "agentManager.apply.globalButton": "Застосувати",
   "agentManager.apply.tooltip": "Застосувати вибрані зміни робочого дерева до локальної гілки",
   "agentManager.apply.dialogTitle": "Застосувати зміни до локальної гілки",

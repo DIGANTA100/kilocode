@@ -71,7 +71,7 @@ export const dict = {
   "agentManager.project.missing": "مخزن یافت نشد",
   "agentManager.project.settings": "تنظیمات پروژه",
   "agentManager.project.restricted":
-    "فضای کاری فعلی VS Code شما پوشه اصلی یا ریشه سیستم فایل است. برای استفاده از Agent Manager، یک پوشه پروژه مشخص را در VS Code باز کنید.",
+    "فضای کاری فعلی CannonBolt شما پوشه اصلی یا ریشه سیستم فایل است. برای استفاده از Agent Manager، یک پوشه پروژه مشخص را در CannonBolt باز کنید.",
   "agentManager.updateBase.title": "به‌روزرسانی از پایه",
   "agentManager.updateBase.selectWorktree": "ابتدا یک worktree تحت مدیریت انتخاب کنید.",
 
@@ -89,7 +89,7 @@ export const dict = {
   "agentManager.worktree.defaultBaseBranchAuto": "تشخیص خودکار",
   "agentManager.worktree.copyPath": "کپی مسیر",
   "agentManager.worktree.continueInCloud": "Continue in Cloud",
-  "agentManager.worktree.openInVscode": "باز کردن در VS Code",
+  "agentManager.worktree.openInVscode": "باز کردن در CannonBolt Editor",
   "agentManager.worktree.rename": "تغییر نام",
   "agentManager.worktree.pin": "سنجاق کردن",
   "agentManager.worktree.unpin": "برداشتن سنجاق",
@@ -148,14 +148,14 @@ export const dict = {
   "agentManager.terminal.empty": "هنوز ترمینالی اینجا وجود ندارد",
   "agentManager.terminal.start": "شروع ترمینال",
   "agentManager.terminal.destination": "انتخاب کنید دکمه ترمینال چه چیزی را باز کند",
-  "agentManager.terminal.openInVscode": "ترمینال VS Code",
+  "agentManager.terminal.openInVscode": "ترمینال CannonBolt",
   "agentManager.terminal.openInPanel": "پنل Agent Manager",
   "agentManager.terminal.errorTitle": "خطای ترمینال",
 
   "agentManager.setup.failed": "راه‌اندازی Worktree ناموفق بود",
   "agentManager.setup.settingUp": "در حال راه‌اندازی Worktree",
   "agentManager.setup.error.git_not_found":
-    "Git نصب نشده یا در PATH یافت نشد. لطفاً Git را نصب کرده و VS Code را مجدداً راه‌اندازی کنید.",
+    "Git نصب نشده یا در PATH یافت نشد. لطفاً Git را نصب کرده و CannonBolt را مجدداً راه‌اندازی کنید.",
   "agentManager.setup.error.not_git_repo": "برای استفاده از Worktree، پوشه‌ای که حاوی یک مخزن git است را باز کنید.",
   "agentManager.setup.error.lfs_missing":
     "این مخزن از Git LFS استفاده می‌کند، اما git-lfs یافت نشد. لطفاً Git LFS را نصب کنید.",
@@ -234,7 +234,7 @@ export const dict = {
   "agentManager.diff.applyBranchOnly":
     "اعمال تغییرات روی اختلاف کامل شاخه انجام می‌شود. برای اعمال، به محدوده Branch بروید.",
   "agentManager.open.button": "باز کردن",
-  "agentManager.open.tooltip": "باز کردن این Worktree در VS Code",
+  "agentManager.open.tooltip": "باز کردن این Worktree در CannonBolt Editor",
   "agentManager.apply.globalButton": "اعمال",
   "agentManager.apply.tooltip": "اعمال تغییرات worktree انتخاب‌شده به شاخه محلی",
   "agentManager.apply.dialogTitle": "اعمال تغییرات به شاخه محلی",

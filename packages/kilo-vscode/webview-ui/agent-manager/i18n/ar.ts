@@ -69,7 +69,7 @@ export const dict = {
   "agentManager.project.missing": "المستودع غير موجود",
   "agentManager.project.settings": "إعدادات المشروع",
   "agentManager.project.restricted":
-    "مساحة عمل VS Code الحالية هي مجلدك الرئيسي أو جذر نظام الملفات. افتح مجلد مشروع محدد في VS Code لاستخدام Agent Manager.",
+    "مساحة عمل CannonBolt الحالية هي مجلدك الرئيسي أو جذر نظام الملفات. افتح مجلد مشروع محدد في CannonBolt لاستخدام Agent Manager.",
   "agentManager.updateBase.title": "تحديث من الفرع الأساسي",
   "agentManager.updateBase.selectWorktree": "اختر أولًا worktree مُدارًا.",
 
@@ -87,7 +87,7 @@ export const dict = {
   "agentManager.worktree.defaultBaseBranchAuto": "اكتشاف تلقائي",
   "agentManager.worktree.copyPath": "نسخ المسار",
   "agentManager.worktree.continueInCloud": "Continue in Cloud",
-  "agentManager.worktree.openInVscode": "فتح في VS Code",
+  "agentManager.worktree.openInVscode": "فتح في CannonBolt Editor",
   "agentManager.worktree.rename": "إعادة تسمية",
   "agentManager.worktree.pin": "تثبيت",
   "agentManager.worktree.unpin": "إلغاء التثبيت",
@@ -143,12 +143,13 @@ export const dict = {
   "agentManager.terminal.empty": "لا توجد محطة طرفية هنا بعد",
   "agentManager.terminal.start": "بدء المحطة الطرفية",
   "agentManager.terminal.destination": "اختر ما الذي يفتحه زر المحطة الطرفية",
-  "agentManager.terminal.openInVscode": "المحطة الطرفية في VS Code",
+  "agentManager.terminal.openInVscode": "المحطة الطرفية في CannonBolt",
   "agentManager.terminal.openInPanel": "لوحة Agent Manager",
   "agentManager.terminal.errorTitle": "خطأ في المحطة الطرفية",
   "agentManager.setup.failed": "فشل إعداد مساحة العمل",
   "agentManager.setup.settingUp": "جارٍ إعداد مساحة العمل",
-  "agentManager.setup.error.git_not_found": "Git غير مثبت أو غير موجود في PATH. يرجى تثبيت Git وإعادة تشغيل VS Code.",
+  "agentManager.setup.error.git_not_found":
+    "Git غير مثبت أو غير موجود في PATH. يرجى تثبيت Git وإعادة تشغيل CannonBolt.",
   "agentManager.setup.error.not_git_repo": "افتح مجلدًا يحتوي على مستودع git لاستخدام مساحات العمل (worktrees).",
   "agentManager.setup.error.lfs_missing":
     "يستخدم هذا المستودع Git LFS، ولكن لم يتم العثور على git-lfs. يرجى تثبيت Git LFS.",
@@ -227,7 +228,7 @@ export const dict = {
   "agentManager.diff.applyBranchOnly":
     "لا يعمل تطبيق التغييرات إلا على فرق الفرع الكامل. انتقل إلى نطاق Branch لتطبيقها.",
   "agentManager.open.button": "فتح",
-  "agentManager.open.tooltip": "فتح Worktree هذا في VS Code",
+  "agentManager.open.tooltip": "فتح Worktree هذا في CannonBolt Editor",
   "agentManager.apply.globalButton": "تطبيق",
   "agentManager.apply.tooltip": "تطبيق تغييرات شجرة العمل المحددة على الفرع المحلي",
   "agentManager.apply.dialogTitle": "تطبيق التغييرات على الفرع المحلي",
