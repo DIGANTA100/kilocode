@@ -142,7 +142,7 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
           <Show
             when={summary()}
             fallback={
-              <EmptyState icon="warning" title="Usage could not be loaded" body={loadError()}>
+              <EmptyState art="error" title="Usage could not be loaded" body={loadError()}>
                 <button type="button" class="am-cc-btn" onClick={refresh}>Try again</button>
               </EmptyState>
             }
@@ -208,7 +208,7 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
                 <Show
                   when={!empty()}
                   fallback={
-                    <EmptyState icon="gauge" title="No requests in this range" body="Usage appears here as soon as an agent sends a request through a provider model or a combo." />
+                    <EmptyState art="usage" title="No requests in this range" body="Usage appears here as soon as an agent sends a request through a provider model or a combo." />
                   }
                 >
                 <section class="am-cc-card">

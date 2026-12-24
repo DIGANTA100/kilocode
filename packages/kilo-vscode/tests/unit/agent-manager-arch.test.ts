@@ -35,6 +35,7 @@ const TSX_FILES = [
   path.join(ROOT, "webview-ui/agent-manager/control-center/ComboEditor.tsx"),
   path.join(ROOT, "webview-ui/agent-manager/control-center/UsagePanel.tsx"),
   path.join(ROOT, "webview-ui/agent-manager/control-center/parts.tsx"),
+  path.join(ROOT, "webview-ui/agent-manager/control-center/empty-art.tsx"), // kilocode_change (CannonBolt UX-010)
   path.join(ROOT, "webview-ui/agent-manager/control-center/GatewayStatus.tsx"),
   path.join(ROOT, "webview-ui/agent-manager/ProvidersModal.tsx"),
   path.join(ROOT, "webview-ui/agent-manager/ShortcutsDialog.tsx"),

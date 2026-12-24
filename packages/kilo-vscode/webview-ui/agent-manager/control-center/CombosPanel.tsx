@@ -5,6 +5,7 @@ import { Icon } from "@kilocode/kilo-ui/icon"
 import { useSession } from "../../src/context/session"
 import { useVSCode } from "../../src/context/vscode"
 import { ComboEditor } from "./ComboEditor"
+import { EmptyArt } from "./empty-art"
 import { registerAgentModel } from "./agent-model"
 import {
   comboTemplates,
@@ -256,7 +257,7 @@ export const CombosPanel: Component<{
           <Show
             when={!loadError()}
             fallback={
-              <EmptyState icon="warning" title="Combos could not be loaded" body={loadError()}>
+              <EmptyState art="error" title="Combos could not be loaded" body={loadError()}>
                 <button type="button" class="am-cc-btn" onClick={load}>Try again</button>
               </EmptyState>
             }
@@ -335,7 +336,7 @@ function StartHere(props: { templates: ComboTemplate[]; providerName: (id: strin
   return (
     <div class="am-cc-start">
       <div class="am-cc-start-intro">
-        <span class="am-cc-empty-mark"><Icon name="layers" /></span>
+        <EmptyArt kind="combos" />
         <h3>Build your first combo</h3>
         <p>
           A combo is one model made of several. When a step fails, hits a rate limit or runs out of quota, the next step answers
