@@ -52,6 +52,7 @@ import { KilocodeDefaultPlugins } from "@/kilocode/config/default-plugins"
 import { KilocodeGlobalConfigStamp } from "@/kilocode/config/global-stamp"
 import { SandboxConfig } from "@/kilocode/sandbox/config"
 import { ExternalMarkdown } from "@/kilocode/config/external-markdown"
+import { KiloCannonboltCommands } from "@/kilocode/config/cannonbolt-commands" // kilocode_change - AG-024
 import { ClaudeMigration } from "@/kilocode/config/claude-migration" // kilocode_change
 import { ProviderModels } from "@/kilocode/config/provider-models"
 import * as ReservedCommand from "@/kilocode/command/reserved" // kilocode_change
@@ -177,6 +178,7 @@ export const Info = ConfigV1.Info
 type State = {
   config: Info
   directories: string[]
+  commandDirectories: string[] // kilocode_change - AG-024: directories plus the .cannonbolt folders
   deps: Fiber.Fiber<void>[]
   warnings: Warning[] // kilocode_change
   consoleState: ConsoleState
@@ -195,6 +197,8 @@ export interface Interface {
   // kilocode_change end
   readonly invalidate: () => Effect.Effect<void>
   readonly directories: () => Effect.Effect<string[]>
+  // kilocode_change - AG-024: the folders custom commands load from (directories, then .cannonbolt)
+  readonly commandDirectories: () => Effect.Effect<string[]>
   readonly waitForDependencies: () => Effect.Effect<void>
   readonly warnings: () => Effect.Effect<Warning[]> // kilocode_change
 }
@@ -906,6 +910,29 @@ const layer = Layer.effect(
           // kilocode_change end
         }
 
+        // kilocode_change start - CannonBolt AG-024: commands (only) from the .cannonbolt folders, after every
+        // config folder so a .cannonbolt command wins for the same name. Same trust as a .kilo folder there.
+        const cannonbolt = yield* KiloCannonboltCommands.directories(ctx.directory, ctx.worktree)
+        for (const dir of cannonbolt.all) {
+          const primaryDir = cannonbolt.primary.includes(dir)
+          const dirTrusted = (primaryDir ? "local" : yield* pluginScopeForSource(dir)) === "global"
+          const dirFileScope = dirTrusted ? undefined : { root: projectRoot, source: dir }
+          const scopes = [
+            ...(dirTrusted ? [] : [{ root: primaryDir ? path.dirname(dir) : projectRoot, source: dir }]),
+            ...ExternalMarkdown.scopes({
+              dir,
+              names: ["command", "commands"],
+              permission: result.permission,
+              origins: result.permission_origins,
+            }),
+          ]
+          result.command = mergeDeep(
+            result.command ?? {},
+            yield* Effect.promise(() => ConfigCommand.load(dir, warnings, dirTrusted, dirFileScope, scopes)),
+          )
+        }
+        // kilocode_change end
+
         if (process.env.KILO_CONFIG_CONTENT) {
           // kilocode_change start - capture KILO_CONFIG_CONTENT parse failures as warnings
           const source = "KILO_CONFIG_CONTENT"
@@ -1068,6 +1095,7 @@ const layer = Layer.effect(
         return {
           config: result,
           directories,
+          commandDirectories: [...unique(directories), ...cannonbolt.all], // kilocode_change - AG-024
           deps,
           warnings, // kilocode_change
           consoleState: {
@@ -1098,6 +1126,12 @@ const layer = Layer.effect(
     const directories = Effect.fn("Config.directories")(function* () {
       return yield* InstanceState.use(state, (s) => s.directories)
     })
+
+    // kilocode_change start - AG-024
+    const commandDirectories = Effect.fn("Config.commandDirectories")(function* () {
+      return yield* InstanceState.use(state, (s) => s.commandDirectories)
+    })
+    // kilocode_change end
 
     const getConsoleState = Effect.fn("Config.getConsoleState")(function* () {
       return yield* InstanceState.use(state, (s) => s.consoleState)
@@ -1239,6 +1273,7 @@ const layer = Layer.effect(
       updateGlobal,
       invalidate,
       directories,
+      commandDirectories, // kilocode_change - AG-024
       waitForDependencies,
       warnings, // kilocode_change
     })

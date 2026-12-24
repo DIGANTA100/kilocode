@@ -86,6 +86,15 @@ const command = async (dir: string) => {
   )
 }
 
+// kilocode_change start - CannonBolt AG-024: a command in the project's .cannonbolt/commands folder
+const cannonboltCommand = async (dir: string) => {
+  await Bun.write(
+    path.join(dir, ".cannonbolt/commands/httpapi-cannonbolt.md"),
+    "---\ndescription: HTTP API CannonBolt command\n---\nExplain $ARGUMENTS.\n",
+  )
+}
+// kilocode_change end
+
 function memory(ctx: ScenarioContext) {
   const dir = directory(ctx)
   return MemoryPaths.root({ ctx: { directory: dir, worktree: dir } })
@@ -1227,6 +1236,47 @@ export const kiloScenarios: Scenario[] = [
         check(!(yield* Effect.promise(() => Bun.file(location).exists())), "removed command should not remain on disk")
       }),
     ),
+  // kilocode_change start - CannonBolt AG-024: a .cannonbolt command is an editable file, not a builtin, and can be removed
+  http.protected
+    .get("/kilocode/command/files", "kilocode.commandFiles.cannonbolt")
+    .inProject({ git: true, init: cannonboltCommand })
+    .json(200, (body, ctx) => {
+      array(body)
+      const item = body.find((item) => isRecord(item) && item.name === "httpapi-cannonbolt")
+      object(item)
+      check(item.description === "HTTP API CannonBolt command", "cannonbolt command should include description")
+      check(
+        item.location === path.join(directory(ctx), ".cannonbolt/commands/httpapi-cannonbolt.md"),
+        "cannonbolt command should include its file location",
+      )
+      check(item.editable === true, "cannonbolt command should be editable")
+      check(item.builtin === false, "cannonbolt command should not be builtin")
+      check(
+        Array.isArray(item.hints) && item.hints.includes("$ARGUMENTS"),
+        "cannonbolt command should carry its argument hint",
+      )
+    }),
+  http.protected
+    .post("/kilocode/command/remove", "kilocode.removeCommand.cannonbolt")
+    .inProject({ git: true, init: cannonboltCommand })
+    .mutating()
+    .preserveDatabase()
+    .at((ctx) => ({
+      path: "/kilocode/command/remove",
+      headers: ctx.headers(),
+      body: { location: path.join(directory(ctx), ".cannonbolt/commands/httpapi-cannonbolt.md") },
+    }))
+    .jsonEffect(200, (body, ctx) =>
+      Effect.gen(function* () {
+        check(body === true, "cannonbolt command removal should return true")
+        const location = path.join(directory(ctx), ".cannonbolt/commands/httpapi-cannonbolt.md")
+        check(
+          !(yield* Effect.promise(() => Bun.file(location).exists())),
+          "removed cannonbolt command should not remain on disk",
+        )
+      }),
+    ),
+  // kilocode_change end
   http.protected
     .post("/kilocode/skill/remove", "kilocode.removeSkill")
     .inProject({ git: true, init: skill })
