@@ -52,6 +52,19 @@
   object-fit: contain;
 }
 
+/* kilocode_change start (CannonBolt UX-012): the dark mark in light themes, the light mark otherwise */
+.kilo-logo .kilo-mark-light,
+.vscode-light .kilo-logo .kilo-mark-dark,
+.vscode-high-contrast-light .kilo-logo .kilo-mark-dark {
+  display: none;
+}
+
+.vscode-light .kilo-logo .kilo-mark-light,
+.vscode-high-contrast-light .kilo-logo .kilo-mark-light {
+  display: block;
+}
+/* kilocode_change end */
+
 @media (prefers-reduced-motion: reduce) {
   .kilo-logo,
   .kilo-logo-layer {
