@@ -49,6 +49,16 @@ describe("thinking indicator motion", () => {
     expect(own.map((m) => m[0])).toEqual([])
   })
 
+  it("keeps the motion tokens in the Agent Manager, whose button timing wins over the row's", () => {
+    // Same specificity as `.working-indicator-scroll[data-component="button"]`, and it loads later.
+    const manager = strip(read(path.join(ROOT, "webview-ui/agent-manager/agent-manager.css")))
+    const at = manager.indexOf('.am-layout :is(button, [role="button"], a, [data-component="icon-button"]) {')
+    expect(at).toBeGreaterThanOrEqual(0)
+    const block = manager.slice(at, manager.indexOf("}", at))
+    expect(block).toContain("transition-duration: var(--cannonbolt-motion-fast)")
+    expect(block).toContain("transition-timing-function: var(--cannonbolt-motion-ease)")
+  })
+
   it("sweeps the step label at the loop pace", () => {
     expect(rule('.working-status [data-component="text-shimmer"]')).toContain(
       "--text-shimmer-duration: var(--cannonbolt-motion-loop)",

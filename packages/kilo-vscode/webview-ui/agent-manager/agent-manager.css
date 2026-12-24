@@ -461,8 +461,8 @@
 }
 
 .am-layout :is(button, [role="button"], a, [data-component="icon-button"]) {
-  transition-duration: 120ms;
-  transition-timing-function: ease;
+  transition-duration: var(--cannonbolt-motion-fast); /* kilocode_change (CannonBolt AG-018) */
+  transition-timing-function: var(--cannonbolt-motion-ease); /* kilocode_change (CannonBolt AG-018) */
 }
 
 .am-layout .chat-view :is([data-slot="assistant-copy-wrapper"], [data-slot="message-part-meta-line"]) {
