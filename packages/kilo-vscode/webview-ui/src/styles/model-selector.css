@@ -221,7 +221,7 @@
   align-items: center;
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: var(--kilo-font-size-10); /* kilocode_change */
   font-weight: 500;
   letter-spacing: 0.01em;
   background: color-mix(in srgb, var(--text-base) 7%, transparent); /* kilocode_change */
@@ -375,7 +375,7 @@
   width: 100%;
   padding: 5px 8px;
   border-radius: 6px;
-  font-size: 10.5px;
+  font-size: var(--kilo-font-size-11); /* kilocode_change */
   font-weight: 600;
   line-height: 1.5;
   letter-spacing: 0.05em;
@@ -540,7 +540,7 @@
 
 .model-selector-item-provider-tag {
   flex-shrink: 0;
-  font-size: 10.5px;
+  font-size: var(--kilo-font-size-11); /* kilocode_change */
   color: var(--text-weak); /* kilocode_change */
 }
 
@@ -701,13 +701,13 @@
 }
 
 .mode-switcher-item-name {
-  font-size: 12.5px;
+  font-size: var(--kilo-font-size-13); /* kilocode_change */
   font-weight: 500;
   color: var(--text-base); /* kilocode_change */
 }
 
 .mode-switcher-deprecated-badge {
-  font-size: 10px;
+  font-size: var(--kilo-font-size-10); /* kilocode_change */
   font-weight: 500;
   padding: 1px 6px;
   border-radius: 999px;
@@ -718,7 +718,7 @@
 
 .mode-switcher-item-desc {
   display: block;
-  font-size: 11px;
+  font-size: var(--kilo-font-size-11); /* kilocode_change */
   line-height: 1.4;
   color: var(--text-weak); /* kilocode_change */
   max-width: 100%;

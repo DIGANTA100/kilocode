@@ -241,7 +241,14 @@ const ProfileView: Component<ProfileViewProps> = (props) => {
         <Button variant="ghost" size="small" icon="arrow-left" onClick={props.onBack}>
           {language.t("common.goBack")}
         </Button>
-        <h2 style={{ "font-size": "18px", "font-weight": "700", margin: 0, "letter-spacing": "-0.01em" }}>
+        <h2
+          style={{
+            "font-size": "var(--kilo-font-size-18)" /* kilocode_change */,
+            "font-weight": "700",
+            margin: 0,
+            "letter-spacing": "-0.01em",
+          }}
+        >
           {language.t("profile.title")}
         </h2>
       </div>
@@ -339,7 +346,7 @@ const ProfileView: Component<ProfileViewProps> = (props) => {
                     "border-radius": "12px",
                     background: "var(--vscode-button-background, #c28a27)",
                     color: "var(--vscode-button-foreground, #10151d)",
-                    "font-size": "15px",
+                    "font-size": "var(--kilo-font-size-15)" /* kilocode_change */,
                     "font-weight": "800",
                     "letter-spacing": "0.03em",
                   }}
@@ -349,7 +356,7 @@ const ProfileView: Component<ProfileViewProps> = (props) => {
                 <div style={{ "min-width": 0 }}>
                   <p
                     style={{
-                      "font-size": "16px",
+                      "font-size": "var(--kilo-font-size-16)" /* kilocode_change */,
                       "font-weight": "700",
                       color: "var(--vscode-foreground)",
                       margin: "0 0 4px 0",
@@ -359,7 +366,7 @@ const ProfileView: Component<ProfileViewProps> = (props) => {
                   </p>
                   <p
                     style={{
-                      "font-size": "13px",
+                      "font-size": "var(--kilo-font-size-13)" /* kilocode_change */,
                       color: "var(--vscode-descriptionForeground)",
                       margin: 0,
                     }}
@@ -451,7 +458,7 @@ const ProfileView: Component<ProfileViewProps> = (props) => {
                         </p>
                         <p
                           style={{
-                            "font-size": "24px",
+                            "font-size": "var(--kilo-font-size-24)" /* kilocode_change */,
                             "font-weight": "750",
                             color: "var(--vscode-foreground)",
                             margin: 0,

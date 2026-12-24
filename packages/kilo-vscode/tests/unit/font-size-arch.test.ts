@@ -33,20 +33,11 @@ const WATCHED_PROVIDERS = [
 const ALLOWED_DIRS = new Set(["stories"])
 const EXTENSIONS = new Set([".css", ".ts", ".tsx"])
 
-// kilocode_change start (CannonBolt QA-020): raw font sizes that were already there when this test
-// joined CI (2026-12-17), counted per file. UX-017 moves them onto the font-size tokens. A file with
-// more than its count, or a file not listed, fails; so does one with fewer, until its count is
+// kilocode_change start (CannonBolt QA-020, UX-017): raw font sizes allowed per file. QA-020 listed the 200 that were
+// there when this test joined CI (2026-12-17); UX-017 moved them all onto the font-size tokens, so none is left.
+// A file with more than its count, or a file not listed, fails; so does one with fewer, until its count is
 // lowered here, so the list only ever shrinks.
-const KNOWN: Record<string, number> = {
-  "packages/kilo-vscode/webview-ui/agent-manager/agent-manager.css": 20,
-  "packages/kilo-vscode/webview-ui/agent-manager/control-center/control-center.css": 93,
-  "packages/kilo-vscode/webview-ui/agent-manager/providers-modal.css": 58,
-  "packages/kilo-vscode/webview-ui/src/components/profile/ProfileView.tsx": 5,
-  "packages/kilo-vscode/webview-ui/src/styles/model-selector.css": 6,
-  "packages/kilo-vscode/webview-ui/src/styles/prompt-input.css": 13,
-  "packages/kilo-vscode/webview-ui/src/styles/session-actions.css": 1,
-  "packages/kilo-vscode/webview-ui/src/styles/task-header.css": 4,
-}
+const KNOWN: Record<string, number> = {}
 // kilocode_change end
 
 const FORBIDDEN = [
