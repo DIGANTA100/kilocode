@@ -1,4 +1,5 @@
 import { Agent } from "@/agent/agent"
+import { KiloSnapshotGate } from "@/kilocode/session/snapshot-gate" // kilocode_change - AG-034
 import { KiloSessionPrompt } from "@/kilocode/session/prompt" // kilocode_change
 import { GoalPolicy } from "@/kilocode/session/goal/policy" // kilocode_change
 import type { Goal } from "@/kilocode/session/goal/runner" // kilocode_change
@@ -55,7 +56,10 @@ export const resolve = Effect.fn("SessionTools.resolve")(function* (input: {
   agent: Agent.Info
   model: Provider.Model
   session: Session.Info
-  processor: Pick<SessionProcessor.Handle, "message" | "metadata" | "completeToolCall"> // kilocode_change
+  // kilocode_change start - ready (AG-034)
+  processor: Pick<SessionProcessor.Handle, "message" | "metadata" | "completeToolCall"> &
+    Partial<Pick<SessionProcessor.Handle, "ready">>
+  // kilocode_change end
   namedAgentTypes: string[] // kilocode_change
   messages: SessionV1.WithParts[]
   promptOps: TaskPromptOps
@@ -67,6 +71,8 @@ export const resolve = Effect.fn("SessionTools.resolve")(function* (input: {
 }) {
   const tools: Record<string, AITool> = {}
   const run = yield* EffectBridge.make()
+  const ready = input.processor.ready // kilocode_change - AG-034
+  const gate = ready ? () => run.promise(ready) : undefined // kilocode_change - AG-034
   const plugin = yield* Plugin.Service
   const permission = yield* Permission.Service
   // kilocode_change start
@@ -468,7 +474,7 @@ export const resolve = Effect.fn("SessionTools.resolve")(function* (input: {
     })
   }
 
-  if (KiloCodeMode.wanted(flags, cfg)) return tools // kilocode_change
+  if (KiloCodeMode.wanted(flags, cfg)) return KiloSnapshotGate.wrap(tools, gate) // kilocode_change - AG-034 gate
 
   const mcpTools = restricted ? {} : yield* mcp.tools() // kilocode_change
   for (const [key, entry] of Object.entries(mcpTools)) {
@@ -583,7 +589,7 @@ export const resolve = Effect.fn("SessionTools.resolve")(function* (input: {
     tools[key] = item
   }
 
-  return tools
+  return KiloSnapshotGate.wrap(tools, gate) // kilocode_change - AG-034: tools wait for the step's first snapshot
 })
 
 function toRecord(value: unknown) {

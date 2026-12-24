@@ -72,7 +72,9 @@ const TURN_TEST_TIMEOUT = 90_000
 
 const waitFor = <A, E, R>(label: string, run: Effect.Effect<A | undefined, E, R>) =>
   Effect.gen(function* () {
-    const end = Date.now() + 5_000
+    // CannonBolt AG-034: a step's first snapshot now runs after the model request goes out, and tools wait
+    // for it; a first snapshot of a fresh folder takes about 5 s on Windows (QA-024)
+    const end = Date.now() + 15_000
     while (Date.now() < end) {
       const result = yield* run
       if (result !== undefined) return result

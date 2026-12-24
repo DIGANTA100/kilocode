@@ -217,3 +217,52 @@ it.effect("preserves running tool start time across metadata updates", () =>
     }
   }),
 )
+
+// kilocode_change start - CannonBolt AG-034: tools wait for the step's first snapshot
+it.effect("a tool runs only once the step's first snapshot is taken", () =>
+  Effect.gen(function* () {
+    const ran: string[] = []
+    let release!: () => void
+    const snapshot = new Promise<void>((resolve) => (release = resolve))
+    const processor = {
+      message: {
+        id: messageID,
+        sessionID,
+        role: "assistant",
+        parentID: MessageID.ascending(),
+        agent: "build",
+        mode: "build",
+        path: { cwd: "/tmp", root: "/tmp" },
+        cost: 0,
+        tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
+        modelID: ModelV2.ID.make("test-model"),
+        providerID: ProviderV2.ID.make("test"),
+        time: { created: 1 },
+      } satisfies SessionV1.Assistant,
+      metadata: (_toolCallID, input) => Effect.sync(() => void ran.push(String(input.metadata?.output))),
+      completeToolCall: () => Effect.void,
+      ready: Effect.promise(() => snapshot),
+    } satisfies Pick<SessionProcessor.Handle, "message" | "metadata" | "completeToolCall" | "ready">
+
+    const tools = yield* SessionTools.resolve({
+      agent,
+      model,
+      session: sessionInfo,
+      processor,
+      namedAgentTypes: [],
+      messages: [],
+      promptOps: {} as never,
+      memoryCache: {},
+    }).pipe(Effect.provideService(InstanceRef, instance))
+    const execute = tools.timing.execute
+    if (!execute) throw new Error("timing tool is missing execute")
+
+    const running = execute({}, { toolCallId: callID, abortSignal: new AbortController().signal, messages: [] })
+    yield* Effect.promise(() => new Promise((resolve) => setTimeout(resolve, 30)))
+    expect(ran).toEqual([])
+    release()
+    yield* Effect.promise(() => Promise.resolve(running))
+    expect(ran).toEqual(["first", "second"])
+  }),
+)
+// kilocode_change end

@@ -3,7 +3,7 @@ import { PermissionV1 } from "@opencode-ai/core/v1/permission"
 import { Image } from "@/image/image"
 import { KiloAttachment } from "@/kilocode/session/attachment" // kilocode_change
 import { SessionV1 } from "@opencode-ai/core/v1/session"
-import { Cause, Deferred, Effect, Exit, Layer, Context, Scope, Schema } from "effect"
+import { Cause, Deferred, Effect, Exit, Fiber, Layer, Context, Scope, Schema } from "effect" // kilocode_change - Fiber (AG-034)
 import * as Stream from "effect/Stream"
 import { Agent } from "@/agent/agent"
 import { Config } from "@/config/config"
@@ -65,6 +65,7 @@ export interface Handle {
     },
   ) => Effect.Effect<void>
   readonly process: (streamInput: LLM.StreamInput) => Effect.Effect<Result>
+  readonly ready?: Effect.Effect<void> // kilocode_change - AG-034: the step's first snapshot is taken
   readonly compactError?: () => ReturnType<typeof MessageV2.ContextOverflowError.prototype.toObject> | undefined // kilocode_change
 }
 
@@ -134,11 +135,15 @@ const layer = Layer.effect(
       // may execute tools internally before emitting start-step events,
       // so capturing inside the event handler can be too late.
       // kilocode_change start - pass turn context for slow-snapshot UI/policy handling
-      const initialSnapshot = yield* snapshot.track({
-        sessionID: input.sessionID,
-        messageID: input.assistantMessage.id,
-        snapshotInitialization: input.snapshotInitialization,
-      })
+      // AG-034: take it while the request goes out (git costs about a second here on Windows).
+      // Tools and the step-start record wait for it through `ready`, so it still precedes any edit.
+      const initialTrack = yield* snapshot
+        .track({
+          sessionID: input.sessionID,
+          messageID: input.assistantMessage.id,
+          snapshotInitialization: input.snapshotInitialization,
+        })
+        .pipe(Effect.forkIn(scope))
       // kilocode_change end
       const ctx: ProcessorContext = {
         assistantMessage: input.assistantMessage,
@@ -147,7 +152,7 @@ const layer = Layer.effect(
         toolcalls: {},
         toolmeta: {}, // kilocode_change
         shouldBreak: false,
-        snapshot: initialSnapshot,
+        snapshot: undefined, // kilocode_change - set by `ready` (AG-034)
         blocked: false,
         needsCompaction: false,
         compactionError: undefined, // kilocode_change
@@ -160,6 +165,18 @@ const layer = Layer.effect(
         step: { reasoning: false, text: false, tool: false },
         // kilocode_change end
       }
+      // kilocode_change start - AG-034: wait for the step's first snapshot (once; later calls return at once).
+      // Interrupted (the turn ended before it finished), it leaves no snapshot: step-start takes a new one.
+      let initialSettled = false
+      const ready = Effect.gen(function* () {
+        if (initialSettled) return
+        const exit = yield* Fiber.await(initialTrack)
+        if (initialSettled) return
+        initialSettled = true
+        if (Exit.isSuccess(exit)) ctx.snapshot = exit.value
+        else if (!Cause.hasInterruptsOnly(exit.cause)) return yield* Effect.failCause(exit.cause)
+      })
+      // kilocode_change end
       let aborted = false
       const ac = new AbortController() // kilocode_change — abort controller for offline handler
       let attempt = KiloSessionProcessor.attempt() // kilocode_change
@@ -591,6 +608,7 @@ const layer = Layer.effect(
 
           case "step-start":
             // kilocode_change start
+            yield* ready // AG-034
             ctx.stepStart = performance.now()
             ctx.stepStartDate = Date.now()
             ctx.step = { reasoning: false, text: false, tool: false }
@@ -626,6 +644,7 @@ const layer = Layer.effect(
                 new KiloSessionProcessor.IncompleteResponseError(KiloResponseMetadata.read(value.providerMetadata)),
               )
             // kilocode_change end
+            yield* ready // kilocode_change - AG-034
             // kilocode_change start - pass turn context for slow-snapshot UI/policy handling
             const completedSnapshot = yield* snapshot.track({
               sessionID: ctx.sessionID,
@@ -860,6 +879,10 @@ const layer = Layer.effect(
       })
 
       const cleanup = Effect.fn("SessionProcessor.cleanup")(function* () {
+        // kilocode_change start - AG-034: tools wait for the first snapshot, so while it still runs no tool has
+        // changed anything and there is nothing to record: stop it instead of waiting (it may wait on a question)
+        if (!initialSettled) yield* Fiber.interrupt(initialTrack)
+        // kilocode_change end
         if (ctx.snapshot) {
           const patch = yield* snapshot.patch(ctx.snapshot)
           if (patch.files.length) {
@@ -1139,6 +1162,7 @@ const layer = Layer.effect(
         completeToolCall,
         ...output, // kilocode_change
         process,
+        ready, // kilocode_change - AG-034
       } satisfies Handle
     })
 
