@@ -84,6 +84,10 @@ describe("Control Center empty and error states", () => {
     const combos = read("agent-manager/control-center/CombosPanel.tsx")
     expect(combos).toContain('<EmptyState art="error" title="Combos could not be loaded"')
     expect(combos).toContain('<EmptyArt kind="combos" />')
+    // the empty provider list names the real command (cannonbolt.gateway.restart), where it lives
+    expect(read("agent-manager/ProvidersModal.tsx")).toContain(
+      "Run “CannonBolt: Restart Gateway-Lite” from the Command Palette, then try again.",
+    )
   })
 
   it("colour the drawings from the theme, never a literal", () => {
