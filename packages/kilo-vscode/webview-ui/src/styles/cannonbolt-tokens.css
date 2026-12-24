@@ -51,6 +51,8 @@
   --cannonbolt-motion-fast: 120ms;
   --cannonbolt-motion-base: 180ms;
   --cannonbolt-motion-slow: 280ms;
+  --cannonbolt-motion-glide: 420ms;
+  --cannonbolt-motion-loop: 1200ms;
   --cannonbolt-elevation-dialog: 0 28px 90px var(--cannonbolt-shadow);
   --cannonbolt-elevation-raise: 0 12px 32px var(--cannonbolt-shadow);
 }

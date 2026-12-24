@@ -263,9 +263,11 @@
 .working-indicator {
   /* Kept under the SWAP budget in StatusText.tsx, which releases the width lock
      only after the glide has landed. */
-  --working-status-glide: 420ms;
-  --working-status-fade: 240ms;
-  --working-status-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* kilocode_change start (CannonBolt AG-018): CannonBolt's motion tokens (tokens.json, UX-008) */
+  --working-status-glide: var(--cannonbolt-motion-glide);
+  --working-status-fade: var(--cannonbolt-motion-slow);
+  --working-status-ease: var(--cannonbolt-motion-ease);
+  /* kilocode_change end */
 
   display: flex;
   align-items: center;
@@ -292,9 +294,11 @@
   font-size: inherit;
   line-height: inherit;
   cursor: pointer;
+  /* kilocode_change start (CannonBolt AG-018) */
   transition:
-    background-color 150ms ease,
-    color 150ms ease;
+    background-color var(--cannonbolt-motion-fast) var(--cannonbolt-motion-ease),
+    color var(--cannonbolt-motion-fast) var(--cannonbolt-motion-ease);
+  /* kilocode_change end */
 }
 
 .working-indicator-scroll:hover:not(:disabled),
@@ -375,7 +379,15 @@
 .working-status [data-component="text-shimmer"] {
   --text-shimmer-base-color: var(--vscode-descriptionForeground);
   --text-shimmer-peak-color: var(--vscode-foreground);
+  --text-shimmer-duration: var(--cannonbolt-motion-loop); /* kilocode_change (CannonBolt AG-018) */
 }
+
+/* kilocode_change start (CannonBolt AG-018): the one branded mark in the row. Its cells pulse at
+   low opacity, so the accent reads as a calm glow rather than a bright badge. */
+.working-indicator [data-component="spinner"] {
+  color: var(--cannonbolt-accent);
+}
+/* kilocode_change end */
 
 /* Reserving the width keeps the cluster still while the counter ticks: tabular
    digits alone still reflow when the value gains a character (9s to 10s). */
