@@ -1,6 +1,9 @@
 /** @jsxImportSource solid-js */
 
-import { For, Show, createEffect, createMemo, createSignal, on, onCleanup, onMount, untrack, type Component } from "solid-js" // kilocode_change (CannonBolt PV-014): on, untrack
+import { For, Match, Show, Switch, createEffect, createMemo, createSignal, on, onCleanup, onMount, untrack, type Component } from "solid-js" // kilocode_change (CannonBolt PV-014): on, untrack; (UX-010): Match, Switch
+import { EmptyState } from "./control-center/parts" // kilocode_change (CannonBolt UX-010)
+import { friendlyGatewayError } from "./control-center/gateway-client" // kilocode_change (CannonBolt UX-010)
+import { providerListView } from "./provider-list-view" // kilocode_change (CannonBolt UX-010)
 import { useVSCode } from "../src/context/vscode"
 import { CodexConnect } from "./codex-connect" // kilocode_change (CannonBolt PV-033)
 import { accountsWithKey, connectedSince, connectGuide, countText, keyFormProblem, methodText, modelsToAdd, stepLabels, testableModels, WIZARD_STEPS, wizardTestModels, type WizardStep } from "./connect-wizard" // kilocode_change (CannonBolt PV-014)
@@ -110,6 +113,10 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
   const [providers, setProviders] = createSignal<Provider[]>([])
   const [selectedId, setSelectedId] = createSignal<string>()
   const [search, setSearch] = createSignal("")
+  // kilocode_change start (CannonBolt UX-010): whether the provider list arrived, and why not
+  const [listLoaded, setListLoaded] = createSignal(false)
+  const [loadError, setLoadError] = createSignal("")
+  // kilocode_change end
   const [filter, setFilter] = createSignal<Filter>("all")
   const [modelFilter, setModelFilter] = createSignal("all")
   const [accountForm, setAccountForm] = createSignal(false)
@@ -371,6 +378,12 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
       : action === "grok.browser.start" ? () => void startGrokAuth(true, accountId)
       : undefined
     setRetrySignIn(() => retry)
+    // kilocode_change start (CannonBolt UX-010): a list that never arrived is shown in the grid, not as a notice over "Loading"
+    if (action === "providers.list") {
+      setLoadError(friendlyGatewayError(result.error))
+      if (!providers().length) return
+    }
+    // kilocode_change end
     setNotice(result.error ?? "The request could not be completed.")
   }
   const isGrokAction = (action: GatewayAction) => [
@@ -421,6 +434,8 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
     if (isGrokAction(action)) { handleGrokResult(action, result); return }
     if (action === "providers.list" && Array.isArray(result.data)) {
       setProviders(result.data as Provider[])
+      setListLoaded(true) // kilocode_change (CannonBolt UX-010)
+      setLoadError("") // kilocode_change (CannonBolt UX-010)
       setNotice("")
       return
     }
@@ -547,6 +562,19 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
 
   const connectedCount = () => providers().reduce((sum, provider) => sum + provider.accounts.filter((account) => account.hasKey).length, 0)
   const visibleProviders = () => providers().filter((provider) => `${provider.friendlyName} ${provider.id}`.toLowerCase().includes(search().toLowerCase()))
+  // kilocode_change (CannonBolt UX-010): with no account yet, the grid head says how to start
+  const gridHint = () =>
+    connectedCount() || !providers().length
+      ? "Credentials are held by Gateway-Lite and excluded from metadata files."
+      : "No account yet: pick a provider below to connect your first one. Credentials stay inside Gateway-Lite."
+  // kilocode_change (CannonBolt UX-010)
+  const listView = () =>
+    providerListView({
+      total: providers().length,
+      visible: visibleProviders().length,
+      loaded: listLoaded(),
+      loadError: loadError(),
+    })
   const accountMatches = (account: Account) => {
     const matchesFilter = accountMatchesFilter(account, filter())
     return matchesFilter && `${account.label} ${account.id} ${account.identifier ?? ""}`.toLowerCase().includes(search().toLowerCase())
@@ -837,7 +865,7 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
         <div class="am-providers-body">
           <Show when={notice()}><div class="am-providers-notice" role="status"><span>{notice()}</span><Show when={retrySignIn()}>{(retry) => <button type="button" class="am-providers-notice-retry" onClick={() => { const run = retry(); setRetrySignIn(undefined); setNotice(""); run() }}>Retry</button>}</Show></div></Show>
           <Show when={selected()} fallback={<>
-            <div class="am-providers-content"><div class="am-providers-grid-head"><div><span>{connectedCount()} connected account{connectedCount() === 1 ? "" : "s"}</span><p>Credentials are held by Gateway-Lite and excluded from metadata files.</p></div><div class="am-providers-actions"><button onClick={refresh} disabled={busy()}>↻ Refresh</button><button class="primary" onClick={() => request("provider.testAll")}>▷ Test all</button></div></div><div class="am-providers-search"><input aria-label="Search providers" value={search()} onInput={(event) => setSearch(event.currentTarget.value)} placeholder="Search providers"/></div><Show when={providers().length} fallback={<div class="am-providers-loading"><strong>Loading providers</strong><span>Connecting to Gateway-Lite…</span><button onClick={refresh}>Retry</button></div>}><div class="am-providers-grid"><For each={visibleProviders()}>{(provider) => <article class="am-providers-provider" onClick={() => { setSelectedId(provider.id); setNotice(""); }}><div class="am-providers-provider-head"><div classList={{ "am-providers-icon": true, "am-providers-grok-icon": provider.id === "grok-build", "am-providers-antigravity-icon": provider.id === "antigravity", "am-providers-codex-icon": provider.id === "openai-codex", "am-providers-copilot-icon": provider.id === "github-copilot", "am-providers-cursor-icon": provider.id === "cursor", "am-providers-codebuddy-icon": provider.id === "codebuddy-intl" }}>{provider.id === "codebuddy-intl" ? <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13h10V3h6v10h10l-7 6h-3v10h-6V19H3z" fill="currentColor"/></svg> : provider.id === "grok-build" ? "◉" : provider.id === "antigravity" ? "A" : provider.id === "openai-codex" ? "⌘" : provider.id === "github-copilot" ? "◉" : provider.id === "cursor" ? <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13L16 2Zm0 4L7 11.2v9.6l9 5.2 9-5.2v-9.6L16 6Zm0 3 8 4.6v4.8L16 23l-8-4.6v-4.8L16 9Z" fill="currentColor"/><path d="m16 9 8 4.6-8 4.6-8-4.6L16 9Z" fill="#f4f1e9"/></svg> : provider.friendlyName.slice(0, 1).toUpperCase()}</div><div><strong>{provider.friendlyName}</strong><span>{limitScopeLabel(provider.limits?.scope ?? provider.limitScope)}</span></div><button class="am-providers-toggle" aria-label={`${provider.enabled ? "Disable" : "Enable"} ${provider.friendlyName}`} aria-pressed={provider.enabled} onClick={(event) => { event.stopPropagation(); request("provider.patch", provider.id, undefined, { enabled: !provider.enabled }) }}><i classList={{ on: provider.enabled }}/></button></div><div class="am-providers-capabilities"><For each={provider.capabilities?.length ? provider.capabilities : ["Chat"]}>{(capability) => <span>{capability}</span>}</For></div><div class="am-providers-card-foot"><span>{provider.accounts.filter((account) => account.enabled && account.hasKey).length ? `${provider.accounts.filter((account) => account.enabled && account.hasKey).length} connected` : "No connections"}</span><button onClick={(event) => { event.stopPropagation(); request("provider.test", provider.id) }}>▷ Test</button></div></article>}</For></div></Show></div>
+            <div class="am-providers-content"><div class="am-providers-grid-head"><div><span>{connectedCount()} connected account{connectedCount() === 1 ? "" : "s"}</span>{/* kilocode_change (CannonBolt UX-010): first-account hint */}<p>{gridHint()}</p></div><div class="am-providers-actions"><button onClick={refresh} disabled={busy()}>↻ Refresh</button><button class="primary" onClick={() => request("provider.testAll")}>▷ Test all</button></div></div><div class="am-providers-search"><input aria-label="Search providers" value={search()} onInput={(event) => setSearch(event.currentTarget.value)} placeholder="Search providers"/></div>{/* kilocode_change (CannonBolt UX-010): every empty grid says why and what to do */}<Switch><Match when={listView() === "loading"}><div class="am-providers-loading" role="status"><strong>Loading providers</strong><span>Connecting to Gateway-Lite…</span><button onClick={refresh}>Try again</button></div></Match><Match when={listView() === "failed"}><EmptyState art="error" title="Providers couldn't be loaded" body={loadError()}><button type="button" class="am-cc-btn am-cc-btn-primary" onClick={refresh}>Try again</button></EmptyState></Match><Match when={listView() === "none"}><EmptyState art="providers" title="No providers to show" body="Gateway-Lite answered with an empty list. Restart Gateway-Lite from the CannonBolt menu, then try again."><button type="button" class="am-cc-btn" onClick={refresh}>Try again</button></EmptyState></Match><Match when={listView() === "no-match"}><EmptyState art="search" title={`No provider matches “${search().trim()}”`} body="Check the spelling, or clear the search to see every provider."><button type="button" class="am-cc-btn" onClick={() => setSearch("")}>Clear search</button></EmptyState></Match><Match when={listView() === "list"}><div class="am-providers-grid"><For each={visibleProviders()}>{(provider) => <article class="am-providers-provider" onClick={() => { setSelectedId(provider.id); setNotice(""); }}><div class="am-providers-provider-head"><div classList={{ "am-providers-icon": true, "am-providers-grok-icon": provider.id === "grok-build", "am-providers-antigravity-icon": provider.id === "antigravity", "am-providers-codex-icon": provider.id === "openai-codex", "am-providers-copilot-icon": provider.id === "github-copilot", "am-providers-cursor-icon": provider.id === "cursor", "am-providers-codebuddy-icon": provider.id === "codebuddy-intl" }}>{provider.id === "codebuddy-intl" ? <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13h10V3h6v10h10l-7 6h-3v10h-6V19H3z" fill="currentColor"/></svg> : provider.id === "grok-build" ? "◉" : provider.id === "antigravity" ? "A" : provider.id === "openai-codex" ? "⌘" : provider.id === "github-copilot" ? "◉" : provider.id === "cursor" ? <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13L16 2Zm0 4L7 11.2v9.6l9 5.2 9-5.2v-9.6L16 6Zm0 3 8 4.6v4.8L16 23l-8-4.6v-4.8L16 9Z" fill="currentColor"/><path d="m16 9 8 4.6-8 4.6-8-4.6L16 9Z" fill="#f4f1e9"/></svg> : provider.friendlyName.slice(0, 1).toUpperCase()}</div><div><strong>{provider.friendlyName}</strong><span>{limitScopeLabel(provider.limits?.scope ?? provider.limitScope)}</span></div><button class="am-providers-toggle" aria-label={`${provider.enabled ? "Disable" : "Enable"} ${provider.friendlyName}`} aria-pressed={provider.enabled} onClick={(event) => { event.stopPropagation(); request("provider.patch", provider.id, undefined, { enabled: !provider.enabled }) }}><i classList={{ on: provider.enabled }}/></button></div><div class="am-providers-capabilities"><For each={provider.capabilities?.length ? provider.capabilities : ["Chat"]}>{(capability) => <span>{capability}</span>}</For></div><div class="am-providers-card-foot"><span>{provider.accounts.filter((account) => account.enabled && account.hasKey).length ? `${provider.accounts.filter((account) => account.enabled && account.hasKey).length} connected` : "No connections"}</span><button onClick={(event) => { event.stopPropagation(); request("provider.test", provider.id) }}>▷ Test</button></div></article>}</For></div></Match></Switch></div>
 
           </>}>
             {(providerAccessor) => {

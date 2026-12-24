@@ -3,6 +3,7 @@
 import { For, Show, createSignal, onCleanup, onMount, type JSX } from "solid-js"
 import { Icon } from "@kilocode/kilo-ui/icon"
 import { rangeOptions, type Tone } from "./format"
+import { EmptyArt, type EmptyArtKind } from "./empty-art"
 import type { UsageRange } from "./types"
 
 export function PanelHeader(props: { title: string; summary: string; back?: () => void; children?: JSX.Element }) {
@@ -157,10 +158,26 @@ export function ConfirmDialog(props: {
   )
 }
 
-export function EmptyState(props: { icon: string; title: string; body: string; children?: JSX.Element }) {
+/** An empty or failed panel: a drawing (or an icon), what is going on, and what to do next (the children). */
+export function EmptyState(props: {
+  icon?: string
+  art?: EmptyArtKind
+  title: string
+  body: string
+  children?: JSX.Element
+}) {
   return (
-    <div class="am-cc-empty">
-      <span class="am-cc-empty-mark"><Icon name={props.icon as "layers"} /></span>
+    <div class="am-cc-empty" role={props.art === "error" ? "alert" : undefined}>
+      <Show
+        when={props.art}
+        fallback={
+          <span class="am-cc-empty-mark">
+            <Icon name={(props.icon ?? "layers") as "layers"} />
+          </span>
+        }
+      >
+        {(art) => <EmptyArt kind={art()} />}
+      </Show>
       <h3>{props.title}</h3>
       <p>{props.body}</p>
       <Show when={props.children}><div class="am-cc-empty-actions">{props.children}</div></Show>

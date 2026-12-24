@@ -857,6 +857,45 @@
   color: var(--cb-gold);
 }
 
+/* UX-010: the empty and error states' drawings (empty-art.tsx), in the theme's colours. */
+.am-cc-art {
+  display: block;
+  width: 120px;
+  height: 84px;
+  margin-bottom: 2px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.am-cc-art-card {
+  fill: var(--cb-elevated);
+  stroke: color-mix(in srgb, var(--cb-text-strong) 18%, transparent);
+}
+
+.am-cc-art-raised {
+  stroke: color-mix(in srgb, var(--cb-gold) 55%, transparent);
+}
+
+.am-cc-art-line {
+  stroke: color-mix(in srgb, var(--cb-text-muted) 70%, transparent);
+}
+
+.am-cc-art-lens {
+  fill: color-mix(in srgb, var(--cb-canvas-bg) 70%, transparent);
+  stroke: var(--cb-text-muted);
+}
+
+.am-cc-art-accent {
+  stroke: var(--cb-gold);
+}
+
+.am-cc-art-dot {
+  fill: var(--cb-gold);
+  stroke: none;
+}
+
 .am-cc-empty-actions {
   display: flex;
   gap: 8px;
