@@ -576,8 +576,8 @@
 
 .account-switcher-trigger:hover:not(:disabled) {
   opacity: 1;
-  background: rgba(255, 255, 255, 0.03);
-  border-color: rgba(255, 255, 255, 0.15);
+  background: color-mix(in srgb, var(--vscode-foreground) 4%, transparent); /* kilocode_change */
+  border-color: color-mix(in srgb, var(--vscode-foreground) 18%, transparent); /* kilocode_change */
 }
 
 .account-switcher-trigger:focus-visible {
