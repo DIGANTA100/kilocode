@@ -18,14 +18,14 @@ interface WelcomeEmptyStateProps {
 /** CannonBolt logo mark — static SVG, no hover animation. */
 export const KiloLogo = () => {
   const icons = (window as { ICONS_BASE_URI?: string }).ICONS_BASE_URI || ""
-  const light =
-    document.body.classList.contains("vscode-light") || document.body.classList.contains("vscode-high-contrast-light")
-  const file = light ? "kilo-light.svg" : "kilo-dark.svg"
 
+  // kilocode_change (CannonBolt UX-012): both marks are in the page and welcome.css shows the one for the
+  // current theme, so switching between a dark and a light theme swaps the mark at once.
   return (
     <div class="kilo-logo">
       <div class="kilo-logo-layer kilo-logo-static">
-        <img src={`${icons}/${file}`} alt="CannonBolt AI" />
+        <img class="kilo-mark-dark" src={`${icons}/kilo-dark.svg`} alt="CannonBolt AI" />
+        <img class="kilo-mark-light" src={`${icons}/kilo-light.svg`} alt="CannonBolt AI" />
       </div>
     </div>
   )
