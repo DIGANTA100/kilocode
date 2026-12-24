@@ -108,8 +108,9 @@ function defer<T>() {
 const waitFor = <A>(check: Effect.Effect<A | undefined>, message: string) =>
   Effect.gen(function* () {
     // kilocode_change - CannonBolt AG-034: the step's first snapshot now runs while the request goes out,
-    // so a step's first part can come a git snapshot (about a second on Windows) after process starts
-    const stop = Date.now() + 5000
+    // so a step's first part can come a fresh folder's first git snapshot (up to about 9 s on a loaded
+    // Windows machine) after process starts
+    const stop = Date.now() + 15_000
     while (Date.now() < stop) {
       const value = yield* check
       if (value !== undefined) return value
