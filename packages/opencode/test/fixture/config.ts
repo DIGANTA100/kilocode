@@ -11,6 +11,7 @@ export function make(overrides: Partial<Config.Interface> = {}) {
     updateGlobal: (config) => Effect.succeed({ info: config, changed: false }),
     invalidate: () => Effect.void,
     directories: () => Effect.succeed([]),
+    commandDirectories: () => Effect.succeed([]), // kilocode_change - AG-024
     waitForDependencies: () => Effect.void,
     warnings: () => Effect.succeed([]),
     ...overrides,

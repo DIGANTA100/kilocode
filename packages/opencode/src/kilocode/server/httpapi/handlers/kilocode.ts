@@ -227,7 +227,7 @@ export const kilocodeHandlers = HttpApiBuilder.group(InstanceHttpApi, "kilocode"
 
     const commandFiles = Effect.fn("KilocodeHttpApi.commandFiles")(function* () {
       const instance = yield* InstanceState.context
-      const dirs = yield* config.directories()
+      const dirs = yield* config.commandDirectories() // CannonBolt AG-024: .cannonbolt command folders too
       const items = yield* commands.list()
       return yield* Effect.tryPromise({
         try: () => CommandFiles.discover({ commands: items, directories: dirs, directory: instance.directory }),
@@ -239,7 +239,7 @@ export const kilocodeHandlers = HttpApiBuilder.group(InstanceHttpApi, "kilocode"
       payload: typeof RemoveCommandPayload.Type
     }) {
       const instance = yield* InstanceState.context
-      const dirs = yield* config.directories()
+      const dirs = yield* config.commandDirectories() // CannonBolt AG-024: .cannonbolt commands can be removed
       const items = yield* commands.list()
       const entries = yield* Effect.tryPromise({
         try: () => CommandFiles.discover({ commands: items, directories: dirs, directory: instance.directory }),
