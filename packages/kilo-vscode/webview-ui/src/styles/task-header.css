@@ -217,7 +217,7 @@
 }
 
 .context-progress-used--hot {
-  background: color-mix(in srgb, var(--vscode-errorForeground) 60%, rgba(128, 0, 0, 1));
+  background: color-mix(in srgb, var(--vscode-errorForeground) 75%, #000); /* kilocode_change */
 }
 
 .context-progress-reserved {

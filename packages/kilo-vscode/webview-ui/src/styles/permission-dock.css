@@ -215,8 +215,7 @@
     border: 1px solid var(--border-weak-base);
     border-radius: 4px;
     overflow: hidden;
-    --syntax-diff-add: #2ea043;
-    --syntax-diff-delete: #da3633;
+    /* kilocode_change: GitHub green/red removed (CannonBolt UX-011); the theme's --syntax-diff-* apply */
   }
 
   [data-slot="permission-diff-header"] {

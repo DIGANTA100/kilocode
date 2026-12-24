@@ -277,16 +277,16 @@
   width: 5px;
   height: 5px;
   border-radius: 999px;
-  background: #34d399;
+  background: var(--text-diff-add-base); /* kilocode_change */
   opacity: 0;
 }
 
 .session-diff-add {
-  color: #34d399;
+  color: var(--text-diff-add-base); /* kilocode_change */
 }
 
 .session-diff-del {
-  color: #f87171;
+  color: var(--text-diff-delete-base); /* kilocode_change */
 }
 
 .session-changes-tooltip {
