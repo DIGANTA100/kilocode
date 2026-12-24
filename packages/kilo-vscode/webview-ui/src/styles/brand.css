@@ -6,4 +6,11 @@
 html[data-theme="kilo-vscode"] {
   --kilo-yellow: var(--cannonbolt-accent); /* kilocode_change */
   --kilo-yellow-hover: var(--cannonbolt-accent-hover); /* kilocode_change */
+  /* kilocode_change start (CannonBolt UX-011): variables Kilo's stylesheets read but nothing defined, so their
+     hard-coded fallbacks (Tailwind amber, VS Code blue) always showed. They follow the theme now. */
+  --text-warning: var(--icon-warning-base);
+  --surface-warning: color-mix(in srgb, var(--icon-warning-base) 16%, transparent);
+  --border-warning: color-mix(in srgb, var(--icon-warning-base) 45%, transparent);
+  --focus-border: var(--border-focus);
+  /* kilocode_change end */
 }

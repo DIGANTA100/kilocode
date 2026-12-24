@@ -602,7 +602,7 @@
   flex-shrink: 0;
   font-weight: 600;
   font-size: var(--kilo-font-size-11);
-  background: rgba(127, 127, 127, 0.18);
+  background: color-mix(in srgb, var(--vscode-foreground) 18%, transparent); /* kilocode_change */
   color: var(--vscode-foreground);
 }
 

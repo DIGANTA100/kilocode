@@ -159,17 +159,17 @@
 }
 
 .migration-wizard__status-icon--success {
-  background: rgba(52, 199, 89, 0.12);
+  background: color-mix(in srgb, var(--vscode-testing-iconPassed, #34c759) 12%, transparent); /* kilocode_change */
   color: var(--vscode-testing-iconPassed, #34c759);
 }
 
 .migration-wizard__status-icon--warning {
-  background: rgba(255, 159, 10, 0.12);
+  background: color-mix(in srgb, var(--vscode-testing-iconQueued, #ff9f0a) 12%, transparent); /* kilocode_change */
   color: var(--vscode-testing-iconQueued, #ff9f0a);
 }
 
 .migration-wizard__status-icon--error {
-  background: rgba(241, 76, 76, 0.12);
+  background: color-mix(in srgb, var(--vscode-testing-iconFailed, #f14c4c) 12%, transparent); /* kilocode_change */
   color: var(--vscode-testing-iconFailed, #f14c4c);
 }
 
