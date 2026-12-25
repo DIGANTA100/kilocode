@@ -1,6 +1,7 @@
 import { Effect } from "effect"
 import { ConfigMarkdown } from "@/config/markdown"
 import { Process } from "@/util/process"
+import { Shell } from "@opencode-ai/core/shell"
 import { SKILL_SHELL_DISABLED, SKILL_SHELL_UNTRUSTED } from "@/kilocode/skills/display"
 import type * as Tool from "@/tool/tool"
 
@@ -79,7 +80,8 @@ export namespace SkillInject {
     // One up-front bash ask naming every command (metadata.commands is the verbatim list
     // shown, since decomposition can drop/split segments); external_directory asks first if
     // any command leaves the project. `skillShell` forces both asks past allow/YOLO rules.
-    const metadata = { skillShell: true, skill: opts.skill, commands }
+    // CannonBolt SC-010: `shell` lets the command safety check read each command as this shell would.
+    const metadata = { skillShell: true, skill: opts.skill, commands, shell: Shell.name(shell) }
     if (dirs.size > 0) {
       yield* opts.ctx.ask({
         permission: "external_directory",
