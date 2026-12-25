@@ -46,6 +46,7 @@ import { RemoteApi } from "@/kilocode/server/httpapi/groups/remote"
 import { SandboxApi } from "@/kilocode/server/httpapi/groups/sandbox"
 import { SessionHostApi } from "@/kilocode/server/httpapi/groups/session-host"
 import { SessionImportApi } from "@/kilocode/server/httpapi/groups/session-import"
+import { SessionSearchApi } from "@/kilocode/server/httpapi/groups/session-search" // CannonBolt AG-028
 import { SuggestionApi } from "@/kilocode/server/httpapi/groups/suggestion"
 import { TelemetryApi } from "@/kilocode/server/httpapi/groups/telemetry"
 import { MemoryApi } from "@/kilocode/server/httpapi/groups/memory" // kilocode_change
@@ -120,6 +121,7 @@ export const InstanceHttpApi = HttpApi.make("opencode-instance")
   .addHttpApi(SandboxApi)
   .addHttpApi(SessionHostApi)
   .addHttpApi(SessionImportApi)
+  .addHttpApi(SessionSearchApi) // kilocode_change - CannonBolt AG-028
   .addHttpApi(SuggestionApi)
   .addHttpApi(TelemetryApi)
   .addHttpApi(MemoryApi)

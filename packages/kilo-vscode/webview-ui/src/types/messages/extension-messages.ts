@@ -691,6 +691,15 @@ export interface SessionSearchResultMessage {
   requestId: string
 }
 
+// kilocode_change start - CannonBolt AG-028
+/** Sessions with the searched words, best match first, each with a line where they were said. */
+export interface SessionContentSearchResultMessage {
+  type: "sessionContentSearchResult"
+  requestId: string
+  results: Array<{ id: string; text: string }>
+}
+// kilocode_change end
+
 export interface FilePickerResultMessage {
   type: "filePickerResult"
   path: string
@@ -1969,6 +1978,7 @@ export type ExtensionMessage =
   | SpeechToTextErrorMessage
   | FileSearchResultMessage
   | SessionSearchResultMessage
+  | SessionContentSearchResultMessage // kilocode_change - CannonBolt AG-028
   | FilePickerResultMessage
   | TerminalContextResultMessage
   | TerminalContextErrorMessage

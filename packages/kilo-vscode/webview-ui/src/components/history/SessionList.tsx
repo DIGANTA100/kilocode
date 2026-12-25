@@ -5,7 +5,7 @@
  * Header/back button are owned by the parent HistoryView.
  */
 
-import { Component, Show, createMemo, createSignal, onMount, type Accessor, type JSX } from "solid-js"
+import { Component, For, Show, createMemo, createSignal, onMount, type Accessor, type JSX } from "solid-js"
 import { List } from "@kilocode/kilo-ui/list"
 import { ContextMenu } from "@kilocode/kilo-ui/context-menu"
 import { Dialog } from "@kilocode/kilo-ui/dialog"
@@ -14,6 +14,8 @@ import { IconButton } from "@kilocode/kilo-ui/icon-button"
 import { useDialog } from "@kilocode/kilo-ui/context/dialog"
 import { useSession } from "../../context/session"
 import { useLanguage } from "../../context/language"
+import { useVSCode } from "../../context/vscode" // kilocode_change - CannonBolt AG-028
+import { createContentSearch, markWords } from "./content-search" // kilocode_change - CannonBolt AG-028
 import { formatRelativeDate } from "../../utils/date"
 import type { SessionInfo } from "../../types/messages"
 import { SessionRenameEditor } from "../shared/SessionRenameEditor"
@@ -47,6 +49,7 @@ const SessionList: Component<SessionListProps> = (props) => {
   const session = useSession()
   const language = useLanguage()
   const dialog = useDialog()
+  const content = createContentSearch(useVSCode()) // kilocode_change - CannonBolt AG-028
 
   const [renamingId, setRenamingId] = createSignal<string | null>(null)
   const [pendingRenameId, setPendingRenameId] = createSignal<string | null>(null)
@@ -55,7 +58,8 @@ const SessionList: Component<SessionListProps> = (props) => {
 
   const items = createMemo(() => {
     const ids = props.sessionIds?.()
-    if (!ids) return session.sessions()
+    content.found() // kilocode_change - CannonBolt AG-028: a new list each time, so that List filters again
+    if (!ids) return [...session.sessions()] // kilocode_change - CannonBolt AG-028
     return session.sessions().filter((item) => ids.has(item.id))
   })
 
@@ -202,6 +206,10 @@ const SessionList: Component<SessionListProps> = (props) => {
         items={items()}
         key={(s) => s.id}
         filterKeys={["title"]}
+        // kilocode_change start - CannonBolt AG-028: sessions with the words in their messages stay in the list too
+        skipFilter={(s) => content.found().has(s.id)}
+        onFilter={content.search}
+        // kilocode_change end
         current={currentSession()}
         onMove={announce}
         onSelect={(s) => {
@@ -227,6 +235,17 @@ const SessionList: Component<SessionListProps> = (props) => {
             <Show when={session.currentSessionID() === s.id}>
               <span class="sr-only">{language.t("session.current")}</span>
             </Show>
+            {/* kilocode_change start - CannonBolt AG-028 */}
+            <Show when={content.found().get(s.id)}>
+              {(text) => (
+                <span data-slot="session-row-match" dir="auto">
+                  <For each={markWords(text(), content.query())}>
+                    {(part) => (part.hit ? <mark>{part.text}</mark> : part.text)}
+                  </For>
+                </span>
+              )}
+            </Show>
+            {/* kilocode_change end */}
           </>
         )}
       </List>

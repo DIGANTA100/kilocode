@@ -32,6 +32,7 @@ import { remoteHandlers } from "./handlers/remote"
 import { sandboxHandlers } from "./handlers/sandbox"
 import { sessionHostHandlers } from "./handlers/session-host"
 import { sessionImportHandlers } from "./handlers/session-import"
+import { sessionSearchHandlers } from "./handlers/session-search" // kilocode_change - CannonBolt AG-028
 import { suggestionHandlers } from "./handlers/suggestion"
 import { telemetryHandlers } from "./handlers/telemetry"
 
@@ -57,6 +58,7 @@ export const provide = Layer.provide([
   sandboxHandlers,
   sessionHostHandlers.pipe(Layer.provide(SessionHost.layer())),
   sessionImportHandlers,
+  sessionSearchHandlers, // kilocode_change - CannonBolt AG-028
   suggestionHandlers,
   telemetryHandlers,
 ])

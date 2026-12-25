@@ -541,6 +541,14 @@ export interface RequestSessionSearchMessage {
   sessionID?: string
 }
 
+// kilocode_change start - CannonBolt AG-028
+export interface RequestSessionContentSearchMessage {
+  type: "requestSessionContentSearch"
+  requestId: string
+  query: string
+}
+// kilocode_change end
+
 export interface RequestFilePickerMessage {
   type: "requestFilePicker"
   requestId: string
@@ -1913,6 +1921,7 @@ export type WebviewMessage =
   | SpeechToTextCancelMessage
   | RequestFileSearchMessage
   | RequestSessionSearchMessage
+  | RequestSessionContentSearchMessage // kilocode_change - CannonBolt AG-028
   | RequestFilePickerMessage
   | RequestTerminalContextMessage
   | RequestGitChangesContextMessage

@@ -17,6 +17,7 @@ type Ctx = {
   post: (msg: unknown) => void
   browserSettings: () => void
   exportTranscript: (sessionID: string) => Promise<void>
+  searchSessions: (requestId: string, query: string) => Promise<void> // kilocode_change - CannonBolt AG-028
   resume: (sessionID: string, messageID: string, requestID: string) => Promise<void>
   copy: (text: string) => PromiseLike<void>
   openSessions: (ids: string[]) => void
@@ -39,6 +40,15 @@ async function routeBackgroundMessage(
     ctx.caffeination()
     return true
   }
+  // kilocode_change start - CannonBolt AG-028
+  if (message.type === "requestSessionContentSearch") {
+    const input = message as { requestId?: unknown; query?: unknown }
+    if (typeof input.requestId === "string" && typeof input.query === "string") {
+      await ctx.searchSessions(input.requestId, input.query)
+    }
+    return true
+  }
+  // kilocode_change end
   if (message.type === "requestSessionBoard" || message.type === "resetSessionBoard") return ctx.board(message)
   if (message.type === "requestBackgroundJobs") {
     if (typeof message.sessionID === "string" && typeof message.requestID === "string") {

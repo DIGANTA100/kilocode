@@ -2,6 +2,7 @@ import * as path from "path"
 import * as vscode from "vscode"
 import type { KiloClient, Message, Part, Session } from "@kilocode/sdk/v2/client"
 import { fetchMessagePage } from "./message-page"
+import { redactSecrets, removedNote } from "../cannonbolt/redact-secrets" // kilocode_change - CannonBolt AG-028
 
 type Item = {
   info: Message
@@ -13,21 +14,24 @@ export async function exportTranscript(
   input: {
     sessionID: string
     dir: string
+    run: Parameters<typeof redactSecrets>[0] // kilocode_change - CannonBolt AG-028
   },
 ) {
   const [{ data: session }, page] = await Promise.all([
     client.session.get({ sessionID: input.sessionID, directory: input.dir }, { throwOnError: true }),
     fetchMessagePage(client, { sessionID: input.sessionID, workspaceDir: input.dir, limit: 0 }),
   ])
-  const text = formatTranscript(session, page.items)
+  // kilocode_change start - CannonBolt AG-028: an exported file is there to be shared, so it never holds a secret
+  const { text, removed } = await redactSecrets(input.run, formatTranscript(session, page.items))
+  // kilocode_change end
   const uri = await vscode.window.showSaveDialog({
     defaultUri: vscode.Uri.file(path.join(input.dir, `session-${session.id.slice(0, 8)}.md`)),
     filters: { Markdown: ["md", "markdown"] },
     saveLabel: "Export",
   })
-  if (!uri) return false
+  if (!uri) return undefined // kilocode_change - CannonBolt AG-028
   await vscode.workspace.fs.writeFile(uri, Buffer.from(text, "utf8"))
-  return true
+  return removedNote(removed) // kilocode_change - CannonBolt AG-028
 }
 
 export function formatTranscript(session: Session, items: Item[]): string {

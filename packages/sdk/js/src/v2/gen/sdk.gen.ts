@@ -490,6 +490,8 @@ import type {
   SessionPromptResponses,
   SessionRevertErrors,
   SessionRevertResponses,
+  SessionSearchSearchErrors,
+  SessionSearchSearchResponses,
   SessionShareErrors,
   SessionShareResponses,
   SessionShellErrors,
@@ -10476,6 +10478,51 @@ export class SessionHost extends HeyApiClient {
   }
 }
 
+export class SessionSearch extends HeyApiClient {
+  /**
+   * Search past sessions
+   *
+   * Find past sessions by their title or by what was said in them.
+   */
+  public search<ThrowOnError extends boolean = false>(
+    parameters: {
+      directory?: string
+      workspace?: string
+      query: string
+      directories?: Array<string>
+      limit?: number
+    },
+    options?: Options<never, ThrowOnError>,
+  ) {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "query", key: "directory" },
+            { in: "query", key: "workspace" },
+            { in: "body", key: "query" },
+            { in: "body", key: "directories" },
+            { in: "body", key: "limit" },
+          ],
+        },
+      ],
+    )
+    return (options?.client ?? this.client).post<SessionSearchSearchResponses, SessionSearchSearchErrors, ThrowOnError>(
+      {
+        url: "/session-search",
+        ...options,
+        ...params,
+        headers: {
+          "Content-Type": "application/json",
+          ...options?.headers,
+          ...params.headers,
+        },
+      },
+    )
+  }
+}
+
 export class Suggestion extends HeyApiClient {
   /**
    * List pending suggestions
@@ -13370,6 +13417,11 @@ export class KiloClient extends HeyApiClient {
   private _sessionHost?: SessionHost
   get sessionHost(): SessionHost {
     return (this._sessionHost ??= new SessionHost({ client: this.client }))
+  }
+
+  private _sessionSearch?: SessionSearch
+  get sessionSearch(): SessionSearch {
+    return (this._sessionSearch ??= new SessionSearch({ client: this.client }))
   }
 
   private _suggestion?: Suggestion
