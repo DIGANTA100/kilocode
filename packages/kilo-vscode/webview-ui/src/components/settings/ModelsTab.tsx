@@ -21,6 +21,7 @@ import {
 } from "../speech-to-text/availability"
 import { speechToTextModelOptions } from "../speech-to-text/model-selector"
 import { AUTOCOMPLETE_SELECTOR_MODELS, getAutocompleteSelection } from "./autocomplete-model-selector"
+import { agentsWithModel, isSubagent } from "./agent-models" // kilocode_change - CannonBolt AG-029
 import { preserveVariant } from "../../context/session-variant-store"
 
 const ModelsTab: Component = () => {
@@ -93,7 +94,9 @@ const ModelsTab: Component = () => {
     })
   }
 
-  const allAgents = createMemo(() => session.agents())
+  // kilocode_change start - CannonBolt AG-029: sub-agents too, so a planner can use a strong model and its helpers a fast one
+  const allAgents = createMemo(() => agentsWithModel(session.agents(), session.allAgents()))
+  // kilocode_change end
 
   function handleModeModelSelect(agentName: string) {
     return (providerID: string, modelID: string) => {
@@ -311,6 +314,7 @@ const ModelsTab: Component = () => {
           {(agent, index) => (
             <SettingsRow
               title={agent.name.charAt(0).toUpperCase() + agent.name.slice(1)}
+              tag={() => (isSubagent(agent) ? language.t("settings.agentBehaviour.badge.subagent") : undefined)} // kilocode_change - CannonBolt AG-029
               last={index() === allAgents().length - 1}
             >
               <ModelSelectorBase

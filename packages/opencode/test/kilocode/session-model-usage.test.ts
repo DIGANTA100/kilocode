@@ -152,9 +152,76 @@ describe("session model usage", () => {
             tokens: { input: 100, output: 20, reasoning: 5, cache: { read: 200, write: 10 } },
           },
         ],
+        // kilocode_change start - CannonBolt AG-029
+        subagents: [
+          {
+            sessionID: child.id,
+            title: "child",
+            steps: 1,
+            cost: 0.75,
+            tokens: { input: 200, output: 40, reasoning: 15, cache: { read: 400, write: 30 } },
+            models: [direct],
+          },
+          {
+            sessionID: sibling.id,
+            title: "sibling",
+            steps: 1,
+            cost: 0.125,
+            tokens: { input: 50, output: 10, reasoning: 0, cache: { read: 100, write: 5 } },
+            models: [direct],
+          },
+        ],
+        // kilocode_change end
       })
     }),
   )
+
+  // kilocode_change start - CannonBolt AG-029
+  it.instance("tells what each sub-agent used, with every model it ran on", () =>
+    Effect.gen(function* () {
+      const sessions = yield* Session.Service
+      const root = yield* sessions.create({ title: "Plan" })
+      const planner = ref("cannonbolt", "auto-max")
+      const fast = ref("cannonbolt", "auto-fast")
+      const tokens = { input: 10, output: 2, reasoning: 0, cache: { read: 4, write: 1 } }
+      const run = Effect.fn(function* (sessionID: SessionID, model: typeof fast, cost: number) {
+        const message = yield* seed(sessionID, model)
+        yield* step({ sessionID, messageID: message.id, cost, tokens })
+      })
+      yield* run(root.id, planner, 1)
+      expect((yield* ModelUsage.get(root.id))?.subagents).toBeUndefined()
+
+      const explore = yield* sessions.create({ title: "Find it", agent: "explore", parentID: root.id })
+      yield* run(explore.id, fast, 0)
+      yield* run(explore.id, fast, 0)
+      yield* run(explore.id, planner, 0.5)
+      const nested = yield* sessions.create({ title: "Deeper", agent: "general", parentID: explore.id })
+      yield* run(nested.id, fast, 0)
+      // One that has not asked a model yet has nothing to tell.
+      yield* sessions.create({ title: "Waiting", agent: "explore", parentID: root.id })
+
+      const usage = yield* ModelUsage.get(root.id)
+      expect(usage?.totals.steps).toBe(5)
+      expect(usage?.models.map((model) => [model.modelID, model.steps])).toEqual([
+        [planner.modelID, 2],
+        [fast.modelID, 3],
+      ])
+      const found = [...(usage?.subagents ?? [])].sort((a, b) => a.title.localeCompare(b.title))
+      expect(found).toEqual([
+        { sessionID: nested.id, title: "Deeper", agent: "general", steps: 1, cost: 0, tokens, models: [fast] },
+        {
+          sessionID: explore.id,
+          title: "Find it",
+          agent: "explore",
+          steps: 3,
+          cost: 0.5,
+          tokens: { input: 30, output: 6, reasoning: 0, cache: { read: 12, write: 3 } },
+          models: [planner, fast],
+        },
+      ])
+    }),
+  )
+  // kilocode_change end
 
   it.instance("returns undefined for a missing session", () =>
     Effect.gen(function* () {

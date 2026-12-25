@@ -18571,6 +18571,26 @@ export type KilocodeSessionModelUsageResponses = {
         }
       }
     }>
+    subagents?: Array<{
+      sessionID: string
+      title: string
+      agent?: string
+      steps: number
+      cost: number
+      tokens: {
+        input: number
+        output: number
+        reasoning: number
+        cache: {
+          read: number
+          write: number
+        }
+      }
+      models: Array<{
+        providerID: string
+        modelID: string
+      }>
+    }>
   }
 }
 
