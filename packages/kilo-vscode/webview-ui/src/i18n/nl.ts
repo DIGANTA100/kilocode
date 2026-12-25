@@ -315,6 +315,14 @@ export const dict = {
     "Voert een script rechtstreeks vanaf het internet uit, zonder dat iemand het eerst leest.",
   "ui.permission.risk.install": "Installeert software. De installatiescripts worden op deze computer uitgevoerd.",
   "ui.permission.risk.network": "Gebruikt het netwerk: kan gegevens verzenden of downloaden.",
+  "ui.permission.risk.delete": "Verwijdert hele mappen met bestanden. Ze zijn niet terug te halen.",
+  "ui.permission.risk.discard": "Gooit Git-werk weg dat nergens anders is opgeslagen.",
+  "ui.permission.risk.overwrite": "Overschrijft of verwijdert werk op de remote dat anderen misschien gebruiken.",
+  "ui.permission.risk.data": "Vernietigt een database, een volume of cloudresources.",
+  "ui.permission.risk.system": "Wijzigt of stopt het systeem van deze computer of de services ervan.",
+  "ui.permission.risk.admin": "Wordt uitgevoerd met beheerdersrechten.",
+  "ui.permission.risk.publish": "Zet iets online voor andere mensen.",
+  "ui.permission.alwaysAsk": "Gevaarlijke opdrachten vragen altijd om toestemming, ook met automatisch goedkeuren aan.",
   "ui.permission.reject": "Weigeren",
   "ui.permission.feedbackPlaceholder": "Vertel CannonBolt wat het anders moet doen",
   "ui.permission.feedbackHint": "Enter om te weigeren, Esc om te annuleren",
@@ -1149,6 +1157,23 @@ export const dict = {
   "settings.agentBehaviour.workflows.variant": "variant",
   "settings.agentBehaviour.workflows.modelDescription": "Globale modeloverride",
 
+  "settings.autoApprove.safety.never.title": "Nooit uitvoeren",
+  "settings.autoApprove.safety.never.description":
+    "Een schijf, je thuismap, een systeemmap of een hoofdtak van het Windows-register wissen. Geen enkele instelling staat dit toe.",
+  "settings.autoApprove.safety.asks.title": "Altijd vragen",
+  "settings.autoApprove.safety.asks.description":
+    "Mappen verwijderen, Git-werk weggooien of overschrijven, publiceren, beheerdersrechten, systeemservices stoppen, databases of cloudresources vernietigen en scripts rechtstreeks van internet. Automatisch goedkeuren slaat deze niet over.",
+  "settings.autoApprove.safety.rules.title": "Je regels volgen",
+  "settings.autoApprove.safety.rules.description":
+    "Al het andere. Elke tool heeft een niveau, en patronen zoals git push * zijn uitzonderingen daarop. Passen twee patronen, dan geldt het onderste.",
+  "settings.autoApprove.scope.title": "Regels voor",
+  "settings.autoApprove.scope.all": "Alle projecten",
+  "settings.autoApprove.scope.project": "Dit project",
+  "settings.autoApprove.scope.all.description": "Deze regels gelden in elk project.",
+  "settings.autoApprove.scope.project.description":
+    "Deze regels worden in dit project opgeslagen en komen na je regels voor alle projecten. Een patroon dat je voor alle projecten weigert, blijft hier geweigerd.",
+  "settings.autoApprove.scope.none":
+    "Deze regels gelden in elk project. Open een projectmap om die eigen regels te geven.",
   "settings.autoApprove.description":
     "Definieer hoe tools mogen worden uitgevoerd. De meeste tools staan standaard op Toestaan. doom_loop en external_directory staan standaard op Vragen.",
   "settings.autoApprove.maxCost.title": "Sessiekostenwaarschuwing",

@@ -1,18 +1,51 @@
-import { Component, createMemo } from "solid-js"
+import { Component, For, Show, createMemo, createSignal } from "solid-js"
+import { Button } from "@kilocode/kilo-ui/button"
 import { Card } from "@kilocode/kilo-ui/card"
+import { Icon } from "@kilocode/kilo-ui/icon"
 import { TextField } from "@kilocode/kilo-ui/text-field"
 
 import { useConfig } from "../../context/config"
 import { useLanguage } from "../../context/language"
+import { mergeScopedConfig } from "../../utils/config-utils"
 import PermissionEditor from "./PermissionEditor"
-import { DEFAULT_RULES } from "./permission-utils"
+import { DEFAULT_RULES, ruleset } from "./permission-utils"
 import SettingsRow from "./SettingsRow"
 
+const SCOPES = ["all", "project"] as const
+type Scope = (typeof SCOPES)[number]
+
+/** CannonBolt AG-025: what happens to a command, strictest first. */
+const SAFETY = [
+  { id: "never", icon: "circle-ban-sign" },
+  { id: "asks", icon: "warning" },
+  { id: "rules", icon: "sliders" },
+] as const
+
 const AutoApproveTab: Component = () => {
-  const { config, settings, updateConfig, updateSetting } = useConfig()
+  const {
+    globalDraft,
+    mergedGlobalConfig,
+    projectBound,
+    projectDraft,
+    settings,
+    updateGlobalConfig,
+    updateProjectConfig,
+    updateSetting,
+    workspaceConfig,
+  } = useConfig()
   const language = useLanguage()
 
-  const permissions = createMemo(() => config().permission ?? {})
+  const [chosen, setChosen] = createSignal<Scope>("all")
+  // Without an open project there is nothing to save its rules in.
+  const scope = (): Scope => (projectBound() ? chosen() : "all")
+
+  // Each scope shows and changes its own rules. Editing the merged ones would copy a project's rules into
+  // the user's file with the next change.
+  const all = createMemo(() => mergeScopedConfig(mergedGlobalConfig(), globalDraft()).permission ?? {})
+  const project = createMemo(() => mergeScopedConfig(workspaceConfig(), projectDraft()).permission ?? {})
+  const permissions = () => (scope() === "project" ? project() : all())
+  const rules = createMemo(() => (scope() === "project" ? [...DEFAULT_RULES, ...ruleset(all())] : DEFAULT_RULES))
+
   const cost = createMemo(() => {
     const value = settings().maxCost
     return typeof value === "number" && Number.isFinite(value) && value > 0 ? Math.ceil(value) : 0
@@ -28,6 +61,11 @@ const AutoApproveTab: Component = () => {
     const next = Number(trimmed)
     if (Number.isFinite(next) && next >= 0) updateSetting("maxCost", next)
   }
+
+  const scopeDescription = () =>
+    projectBound()
+      ? language.t(`settings.autoApprove.scope.${scope()}.description`)
+      : language.t("settings.autoApprove.scope.none")
 
   return (
     <div>
@@ -51,16 +89,58 @@ const AutoApproveTab: Component = () => {
         </SettingsRow>
       </Card>
 
+      <dl data-component="command-safety">
+        <For each={SAFETY}>
+          {(item) => (
+            <div data-slot="command-safety-item" data-kind={item.id}>
+              <dt>
+                <Icon name={item.icon} size="small" />
+                {language.t(`settings.autoApprove.safety.${item.id}.title`)}
+              </dt>
+              <dd>{language.t(`settings.autoApprove.safety.${item.id}.description`)}</dd>
+            </div>
+          )}
+        </For>
+      </dl>
+
+      <Card>
+        <SettingsRow title={language.t("settings.autoApprove.scope.title")} description={scopeDescription()} last>
+          <div data-component="rule-scope" role="group" aria-label={language.t("settings.autoApprove.scope.title")}>
+            <For each={SCOPES}>
+              {(item) => (
+                <Button
+                  variant={scope() === item ? "primary" : "secondary"}
+                  size="small"
+                  aria-pressed={scope() === item}
+                  disabled={item === "project" && !projectBound()}
+                  onClick={() => setChosen(item)}
+                >
+                  {language.t(`settings.autoApprove.scope.${item}`)}
+                </Button>
+              )}
+            </For>
+          </div>
+        </SettingsRow>
+      </Card>
+
       <div style={{ height: "12px" }} />
 
-      <PermissionEditor
-        permissions={permissions()}
-        rules={DEFAULT_RULES}
-        description={language.t("settings.autoApprove.description")}
-        inherited
-        showDefaultLevel
-        onChange={(patch) => updateConfig({ permission: patch })}
-      />
+      {/* Keyed: a pattern being typed for one scope must not land in the other. */}
+      <Show when={scope()} keyed>
+        {(current) => (
+          <PermissionEditor
+            permissions={permissions()}
+            rules={rules()}
+            description={language.t("settings.autoApprove.description")}
+            inherited
+            showDefaultLevel
+            onChange={(patch) => {
+              const update = current === "project" ? updateProjectConfig : updateGlobalConfig
+              update({ permission: patch })
+            }}
+          />
+        )}
+      </Show>
     </div>
   )
 }

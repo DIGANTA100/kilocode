@@ -310,6 +310,14 @@ export const dict = {
   "ui.permission.risk.remoteScript": "Pokreće skriptu direktno s interneta, a da je niko prethodno nije pročitao.",
   "ui.permission.risk.install": "Instalira softver. Njegove instalacijske skripte se izvršavaju na ovom računaru.",
   "ui.permission.risk.network": "Koristi mrežu: može slati ili preuzimati podatke.",
+  "ui.permission.risk.delete": "Briše cijele foldere s datotekama. Ne mogu se vratiti.",
+  "ui.permission.risk.discard": "Odbacuje Git rad koji nije sačuvan nigdje drugdje.",
+  "ui.permission.risk.overwrite": "Prepisuje ili briše rad na udaljenom repozitoriju koji drugi možda koriste.",
+  "ui.permission.risk.data": "Uništava bazu podataka, volumen ili resurse u oblaku.",
+  "ui.permission.risk.system": "Mijenja ili zaustavlja sistem ovog računara ili njegove servise.",
+  "ui.permission.risk.admin": "Pokreće se s administratorskim pravima.",
+  "ui.permission.risk.publish": "Objavljuje nešto na internetu za druge ljude.",
+  "ui.permission.alwaysAsk": "Opasne komande uvijek pitaju, čak i kada je automatsko odobravanje uključeno.",
   "ui.permission.reject": "Odbij",
   "ui.permission.feedbackPlaceholder": "Recite CannonBolt-u šta da uradi drugačije",
   "ui.permission.feedbackHint": "Enter za odbijanje, Esc za otkazivanje",
@@ -1182,6 +1190,23 @@ export const dict = {
   "settings.sandboxing.enabled.description":
     "Pokrenite shell komande agenta unutar sandboxa na nivou operativnog sistema koji ograničava pisanje na direktorije stanja projekta i CannonBolt",
 
+  "settings.autoApprove.safety.never.title": "Nikad ne pokreći",
+  "settings.autoApprove.safety.never.description":
+    "Brisanje diska, vašeg početnog foldera, sistemskog foldera ili glavne grane Windows registra. Nijedna postavka to ne dozvoljava.",
+  "settings.autoApprove.safety.asks.title": "Uvijek pitaj",
+  "settings.autoApprove.safety.asks.description":
+    "Brisanje foldera, odbacivanje ili prepisivanje Git rada, objavljivanje, administratorska prava, zaustavljanje sistemskih servisa, uništavanje baza podataka ili resursa u oblaku i skripte direktno s interneta. Automatsko odobravanje ih ne preskače.",
+  "settings.autoApprove.safety.rules.title": "Prati vaša pravila",
+  "settings.autoApprove.safety.rules.description":
+    "Sve ostalo. Svaki alat ima nivo, a obrasci kao git push * su izuzeci. Kada se poklope dva obrasca, važi donji.",
+  "settings.autoApprove.scope.title": "Pravila za",
+  "settings.autoApprove.scope.all": "Svi projekti",
+  "settings.autoApprove.scope.project": "Ovaj projekat",
+  "settings.autoApprove.scope.all.description": "Ova pravila važe u svakom projektu.",
+  "settings.autoApprove.scope.project.description":
+    "Ova pravila se čuvaju u ovom projektu i dolaze nakon vaših pravila za sve projekte. Obrazac koji odbijete za sve projekte ostaje odbijen i ovdje.",
+  "settings.autoApprove.scope.none":
+    "Ova pravila važe u svakom projektu. Otvorite folder projekta da mu date vlastita pravila.",
   "settings.autoApprove.description":
     "Definišite kako je dozvoljeno pokretanje alata. Većina alata je podrazumijevano na Dozvoli. doom_loop i external_directory su podrazumijevano na Pitaj.",
   "settings.autoApprove.maxCost.title": "Upozorenje o trošku sesije",

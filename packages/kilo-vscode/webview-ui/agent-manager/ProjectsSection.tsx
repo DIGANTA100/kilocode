@@ -244,10 +244,17 @@ export const ProjectsSection: Component<ProjectsSectionProps> = (props) => {
       <div class="am-sidebar-settings-footer">
         <GatewayStatus />
         <div class="am-sidebar-footer-row">
-          {/* Providers live in the Control Center, so Settings opens the agent's own settings. */}
+          {/* Providers live in the Control Center, so Settings opens the agent's own settings, for the
+              project being worked on (CannonBolt AG-025). */}
           <button
             class="am-sidebar-nav-row"
-            onClick={() => vscode.postMessage({ type: "openSettingsTab", tab: "agentBehaviour" })}
+            onClick={() =>
+              vscode.postMessage({
+                type: "openSettingsPanel",
+                tab: "agentBehaviour",
+                projectId: projects().find((project) => project.active)?.id,
+              })
+            }
           >
             <Icon name="settings-gear" size="small" />
             <span>Settings</span>

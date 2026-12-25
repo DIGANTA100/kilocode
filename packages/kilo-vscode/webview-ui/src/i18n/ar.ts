@@ -302,6 +302,14 @@ export const dict = {
   "ui.permission.risk.remoteScript": "يشغّل نصًا برمجيًا من الإنترنت مباشرةً دون أن يقرأه أحد أولًا.",
   "ui.permission.risk.install": "يثبّت برامج. تعمل نصوص الإعداد الخاصة بها على هذا الكمبيوتر.",
   "ui.permission.risk.network": "يستخدم الشبكة: يمكنه إرسال البيانات أو تنزيلها.",
+  "ui.permission.risk.delete": "يحذف مجلدات كاملة من الملفات، ولا يمكن استعادتها.",
+  "ui.permission.risk.discard": "يتخلص من عمل Git غير محفوظ في أي مكان آخر.",
+  "ui.permission.risk.overwrite": "يستبدل أو يحذف عملاً في المستودع البعيد قد يستخدمه آخرون.",
+  "ui.permission.risk.data": "يدمر قاعدة بيانات أو وحدة تخزين أو موارد سحابية.",
+  "ui.permission.risk.system": "يغيّر نظام هذا الكمبيوتر أو خدماته أو يوقفها.",
+  "ui.permission.risk.admin": "يعمل بصلاحيات المسؤول.",
+  "ui.permission.risk.publish": "ينشر شيئاً على الإنترنت للآخرين.",
+  "ui.permission.alwaysAsk": "الأوامر الخطيرة تسأل دائماً، حتى مع تفعيل الموافقة التلقائية.",
   "ui.permission.reject": "رفض",
   "ui.permission.feedbackPlaceholder": "أخبر CannonBolt بما يجب فعله بشكل مختلف",
   "ui.permission.feedbackHint": "Enter للرفض، Esc للإلغاء",
@@ -1153,6 +1161,22 @@ export const dict = {
   "settings.sandboxing.enabled.description":
     "تشغيل أوامر shell الخاصة بالوكيل داخل sandbox على مستوى نظام التشغيل يقيّد الكتابة على مجلدات حالة المشروع و CannonBolt",
 
+  "settings.autoApprove.safety.never.title": "لا يُشغَّل أبداً",
+  "settings.autoApprove.safety.never.description":
+    "مسح قرص أو مجلدك الرئيسي أو مجلد نظام أو فرع رئيسي من سجل Windows. لا يوجد إعداد يسمح بذلك.",
+  "settings.autoApprove.safety.asks.title": "يسأل دائماً",
+  "settings.autoApprove.safety.asks.description":
+    "حذف المجلدات، والتخلص من عمل Git أو استبداله، والنشر، وصلاحيات المسؤول، وإيقاف خدمات النظام، وتدمير قواعد البيانات أو الموارد السحابية، والنصوص البرمجية القادمة مباشرة من الإنترنت. الموافقة التلقائية لا تتخطى هذه الأوامر.",
+  "settings.autoApprove.safety.rules.title": "يتبع قواعدك",
+  "settings.autoApprove.safety.rules.description":
+    "كل ما عدا ذلك. لكل أداة مستوى، والأنماط مثل git push * استثناءات منه. إذا تطابق نمطان، يسري الأسفل منهما.",
+  "settings.autoApprove.scope.title": "القواعد لـ",
+  "settings.autoApprove.scope.all": "كل المشاريع",
+  "settings.autoApprove.scope.project": "هذا المشروع",
+  "settings.autoApprove.scope.all.description": "تسري هذه القواعد في كل مشروع.",
+  "settings.autoApprove.scope.project.description":
+    "تُحفظ هذه القواعد في هذا المشروع وتأتي بعد قواعدك لكل المشاريع. النمط الذي ترفضه لكل المشاريع يبقى مرفوضاً هنا.",
+  "settings.autoApprove.scope.none": "تسري هذه القواعد في كل مشروع. افتح مجلد مشروع لتمنحه قواعد خاصة به.",
   "settings.autoApprove.description":
     "تحديد كيفية السماح بتشغيل الأدوات. معظم الأدوات معينة افتراضياً على السماح. doom_loop و external_directory معينة افتراضياً على السؤال.",
   "settings.autoApprove.maxCost.title": "تنبيه تكلفة الجلسة",

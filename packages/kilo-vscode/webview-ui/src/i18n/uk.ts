@@ -312,6 +312,15 @@ export const dict = {
   "ui.permission.risk.remoteScript": "Запускає скрипт просто з інтернету, хоча його ніхто спершу не прочитав.",
   "ui.permission.risk.install": "Встановлює програми. Їхні скрипти встановлення виконуються на цьому комп'ютері.",
   "ui.permission.risk.network": "Використовує мережу: може надсилати або завантажувати дані.",
+  "ui.permission.risk.delete": "Видаляє цілі папки з файлами. Їх не можна повернути.",
+  "ui.permission.risk.discard": "Відкидає роботу в Git, яку більше ніде не збережено.",
+  "ui.permission.risk.overwrite":
+    "Перезаписує або видаляє роботу у віддаленому репозиторії, якою можуть користуватися інші.",
+  "ui.permission.risk.data": "Знищує базу даних, том або хмарні ресурси.",
+  "ui.permission.risk.system": "Змінює або зупиняє систему цього комп'ютера чи її служби.",
+  "ui.permission.risk.admin": "Виконується з правами адміністратора.",
+  "ui.permission.risk.publish": "Публікує щось у мережі для інших людей.",
+  "ui.permission.alwaysAsk": "Небезпечні команди завжди запитують дозвіл, навіть з увімкненим автосхваленням.",
   "ui.permission.reject": "Відхилити",
   "ui.permission.feedbackPlaceholder": "Скажіть CannonBolt, що зробити інакше",
   "ui.permission.feedbackHint": "Enter для відхилення, Esc для скасування",
@@ -1138,6 +1147,23 @@ export const dict = {
   "settings.agentBehaviour.workflows.variant": "варіант",
   "settings.agentBehaviour.workflows.modelDescription": "Глобальне перевизначення моделі",
 
+  "settings.autoApprove.safety.never.title": "Ніколи не виконувати",
+  "settings.autoApprove.safety.never.description":
+    "Стирання диска, домашньої папки, системної папки або головної гілки реєстру Windows. Жодне налаштування цього не дозволяє.",
+  "settings.autoApprove.safety.asks.title": "Завжди запитувати",
+  "settings.autoApprove.safety.asks.description":
+    "Видалення папок, відкидання або перезапис роботи в Git, публікація, права адміністратора, зупинка системних служб, знищення баз даних чи хмарних ресурсів і скрипти просто з інтернету. Автосхвалення їх не пропускає.",
+  "settings.autoApprove.safety.rules.title": "За вашими правилами",
+  "settings.autoApprove.safety.rules.description":
+    "Усе інше. Кожен інструмент має рівень, а шаблони на кшталт git push * є винятками з нього. Якщо підходять два шаблони, діє нижчий.",
+  "settings.autoApprove.scope.title": "Правила для",
+  "settings.autoApprove.scope.all": "Усі проєкти",
+  "settings.autoApprove.scope.project": "Цей проєкт",
+  "settings.autoApprove.scope.all.description": "Ці правила діють у кожному проєкті.",
+  "settings.autoApprove.scope.project.description":
+    "Ці правила зберігаються в цьому проєкті й застосовуються після ваших правил для всіх проєктів. Шаблон, заборонений для всіх проєктів, залишається забороненим і тут.",
+  "settings.autoApprove.scope.none":
+    "Ці правила діють у кожному проєкті. Відкрийте папку проєкту, щоб надати їй власні правила.",
   "settings.autoApprove.description":
     "Визначте, як виконуються інструменти. Більшість інструментів за замовчуванням — Дозволити. doom_loop та external_directory за замовчуванням — Запитувати.",
   "settings.autoApprove.maxCost.title": "Сповіщення про вартість сесії",

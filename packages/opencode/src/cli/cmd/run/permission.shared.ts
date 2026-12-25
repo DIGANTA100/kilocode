@@ -15,6 +15,7 @@
 // the request, delegating to tool.ts for tool-specific formatting.
 import type { PermissionRequest } from "@kilocode/sdk/v2"
 import type { PermissionReply } from "./types"
+import { needsPerson } from "@/kilocode/permission/needs-person" // kilocode_change
 import { toolPath, toolPermissionInfo } from "./tool"
 
 type Dict = Record<string, unknown>
@@ -141,7 +142,7 @@ export function permissionInfo(request: PermissionRequest): PermissionInfo {
 }
 
 export function temporaryPermission(request: PermissionRequest) {
-  return request.metadata?.["skillShell"] === true || request.metadata?.["sandboxEscalation"] === true
+  return needsPerson(request.metadata) // kilocode_change
 }
 
 export function permissionAlwaysLines(request: PermissionRequest): string[] {

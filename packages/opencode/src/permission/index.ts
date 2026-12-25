@@ -21,6 +21,8 @@ import { ReadPermission } from "@/kilocode/permission/read"
 import { AgentManagerPermission } from "@/kilocode/permission/agent-manager" // kilocode_change
 import { ExternalDirectoryPermission } from "@/kilocode/permission/external-directory"
 import { CommandSafety } from "@/kilocode/permission/command-safety" // CannonBolt SC-010
+import { PermissionLevel } from "@/kilocode/permission/level" // CannonBolt AG-025
+import { ALWAYS_ASK_KEY, needsPerson } from "@/kilocode/permission/needs-person" // CannonBolt AG-025
 // kilocode_change end
 
 export const Event = PermissionV1.Event
@@ -156,8 +158,7 @@ function subset(permission: string, ruleset: Ruleset) {
 
 function covered(entry: PendingEntry, approved: Ruleset, local: Ruleset) {
   if (ConfigProtection.isRequest(entry.info)) return false
-  if (entry.info.metadata?.["skillShell"] === true) return false // kilocode_change - skill batch needs an explicit reply
-  if (entry.info.metadata?.["sandboxEscalation"] === true) return false // kilocode_change - host access needs an explicit reply
+  if (needsPerson(entry.info.metadata)) return false // kilocode_change - skill batches, host access and dangerous commands need an explicit reply
   return entry.info.patterns.every((pattern) => {
     if (veto(entry.info.permission, pattern, entry.hardRuleset)) return false
     return resolve(entry.info.permission, pattern, entry.ruleset, approved, local).action === "allow"
@@ -235,7 +236,11 @@ const layer = Layer.effect(
         : false
       // kilocode_change end
 
-      const forceAsk = request.metadata?.["skillShell"] === true || request.metadata?.["sandboxEscalation"] === true // kilocode_change
+      // kilocode_change start - AG-025: a dangerous command asks over every allow rule. The question about the
+      // folder it touches comes separately and follows its own rules, so one command brings one such card.
+      const alwaysAsk = request.permission === "bash" && CommandSafety.dangerous(safety)
+      const forceAsk = alwaysAsk || needsPerson(request.metadata)
+      // kilocode_change end
       for (const pattern of request.patterns) {
         const rule = resolve(request.permission, pattern, ruleset, approved, local) // kilocode_change — include session-scoped rules
         yield* Effect.logInfo("evaluated", { permission: request.permission, pattern, action: rule })
@@ -281,6 +286,7 @@ const layer = Layer.effect(
         metadata: {
           ...request.metadata,
           ...(safety.risks.length > 0 ? { risks: safety.risks } : {}), // SC-010: the approval card says why it matters
+          ...(alwaysAsk ? { [ALWAYS_ASK_KEY]: true, [ConfigProtection.DISABLE_ALWAYS_KEY]: true } : {}), // AG-025
           ...(skill ? { rules: [skill] } : {}),
           ...(isProtected && skill === undefined
             ? { [ConfigProtection.DISABLE_ALWAYS_KEY]: true, [ConfigProtection.CONFIG_PROTECTED_KEY]: true }
@@ -315,11 +321,7 @@ const layer = Layer.effect(
       // (auto-approve/YOLO clients omit `interactive`) so the prompt stays pending for a real decision.
       // Log rather than fail silently: a genuine human client sets `interactive`, so a refused reply here
       // means an auto-approver tried to answer — the request intentionally stays pending for a human.
-      if (
-        (existing.info.metadata?.["skillShell"] === true || existing.info.metadata?.["sandboxEscalation"] === true) &&
-        input.reply !== "reject" &&
-        input.interactive !== true
-      ) {
+      if (needsPerson(existing.info.metadata) && input.reply !== "reject" && input.interactive !== true) {
         yield* Effect.logWarning("sensitive permission approval refused: requires an interactive human reply", {
           id: input.requestID,
         })
@@ -360,6 +362,7 @@ const layer = Layer.effect(
 
       // kilocode_change start - downgrade "always" to "once" for protected config paths
       if (ConfigProtection.isRequest(existing.info) && !ConfigProtection.isGlobalSkillRequest(existing.info)) return
+      if (existing.info.metadata?.[ALWAYS_ASK_KEY] === true) return // AG-025: a rule could not answer it next time
       // kilocode_change end
 
       for (const pattern of existing.info.always) {
@@ -404,6 +407,7 @@ const layer = Layer.effect(
       if (!existing) return yield* new NotFoundError({ requestID: input.requestID })
 
       if (ConfigProtection.isRequest(existing.info) && !ConfigProtection.isGlobalSkillRequest(existing.info)) return
+      if (existing.info.metadata?.[ALWAYS_ASK_KEY] === true) return // AG-025
 
       const skill = ConfigProtection.globalSkillPattern(existing.info)
       const validRules = new Set(
@@ -548,14 +552,13 @@ export function fromConfig(permission: ConfigPermissionV1.Info) {
     }
     if (value === null) continue // kilocode_change — null is a delete sentinel
     ruleset.push(
-      // kilocode_change start — filter out null entries (delete sentinels)
-      ...Object.entries(value)
-        .filter(([, action]) => action !== null)
-        .map(([pattern, action]) => ({
-          permission: key,
-          pattern: expand(pattern),
-          action: action as Action,
-        })),
+      // kilocode_change start — filter out null entries (delete sentinels); AG-025: a level never loosens the
+      // patterns above it
+      ...PermissionLevel.order(Object.entries(value)).map(([pattern, action]) => ({
+        permission: key,
+        pattern: expand(pattern),
+        action: action as Action,
+      })),
       // kilocode_change end
     )
   }

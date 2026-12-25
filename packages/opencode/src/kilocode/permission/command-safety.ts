@@ -6,8 +6,9 @@ import path from "path"
  *
  * - `block`: does it wipe a disk, a home or system folder, or a registry hive? Then it never runs,
  *   whatever the permission rules, saved approvals or auto-approve say.
- * - `risks`: does it use the network, install software, or run a script from the internet? The
- *   permission rules decide whether to ask; the approval card says why it matters.
+ * - `risks`: what makes it worth a second look? For `install` and `network` the permission rules
+ *   decide whether to ask. The others are dangerous (AG-025): they always ask, over allow rules and
+ *   auto-approve. The approval card says why either way.
  *
  * It catches a model's mistake, not a determined attacker: a script file, another language
  * (`python -c`), or a path built at run time can't be judged from the text.
@@ -15,7 +16,8 @@ import path from "path"
 export namespace CommandSafety {
   export type Kind = "bash" | "powershell" | "cmd"
   /** Most serious first. */
-  const RISKS = ["remoteScript", "install", "network"] as const
+  const DANGEROUS = ["remoteScript", "delete", "discard", "overwrite", "data", "system", "admin", "publish"] as const
+  const RISKS = [...DANGEROUS, "install", "network"] as const
   export type Risk = (typeof RISKS)[number]
   export type Context = {
     /** Where the command starts; relative paths resolve from here. */
@@ -24,6 +26,8 @@ export namespace CommandSafety {
     shell: Kind
     /** Windows paths: drive letters, and names compared without case. */
     windows: boolean
+    /** The project's folder, when the command starts somewhere else. */
+    root?: string
   }
   export type Verdict = { block?: string; risks: Risk[] }
 
@@ -441,6 +445,16 @@ export namespace CommandSafety {
     cmd: new Set(["rd", "rmdir", "del", "erase"]),
     powershell: new Set(["remove-item", "ri", "rm", "rd", "rmdir", "del", "erase"]),
   }
+
+  /** Whether a cmd or PowerShell delete goes into folders: `/s`, `-Recurse`, `-rf`. */
+  function recurses(args: string[], cmd: boolean) {
+    const lower = args.map((arg) => arg.toLowerCase())
+    if (cmd) return lower.some((arg) => /^\/.*\/?s(?:$|\/)/.test(arg) && /(?:^|\/)s(?:$|\/)/.test(arg))
+    return lower.some(
+      (arg) => /^-r(?:e|ec|ecu|ecur|ecurs|ecurse)?(?::|$)/.test(arg) || /^-(?:rf|fr|-recursive)$/.test(arg),
+    )
+  }
+
   const FIND_FILTER =
     /^-(?:i?name|i?path|i?regex|i?wholename|[mca]time|[mca]min|newer.*|size|empty|user|group|perm|inum)$/
 
@@ -497,11 +511,7 @@ export namespace CommandSafety {
     if (DELETE[ctx.shell].has(name)) {
       if (args.some((arg) => FILTERED.test(arg))) return undefined
       const cmd = ctx.shell === "cmd"
-      const recursive = cmd
-        ? lower.some((arg) => /^\/.*\/?s(?:$|\/)/.test(arg) && /(?:^|\/)s(?:$|\/)/.test(arg))
-        : lower.some(
-            (arg) => /^-r(?:e|ec|ecu|ecur|ecurs|ecurse)?(?::|$)/.test(arg) || /^-(?:rf|fr|-recursive)$/.test(arg),
-          )
+      const recursive = recurses(args, cmd)
       const own = removal(args, ctx, { recursive, cmd })
       if (own) return own
       // `Get-ChildItem ~ -Recurse | Remove-Item -Recurse`
@@ -516,7 +526,8 @@ export namespace CommandSafety {
       const recursive = args.some((arg) => arg === "--recursive" || /^-[a-z]*r/i.test(arg.replace(/^--.*/, "")))
       return removal(args, ctx, { recursive, cmd: false })
     }
-    if (name === "srm" || name === "trash") return removal(args, ctx, { recursive: true, cmd: false })
+    if (name === "srm" || name === "trash" || name === "rimraf")
+      return removal(args, ctx, { recursive: true, cmd: false })
     if (name === "find") {
       const first = args.findIndex(flag)
       const tests = first < 0 ? [] : args.slice(first)
@@ -609,6 +620,213 @@ export namespace CommandSafety {
     return undefined
   }
 
+  const GIT_VALUE = /^(?:-C|-c|--git-dir|--work-tree|--namespace|--exec-path|--config-env)$/
+
+  /** What git is asked to do, with the options in front of it left out. */
+  function gitArgs(args: string[]) {
+    let i = 0
+    while (i < args.length && flag(args[i])) i += GIT_VALUE.test(args[i]) ? 2 : 1
+    return args.slice(i)
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // Dangerous commands: they run only when a person says so (AG-025)
+
+  /** A short option on its own or in a group: `-f`, `-uf`. */
+  const short = (args: string[], letters: string) =>
+    args.some((arg) => new RegExp(`^-[a-zA-Z]*[${letters}][a-zA-Z]*$`).test(arg))
+  const has = (args: string[], ...names: string[]) =>
+    args.some((arg) => names.some((name) => arg === name || arg.startsWith(`${name}=`)))
+
+  /** Folders a build or an install makes again; deleting one inside the project loses no work. */
+  const REBUILT = new Set(
+    (
+      "node_modules dist build out target coverage .next .nuxt .turbo .cache .parcel-cache .vite .svelte-kit " +
+      "__pycache__ .pytest_cache .mypy_cache .ruff_cache .gradle .tox tmp temp"
+    ).split(" "),
+  )
+  const TEMP = /^(?:\/tmp|\/var\/tmp|\/private\/tmp|[a-z]:\/users\/[^/]+\/appdata\/local\/temp)\/./i
+
+  function rebuilt(target: string, ctx: Context) {
+    const place = locate(target, ctx)
+    if (!place) return false
+    if (TEMP.test(place.file)) return true
+    const root = locate(ctx.root ?? ctx.cwd, { ...ctx, cwd: "" })?.file
+    if (!root || !place.file.startsWith(root.endsWith("/") ? root : `${root}/`)) return false
+    return place.file
+      .slice(root.length)
+      .split("/")
+      .some((part) => REBUILT.has(part))
+  }
+
+  /** Whether it deletes a folder's worth of files that nothing brings back. */
+  function deletes(words: string[], command: Command, previous: Prior | undefined, ctx: Context) {
+    const name = named(words[0] ?? "")
+    const args = words.slice(1)
+    if (name === "shred") return true
+    if (name === "find") {
+      const first = args.findIndex(flag)
+      const tests = first < 0 ? [] : args.slice(first)
+      const at = tests.findIndex((arg) => /^-(?:exec|execdir|ok|okdir)$/.test(arg))
+      if (!tests.includes("-delete") && !(at >= 0 && /^(?:rm|srm)$/.test(named(tests[at + 1] ?? "")))) return false
+      const places = first === 0 ? ["."] : args.slice(0, first)
+      return !places.every((place) => rebuilt(place, ctx))
+    }
+    const own = DELETE[ctx.shell].has(name)
+    if (!own && !/^(?:rm|srm|rimraf)$/.test(name)) return false
+    if (own && args.some((arg) => /^-(?:whatif|wi)\b/i.test(arg))) return false
+    const cmd = ctx.shell === "cmd"
+    const recursive =
+      name === "srm" || name === "rimraf" || (own ? recurses(args, cmd) : has(args, "--recursive") || short(args, "rR"))
+    // PowerShell's `a,b` is two folders; the parts are in the list too.
+    const list = targets(args, cmd).filter((item) => ctx.shell !== "powershell" || !item.includes(","))
+    // Nothing named: the list comes from a pipe or `xargs`.
+    if (list.length === 0) {
+      const listed = command.piped ? (previous?.words ?? []) : []
+      return recursive || (own && listed.some((arg) => /^-r/i.test(arg)))
+    }
+    return list.some((item) => (recursive || locate(item, ctx)?.all) && !rebuilt(item, ctx))
+  }
+
+  function gitRisk(args: string[]): Risk | undefined {
+    const [sub, ...rest] = args
+    if (has(rest, "--dry-run")) return undefined
+    const force = has(rest, "--force") || short(rest, "f")
+    switch (sub) {
+      case "push": {
+        const refs = rest.filter((arg) => !flag(arg)).slice(1)
+        const rewrites = has(rest, "--force-with-lease", "--mirror", "--delete", "--prune") || short(rest, "d")
+        return force || rewrites || refs.some((ref) => /^[+:]./.test(ref)) ? "overwrite" : undefined
+      }
+      case "reset":
+        return has(rest, "--hard") ? "discard" : undefined
+      case "clean":
+        return force && !short(rest, "n") ? "discard" : undefined
+      case "checkout":
+        return force || rest.includes("--") || rest.includes(".") ? "discard" : undefined
+      case "restore": {
+        const staged = has(rest, "--staged") || short(rest, "S")
+        return !staged || has(rest, "--worktree") || short(rest, "W") ? "discard" : undefined
+      }
+      case "switch":
+        return force || has(rest, "--discard-changes") ? "discard" : undefined
+      case "branch":
+        return short(rest, "D") || (force && (has(rest, "--delete") || short(rest, "d"))) ? "discard" : undefined
+      case "stash":
+        return /^(?:drop|clear)$/.test(rest[0] ?? "") ? "discard" : undefined
+      case "worktree":
+        return rest[0] === "remove" && force ? "discard" : undefined
+      case "reflog":
+        return /^(?:expire|delete)$/.test(rest[0] ?? "") ? "discard" : undefined
+      case "gc":
+        return has(rest, "--prune") ? "discard" : undefined
+      case "update-ref":
+        return short(rest, "d") ? "discard" : undefined
+      case "filter-branch":
+      case "filter-repo":
+        return "discard"
+      default:
+        return undefined
+    }
+  }
+
+  /** Each tool's arguments that put something online for other people. */
+  const PUBLISH: Record<string, RegExp> = {
+    npm: /(?:^| )publish\b/,
+    pnpm: /(?:^| )publish\b/,
+    yarn: /(?:^| )publish\b/,
+    bun: /(?:^| )publish\b/,
+    cargo: /(?:^| )publish\b/,
+    poetry: /^publish\b/,
+    uv: /^publish\b/,
+    twine: /^upload\b/,
+    gem: /^push\b/,
+    dotnet: /^nuget push\b/,
+    nuget: /^push\b/,
+    docker: /^(?:image )?push\b/,
+    podman: /^(?:image )?push\b/,
+    helm: /^push\b/,
+    vsce: /^publish\b/,
+    ovsx: /^publish\b/,
+    gh: /^release create\b/,
+    wrangler: /^(?:pages )?(?:deploy|publish)\b/,
+    firebase: /^deploy\b/,
+    fly: /^deploy\b/,
+    flyctl: /^deploy\b/,
+  }
+  /** Each tool's arguments that destroy a database, a cluster's objects or cloud resources. */
+  const DATA: Record<string, RegExp> = {
+    terraform: /^(?:destroy|apply .*-(?:auto-approve|destroy))\b/,
+    tofu: /^(?:destroy|apply .*-(?:auto-approve|destroy))\b/,
+    pulumi: /^(?:destroy|stack rm)\b/,
+    cdk: /^destroy\b/,
+    kubectl: /(?:^| )(?:delete|drain)\b/,
+    helm: /(?:^| )(?:uninstall|delete)\b/,
+    docker: /^(?:system prune|volume (?:rm|remove|prune)|compose .*down .*(?:-v|--volumes))\b/,
+    podman: /^(?:system prune|volume (?:rm|remove|prune)|compose .*down .*(?:-v|--volumes))\b/,
+    "docker-compose": /\bdown .*(?:-v|--volumes)\b/,
+    prisma: /^(?:migrate reset|db push .*--(?:force-reset|accept-data-loss))\b/,
+    supabase: /^db reset\b/,
+    rails: /^db:(?:drop|reset|purge)\b/,
+    rake: /^db:(?:drop|reset|purge)\b/,
+    aws: /(?:^| )(?:s3 (?:rm .*--recursive|rb)\b|(?:delete|terminate|purge)-)/,
+    gcloud: /(?:^| )delete\b/,
+    az: /(?:^| )(?:delete|purge)\b/,
+    mysqladmin: /(?:^| )drop\b/,
+    "redis-cli": /(?:^| )flush(?:all|db)\b/,
+  }
+  const SQL = new Set("psql mysql mariadb sqlite3 sqlcmd duckdb clickhouse-client mongosh mongo".split(" "))
+  const DROP =
+    /\b(?:drop\s+(?:table|database|schema|view|index|user|role|column)|truncate\s+(?:table\s+)?\w|delete\s+from\b(?![^;]*\bwhere\b))|\bdropDatabase\(|\.(?:drop|deleteMany)\(\s*(?:\{\s*\})?\s*\)/i
+
+  const SYSTEM_TOOLS: Record<string, RegExp> = {
+    systemctl: /(?:^| )(?:stop|disable|mask|poweroff|reboot|halt|kill)\b/,
+    launchctl: /^(?:unload|remove|bootout|disable)\b/,
+    sc: /(?:^| )(?:delete|stop|config)\b/,
+    net: /^(?:stop|user|localgroup)\b/,
+    reg: /^(?:delete|import|restore)\b/,
+    schtasks: /(?:^| )\/{1,2}(?:delete|create|change)\b/,
+    crontab: /(?:^| )-r\b/,
+    netsh: /(?:^| )(?:set|delete|reset)\b/,
+    iptables: /(?:^| )(?:-f|--flush|-x)\b/,
+    ufw: /(?:^| )(?:disable|reset)\b/,
+    kill: /(?:^| )-1$/,
+  }
+  const SYSTEM_ALWAYS =
+    /^(?:shutdown|reboot|halt|poweroff|stop-computer|restart-computer|stop-service|remove-service|set-executionpolicy|bcdedit|userdel|usermod|passwd|visudo)$/
+  const ADMIN = /^(?:sudo|doas|gsudo|su|runas|pkexec)$/
+
+  function hazards(words: string[], command: Command, previous: Prior | undefined, ctx: Context): Risk[] {
+    const name = named(words[0] ?? "")
+    const args = words.slice(1)
+    const line = args.join(" ").toLowerCase()
+    // `terraform -chdir=infra destroy`: the options in front left out.
+    const after = line.replace(/^(?:-\S+\s+)+/, "")
+    const matches = (table: Record<string, RegExp>) =>
+      Object.hasOwn(table, name) && (table[name].test(line) || table[name].test(after))
+    const out: Risk[] = []
+
+    if (deletes(words, command, previous, ctx)) out.push("delete")
+    const git = name === "git" ? gitRisk(gitArgs(args)) : undefined
+    if (git) out.push(git)
+    if (name === "gh" && /^(?:repo|release|secret|variable) delete\b/.test(line)) out.push("overwrite")
+    if (matches(PUBLISH) && !has(args, "--dry-run")) out.push("publish")
+
+    const script =
+      /^(?:php|python3?|py)$/.test(name) &&
+      /^(?:artisan (?:migrate:(?:fresh|reset|refresh)|db:wipe)|\S*manage\.py flush)\b/
+    if (matches(DATA) || /^drop(?:db|user)$/.test(name) || (script && script.test(line))) out.push("data")
+    if (SQL.has(name)) {
+      const fed = command.piped ? [previous?.stdin, ...(previous?.words ?? [])] : []
+      if (DROP.test([...args, command.stdin, ...fed].join(" "))) out.push("data")
+    }
+
+    if (SYSTEM_ALWAYS.test(name) || matches(SYSTEM_TOOLS)) out.push("system")
+    if (ADMIN.test(name)) out.push("admin")
+    if (/^(?:start-process|saps|start)$/.test(name) && /-verb[: ]+runas\b/.test(line)) out.push("admin")
+    return out
+  }
+
   /** Seen on the way: a download, and a program run on text only known at run time. */
   type Sign = Risk | "download" | "dynamic"
 
@@ -625,9 +843,11 @@ export namespace CommandSafety {
       (name === "pacman" && args.some((arg) => /^-S/.test(arg))) ||
       (/^(?:cannonbolt|code|codium)$/.test(name) && args.includes("--install-extension")) ||
       (!!sub && Object.hasOwn(INSTALL, name) && INSTALL[name].split(" ").includes(sub))
+    const git = name === "git" ? gitArgs(args) : []
     const network =
       NETWORK.has(name) ||
-      (name === "git" && ((!!sub && GIT.has(sub)) || (sub === "remote" && args.includes("update")))) ||
+      GIT.has(git[0]) ||
+      (git[0] === "remote" && git.includes("update")) ||
       (/^(?:docker|podman)$/.test(name) && !!sub && ["pull", "push", "login"].includes(sub)) ||
       (name === "rsync" && args.some((arg) => /^[^/\\]{2,}:|^rsync:/.test(arg))) ||
       (name === "certutil" && args.some((arg) => /urlcache/i.test(arg)))
@@ -667,6 +887,10 @@ export namespace CommandSafety {
     call: /^$/,
     busybox: /^$/,
     winpty: /^$/,
+    npx: /^(?:-p|--package)$/,
+    bunx: /^(?:-p|--package)$/,
+    pnpx: /^(?:-p|--package)$/,
+    uvx: /^(?:--from|--with|-p|--python)$/,
     gsudo: /^-u$/,
   }
 
@@ -798,6 +1022,7 @@ export namespace CommandSafety {
     const reason = block(words, command, previous, ctx)
     if (reason) return reason
     for (const risk of risks(words, command, previous)) found.add(risk)
+    for (const risk of hazards(words, command, previous, ctx)) found.add(risk)
     if (depth >= DEPTH) return undefined
     const inner = unwrap(words, command, previous, ctx.shell)
     if (!inner) return undefined
@@ -816,9 +1041,14 @@ export namespace CommandSafety {
 
   export function inspect(command: string, ctx: Context): Verdict {
     const found = new Set<Sign>()
-    const reason = check(command, ctx, 0, found)
+    const reason = check(command, { ...ctx, root: ctx.root ?? ctx.cwd }, 0, found)
     if (found.has("dynamic") && found.has("download")) found.add("remoteScript")
     return { ...(reason ? { block: reason } : {}), risks: RISKS.filter((risk) => found.has(risk)) }
+  }
+
+  /** Whether a person has to answer, whatever the rules, saved approvals or auto-approve say. */
+  export function dangerous(verdict: Verdict) {
+    return verdict.risks.some((risk) => DANGEROUS.some((item) => item === risk))
   }
 
   /** Permissions whose request carries a command that will run if it is granted. */
@@ -835,6 +1065,7 @@ export namespace CommandSafety {
     const place = {
       ...ctx,
       cwd: typeof meta.cwd === "string" ? meta.cwd : ctx.cwd,
+      root: ctx.cwd,
       shell: kind(meta.shell),
     }
     const verdicts = list.filter((item) => typeof item === "string").map((item) => inspect(item, place))

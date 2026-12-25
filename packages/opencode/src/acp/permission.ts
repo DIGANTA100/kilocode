@@ -13,6 +13,7 @@ import type { ACPSession } from "./session"
 import { pendingToolCall, toLocations, type ToolInput } from "./tool"
 import { Effect } from "effect"
 import { SkillShellPrompt } from "@/kilocode/acp/permission" // kilocode_change
+import { needsPerson } from "@/kilocode/permission/needs-person" // kilocode_change
 
 type PermissionEvent = Extract<Event, { type: "permission.asked" }>
 type Reply = "once" | "always" | "reject"
@@ -60,10 +61,10 @@ export class Handler {
     }
 
     const skillShell = SkillShellPrompt.is(permission.metadata) // kilocode_change - skill batches list commands and never persist
-    const temporary = skillShell || permission.metadata?.["sandboxEscalation"] === true // kilocode_change
+    const temporary = needsPerson(permission.metadata) // kilocode_change
     const title = skillShell
       ? SkillShellPrompt.title
-      : temporary
+      : permission.metadata?.["sandboxEscalation"] === true
         ? "Run outside the sandbox" // kilocode_change
         : undefined // kilocode_change
     const result = await this.input.connection

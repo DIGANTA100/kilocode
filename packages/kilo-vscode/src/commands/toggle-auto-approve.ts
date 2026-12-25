@@ -21,6 +21,10 @@ export type DirectoryResolver = (sessionId?: string) => string | undefined
 export type AllDirectories = () => string[]
 type Asked = Extract<Event, { type: "permission.asked" }>
 
+/** A command outside the sandbox and a dangerous command (CannonBolt AG-025) wait for the person. */
+const manual = (metadata: Record<string, unknown> | undefined) =>
+  metadata?.["sandboxEscalation"] === true || metadata?.["alwaysAsk"] === true
+
 export interface AutoApproveController {
   active(): boolean
   approve(event: Asked, directory?: string): Promise<boolean>
@@ -119,7 +123,7 @@ export function registerToggleAutoApprove(
         const { data: pending } = await retry(() => client.permission.list({ directory: dir }, { throwOnError: true }))
         for (const req of pending) {
           if (generation !== snapshot) break
-          if (req.metadata?.["sandboxEscalation"] === true) continue
+          if (manual(req.metadata)) continue
           await replyOnce(client, req.id, dir, () => generation === snapshot)
         }
       } catch (err) {
@@ -136,7 +140,9 @@ export function registerToggleAutoApprove(
     })
     if (!turned.saved) return active
     if (turned.next) {
-      vscode.window.showInformationMessage("Auto-approve enabled. Sandbox escalation prompts are excluded.")
+      vscode.window.showInformationMessage(
+        "Auto-approve is on. Dangerous commands and commands outside the sandbox still ask.",
+      )
       await drain(turned.snapshot)
     } else {
       vscode.window.showInformationMessage("Auto-approve disabled")
@@ -149,7 +155,7 @@ export function registerToggleAutoApprove(
     const snapshot = generation
     const client = tryGetClient(connectionService)
     if (!client) return false
-    if (event.properties.metadata?.["sandboxEscalation"] === true) return false
+    if (manual(event.properties.metadata)) return false
     // Answer only where the request is known to live: the event's own directory, the
     // recorded route, or a session this extension holds a directory for. Without one,
     // the request stays with the attention path.

@@ -391,6 +391,8 @@ const ConfigWrapper: ParentComponent<{
       mergedGlobalConfig: createMemo(() => (scoped ? global() : cfg())),
       homeDir: () => undefined,
       globalDraft: () => ({}),
+      projectDraft: () => ({}),
+      projectBound: () => scoped,
       projectConfig: createMemo(() => (scoped ? project() : cfg())),
       // The workspace layer is its own scope: never fall back to the effective
       // config, or a saved rule would look workspace-supplied.

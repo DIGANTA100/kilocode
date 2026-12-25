@@ -294,6 +294,14 @@ export const dict = {
   "ui.permission.risk.remoteScript": "直接运行来自互联网的脚本，事先没有人检查过内容。",
   "ui.permission.risk.install": "安装软件。其安装脚本会在这台电脑上运行。",
   "ui.permission.risk.network": "使用网络：可能会发送或下载数据。",
+  "ui.permission.risk.delete": "会删除整个文件夹的文件，且无法恢复。",
+  "ui.permission.risk.discard": "会丢弃未在其他地方保存的 Git 工作。",
+  "ui.permission.risk.overwrite": "会覆盖或删除远程仓库中他人可能正在使用的工作。",
+  "ui.permission.risk.data": "会销毁数据库、存储卷或云资源。",
+  "ui.permission.risk.system": "会更改或停止这台计算机的系统或服务。",
+  "ui.permission.risk.admin": "以管理员权限运行。",
+  "ui.permission.risk.publish": "会将内容发布到网上供他人使用。",
+  "ui.permission.alwaysAsk": "危险命令始终会询问，即使已开启自动批准。",
   "ui.permission.reject": "拒绝",
   "ui.permission.feedbackPlaceholder": "告诉 CannonBolt 应该如何修改",
   "ui.permission.feedbackHint": "按 Enter 拒绝，按 Esc 取消",
@@ -1123,6 +1131,22 @@ export const dict = {
   "settings.sandboxing.enabled.description":
     "在操作系统级沙盒中运行代理 shell 命令，将写入限制在项目和 CannonBolt 状态目录内",
 
+  "settings.autoApprove.safety.never.title": "绝不运行",
+  "settings.autoApprove.safety.never.description":
+    "清除磁盘、你的主文件夹、系统文件夹或 Windows 注册表的主要分支。任何设置都无法允许。",
+  "settings.autoApprove.safety.asks.title": "始终询问",
+  "settings.autoApprove.safety.asks.description":
+    "删除文件夹、丢弃或覆盖 Git 工作、发布、管理员权限、停止系统服务、销毁数据库或云资源，以及直接来自互联网的脚本。自动批准不会跳过这些命令。",
+  "settings.autoApprove.safety.rules.title": "遵循你的规则",
+  "settings.autoApprove.safety.rules.description":
+    "其他所有命令。每个工具都有一个级别，git push * 之类的模式是例外。如果两个模式都匹配，以靠下的为准。",
+  "settings.autoApprove.scope.title": "规则适用于",
+  "settings.autoApprove.scope.all": "所有项目",
+  "settings.autoApprove.scope.project": "此项目",
+  "settings.autoApprove.scope.all.description": "这些规则适用于每个项目。",
+  "settings.autoApprove.scope.project.description":
+    "这些规则保存在此项目中，并在你针对所有项目的规则之后生效。你对所有项目拒绝的模式在这里仍会被拒绝。",
+  "settings.autoApprove.scope.none": "这些规则适用于每个项目。打开一个项目文件夹即可为它设置单独的规则。",
   "settings.autoApprove.description":
     "定义工具的运行权限。大多数工具默认为「允许」。doom_loop 和 external_directory 默认为「询问」。",
   "settings.autoApprove.maxCost.title": "会话费用提醒",

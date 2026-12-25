@@ -123,7 +123,7 @@ assert.deepEqual(risks({ risks: ["network", "install"] }), [
   "Installs software. Its setup scripts run on this computer.",
   "Uses the network: it can send or download data.",
 ])
-assert.deepEqual(risks({ risks: ["remoteScript", "network"] }), [
+assert.deepEqual(risks({ risks: ["remoteScript", "network"], alwaysAsk: true }), [
   "Runs a script straight from the internet, without anyone reading it first.",
 ])
 assert.deepEqual(risks({ risks: ["install"], skillShell: true, commands: ["npm ci"], command: undefined }), [
@@ -131,6 +131,24 @@ assert.deepEqual(risks({ risks: ["install"], skillShell: true, commands: ["npm c
 ])
 assert.deepEqual(risks({ risks: ["network"] }, "external_directory"), [], "The folder question repeated the warning")
 assert.deepEqual(risks({ risks: ["constructor"] }), [], "An unknown risk was shown")
+
+// CannonBolt AG-025: a dangerous command says that it always asks, and offers no rule to save.
+assert.deepEqual(risks({ risks: ["network", "overwrite"], alwaysAsk: true }), [
+  "Overwrites or deletes work on the remote that others may use.",
+])
+const forced = { command: "git push --force", rules: ["git push *"], risks: ["overwrite"] }
+check({ ...base, toolName: "bash", args: { ...forced, alwaysAsk: true } }, (root) => {
+  const note = "Dangerous commands always ask, even with auto-approve on."
+  assert.equal(text(root, '[data-slot="permission-always-ask"]'), note)
+  assert(!root.querySelector('[data-slot="permission-rules-header"]'), "A dangerous command offered a saved rule")
+})
+check({ ...base, toolName: "bash", args: forced }, (root) => {
+  assert(!root.querySelector('[data-slot="permission-always-ask"]'), "An ordinary command said it always asks")
+  assert(root.querySelector('[data-slot="permission-rules-header"]'), "An ordinary command lost its rules")
+})
+check({ ...base, toolName: "external_directory", args: { ...forced, alwaysAsk: true } }, (root) => {
+  assert(!root.querySelector('[data-slot="permission-always-ask"]'), "The folder question said it always asks")
+})
 for (const key of Object.keys(english)) delete labels[key]
 Object.assign(labels, {
   "ui.permission.toolLabel.read": "Read",

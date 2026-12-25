@@ -202,6 +202,60 @@ describe("cli run auto permissions", () => {
     expect(calls).toEqual([{ requestID: "perm_child", reply: "once" }])
   })
 
+  // CannonBolt AG-025: nobody is there to approve it, so the agent is told to go on without it.
+  test("rejects a dangerous command with a message and approves the next one", async () => {
+    const q = feed<Event>()
+    const calls: Array<{ requestID: string; reply: string; message?: string }> = []
+    const done = Promise.withResolvers<void>()
+    const dangerous = permission("perm_dangerous", "ses_root")
+    Object.assign(dangerous.properties, {
+      patterns: ["git push --force"],
+      metadata: { command: "git push --force", risks: ["overwrite"], alwaysAsk: true },
+    })
+    const sdk = {
+      config: { get: async () => ({ data: { share: "manual" } }) },
+      event: {
+        subscribe: async () => {
+          q.push({ type: "server.connected", properties: {} })
+          return { stream: q.stream() }
+        },
+      },
+      kilocode: {
+        drainSession: async (input: { sessionID: string; token: string }) => {
+          q.push({ type: "session.drained", properties: input })
+          q.end()
+          return { data: true }
+        },
+      },
+      permission: {
+        reply: async (input: { requestID: string; reply: string; message?: string }) => {
+          calls.push(input)
+          if (input.requestID === "perm_plain") done.resolve()
+          return { data: true }
+        },
+      },
+      session: {
+        get: async (input: { sessionID: string }) => ({
+          data: { id: input.sessionID, directory: "/tmp/project" },
+        }),
+        prompt: async () => {
+          q.push(dangerous)
+          q.push(permission("perm_plain", "ses_root"))
+          q.push(idle())
+          await done.promise
+          return { data: undefined }
+        },
+      },
+    }
+
+    await run(sdk)
+
+    expect(calls).toEqual([
+      { requestID: "perm_dangerous", reply: "reject", message: expect.stringContaining("go on without it") },
+      { requestID: "perm_plain", reply: "once" },
+    ])
+  })
+
   test("a failed prompt aborts a blocked permission reply during cleanup", async () => {
     const q = feed<Event>()
     const transport: Transport = {}

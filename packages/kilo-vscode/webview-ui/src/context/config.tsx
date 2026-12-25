@@ -190,6 +190,9 @@ interface ConfigContextValue {
   homeDir: Accessor<string | undefined>
   globalDraft: Accessor<Partial<Config>>
   projectConfig: Accessor<Config>
+  projectDraft: Accessor<Partial<Config>>
+  /** Whether a project is open whose own config file can be changed. */
+  projectBound: Accessor<boolean>
   /** Merged workspace scope from the overlay, every project file combined. */
   workspaceConfig: Accessor<Config>
   collections: Accessor<ConfigCollections>
@@ -956,6 +959,8 @@ export const ConfigProvider: ParentComponent = (props) => {
     homeDir,
     globalDraft,
     projectConfig,
+    projectDraft,
+    projectBound: () => bindings().project !== undefined,
     workspaceConfig,
     collections,
     settings,

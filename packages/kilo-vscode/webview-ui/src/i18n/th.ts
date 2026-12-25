@@ -308,6 +308,14 @@ export const dict = {
   "ui.permission.risk.remoteScript": "เรียกใช้สคริปต์จากอินเทอร์เน็ตโดยตรงโดยไม่มีใครอ่านก่อน",
   "ui.permission.risk.install": "ติดตั้งซอฟต์แวร์ สคริปต์ติดตั้งจะทำงานบนคอมพิวเตอร์เครื่องนี้",
   "ui.permission.risk.network": "ใช้เครือข่าย: อาจส่งหรือดาวน์โหลดข้อมูล",
+  "ui.permission.risk.delete": "ลบไฟล์ทั้งโฟลเดอร์ และกู้คืนไม่ได้",
+  "ui.permission.risk.discard": "ทิ้งงานใน Git ที่ไม่ได้บันทึกไว้ที่อื่น",
+  "ui.permission.risk.overwrite": "เขียนทับหรือลบงานบนรีโมตที่คนอื่นอาจใช้อยู่",
+  "ui.permission.risk.data": "ทำลายฐานข้อมูล วอลุ่ม หรือทรัพยากรบนคลาวด์",
+  "ui.permission.risk.system": "เปลี่ยนหรือหยุดระบบหรือบริการของคอมพิวเตอร์เครื่องนี้",
+  "ui.permission.risk.admin": "ทำงานด้วยสิทธิ์ผู้ดูแลระบบ",
+  "ui.permission.risk.publish": "เผยแพร่บางอย่างออนไลน์ให้ผู้อื่น",
+  "ui.permission.alwaysAsk": "คำสั่งอันตรายจะถามเสมอ แม้เปิดการอนุมัติอัตโนมัติไว้",
   "ui.permission.reject": "ปฏิเสธ",
   "ui.permission.feedbackPlaceholder": "บอก CannonBolt ว่าควรทำต่างออกไปอย่างไร",
   "ui.permission.feedbackHint": "Enter เพื่อปฏิเสธ, Esc เพื่อยกเลิก",
@@ -1165,6 +1173,22 @@ export const dict = {
   "settings.sandboxing.enabled.description":
     "เรียกใช้คำสั่ง shell ของ agent ใน sandbox ระดับระบบปฏิบัติการที่จำกัดการเขียนไปยังโฟลเดอร์สถานะของโปรเจ็กต์และ CannonBolt",
 
+  "settings.autoApprove.safety.never.title": "ไม่เรียกใช้เด็ดขาด",
+  "settings.autoApprove.safety.never.description":
+    "การล้างดิสก์ โฟลเดอร์หลักของคุณ โฟลเดอร์ระบบ หรือสาขาหลักของรีจิสทรี Windows ไม่มีการตั้งค่าใดอนุญาตได้",
+  "settings.autoApprove.safety.asks.title": "ถามเสมอ",
+  "settings.autoApprove.safety.asks.description":
+    "การลบโฟลเดอร์ การทิ้งหรือเขียนทับงานใน Git การเผยแพร่ สิทธิ์ผู้ดูแลระบบ การหยุดบริการของระบบ การทำลายฐานข้อมูลหรือทรัพยากรบนคลาวด์ และสคริปต์ที่มาจากอินเทอร์เน็ตโดยตรง การอนุมัติอัตโนมัติจะไม่ข้ามคำสั่งเหล่านี้",
+  "settings.autoApprove.safety.rules.title": "ทำตามกฎของคุณ",
+  "settings.autoApprove.safety.rules.description":
+    "คำสั่งอื่นทั้งหมด แต่ละเครื่องมือมีระดับของตัวเอง และรูปแบบอย่าง git push * คือข้อยกเว้น หากตรงกันสองรูปแบบ รูปแบบที่อยู่ล่างกว่าจะมีผล",
+  "settings.autoApprove.scope.title": "กฎสำหรับ",
+  "settings.autoApprove.scope.all": "ทุกโปรเจกต์",
+  "settings.autoApprove.scope.project": "โปรเจกต์นี้",
+  "settings.autoApprove.scope.all.description": "กฎเหล่านี้ใช้กับทุกโปรเจกต์",
+  "settings.autoApprove.scope.project.description":
+    "กฎเหล่านี้บันทึกไว้ในโปรเจกต์นี้และมาหลังกฎสำหรับทุกโปรเจกต์ รูปแบบที่คุณปฏิเสธสำหรับทุกโปรเจกต์จะยังคงถูกปฏิเสธที่นี่",
+  "settings.autoApprove.scope.none": "กฎเหล่านี้ใช้กับทุกโปรเจกต์ เปิดโฟลเดอร์โปรเจกต์เพื่อกำหนดกฎเฉพาะ",
   "settings.autoApprove.description":
     "กำหนดวิธีอนุญาตการทำงานของเครื่องมือ โดยค่าเริ่มต้นเครื่องมือส่วนใหญ่คืออนุญาต ส่วน doom_loop และ external_directory ค่าเริ่มต้นคือถาม",
   "settings.autoApprove.maxCost.title": "การแจ้งเตือนค่าใช้จ่ายของเซสชัน",

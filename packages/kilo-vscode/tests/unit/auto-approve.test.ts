@@ -186,7 +186,7 @@ describe("registerToggleAutoApprove", () => {
     expect(ctrl.active()).toBe(true)
     expect(changes).toEqual([false, true])
     expect(env.updates).toEqual([{ key: "enabled", value: true, target: vscode.ConfigurationTarget.Global }])
-    expect(env.messages).toContain("Auto-approve enabled. Sandbox escalation prompts are excluded.")
+    expect(env.messages).toContain("Auto-approve is on. Dangerous commands and commands outside the sandbox still ask.")
   })
 
   it("reads the user layer only, with no user value", async () => {
@@ -236,6 +236,35 @@ describe("registerToggleAutoApprove", () => {
     expect(await ctrl.approve(asked("perm_1"))).toBe(true)
     expect(replies).toEqual([{ requestID: "perm_1", directory: "/workspace", reply: "once" }])
   })
+
+  // CannonBolt AG-025: the engine refuses such a reply too, but the person must see the card at once.
+  for (const flag of ["alwaysAsk", "sandboxEscalation"]) {
+    it(`leaves a request marked ${flag} to the person`, async () => {
+      config({ globalValue: false })
+      const replies: Array<{ requestID: string }> = []
+      const marked = { id: "perm_marked", metadata: { [flag]: true } } as unknown as Permission
+      const conn = connection(
+        client({
+          list: async () => ({ data: [marked, { id: "perm_plain" } as Permission] }),
+          reply: async (args) => replies.push(args),
+        }),
+      )
+      const ctrl = registerToggleAutoApprove(
+        context(),
+        conn.svc,
+        () => "/repo",
+        () => ["/repo"],
+      )
+      await ctrl.toggle()
+      expect(ctrl.active()).toBe(true)
+      expect(replies.map((item) => item.requestID)).toEqual(["perm_plain"])
+
+      const event = asked("perm_next")
+      Object.assign(event.properties, { metadata: { [flag]: true } })
+      expect(await ctrl.approve(event)).toBe(false)
+      expect(replies).toHaveLength(1)
+    })
+  }
 
   it("turns on through the user setting while another layer holds a value", async () => {
     const env = config({ workspaceValue: true, globalValue: false })

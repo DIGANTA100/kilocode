@@ -292,6 +292,14 @@ export const dict = {
   "ui.permission.risk.remoteScript": "直接執行來自網際網路的指令碼，事先沒有人檢查過內容。",
   "ui.permission.risk.install": "安裝軟體。其安裝指令碼會在這部電腦上執行。",
   "ui.permission.risk.network": "使用網路：可能會傳送或下載資料。",
+  "ui.permission.risk.delete": "會刪除整個資料夾的檔案，且無法復原。",
+  "ui.permission.risk.discard": "會捨棄未在其他地方儲存的 Git 工作。",
+  "ui.permission.risk.overwrite": "會覆寫或刪除遠端儲存庫中他人可能正在使用的工作。",
+  "ui.permission.risk.data": "會銷毀資料庫、儲存磁碟區或雲端資源。",
+  "ui.permission.risk.system": "會變更或停止這台電腦的系統或服務。",
+  "ui.permission.risk.admin": "以系統管理員權限執行。",
+  "ui.permission.risk.publish": "會將內容發佈到網路上供他人使用。",
+  "ui.permission.alwaysAsk": "危險命令一律會詢問，即使已開啟自動核准。",
   "ui.permission.reject": "拒絕",
   "ui.permission.feedbackPlaceholder": "告訴 CannonBolt 應該如何修改",
   "ui.permission.feedbackHint": "按 Enter 拒絕，按 Esc 取消",
@@ -1086,6 +1094,22 @@ export const dict = {
   "settings.sandboxing.enabled.description":
     "在作業系統層級沙盒中執行代理 shell 指令，將寫入限制在專案和 CannonBolt 狀態目錄內",
 
+  "settings.autoApprove.safety.never.title": "絕不執行",
+  "settings.autoApprove.safety.never.description":
+    "清除磁碟、您的主資料夾、系統資料夾或 Windows 登錄的主要分支。任何設定都無法允許。",
+  "settings.autoApprove.safety.asks.title": "一律詢問",
+  "settings.autoApprove.safety.asks.description":
+    "刪除資料夾、捨棄或覆寫 Git 工作、發佈、系統管理員權限、停止系統服務、銷毀資料庫或雲端資源，以及直接來自網際網路的指令碼。自動核准不會略過這些命令。",
+  "settings.autoApprove.safety.rules.title": "遵循您的規則",
+  "settings.autoApprove.safety.rules.description":
+    "其他所有命令。每個工具都有一個層級，git push * 之類的模式是例外。如果兩個模式都符合，以較下方的為準。",
+  "settings.autoApprove.scope.title": "規則適用於",
+  "settings.autoApprove.scope.all": "所有專案",
+  "settings.autoApprove.scope.project": "此專案",
+  "settings.autoApprove.scope.all.description": "這些規則適用於每個專案。",
+  "settings.autoApprove.scope.project.description":
+    "這些規則儲存在此專案中，並在您針對所有專案的規則之後生效。您對所有專案拒絕的模式在這裡仍會被拒絕。",
+  "settings.autoApprove.scope.none": "這些規則適用於每個專案。開啟專案資料夾即可為它設定專屬規則。",
   "settings.autoApprove.description":
     "定義工具的執行權限。大多數工具預設為允許。doom_loop 與 external_directory 預設為詢問。",
   "settings.autoApprove.maxCost.title": "工作階段費用提醒",

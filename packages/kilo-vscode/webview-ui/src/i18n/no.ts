@@ -316,6 +316,14 @@ export const dict = {
   "ui.permission.risk.remoteScript": "Kjører et skript rett fra internett, uten at noen har lest det først.",
   "ui.permission.risk.install": "Installerer programvare. Installasjonsskriptene kjøres på denne datamaskinen.",
   "ui.permission.risk.network": "Bruker nettverket: kan sende eller laste ned data.",
+  "ui.permission.risk.delete": "Sletter hele mapper med filer. De kan ikke hentes tilbake.",
+  "ui.permission.risk.discard": "Forkaster Git-arbeid som ikke er lagret noe annet sted.",
+  "ui.permission.risk.overwrite": "Overskriver eller sletter arbeid på remoten som andre kanskje bruker.",
+  "ui.permission.risk.data": "Ødelegger en database, et volum eller skyressurser.",
+  "ui.permission.risk.system": "Endrer eller stopper systemet på denne datamaskinen eller tjenestene.",
+  "ui.permission.risk.admin": "Kjører med administratorrettigheter.",
+  "ui.permission.risk.publish": "Legger noe ut på nettet for andre.",
+  "ui.permission.alwaysAsk": "Farlige kommandoer spør alltid, også når automatisk godkjenning er på.",
   "ui.permission.reject": "Avvis",
   "ui.permission.feedbackPlaceholder": "Fortell CannonBolt hva den skal gjøre annerledes",
   "ui.permission.feedbackHint": "Enter for å avvise, Esc for å avbryte",
@@ -1180,6 +1188,23 @@ export const dict = {
   "settings.sandboxing.enabled.description":
     "Kjør shell-kommandoer for agenten i en sandbox på operativsystemnivå som begrenser skriving til prosjekt- og CannonBolt-tilstandsmapper",
 
+  "settings.autoApprove.safety.never.title": "Kjør aldri",
+  "settings.autoApprove.safety.never.description":
+    "Sletting av en disk, hjemmemappen din, en systemmappe eller en hovedgren av Windows-registeret. Ingen innstilling tillater det.",
+  "settings.autoApprove.safety.asks.title": "Spør alltid",
+  "settings.autoApprove.safety.asks.description":
+    "Sletting av mapper, forkasting eller overskriving av Git-arbeid, publisering, administratorrettigheter, stopp av systemtjenester, ødeleggelse av databaser eller skyressurser og skript rett fra internett. Automatisk godkjenning hopper ikke over disse.",
+  "settings.autoApprove.safety.rules.title": "Følg reglene dine",
+  "settings.autoApprove.safety.rules.description":
+    "Alt annet. Hvert verktøy har et nivå, og mønstre som git push * er unntak. Når to mønstre passer, gjelder det nederste.",
+  "settings.autoApprove.scope.title": "Regler for",
+  "settings.autoApprove.scope.all": "Alle prosjekter",
+  "settings.autoApprove.scope.project": "Dette prosjektet",
+  "settings.autoApprove.scope.all.description": "Disse reglene gjelder i alle prosjekter.",
+  "settings.autoApprove.scope.project.description":
+    "Disse reglene lagres i dette prosjektet og kommer etter reglene dine for alle prosjekter. Et mønster du avslår for alle prosjekter, forblir avslått her.",
+  "settings.autoApprove.scope.none":
+    "Disse reglene gjelder i alle prosjekter. Åpne en prosjektmappe for å gi den egne regler.",
   "settings.autoApprove.description":
     "Definer hvordan verktøy kan kjøre. De fleste verktøy har Tillat som standard. doom_loop og external_directory har Spør som standard.",
   "settings.autoApprove.maxCost.title": "Varsel om øktkostnad",

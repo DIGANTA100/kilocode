@@ -304,6 +304,14 @@ export const dict = {
   "ui.permission.risk.remoteScript": "Runs a script straight from the internet, without anyone reading it first.",
   "ui.permission.risk.install": "Installs software. Its setup scripts run on this computer.",
   "ui.permission.risk.network": "Uses the network: it can send or download data.",
+  "ui.permission.risk.delete": "Deletes a folder's worth of files. They can't be brought back.",
+  "ui.permission.risk.discard": "Discards Git work that isn't saved anywhere else.",
+  "ui.permission.risk.overwrite": "Overwrites or deletes work on the remote that others may use.",
+  "ui.permission.risk.data": "Destroys a database, a volume or cloud resources.",
+  "ui.permission.risk.system": "Changes or stops this computer's system or its services.",
+  "ui.permission.risk.admin": "Runs with administrator rights.",
+  "ui.permission.risk.publish": "Puts something online for other people.",
+  "ui.permission.alwaysAsk": "Dangerous commands always ask, even with auto-approve on.",
   "ui.permission.reject": "Reject",
   "ui.permission.feedbackPlaceholder": "Tell CannonBolt what to do differently",
   "ui.permission.feedbackHint": "Enter to reject, Esc to cancel",
@@ -1168,6 +1176,23 @@ export const dict = {
   "settings.agentBehaviour.permissions.hint":
     "Rules are evaluated in order — last matching rule wins. This is the resolved ruleset from the CLI backend.",
 
+  "settings.autoApprove.safety.never.title": "Never run",
+  "settings.autoApprove.safety.never.description":
+    "Wiping a disk, your home folder, a system folder or a main branch of the Windows registry. No setting allows it.",
+  "settings.autoApprove.safety.asks.title": "Always ask",
+  "settings.autoApprove.safety.asks.description":
+    "Deleting folders, discarding or overwriting Git work, publishing, administrator rights, stopping system services, destroying databases or cloud resources, and scripts straight from the internet. Auto-approve doesn't skip these.",
+  "settings.autoApprove.safety.rules.title": "Follow your rules",
+  "settings.autoApprove.safety.rules.description":
+    "Everything else. Each tool has a level, and patterns such as git push * are exceptions to it. When two patterns match, the lower one wins.",
+  "settings.autoApprove.scope.title": "Rules for",
+  "settings.autoApprove.scope.all": "All projects",
+  "settings.autoApprove.scope.project": "This project",
+  "settings.autoApprove.scope.all.description": "These rules apply in every project.",
+  "settings.autoApprove.scope.project.description":
+    "These rules are saved in this project and come after your rules for all projects. A pattern you deny for all projects stays denied here.",
+  "settings.autoApprove.scope.none":
+    "These rules apply in every project. Open a project folder to give it rules of its own.",
   "settings.autoApprove.description":
     "Define how tools are allowed to run. Most tools default to Allow. doom_loop and external_directory default to Ask.",
   "settings.autoApprove.maxCost.title": "Session Cost Alert",
