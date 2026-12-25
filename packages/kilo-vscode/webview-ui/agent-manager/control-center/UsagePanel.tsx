@@ -10,6 +10,7 @@ import {
   formatCount,
   formatLatency,
   formatPercent,
+  maskedNote,
   pointLabel,
   rangeTitle,
   rateTone,
@@ -17,6 +18,7 @@ import {
   type Tone,
 } from "./format"
 import type { GatewayClient } from "./gateway-client"
+import { PrivacyCard } from "./PrivacyCard"
 import { ConfirmDialog, EmptyState, NoticeBar, PanelHeader, RangeTabs, Skeleton, createNotice } from "./parts"
 import type { Combo, GatewayProvider, UsageEvent, UsagePoint, UsageRange, UsageRow, UsageSummary } from "./types"
 
@@ -304,6 +306,8 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
                   </section>
                 </Show>
 
+                <PrivacyCard client={props.client} />
+
                 <section class="am-cc-card">
                   <header class="am-cc-card-head">
                     <div>
@@ -389,6 +393,16 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
                                       >
                                         cached
                                       </span>
+                                    </Show>
+                                    <Show when={maskedNote(event.masked)}>
+                                      {(note) => (
+                                        <span
+                                          class="am-cc-muted"
+                                          title={`Kept out of the prompt: ${note().kinds}. The provider saw placeholders.`}
+                                        >
+                                          {note().text}
+                                        </span>
+                                      )}
                                     </Show>
                                   </span>
                                   <Show when={!event.ok && !event.cancelled && event.error}><span class="am-cc-log-error">{event.error}</span></Show>

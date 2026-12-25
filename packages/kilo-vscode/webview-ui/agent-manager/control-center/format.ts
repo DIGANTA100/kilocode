@@ -179,3 +179,14 @@ export function rowParts(id: string, kind: "model" | "account" | "step"): [strin
   const at = id.indexOf(separator)
   return at < 0 ? [id, ""] : [id.slice(0, at), id.slice(at + 1)]
 }
+
+/** "3 secrets masked", with the kinds for its tooltip: "2 GitHub token, 1 password" (SC-009). */
+export function maskedNote(masked: { kind: string; count: number }[] | undefined) {
+  const entries = (masked ?? []).filter((entry) => entry.count > 0)
+  const total = entries.reduce((sum, entry) => sum + entry.count, 0)
+  if (!total) return undefined
+  return {
+    text: `${formatCount(total)} ${total === 1 ? "secret" : "secrets"} masked`,
+    kinds: entries.map((entry) => `${formatCount(entry.count)} ${entry.kind}`).join(", "),
+  }
+}
