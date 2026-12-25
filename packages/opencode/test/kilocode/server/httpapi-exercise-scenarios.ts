@@ -876,6 +876,12 @@ export const kiloScenarios: Scenario[] = [
     .post("/enhance-prompt", "enhancePrompt.enhance")
     .at((ctx) => ({ path: "/enhance-prompt", headers: ctx.headers(), body: { text: "" } }))
     .status(400),
+  // kilocode_change start - CannonBolt AG-028
+  http.protected
+    .post("/session-search", "sessionSearch.search")
+    .at((ctx) => ({ path: "/session-search", headers: ctx.headers(), body: { query: "  " } }))
+    .status(400),
+  // kilocode_change end
   // kilocode_change start - CannonBolt AG-016
   http.protected
     .post("/inline-edit", "inlineEdit.generate")

@@ -1,5 +1,5 @@
 import path from "path"
-import { eq, inArray, sql } from "drizzle-orm"
+import { and, eq, inArray, isNull, sql } from "drizzle-orm" // kilocode_change - CannonBolt AG-028
 import { Cause, Effect } from "effect"
 import { Database } from "@opencode-ai/core/database/database"
 import { RecallPartIndex } from "@opencode-ai/core/kilocode/session/recall-part-index"
@@ -191,6 +191,8 @@ export namespace RecallSearch {
     signal?: AbortSignal
     excludeSessionID?: SessionID
     excludeFromMessageID?: MessageID
+    /** CannonBolt AG-028: only what History lists, the top-level sessions opened in exactly these folders. */
+    listed?: boolean
   }) {
     const parsed = parse(input.query)
     const full = (1 << parsed.terms.length) - 1
@@ -214,7 +216,12 @@ export namespace RecallSearch {
         updated: SessionTable.time_updated,
       })
       .from(SessionTable)
-      .where(inArray(SessionTable.project_id, projects))
+      .where(
+        and(
+          inArray(SessionTable.project_id, projects),
+          input.listed ? isNull(SessionTable.parent_id) : undefined, // kilocode_change - CannonBolt AG-028
+        ),
+      )
       .all()
       .pipe(Effect.orDie)
     const items = new Map<SessionID, Item>()
@@ -224,7 +231,10 @@ export namespace RecallSearch {
         scoped.get(row.directory) ??
         (() => {
           const directory = Filesystem.resolve(row.directory)
-          const value = roots.some((root) => Filesystem.contains(root, directory))
+          // kilocode_change - CannonBolt AG-028: `listed`
+          const value = input.listed
+            ? roots.includes(directory)
+            : roots.some((root) => Filesystem.contains(root, directory))
           scoped.set(row.directory, value)
           return value
         })()
