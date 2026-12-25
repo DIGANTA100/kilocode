@@ -42,6 +42,7 @@ import {
   resolveContextDirectory,
   resolveNewSessionDirectory,
   resolveWorkspaceDirectory,
+  sessionDirs, // kilocode_change - CannonBolt AG-028
   sameDirectory,
   SessionStreamScheduler,
   buildSettingPath,
@@ -69,6 +70,7 @@ import { parseMessageFiles, type MessageFile } from "./kilo-provider/message-fil
 import { renameSession } from "./kilo-provider/rename-session"
 import { handleFileSearch, type SearchRoot } from "./kilo-provider/file-search"
 import { handleSessionSearch } from "./kilo-provider/session-search"
+import { handleSessionContentSearch } from "./cannonbolt/session-content-search" // kilocode_change - CannonBolt AG-028
 import { handleFilePicker } from "./kilo-provider/file-picker"
 import { watchFontSizeConfig } from "./kilo-provider/font-size"
 import { getTerminalContents } from "./services/terminal/context"
@@ -222,7 +224,12 @@ import {
 } from "./kilo-provider/shortcut-hints-settings"
 import { buildShortcutContextMessage, watchShortcutContext } from "./kilo-provider/shortcut-context"
 // kilocode_change start - CannonBolt: Gateway-Lite provider (AG-006)
-import { GatewayProviderSync, handleCannonBoltMessage, watchGatewayAddress, withGatewayConnected } from "./cannonbolt/gateway-provider"
+import {
+  GatewayProviderSync,
+  handleCannonBoltMessage,
+  watchGatewayAddress,
+  withGatewayConnected,
+} from "./cannonbolt/gateway-provider"
 import { vscodeGatewayHost } from "./cannonbolt/vscode-host"
 import { OS_NOTIFICATIONS_DEFAULT } from "./cannonbolt/notifications" // kilocode_change - CannonBolt AG-019
 // kilocode_change end
@@ -549,6 +556,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   private readonly epochs = new Map<string, Map<string, number>>()
   private readonly requests = new Map<string, number>()
   private epoch = 0
+  private contentSearch?: AbortController // kilocode_change - CannonBolt AG-028: only the newest History search counts
   private sessionDirectories = new Map<string, string>() // Per-session directory overrides, such as Agent Manager worktrees.
   private readonly owners = new Map<string, { dir: string; project: string }>()
   private sessionGitDirectories = new Map<string, string>() // Stable Git root resolved for each session.
@@ -1326,6 +1334,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           post: (msg) => this.postMessage(msg),
           browserSettings: () => this.sendBrowserSettings(),
           exportTranscript: (sessionID) => this.handleExportSessionTranscript(sessionID),
+          searchSessions: (requestId, query) => this.searchSessions(requestId, query), // kilocode_change - CannonBolt AG-028
           resume: (sessionID, messageID, requestID) => this.handleResumeSession(sessionID, messageID, requestID),
           copy: (text) => vscode.env.clipboard.writeText(text),
           openSessions: (ids) => this.trackOpenSessions(ids),
@@ -1366,7 +1375,10 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           openAdvancedWorktree: () => vscode.commands.executeCommand("cannonbolt.agent.agentManager.advancedWorktree"),
           openChanges: (sessionId?: string, turnId?: string) => this.openChanges(sessionId, turnId),
           openProfile: (login) =>
-            vscode.commands.executeCommand("cannonbolt.agent.profileButtonClicked", login ? { login: true } : undefined),
+            vscode.commands.executeCommand(
+              "cannonbolt.agent.profileButtonClicked",
+              login ? { login: true } : undefined,
+            ),
           currentSessionId: this.currentSession?.id,
           createWorktree: async (baseBranch, branchName) => {
             await this.createWorktreeHandler?.(baseBranch, branchName)
@@ -1940,11 +1952,12 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     const id = sessionId ?? this.currentSession?.id
     const dir = this.routeSessionDirectory(id)
     if (dir === null) return
-    const directory = comment || review // kilocode_change - CannonBolt AG-020
-      ? (dir ?? this.getWorkspaceDirectory(id))
-      : id
-        ? this.sessionGitDirectories.get(id)
-        : undefined
+    const directory =
+      comment || review // kilocode_change - CannonBolt AG-020
+        ? (dir ?? this.getWorkspaceDirectory(id))
+        : id
+          ? this.sessionGitDirectories.get(id)
+          : undefined
     const args = {
       sessionId: id,
       turnId,
@@ -2889,6 +2902,29 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   /**
    * Export a full session transcript as Markdown.
    */
+  // kilocode_change start - CannonBolt AG-028
+  /** Searches what was said in the sessions History lists. A newer search, or another project, drops this one. */
+  private async searchSessions(requestId: string, query: string): Promise<void> {
+    this.contentSearch?.abort()
+    const abort = (this.contentSearch = new AbortController())
+    const project = this.opts.projectQualifier?.()?.projectId
+    await handleSessionContentSearch({
+      client: this.client,
+      message: { requestId, query },
+      dirs: sessionDirs({
+        workspaceDirectory: this.getWorkspaceDirectory(),
+        worktreeDirectories: this.opts.worktreeDirectories,
+        sessionDirectories: this.sessionDirectories,
+      }),
+      signal: abort.signal,
+      session: (session) => this.sessionToWebview(session),
+      post: (msg) => {
+        if (project === this.opts.projectQualifier?.()?.projectId) this.postMessage(msg)
+      },
+    })
+  }
+  // kilocode_change end
+
   private async handleExportSessionTranscript(sessionID: string): Promise<void> {
     if (!this.client) {
       this.postMessage({ type: "error", message: "Not connected to CLI backend" })
@@ -2896,11 +2932,15 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     }
 
     try {
-      const saved = await exportTranscript(this.client, {
+      // kilocode_change start - CannonBolt AG-028: secrets are removed, and the message says how many
+      const removed = await exportTranscript(this.client, {
         sessionID,
         dir: this.getWorkspaceDirectory(sessionID),
+        run: vscodeGatewayHost.runCommand,
       })
-      if (saved) void vscode.window.showInformationMessage("Session transcript exported as Markdown.")
+      if (removed === undefined) return
+      void vscode.window.showInformationMessage(`Session transcript exported as Markdown. ${removed}`.trim())
+      // kilocode_change end
     } catch (error) {
       console.error("[Kilo New] KiloProvider: Failed to export session transcript:", error)
       this.postMessage({

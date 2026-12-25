@@ -302,7 +302,10 @@ function pageSource(ctx: SessionRefreshContext): ((dir: string, cursor?: number)
 }
 
 /** Workspace root plus every registered worktree directory, deduplicated. */
-function sessionDirs(ctx: SessionRefreshContext): string[] {
+// kilocode_change - exported and narrowed for CannonBolt AG-028
+export function sessionDirs(
+  ctx: Pick<SessionRefreshContext, "workspaceDirectory" | "worktreeDirectories" | "sessionDirectories">,
+): string[] {
   const dirs = [ctx.workspaceDirectory]
   const seen = new Set(dirs)
   const extra = ctx.worktreeDirectories ? ctx.worktreeDirectories() : [...ctx.sessionDirectories.values()]

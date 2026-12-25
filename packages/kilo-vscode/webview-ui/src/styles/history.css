@@ -36,6 +36,31 @@ body.vscode-light
   color: var(--text-on-interactive-base, white);
 }
 
+/* kilocode_change start - CannonBolt AG-028: the line of the conversation that has the searched words */
+.session-list [data-slot="list-item"]:has([data-slot="session-row-match"]) {
+  flex-wrap: wrap;
+}
+
+.session-list [data-slot="session-row-match"] {
+  order: 1;
+  flex: 1 0 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  font-size: var(--kilo-font-size-12);
+  font-weight: var(--font-weight-regular);
+  color: var(--text-weak, var(--vscode-descriptionForeground));
+}
+
+.session-list [data-slot="session-row-match"] mark {
+  background: none;
+  color: var(--cannonbolt-accent-text, var(--text-strong));
+  font-weight: var(--font-weight-medium);
+}
+/* kilocode_change end */
+
 .session-list .session-row {
   display: flex;
   align-items: center;
