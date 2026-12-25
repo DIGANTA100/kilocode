@@ -308,6 +308,9 @@ export const dict = {
   "notification.permission.descriptionSandboxEscalation":
     "Spowoduje to uruchomienie całego polecenia bez ograniczeń systemu plików i sieci, tylko dla tego polecenia. Git musi zapisywać w .git, który jest tylko do odczytu w sandboxie i znajduje się poza drzewem roboczym w połączonym worktree. Reguły zezwoleń Bash i automatyczne zatwierdzanie nigdy nie zatwierdzają tego żądania automatycznie.",
   "ui.permission.manageAutoApprove": "Zarządzaj regułami automatycznego zatwierdzania",
+  "ui.permission.risk.remoteScript": "Uruchamia skrypt prosto z internetu, zanim ktokolwiek go przeczyta.",
+  "ui.permission.risk.install": "Instaluje oprogramowanie. Jego skrypty instalacyjne działają na tym komputerze.",
+  "ui.permission.risk.network": "Korzysta z sieci: może wysyłać lub pobierać dane.",
   "ui.permission.reject": "Odrzuć",
   "ui.permission.feedbackPlaceholder": "Powiedz CannonBolt, co zrobić inaczej",
   "ui.permission.feedbackHint": "Enter, aby odrzucić, Esc, aby anulować",

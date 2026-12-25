@@ -306,6 +306,9 @@ export const dict = {
   "notification.permission.descriptionSandboxEscalation":
     "Dette kører hele kommandoen uden begrænsninger for filsystem og netværk, kun for denne kommando. Git skal skrive til .git, som er skrivebeskyttet i sandkassen og ligger uden for worktreet i et linket worktree. Bash-tilladelsesregler og automatisk godkendelse godkender aldrig denne anmodning automatisk.",
   "ui.permission.manageAutoApprove": "Administrer regler for automatisk godkendelse",
+  "ui.permission.risk.remoteScript": "Kører et script direkte fra internettet, uden at nogen har læst det først.",
+  "ui.permission.risk.install": "Installerer software. Dens installationsscripts kører på denne computer.",
+  "ui.permission.risk.network": "Bruger netværket: den kan sende eller hente data.",
   "ui.permission.reject": "Afvis",
   "ui.permission.feedbackPlaceholder": "Fortæl CannonBolt, hvad den skal gøre anderledes",
   "ui.permission.feedbackHint": "Enter for at afvise, Esc for at annullere",

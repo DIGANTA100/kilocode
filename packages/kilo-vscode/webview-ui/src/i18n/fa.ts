@@ -305,6 +305,10 @@ export const dict = {
   "notification.permission.descriptionSandboxEscalation":
     "این کل فرمان را با حذف محدودیت‌های فایل‌سیستم و شبکه، فقط برای همین فرمان اجرا می‌کند. Git باید در .git بنویسد؛ این مسیر در sandbox فقط‌خواندنی است و در یک worktree مرتبط خارج از worktree قرار دارد. قواعد اجازه Bash و تأیید خودکار هرگز این درخواست را به‌صورت خودکار تأیید نمی‌کنند.",
   "ui.permission.manageAutoApprove": "مدیریت قوانین تأیید خودکار",
+  "ui.permission.risk.remoteScript":
+    "یک اسکریپت را مستقیماً از اینترنت اجرا می‌کند، بدون اینکه کسی ابتدا آن را بخواند.",
+  "ui.permission.risk.install": "نرم‌افزار نصب می‌کند. اسکریپت‌های نصب آن روی این رایانه اجرا می‌شوند.",
+  "ui.permission.risk.network": "از شبکه استفاده می‌کند: می‌تواند داده ارسال یا دانلود کند.",
   "ui.permission.reject": "رد",
   "ui.permission.feedbackPlaceholder": "به CannonBolt بگویید چه کاری را متفاوت انجام دهد",
   "ui.permission.feedbackHint": "Enter برای رد، Esc برای لغو",

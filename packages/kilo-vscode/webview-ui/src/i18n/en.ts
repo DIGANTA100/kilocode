@@ -301,6 +301,9 @@ export const dict = {
   "notification.permission.descriptionSandboxEscalation":
     "This runs the whole command with filesystem and network restrictions removed, for this command only. Git must write to .git, which is read-only in the sandbox and outside the worktree in a linked worktree. Bash allow rules and auto-approve never approve this prompt automatically.",
   "ui.permission.manageAutoApprove": "Manage Auto-Approve Rules",
+  "ui.permission.risk.remoteScript": "Runs a script straight from the internet, without anyone reading it first.",
+  "ui.permission.risk.install": "Installs software. Its setup scripts run on this computer.",
+  "ui.permission.risk.network": "Uses the network: it can send or download data.",
   "ui.permission.reject": "Reject",
   "ui.permission.feedbackPlaceholder": "Tell CannonBolt what to do differently",
   "ui.permission.feedbackHint": "Enter to reject, Esc to cancel",

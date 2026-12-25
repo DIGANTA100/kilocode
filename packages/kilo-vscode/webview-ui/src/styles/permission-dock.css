@@ -153,6 +153,25 @@
     }
   }
 
+  /* kilocode_change start - CannonBolt SC-010: why the command deserves a second look */
+  [data-slot="permission-risk"] {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 6px;
+    color: var(--vscode-foreground);
+    font-size: var(--kilo-font-size-12);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+
+    [data-component="icon"] {
+      flex: none;
+      margin-top: 1px;
+      color: var(--icon-warning-base);
+    }
+  }
+  /* kilocode_change end */
+
   [data-slot="permission-patterns"] {
     display: flex;
     flex-direction: column;

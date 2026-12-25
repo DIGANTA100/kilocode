@@ -305,6 +305,9 @@ export const dict = {
   "notification.permission.descriptionSandboxEscalation":
     "Команда целиком выполняется без ограничений файловой системы и сети, только для этой команды. Git должен записывать в .git, который доступен только для чтения в песочнице и находится вне рабочего дерева в связанном worktree. Правила разрешений Bash и автоодобрение никогда не одобряют этот запрос автоматически.",
   "ui.permission.manageAutoApprove": "Управление правилами автоодобрения",
+  "ui.permission.risk.remoteScript": "Запускает скрипт прямо из интернета, хотя его никто заранее не прочитал.",
+  "ui.permission.risk.install": "Устанавливает программы. Их установочные скрипты выполняются на этом компьютере.",
+  "ui.permission.risk.network": "Использует сеть: может отправлять или загружать данные.",
   "ui.permission.reject": "Отклонить",
   "ui.permission.feedbackPlaceholder": "Скажите CannonBolt, что сделать иначе",
   "ui.permission.feedbackHint": "Enter для отклонения, Esc для отмены",

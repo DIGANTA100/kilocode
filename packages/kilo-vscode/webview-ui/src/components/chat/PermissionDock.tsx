@@ -36,6 +36,8 @@ import { isEnterKeyCommitNotIme } from "../../utils/ime-enter"
 
 let rulesExpandedPreference = false
 
+const RISKS = ["remoteScript", "install", "network"] as const
+
 export const PermissionDock: Component<{
   request: PermissionRequest
   responding: boolean
@@ -92,6 +94,14 @@ export const PermissionDock: Component<{
   }
 
   const diffs = createMemo(() => permissionDiffs(props.request))
+
+  // CannonBolt SC-010: the engine names what makes a command risky. An installer straight from the internet
+  // needs no second line about the network. The folder question that can come first stays about the folder.
+  const risks = () => {
+    if (external()) return []
+    const found = props.request.args?.risks ?? []
+    return RISKS.filter((risk) => found.includes(risk) && !(risk === "network" && found.includes("remoteScript")))
+  }
 
   // Pre-populate toggle states from existing config rules so previously
   // approved/denied patterns show their saved state immediately. Both this and the
@@ -479,6 +489,15 @@ export const PermissionDock: Component<{
                 {(cmd) => <PermissionCommand command={displayText(normalizeUrls(cmd))} raw={cmd} />}
               </For>
             </Show>
+
+            <For each={risks()}>
+              {(risk) => (
+                <div data-slot="permission-risk" data-risk={risk}>
+                  <Icon name="warning" size="small" />
+                  <span>{language.t(`ui.permission.risk.${risk}`)}</span>
+                </div>
+              )}
+            </For>
 
             <Show when={input()}>
               {(json) => (

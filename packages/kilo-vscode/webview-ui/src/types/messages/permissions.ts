@@ -49,6 +49,8 @@ export interface PermissionRequest {
     skillShell?: boolean
     commands?: string[]
     skill?: string
+    /** What makes the command risky: "network", "install" or "remoteScript" (CannonBolt SC-010). */
+    risks?: string[]
   }
   message?: string
   tool?: { messageID: string; callID: string }

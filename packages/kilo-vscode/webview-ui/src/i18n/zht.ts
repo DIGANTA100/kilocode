@@ -289,6 +289,9 @@ export const dict = {
   "notification.permission.descriptionSandboxEscalation":
     "這會移除檔案系統和網路限制，執行整條命令，且僅限此命令。Git 必須寫入 .git，該路徑在沙盒中為唯讀，且在連結的 worktree 中位於該 worktree 之外。Bash 允許規則和自動核准永遠不會自動核准此提示。",
   "ui.permission.manageAutoApprove": "管理自動核准規則",
+  "ui.permission.risk.remoteScript": "直接執行來自網際網路的指令碼，事先沒有人檢查過內容。",
+  "ui.permission.risk.install": "安裝軟體。其安裝指令碼會在這部電腦上執行。",
+  "ui.permission.risk.network": "使用網路：可能會傳送或下載資料。",
   "ui.permission.reject": "拒絕",
   "ui.permission.feedbackPlaceholder": "告訴 CannonBolt 應該如何修改",
   "ui.permission.feedbackHint": "按 Enter 拒絕，按 Esc 取消",
