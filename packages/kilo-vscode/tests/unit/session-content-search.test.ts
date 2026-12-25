@@ -153,6 +153,7 @@ describe("exporting a session", () => {
       expect(out.written).toEqual([])
       expect(out.asked).toBe(0)
       expect(String(out.result)).toContain("The session was not exported")
+      expect(String(out.result)).not.toContain("timeout")
     }
   })
 

@@ -17,9 +17,9 @@ export async function redactSecrets(run: GatewayHost["runCommand"], text: string
     }),
   ).catch((error: unknown): Answer => ({ ok: false, error: error instanceof Error ? error.message : String(error) }))
   if (!answer?.ok || typeof answer.data?.text !== "string") {
-    const reason = answer?.error ? ` (${answer.error})` : ""
     throw new Error(
-      `The session was not exported: Gateway-Lite could not check it for keys and passwords${reason}. Start Gateway-Lite and export again.`,
+      "The session was not exported: Gateway-Lite could not check it for keys and passwords. Start Gateway-Lite and export again.",
+      { cause: answer?.error },
     )
   }
   return { text: answer.data.text, removed: answer.data.removed ?? [] }

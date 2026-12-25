@@ -87,6 +87,9 @@ describe("session search route", () => {
           expect((await search(root, { query: "flux", directories: [root, worktree], limit: 1 })).results).toHaveLength(
             1,
           )
+          // Every word must be there: one that isn't leaves nothing, not the closest session.
+          expect((await search(root, { query: "header flux" })).results.map((item) => item.session.id)).toEqual([here])
+          expect((await search(root, { query: "flux capacitor zebra" })).results).toEqual([])
           expect((await send("/session-search", root, { query: "   " })).status).toBe(400)
           expect((await send("/session-search", root, { query: "flux", limit: 51 })).status).toBe(400)
         })

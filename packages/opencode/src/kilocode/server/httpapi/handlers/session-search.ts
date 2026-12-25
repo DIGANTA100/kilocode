@@ -42,7 +42,10 @@ export const sessionSearchHandlers = HttpApiBuilder.group(InstanceHttpApi, "sess
         limit: ctx.payload.limit ?? 50,
         listed: true,
       }).pipe(Effect.provideService(Database.Service, database), Effect.orDie)
-      const results = yield* Effect.forEach(found.results, (item) =>
+      // With no session that has every word, the search offers the closest ones. That helps the agent; in a
+      // search box each word more must narrow the list.
+      const complete = found.partial ? [] : found.results
+      const results = yield* Effect.forEach(complete, (item) =>
         sessions.get(SessionID.make(item.id)).pipe(
           Effect.map((session) => [
             { session, matches: item.matches.map((match) => ({ source: match.source, text: match.text })) },
