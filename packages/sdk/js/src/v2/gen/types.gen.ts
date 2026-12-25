@@ -20962,6 +20962,49 @@ export type KilocodeSessionImportPartResponses = {
 export type KilocodeSessionImportPartResponse =
   KilocodeSessionImportPartResponses[keyof KilocodeSessionImportPartResponses]
 
+export type SessionSearchSearchData = {
+  body?: {
+    /**
+     * Words to find in the titles and messages of past sessions
+     */
+    query: string
+    directories?: Array<string>
+    limit?: number
+  }
+  path?: never
+  query?: {
+    directory?: string
+    workspace?: string
+  }
+  url: "/session-search"
+}
+
+export type SessionSearchSearchErrors = {
+  /**
+   * BadRequest | InvalidRequestError
+   */
+  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+}
+
+export type SessionSearchSearchError = SessionSearchSearchErrors[keyof SessionSearchSearchErrors]
+
+export type SessionSearchSearchResponses = {
+  /**
+   * Sessions with the words, best match first, and where they were said
+   */
+  200: {
+    results: Array<{
+      session: Session1
+      matches: Array<{
+        source: "user" | "assistant" | "reference" | "error"
+        text: string
+      }>
+    }>
+  }
+}
+
+export type SessionSearchSearchResponse = SessionSearchSearchResponses[keyof SessionSearchSearchResponses]
+
 export type SuggestionListData = {
   body?: never
   path?: never
