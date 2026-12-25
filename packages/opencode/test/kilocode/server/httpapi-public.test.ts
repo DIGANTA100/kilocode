@@ -548,6 +548,7 @@ describe("Kilo PublicApi OpenAPI contract", () => {
       { method: "post", path: "/commit-message" },
       { method: "post", path: "/enhance-prompt" },
       { method: "post", path: "/inline-edit" }, // kilocode_change - CannonBolt AG-016
+      { method: "post", path: "/session-search" }, // kilocode_change - CannonBolt AG-028
       { method: "get", path: NetworkPaths.list },
       { method: "post", path: NetworkPaths.reply },
       { method: "post", path: NetworkPaths.reject },
