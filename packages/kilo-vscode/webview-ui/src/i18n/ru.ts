@@ -308,6 +308,15 @@ export const dict = {
   "ui.permission.risk.remoteScript": "Запускает скрипт прямо из интернета, хотя его никто заранее не прочитал.",
   "ui.permission.risk.install": "Устанавливает программы. Их установочные скрипты выполняются на этом компьютере.",
   "ui.permission.risk.network": "Использует сеть: может отправлять или загружать данные.",
+  "ui.permission.risk.delete": "Удаляет целые папки с файлами. Их нельзя вернуть.",
+  "ui.permission.risk.discard": "Отбрасывает работу в Git, которая больше нигде не сохранена.",
+  "ui.permission.risk.overwrite":
+    "Перезаписывает или удаляет работу в удалённом репозитории, которой могут пользоваться другие.",
+  "ui.permission.risk.data": "Уничтожает базу данных, том или облачные ресурсы.",
+  "ui.permission.risk.system": "Изменяет или останавливает систему этого компьютера или её службы.",
+  "ui.permission.risk.admin": "Выполняется с правами администратора.",
+  "ui.permission.risk.publish": "Публикует что-то в сети для других людей.",
+  "ui.permission.alwaysAsk": "Опасные команды всегда спрашивают разрешение, даже при включённом автоодобрении.",
   "ui.permission.reject": "Отклонить",
   "ui.permission.feedbackPlaceholder": "Скажите CannonBolt, что сделать иначе",
   "ui.permission.feedbackHint": "Enter для отклонения, Esc для отмены",
@@ -1179,6 +1188,23 @@ export const dict = {
   "settings.sandboxing.enabled.description":
     "Выполнять команды оболочки агента в песочнице на уровне ОС, которая ограничивает запись в каталоги состояния проекта и CannonBolt",
 
+  "settings.autoApprove.safety.never.title": "Никогда не выполнять",
+  "settings.autoApprove.safety.never.description":
+    "Стирание диска, домашней папки, системной папки или основной ветви реестра Windows. Ни одна настройка этого не разрешает.",
+  "settings.autoApprove.safety.asks.title": "Всегда спрашивать",
+  "settings.autoApprove.safety.asks.description":
+    "Удаление папок, отбрасывание или перезапись работы в Git, публикация, права администратора, остановка системных служб, уничтожение баз данных или облачных ресурсов и скрипты прямо из интернета. Автоодобрение их не пропускает.",
+  "settings.autoApprove.safety.rules.title": "По вашим правилам",
+  "settings.autoApprove.safety.rules.description":
+    "Всё остальное. У каждого инструмента есть уровень, а шаблоны вроде git push * — исключения из него. Если подходят два шаблона, действует нижний.",
+  "settings.autoApprove.scope.title": "Правила для",
+  "settings.autoApprove.scope.all": "Все проекты",
+  "settings.autoApprove.scope.project": "Этот проект",
+  "settings.autoApprove.scope.all.description": "Эти правила действуют в каждом проекте.",
+  "settings.autoApprove.scope.project.description":
+    "Эти правила сохраняются в этом проекте и применяются после ваших правил для всех проектов. Шаблон, запрещённый для всех проектов, остаётся запрещённым и здесь.",
+  "settings.autoApprove.scope.none":
+    "Эти правила действуют в каждом проекте. Откройте папку проекта, чтобы задать ей собственные правила.",
   "settings.autoApprove.description":
     "Определите правила запуска инструментов. Большинство инструментов по умолчанию Разрешены. Для doom_loop и external_directory по умолчанию установлено Спрашивать.",
   "settings.autoApprove.maxCost.title": "Оповещение о стоимости сессии",

@@ -309,6 +309,14 @@ export const dict = {
     "یک اسکریپت را مستقیماً از اینترنت اجرا می‌کند، بدون اینکه کسی ابتدا آن را بخواند.",
   "ui.permission.risk.install": "نرم‌افزار نصب می‌کند. اسکریپت‌های نصب آن روی این رایانه اجرا می‌شوند.",
   "ui.permission.risk.network": "از شبکه استفاده می‌کند: می‌تواند داده ارسال یا دانلود کند.",
+  "ui.permission.risk.delete": "پوشه‌های کاملی از فایل‌ها را حذف می‌کند. قابل بازگردانی نیستند.",
+  "ui.permission.risk.discard": "کار Git را که جای دیگری ذخیره نشده دور می‌ریزد.",
+  "ui.permission.risk.overwrite": "کاری را در مخزن راه دور که شاید دیگران استفاده کنند بازنویسی یا حذف می‌کند.",
+  "ui.permission.risk.data": "یک پایگاه داده، حجم ذخیره‌سازی یا منابع ابری را نابود می‌کند.",
+  "ui.permission.risk.system": "سیستم این رایانه یا سرویس‌های آن را تغییر می‌دهد یا متوقف می‌کند.",
+  "ui.permission.risk.admin": "با دسترسی مدیر اجرا می‌شود.",
+  "ui.permission.risk.publish": "چیزی را برای دیگران آنلاین منتشر می‌کند.",
+  "ui.permission.alwaysAsk": "دستورهای خطرناک همیشه می‌پرسند، حتی با تأیید خودکار روشن.",
   "ui.permission.reject": "رد",
   "ui.permission.feedbackPlaceholder": "به CannonBolt بگویید چه کاری را متفاوت انجام دهد",
   "ui.permission.feedbackHint": "Enter برای رد، Esc برای لغو",
@@ -1166,6 +1174,23 @@ export const dict = {
   "settings.agentBehaviour.permissions.hint":
     "قوانین به ترتیب ارزیابی می‌شوند — آخرین قانون منطبق اعمال می‌شود. این مجموعه قوانین حل‌شده از backend CLI است.",
 
+  "settings.autoApprove.safety.never.title": "هرگز اجرا نشود",
+  "settings.autoApprove.safety.never.description":
+    "پاک کردن یک دیسک، پوشه خانگی شما، یک پوشه سیستمی یا شاخه اصلی رجیستری Windows. هیچ تنظیمی این را مجاز نمی‌کند.",
+  "settings.autoApprove.safety.asks.title": "همیشه بپرسد",
+  "settings.autoApprove.safety.asks.description":
+    "حذف پوشه‌ها، دور ریختن یا بازنویسی کار Git، انتشار، دسترسی مدیر، متوقف کردن سرویس‌های سیستم، نابود کردن پایگاه‌های داده یا منابع ابری و اسکریپت‌هایی که مستقیم از اینترنت می‌آیند. تأیید خودکار از این‌ها رد نمی‌شود.",
+  "settings.autoApprove.safety.rules.title": "طبق قواعد شما",
+  "settings.autoApprove.safety.rules.description":
+    "همه چیزهای دیگر. هر ابزار یک سطح دارد و الگوهایی مانند git push * استثناهای آن هستند. وقتی دو الگو مطابقت کنند، الگوی پایین‌تر اعمال می‌شود.",
+  "settings.autoApprove.scope.title": "قواعد برای",
+  "settings.autoApprove.scope.all": "همه پروژه‌ها",
+  "settings.autoApprove.scope.project": "این پروژه",
+  "settings.autoApprove.scope.all.description": "این قواعد در همه پروژه‌ها اعمال می‌شوند.",
+  "settings.autoApprove.scope.project.description":
+    "این قواعد در این پروژه ذخیره می‌شوند و پس از قواعد شما برای همه پروژه‌ها می‌آیند. الگویی که برای همه پروژه‌ها رد کرده‌اید اینجا هم رد می‌ماند.",
+  "settings.autoApprove.scope.none":
+    "این قواعد در همه پروژه‌ها اعمال می‌شوند. برای داشتن قواعد جداگانه، یک پوشه پروژه باز کنید.",
   "settings.autoApprove.description":
     "نحوه اجرای ابزارها را تعریف کنید. اکثر ابزارها به‌طور پیش‌فرض روی Allow هستند. doom_loop و external_directory به‌طور پیش‌فرض روی Ask هستند.",
   "settings.autoApprove.maxCost.title": "هشدار هزینه جلسه",

@@ -311,6 +311,14 @@ export const dict = {
   "ui.permission.risk.remoteScript": "Uruchamia skrypt prosto z internetu, zanim ktokolwiek go przeczyta.",
   "ui.permission.risk.install": "Instaluje oprogramowanie. Jego skrypty instalacyjne działają na tym komputerze.",
   "ui.permission.risk.network": "Korzysta z sieci: może wysyłać lub pobierać dane.",
+  "ui.permission.risk.delete": "Usuwa całe foldery plików. Nie da się ich odzyskać.",
+  "ui.permission.risk.discard": "Odrzuca pracę w Git, która nie jest zapisana nigdzie indziej.",
+  "ui.permission.risk.overwrite": "Nadpisuje lub usuwa pracę w zdalnym repozytorium, z której mogą korzystać inni.",
+  "ui.permission.risk.data": "Niszczy bazę danych, wolumen lub zasoby w chmurze.",
+  "ui.permission.risk.system": "Zmienia lub zatrzymuje system tego komputera albo jego usługi.",
+  "ui.permission.risk.admin": "Działa z uprawnieniami administratora.",
+  "ui.permission.risk.publish": "Publikuje coś w sieci dla innych osób.",
+  "ui.permission.alwaysAsk": "Niebezpieczne polecenia zawsze pytają, nawet przy włączonym automatycznym zatwierdzaniu.",
   "ui.permission.reject": "Odrzuć",
   "ui.permission.feedbackPlaceholder": "Powiedz CannonBolt, co zrobić inaczej",
   "ui.permission.feedbackHint": "Enter, aby odrzucić, Esc, aby anulować",
@@ -1183,6 +1191,23 @@ export const dict = {
   "settings.sandboxing.enabled.description":
     "Uruchamiaj polecenia shell agenta w sandboxie na poziomie systemu operacyjnego, który ogranicza zapisy do katalogów stanu projektu i CannonBolt",
 
+  "settings.autoApprove.safety.never.title": "Nigdy nie uruchamiaj",
+  "settings.autoApprove.safety.never.description":
+    "Wymazanie dysku, folderu domowego, folderu systemowego lub głównej gałęzi rejestru Windows. Żadne ustawienie na to nie pozwala.",
+  "settings.autoApprove.safety.asks.title": "Zawsze pytaj",
+  "settings.autoApprove.safety.asks.description":
+    "Usuwanie folderów, odrzucanie lub nadpisywanie pracy w Git, publikowanie, uprawnienia administratora, zatrzymywanie usług systemowych, niszczenie baz danych lub zasobów w chmurze oraz skrypty prosto z internetu. Automatyczne zatwierdzanie ich nie pomija.",
+  "settings.autoApprove.safety.rules.title": "Według Twoich reguł",
+  "settings.autoApprove.safety.rules.description":
+    "Cała reszta. Każde narzędzie ma poziom, a wzorce takie jak git push * są od niego wyjątkami. Gdy pasują dwa wzorce, obowiązuje niższy na liście.",
+  "settings.autoApprove.scope.title": "Reguły dla",
+  "settings.autoApprove.scope.all": "Wszystkie projekty",
+  "settings.autoApprove.scope.project": "Ten projekt",
+  "settings.autoApprove.scope.all.description": "Te reguły obowiązują w każdym projekcie.",
+  "settings.autoApprove.scope.project.description":
+    "Te reguły są zapisane w tym projekcie i działają po regułach dla wszystkich projektów. Wzorzec odrzucony dla wszystkich projektów pozostaje tu odrzucony.",
+  "settings.autoApprove.scope.none":
+    "Te reguły obowiązują w każdym projekcie. Otwórz folder projektu, aby nadać mu własne reguły.",
   "settings.autoApprove.description":
     "Zdefiniuj, jak narzędzia mogą być uruchamiane. Większość narzędzi domyślnie ma ustawienie Zezwalaj. doom_loop i external_directory domyślnie mają ustawienie Pytaj.",
   "settings.autoApprove.maxCost.title": "Alert kosztu sesji",

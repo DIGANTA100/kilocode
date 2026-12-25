@@ -9,6 +9,7 @@ import { Filesystem } from "@/util/filesystem"
 import { isRecord } from "@/util/record"
 import { KilocodeConfigOverlay } from "./overlay"
 import { Excess } from "./excess"
+import { PermissionLevel } from "@/kilocode/permission/level"
 
 export namespace KilocodeConfigWriter {
   export type Conflict = {
@@ -114,6 +115,7 @@ export namespace KilocodeConfigWriter {
       return applyEdits(
         input,
         modify(input, parts, patch === null ? undefined : patch, {
+          ...PermissionLevel.insertion(parts),
           formattingOptions: { insertSpaces: true, tabSize: 2 },
         }),
       )

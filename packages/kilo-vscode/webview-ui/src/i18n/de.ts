@@ -320,6 +320,14 @@ export const dict = {
     "Führt ein Skript direkt aus dem Internet aus, ohne dass es vorher jemand gelesen hat.",
   "ui.permission.risk.install": "Installiert Software. Ihre Installationsskripte laufen auf diesem Computer.",
   "ui.permission.risk.network": "Nutzt das Netzwerk: Daten können gesendet oder heruntergeladen werden.",
+  "ui.permission.risk.delete": "Löscht ganze Ordner mit Dateien. Sie lassen sich nicht wiederherstellen.",
+  "ui.permission.risk.discard": "Verwirft Git-Arbeit, die nirgendwo sonst gespeichert ist.",
+  "ui.permission.risk.overwrite": "Überschreibt oder löscht Arbeit im Remote-Repository, die andere vielleicht nutzen.",
+  "ui.permission.risk.data": "Zerstört eine Datenbank, ein Volume oder Cloud-Ressourcen.",
+  "ui.permission.risk.system": "Ändert oder stoppt das System dieses Computers oder seine Dienste.",
+  "ui.permission.risk.admin": "Läuft mit Administratorrechten.",
+  "ui.permission.risk.publish": "Stellt etwas für andere online.",
+  "ui.permission.alwaysAsk": "Gefährliche Befehle fragen immer nach, auch bei aktivierter automatischer Genehmigung.",
   "ui.permission.reject": "Ablehnen",
   "ui.permission.feedbackPlaceholder": "Teile CannonBolt mit, was es anders machen soll",
   "ui.permission.feedbackHint": "Enter zum Ablehnen, Esc zum Abbrechen",
@@ -1206,6 +1214,23 @@ export const dict = {
   "settings.sandboxing.enabled.description":
     "Shell-Befehle des Agenten in einer Sandbox auf Betriebssystemebene ausführen, die Schreibvorgänge auf die Projekt- und CannonBolt-Statusverzeichnisse beschränkt",
 
+  "settings.autoApprove.safety.never.title": "Nie ausführen",
+  "settings.autoApprove.safety.never.description":
+    "Das Löschen eines Datenträgers, Ihres Home-Ordners, eines Systemordners oder eines Hauptzweigs der Windows-Registrierung. Keine Einstellung erlaubt das.",
+  "settings.autoApprove.safety.asks.title": "Immer fragen",
+  "settings.autoApprove.safety.asks.description":
+    "Ordner löschen, Git-Arbeit verwerfen oder überschreiben, Veröffentlichen, Administratorrechte, Systemdienste stoppen, Datenbanken oder Cloud-Ressourcen zerstören und Skripte direkt aus dem Internet. Die automatische Genehmigung überspringt diese nicht.",
+  "settings.autoApprove.safety.rules.title": "Ihren Regeln folgen",
+  "settings.autoApprove.safety.rules.description":
+    "Alles andere. Jedes Tool hat eine Stufe, und Muster wie git push * sind Ausnahmen davon. Passen zwei Muster, gilt das untere.",
+  "settings.autoApprove.scope.title": "Regeln für",
+  "settings.autoApprove.scope.all": "Alle Projekte",
+  "settings.autoApprove.scope.project": "Dieses Projekt",
+  "settings.autoApprove.scope.all.description": "Diese Regeln gelten in jedem Projekt.",
+  "settings.autoApprove.scope.project.description":
+    "Diese Regeln werden in diesem Projekt gespeichert und kommen nach Ihren Regeln für alle Projekte. Ein Muster, das Sie für alle Projekte ablehnen, bleibt hier abgelehnt.",
+  "settings.autoApprove.scope.none":
+    "Diese Regeln gelten in jedem Projekt. Öffnen Sie einen Projektordner, um ihm eigene Regeln zu geben.",
   "settings.autoApprove.description":
     "Legen Sie fest, wie Tools ausgeführt werden dürfen. Die meisten Tools sind standardmäßig auf Zulassen eingestellt. doom_loop und external_directory sind standardmäßig auf Fragen eingestellt.",
   "settings.autoApprove.maxCost.title": "Sitzungskostenwarnung",

@@ -309,6 +309,15 @@ export const dict = {
   "ui.permission.risk.remoteScript": "Bir betiği, önce kimse okumadan doğrudan internetten çalıştırır.",
   "ui.permission.risk.install": "Yazılım yükler. Kurulum betikleri bu bilgisayarda çalışır.",
   "ui.permission.risk.network": "Ağı kullanır: veri gönderebilir veya indirebilir.",
+  "ui.permission.risk.delete": "Klasörler dolusu dosyayı siler. Geri getirilemezler.",
+  "ui.permission.risk.discard": "Başka hiçbir yerde kayıtlı olmayan Git çalışmasını atar.",
+  "ui.permission.risk.overwrite":
+    "Uzak depoda başkalarının kullanıyor olabileceği çalışmanın üzerine yazar veya onu siler.",
+  "ui.permission.risk.data": "Bir veritabanını, birimi veya bulut kaynaklarını yok eder.",
+  "ui.permission.risk.system": "Bu bilgisayarın sistemini veya hizmetlerini değiştirir ya da durdurur.",
+  "ui.permission.risk.admin": "Yönetici haklarıyla çalışır.",
+  "ui.permission.risk.publish": "Başkaları için çevrimiçi bir şey yayımlar.",
+  "ui.permission.alwaysAsk": "Tehlikeli komutlar, otomatik onay açıkken bile her zaman sorar.",
   "ui.permission.reject": "Reddet",
   "ui.permission.feedbackPlaceholder": "CannonBolt'ya farklı ne yapması gerektiğini söyleyin",
   "ui.permission.feedbackHint": "Reddetmek için Enter, iptal için Esc",
@@ -1137,6 +1146,23 @@ export const dict = {
   "settings.agentBehaviour.workflows.variant": "varyant",
   "settings.agentBehaviour.workflows.modelDescription": "Global model geçersiz kılması",
 
+  "settings.autoApprove.safety.never.title": "Asla çalıştırma",
+  "settings.autoApprove.safety.never.description":
+    "Bir diski, ana klasörünüzü, bir sistem klasörünü veya Windows kayıt defterinin ana dalını silmek. Hiçbir ayar buna izin vermez.",
+  "settings.autoApprove.safety.asks.title": "Her zaman sor",
+  "settings.autoApprove.safety.asks.description":
+    "Klasör silme, Git çalışmasını atma veya üzerine yazma, yayımlama, yönetici hakları, sistem hizmetlerini durdurma, veritabanlarını veya bulut kaynaklarını yok etme ve doğrudan internetten gelen betikler. Otomatik onay bunları atlamaz.",
+  "settings.autoApprove.safety.rules.title": "Kurallarınıza uy",
+  "settings.autoApprove.safety.rules.description":
+    "Geri kalan her şey. Her aracın bir düzeyi vardır; git push * gibi desenler bunun istisnalarıdır. İki desen eşleşirse alttaki geçerli olur.",
+  "settings.autoApprove.scope.title": "Kuralların kapsamı",
+  "settings.autoApprove.scope.all": "Tüm projeler",
+  "settings.autoApprove.scope.project": "Bu proje",
+  "settings.autoApprove.scope.all.description": "Bu kurallar her projede geçerlidir.",
+  "settings.autoApprove.scope.project.description":
+    "Bu kurallar bu projeye kaydedilir ve tüm projeler için olan kurallarınızdan sonra gelir. Tüm projeler için reddettiğiniz bir desen burada da reddedilir.",
+  "settings.autoApprove.scope.none":
+    "Bu kurallar her projede geçerlidir. Kendi kurallarını vermek için bir proje klasörü açın.",
   "settings.autoApprove.description":
     "Araçların nasıl çalıştırılacağını tanımlayın. Çoğu araç varsayılan olarak İzin Ver'dir. doom_loop ve external_directory varsayılan olarak Sor'dur.",
   "settings.autoApprove.maxCost.title": "Oturum Maliyeti Uyarısı",

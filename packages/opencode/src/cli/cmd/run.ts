@@ -28,6 +28,7 @@ import type { KiloClient, Session, ToolPart } from "@kilocode/sdk/v2"
 import { FormatError, FormatUnknownError } from "../error"
 import { INTERACTIVE_INPUT_ERROR, resolveInteractiveStdin } from "./run/runtime.stdin"
 import { readPipedStdin } from "./run-stdin" // kilocode_change - bounded piped-stdin read
+import { ALWAYS_ASK_KEY, needsPerson } from "@/kilocode/permission/needs-person" // kilocode_change
 // kilocode_change start - Kilo implementations (createKiloClient, run-message,
 // cloud-session, run-auto, headless, KiloRun) are dynamically imported inside the
 // handler so other CLI commands don't pay their module cost at startup.
@@ -949,7 +950,22 @@ export const RunCommand = effectCmd({
               if (!KiloRunAuto.allowed(tracked, permission.sessionID)) continue // kilocode_change
               // kilocode_change start - skill shell batches need an interactive human decision. The server ignores
               // non-interactive approvals, so headless runs must reject explicitly rather than leave them pending.
-              if (permission.metadata?.["skillShell"] === true || permission.metadata?.["sandboxEscalation"] === true) {
+              // AG-025: a dangerous command too. The message lets the agent go on without it.
+              if (permission.metadata?.[ALWAYS_ASK_KEY] === true) {
+                UI.println(
+                  UI.Style.TEXT_WARNING_BOLD + "!",
+                  UI.Style.TEXT_NORMAL +
+                    `dangerous command needs a person: ${permission.patterns.join(", ")}; rejecting`,
+                )
+                await client.permission.reply({
+                  requestID: permission.id,
+                  reply: "reject",
+                  message:
+                    "This command needs a person's approval and nobody is watching this run. Don't retry it or do the same thing another way; go on without it and say so at the end.",
+                })
+                continue
+              }
+              if (needsPerson(permission.metadata)) {
                 await client.permission.reply({ requestID: permission.id, reply: "reject" })
                 continue
               }

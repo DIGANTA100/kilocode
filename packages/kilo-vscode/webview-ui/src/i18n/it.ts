@@ -238,6 +238,14 @@ export const dict = {
   "ui.permission.risk.install":
     "Installa software. I suoi script di installazione vengono eseguiti su questo computer.",
   "ui.permission.risk.network": "Usa la rete: può inviare o scaricare dati.",
+  "ui.permission.risk.delete": "Elimina intere cartelle di file. Non si possono recuperare.",
+  "ui.permission.risk.discard": "Scarta lavoro Git non salvato altrove.",
+  "ui.permission.risk.overwrite": "Sovrascrive o elimina lavoro sul remoto che altri potrebbero usare.",
+  "ui.permission.risk.data": "Distrugge un database, un volume o risorse cloud.",
+  "ui.permission.risk.system": "Modifica o ferma il sistema di questo computer o i suoi servizi.",
+  "ui.permission.risk.admin": "Viene eseguito con diritti di amministratore.",
+  "ui.permission.risk.publish": "Pubblica qualcosa online per altre persone.",
+  "ui.permission.alwaysAsk": "I comandi pericolosi chiedono sempre, anche con l'approvazione automatica attiva.",
   "ui.permission.reject": "Rifiuta",
   "ui.permission.feedbackPlaceholder": "Di' a CannonBolt cosa fare diversamente",
   "ui.permission.feedbackHint": "Enter per rifiutare, Esc per annullare",
@@ -1042,6 +1050,23 @@ export const dict = {
   "settings.agentBehaviour.permissions.copy": "Copia autorizzazioni come JSON",
   "settings.agentBehaviour.permissions.hint":
     "Le regole vengono valutate in ordine: l'ultima regola corrispondente vince. Questo è il set di regole risolto dal backend CLI.",
+  "settings.autoApprove.safety.never.title": "Mai eseguiti",
+  "settings.autoApprove.safety.never.description":
+    "Cancellare un disco, la cartella home, una cartella di sistema o un ramo principale del registro di Windows. Nessuna impostazione lo consente.",
+  "settings.autoApprove.safety.asks.title": "Chiedono sempre",
+  "settings.autoApprove.safety.asks.description":
+    "Eliminare cartelle, scartare o sovrascrivere lavoro Git, pubblicare, diritti di amministratore, fermare servizi di sistema, distruggere database o risorse cloud e script presi direttamente da internet. L'approvazione automatica non li salta.",
+  "settings.autoApprove.safety.rules.title": "Seguono le tue regole",
+  "settings.autoApprove.safety.rules.description":
+    "Tutto il resto. Ogni strumento ha un livello e i modelli come git push * sono eccezioni. Se due modelli corrispondono, vale quello più in basso.",
+  "settings.autoApprove.scope.title": "Regole per",
+  "settings.autoApprove.scope.all": "Tutti i progetti",
+  "settings.autoApprove.scope.project": "Questo progetto",
+  "settings.autoApprove.scope.all.description": "Queste regole valgono in ogni progetto.",
+  "settings.autoApprove.scope.project.description":
+    "Queste regole sono salvate in questo progetto e vengono dopo le tue regole per tutti i progetti. Un modello negato per tutti i progetti resta negato qui.",
+  "settings.autoApprove.scope.none":
+    "Queste regole valgono in ogni progetto. Apri una cartella di progetto per darle regole proprie.",
   "settings.autoApprove.description":
     "Definisci come i tool possono essere eseguiti. La maggior parte dei tool usa Consenti di default. doom_loop e external_directory usano Chiedi di default.",
   "settings.autoApprove.maxCost.title": "Avviso costo sessione",

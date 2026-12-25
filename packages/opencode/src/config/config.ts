@@ -44,6 +44,8 @@ import z from "zod" // kilocode_change - Kilo config compatibility schemas
 // kilocode_change start
 import { ZodOverride } from "@opencode-ai/core/effect-zod"
 import { KilocodeConfig } from "../kilocode/config/config"
+import { PermissionLevel } from "../kilocode/permission/level" // kilocode_change - CannonBolt AG-025
+import { ProjectRules } from "../kilocode/permission/project-rules" // kilocode_change - CannonBolt AG-025
 import { Excess } from "../kilocode/config/excess"
 import { sanitizeProjectMcpHeaders } from "../kilocode/config/mcp-headers"
 import { primaryPaths } from "../kilocode/primary-worktree"
@@ -229,7 +231,7 @@ function patchJsonc(input: string, patch: unknown, path: string[] = []): string 
     }
     // kilocode_change end
     const edits = modify(input, path, patch === null ? undefined : patch, {
-      // kilocode_change
+      ...PermissionLevel.insertion(path), // kilocode_change - AG-025
       formattingOptions: {
         insertSpaces: true,
         tabSize: 2,
@@ -669,7 +671,11 @@ const layer = Layer.effect(
           const scope = kind ?? (yield* pluginScopeForSource(source))
           const trusted = sourceTrusted ?? scope === "global"
           const scoped = KilocodeConfig.scopeIndexing(SandboxConfig.scope(next, scope), scope)
+          const own = result.permission // AG-025: the rules before this file
           result = mergeConfigConcatArrays(result, scoped, trusted) // kilocode_change
+          // AG-025: a project's rules never lift what the user denied for all projects
+          if (!trusted && scoped.permission)
+            result.permission = ProjectRules.merge(own, scoped.permission, result.permission_origins)
           if (scoped.agent) configuredAgents = mergeDeep(configuredAgents, scoped.agent)
           if (next.instructions?.length) {
             result.instruction_origins = origins(result.instruction_origins, next.instructions, trusted, source)
@@ -688,6 +694,8 @@ const layer = Layer.effect(
               const inner = { ...map[key] }
               for (const [pattern, action] of Object.entries(patterns)) {
                 if (action === null) continue
+                // AG-025: this rule did not take effect, so it does not own the pattern
+                if (!trusted && ProjectRules.holds(own, inner, key, pattern)) continue
                 inner[pattern] = scope
               }
               map[key] = inner

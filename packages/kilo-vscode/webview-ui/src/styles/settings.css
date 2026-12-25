@@ -415,3 +415,49 @@
 [data-component="card"]:has(.settings-search-flash) {
   overflow-clip-margin: 6px;
 }
+
+/* CannonBolt AG-025: what happens to a command, on the Auto-Approve page. */
+[data-component="command-safety"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px 24px;
+  margin: 20px 0;
+  font-size: var(--kilo-font-size-12);
+  line-height: 1.5;
+
+  dt {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: var(--kilo-font-size-13);
+    font-weight: 600;
+    color: var(--text-base, var(--vscode-foreground));
+  }
+
+  dd {
+    margin: 0;
+    color: var(--text-weak-base, var(--vscode-descriptionForeground));
+    overflow-wrap: anywhere;
+  }
+
+  [data-kind="never"] [data-component="icon"] {
+    color: var(--vscode-errorForeground);
+  }
+
+  [data-kind="asks"] [data-component="icon"] {
+    color: var(--icon-warning-base);
+  }
+}
+
+/* Two buttons need more than the 160px a row gives its control. */
+[data-slot="settings-row-input"]:has(> [data-component="rule-scope"]) {
+  max-width: 100%;
+}
+
+[data-component="rule-scope"] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}

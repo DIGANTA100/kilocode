@@ -36,7 +36,18 @@ import { isEnterKeyCommitNotIme } from "../../utils/ime-enter"
 
 let rulesExpandedPreference = false
 
-const RISKS = ["remoteScript", "install", "network"] as const
+const RISKS = [
+  "remoteScript",
+  "delete",
+  "discard",
+  "overwrite",
+  "data",
+  "system",
+  "admin",
+  "publish",
+  "install",
+  "network",
+] as const
 
 export const PermissionDock: Component<{
   request: PermissionRequest
@@ -95,12 +106,15 @@ export const PermissionDock: Component<{
 
   const diffs = createMemo(() => permissionDiffs(props.request))
 
-  // CannonBolt SC-010: the engine names what makes a command risky. An installer straight from the internet
+  // CannonBolt AG-025: a dangerous command asks every time, so there is no rule to save for it.
+  const alwaysAsk = () => !external() && props.request.args?.alwaysAsk === true
+
+  // CannonBolt SC-010: the engine names what makes a command risky. A dangerous command, such as a forced push,
   // needs no second line about the network. The folder question that can come first stays about the folder.
   const risks = () => {
     if (external()) return []
     const found = props.request.args?.risks ?? []
-    return RISKS.filter((risk) => found.includes(risk) && !(risk === "network" && found.includes("remoteScript")))
+    return RISKS.filter((risk) => found.includes(risk) && !(risk === "network" && alwaysAsk()))
   }
 
   // Pre-populate toggle states from existing config rules so previously
@@ -141,7 +155,7 @@ export const PermissionDock: Component<{
     setFeedback("")
   })
 
-  const hasRules = () => rules().length > 0 && !skillShell()
+  const hasRules = () => rules().length > 0 && !skillShell() && !alwaysAsk()
 
   const toggleExpanded = () => {
     const next = !expanded()
@@ -500,6 +514,9 @@ export const PermissionDock: Component<{
                 </div>
               )}
             </For>
+            <Show when={alwaysAsk()}>
+              <div data-slot="permission-always-ask">{language.t("ui.permission.alwaysAsk")}</div>
+            </Show>
 
             <Show when={input()}>
               {(json) => (

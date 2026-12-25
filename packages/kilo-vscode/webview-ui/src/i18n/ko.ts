@@ -310,6 +310,14 @@ export const dict = {
   "ui.permission.risk.remoteScript": "인터넷의 스크립트를 아무도 먼저 읽지 않은 채 바로 실행합니다.",
   "ui.permission.risk.install": "소프트웨어를 설치합니다. 설치 스크립트가 이 컴퓨터에서 실행됩니다.",
   "ui.permission.risk.network": "네트워크를 사용합니다. 데이터를 보내거나 다운로드할 수 있습니다.",
+  "ui.permission.risk.delete": "폴더 단위로 파일을 삭제합니다. 되돌릴 수 없습니다.",
+  "ui.permission.risk.discard": "다른 곳에 저장되지 않은 Git 작업을 버립니다.",
+  "ui.permission.risk.overwrite": "다른 사람이 사용할 수 있는 원격 저장소의 작업을 덮어쓰거나 삭제합니다.",
+  "ui.permission.risk.data": "데이터베이스, 볼륨 또는 클라우드 리소스를 파괴합니다.",
+  "ui.permission.risk.system": "이 컴퓨터의 시스템이나 서비스를 변경하거나 중지합니다.",
+  "ui.permission.risk.admin": "관리자 권한으로 실행합니다.",
+  "ui.permission.risk.publish": "다른 사람이 볼 수 있도록 온라인에 게시합니다.",
+  "ui.permission.alwaysAsk": "위험한 명령은 자동 승인이 켜져 있어도 항상 확인합니다.",
   "ui.permission.reject": "거부",
   "ui.permission.feedbackPlaceholder": "CannonBolt가 다르게 하길 원하는 내용을 알려주세요",
   "ui.permission.feedbackHint": "Enter로 거부, Esc로 취소",
@@ -1165,6 +1173,23 @@ export const dict = {
   "settings.sandboxing.enabled.description":
     "에이전트 셸 명령을 프로젝트 및 CannonBolt 상태 디렉터리에 대한 쓰기를 제한하는 OS 수준의 샌드박스 내에서 실행",
 
+  "settings.autoApprove.safety.never.title": "절대 실행 안 함",
+  "settings.autoApprove.safety.never.description":
+    "디스크, 홈 폴더, 시스템 폴더 또는 Windows 레지스트리의 주요 분기를 지우는 작업입니다. 어떤 설정으로도 허용할 수 없습니다.",
+  "settings.autoApprove.safety.asks.title": "항상 확인",
+  "settings.autoApprove.safety.asks.description":
+    "폴더 삭제, Git 작업 버리기 또는 덮어쓰기, 게시, 관리자 권한, 시스템 서비스 중지, 데이터베이스나 클라우드 리소스 파괴, 인터넷에서 바로 가져온 스크립트입니다. 자동 승인도 이를 건너뛰지 않습니다.",
+  "settings.autoApprove.safety.rules.title": "내 규칙 따르기",
+  "settings.autoApprove.safety.rules.description":
+    "그 밖의 모든 명령입니다. 각 도구에는 수준이 있고 git push * 같은 패턴은 그 예외입니다. 두 패턴이 일치하면 아래쪽 패턴이 적용됩니다.",
+  "settings.autoApprove.scope.title": "규칙 적용 대상",
+  "settings.autoApprove.scope.all": "모든 프로젝트",
+  "settings.autoApprove.scope.project": "이 프로젝트",
+  "settings.autoApprove.scope.all.description": "이 규칙은 모든 프로젝트에 적용됩니다.",
+  "settings.autoApprove.scope.project.description":
+    "이 규칙은 이 프로젝트에 저장되며 모든 프로젝트용 규칙 다음에 적용됩니다. 모든 프로젝트에서 거부한 패턴은 여기서도 거부됩니다.",
+  "settings.autoApprove.scope.none":
+    "이 규칙은 모든 프로젝트에 적용됩니다. 별도 규칙을 지정하려면 프로젝트 폴더를 여세요.",
   "settings.autoApprove.description":
     "도구 실행 허용 방식을 정의합니다. 대부분의 도구 기본값은 '허용'입니다. doom_loop 및 external_directory의 기본값은 '확인'입니다.",
   "settings.autoApprove.maxCost.title": "세션 비용 알림",

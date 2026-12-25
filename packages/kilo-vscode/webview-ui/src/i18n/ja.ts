@@ -312,6 +312,14 @@ export const dict = {
   "ui.permission.risk.install":
     "ソフトウェアをインストールします。セットアップスクリプトがこのコンピューターで実行されます。",
   "ui.permission.risk.network": "ネットワークを使用します。データを送信またはダウンロードする可能性があります。",
+  "ui.permission.risk.delete": "フォルダーごとファイルを削除します。元に戻せません。",
+  "ui.permission.risk.discard": "ほかのどこにも保存されていない Git の作業を破棄します。",
+  "ui.permission.risk.overwrite": "ほかの人が使っている可能性のあるリモートの作業を上書きまたは削除します。",
+  "ui.permission.risk.data": "データベース、ボリューム、またはクラウドリソースを破壊します。",
+  "ui.permission.risk.system": "このコンピューターのシステムやサービスを変更または停止します。",
+  "ui.permission.risk.admin": "管理者権限で実行します。",
+  "ui.permission.risk.publish": "ほかの人に向けてオンラインで公開します。",
+  "ui.permission.alwaysAsk": "危険なコマンドは、自動承認がオンでも必ず確認します。",
   "ui.permission.reject": "拒否",
   "ui.permission.feedbackPlaceholder": "CannonBolt にどう変更してほしいか伝える",
   "ui.permission.feedbackHint": "Enter で拒否、Esc でキャンセル",
@@ -1178,6 +1186,23 @@ export const dict = {
   "settings.sandboxing.enabled.description":
     "エージェントのシェルコマンドを、プロジェクトおよびCannonBoltの状態ディレクトリへの書き込みを制限するOSレベルのサンドボックス内で実行",
 
+  "settings.autoApprove.safety.never.title": "絶対に実行しない",
+  "settings.autoApprove.safety.never.description":
+    "ディスク、ホームフォルダー、システムフォルダー、Windows レジストリの主要な階層の消去。どの設定でも許可できません。",
+  "settings.autoApprove.safety.asks.title": "必ず確認する",
+  "settings.autoApprove.safety.asks.description":
+    "フォルダーの削除、Git の作業の破棄や上書き、公開、管理者権限、システムサービスの停止、データベースやクラウドリソースの破壊、インターネットから直接実行するスクリプト。自動承認でも省略されません。",
+  "settings.autoApprove.safety.rules.title": "ルールに従う",
+  "settings.autoApprove.safety.rules.description":
+    "それ以外のすべて。各ツールにはレベルがあり、git push * のようなパターンはその例外です。2 つのパターンが一致した場合は、下にあるほうが優先されます。",
+  "settings.autoApprove.scope.title": "ルールの対象",
+  "settings.autoApprove.scope.all": "すべてのプロジェクト",
+  "settings.autoApprove.scope.project": "このプロジェクト",
+  "settings.autoApprove.scope.all.description": "これらのルールはすべてのプロジェクトに適用されます。",
+  "settings.autoApprove.scope.project.description":
+    "これらのルールはこのプロジェクトに保存され、すべてのプロジェクト用のルールの後に適用されます。すべてのプロジェクトで拒否したパターンは、ここでも拒否されたままです。",
+  "settings.autoApprove.scope.none":
+    "これらのルールはすべてのプロジェクトに適用されます。独自のルールを設定するには、プロジェクトフォルダーを開いてください。",
   "settings.autoApprove.description":
     "ツールの実行許可を定義します。ほとんどのツールはデフォルトで「許可」されます。doom_loop と external_directory はデフォルトで「確認」になります。",
   "settings.autoApprove.maxCost.title": "セッションコストアラート",
