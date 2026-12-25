@@ -221,6 +221,8 @@ export const dict = {
   "prompt.action.enhance": "Forbedre prompt",
   "prompt.action.more": "Flere handlinger",
   "prompt.paste.expand": "Klikk for å utvide den innlimte teksten",
+  "prompt.images.unsupported":
+    "Bilder blir ikke sendt: det er ikke kjent om {{model}} støtter dem. Velg en modell som støtter bilder.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "Sesjonsproblemer",
   "prompt.mcp.provider": "{{name}} MCP",
   "prompt.mcp.openSettings": "Åpne i Innstillinger",

@@ -219,6 +219,8 @@ export const dict = {
   "prompt.action.enhance": "Покращити запит",
   "prompt.action.more": "Інші дії",
   "prompt.paste.expand": "Натисніть, щоб розгорнути вставлений текст",
+  "prompt.images.unsupported":
+    "Зображення не буде надіслано: невідомо, чи підтримує їх {{model}}. Виберіть модель, яка підтримує зображення.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "Проблеми сесії",
   "prompt.mcp.provider": "MCP {{name}}",
   "prompt.mcp.openSettings": "Відкрити в налаштуваннях",

@@ -219,6 +219,8 @@ export const dict = {
   "prompt.action.enhance": "Poboljšaj prompt",
   "prompt.action.more": "Više akcija",
   "prompt.paste.expand": "Kliknite da proširite zalijepljeni tekst",
+  "prompt.images.unsupported":
+    "Slike neće biti poslane: nije poznato da ih {{model}} prihvata. Odaberite model koji prihvata slike.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "Problemi sesije",
   "prompt.mcp.provider": "MCP {{name}}",
   "prompt.mcp.openSettings": "Otvori u Postavkama",

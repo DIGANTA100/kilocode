@@ -219,6 +219,8 @@ export const dict = {
   "prompt.action.enhance": "Ulepsz prompt",
   "prompt.action.more": "Więcej akcji",
   "prompt.paste.expand": "Kliknij, aby rozwinąć wklejony tekst",
+  "prompt.images.unsupported":
+    "Obrazy nie zostaną wysłane: nie wiadomo, czy {{model}} je obsługuje. Wybierz model, który obsługuje obrazy.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "Problemy sesji",
   "prompt.mcp.provider": "MCP {{name}}",
   "prompt.mcp.openSettings": "Otwórz w Ustawieniach",

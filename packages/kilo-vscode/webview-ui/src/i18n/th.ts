@@ -219,6 +219,7 @@ export const dict = {
   "prompt.action.enhance": "ปรับปรุงพรอมต์",
   "prompt.action.more": "การดำเนินการเพิ่มเติม",
   "prompt.paste.expand": "คลิกเพื่อขยายข้อความที่วาง",
+  "prompt.images.unsupported": "จะไม่ส่งรูปภาพ: ไม่ทราบว่า {{model}} รองรับรูปภาพหรือไม่ โปรดเลือกโมเดลที่รองรับรูปภาพ", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "ปัญหาของเซสชัน",
   "prompt.mcp.provider": "MCP {{name}}",
   "prompt.mcp.openSettings": "เปิดในการตั้งค่า",

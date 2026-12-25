@@ -220,6 +220,8 @@ export const dict = {
   "prompt.action.enhance": "بهبود پرامپت",
   "prompt.action.more": "اقدامات بیشتر",
   "prompt.paste.expand": "برای بازکردن متن جایگذاری‌شده کلیک کنید",
+  "prompt.images.unsupported":
+    "تصاویر ارسال نمی‌شوند: مشخص نیست {{model}} از آن‌ها پشتیبانی کند. مدلی را انتخاب کنید که از تصویر پشتیبانی می‌کند.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "مشکلات نشست",
   "prompt.mcp.provider": "MCP {{name}}",
   "prompt.mcp.openSettings": "باز کردن در تنظیمات",

@@ -16,6 +16,7 @@ const KEY = "a".repeat(64)
 function host(
   models: Array<Record<string, unknown> & { id: string }> = [{ id: "groq/llama", name: "Llama" }],
   ok = true,
+  auto?: Record<string, unknown>,
 ) {
   const requests: Array<{ url: string; auth?: string }> = []
   const commands: unknown[][] = []
@@ -30,7 +31,7 @@ function host(
     },
     fetch: (async (url: string, init?: RequestInit) => {
       requests.push({ url, auth: (init?.headers as Record<string, string> | undefined)?.authorization })
-      return new Response(JSON.stringify({ data: models }), { status: ok ? 200 : 500 })
+      return new Response(JSON.stringify({ data: models, auto_max: auto }), { status: ok ? 200 : 500 })
     }) as typeof fetch,
   }
   return { host: value, requests, commands }
@@ -94,7 +95,10 @@ describe("GatewayProviderSync", () => {
       models: { "groq/llama": { name: "Llama" } },
     })
     expect(provider.kilo.name).toBe("CannonBolt Gateway")
-    expect(provider.kilo.models).toEqual({ "auto-max": { name: "auto-max" }, "groq/llama": { name: "Llama" } })
+    expect(provider.kilo.models).toEqual({
+      "auto-max": { name: "auto-max", attachment: false, modalities: { input: ["text"] } },
+      "groq/llama": { name: "Llama" },
+    })
     expect(JSON.stringify(c.updates)).not.toContain(KEY)
   })
 
@@ -156,6 +160,41 @@ describe("GatewayProviderSync", () => {
     })
     expect(models["cursor/auto"]).toEqual({ name: "cursor/auto" })
     expect(models["odd/values"]).toEqual({ name: "odd/values" })
+  })
+
+  // AG-026: the engine sends an image only to a model known to take images, so routes have to say it.
+  it("gives combos, auto models and auto-max image input when their route takes images, and takes it back", async () => {
+    const sees = { attachment: true, modalities: { input: ["text", "image"] } }
+    const blind = { attachment: false, modalities: { input: ["text"] } }
+    const written = async (list: Array<Record<string, unknown> & { id: string }>, auto?: Record<string, unknown>) => {
+      const c = client()
+      await new GatewayProviderSync(host(list, true, auto).host).ensure(c.client, "/work", settings)
+      return (c.updates[0] as { provider: Record<string, any> }).provider.kilo.models
+    }
+    const on = await written([{ id: "cannonbolt/auto", name: "Auto", vision: true }, { id: "cannonbolt/mine" }], {
+      vision: true,
+    })
+    expect(on).toEqual({
+      "auto-max": { name: "auto-max", ...sees },
+      "cannonbolt/auto": { name: "Auto", ...sees },
+      "cannonbolt/mine": { name: "cannonbolt/mine", ...blind },
+    })
+    // The config is merged: a route that lost its image model has to say so.
+    const off = await written([{ id: "cannonbolt/auto", name: "Auto" }], {})
+    expect(off).toEqual({
+      "auto-max": { name: "auto-max", ...blind },
+      "cannonbolt/auto": { name: "Auto", ...blind },
+    })
+  })
+
+  it("leaves auto-max's saved image input alone when Gateway-Lite does not answer", async () => {
+    const h = host()
+    const c = client()
+    const silent = { ...h.host, fetch: (async () => Promise.reject(new Error("down"))) as unknown as typeof fetch }
+    await new GatewayProviderSync(silent).ensure(c.client, "/work", settings)
+    expect((c.updates[0] as { provider: Record<string, any> }).provider.kilo.models).toEqual({
+      "auto-max": { name: "auto-max" },
+    })
   })
 
   it("for a signed-in account writes only Gateway-Lite and removes an old anonymous kilo route", async () => {
