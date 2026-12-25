@@ -256,11 +256,13 @@ export const PermissionDock: Component<{
 
   const skip = (e: KeyboardEvent, target: Element | undefined) => {
     const local = !!target?.closest("[data-component='permission-shortcuts']")
-    const prompt = !!target?.closest("textarea.prompt-input")
+    const prompt = target?.closest<HTMLTextAreaElement>("textarea.prompt-input")
     const modal = !!target?.closest("[data-component='dialog'], [data-component='dropdown-menu-content']")
     if (local) return e.key === "Enter"
     if (modal) return true
-    if (prompt) return false
+    // CannonBolt SC-010: with a message typed, Enter is meant for the message. A card that appears
+    // while someone types must not take it as "Allow once".
+    if (prompt) return e.key === "Enter" && prompt.value.trim() !== ""
     return control(target)
   }
 
