@@ -20,6 +20,8 @@ export type GatewayAction =
   | "usage.requests"
   | "usage.task"
   | "usage.reset"
+  | "privacy.get"
+  | "privacy.set"
 
 export interface GatewayRequestMessage {
   type: "gateway.request"

@@ -213,6 +213,18 @@ export interface UsageEvent {
   /** Answered from the response cache: no provider was asked (GW-018). */
   cached?: boolean
   cacheSavedTokens?: number
+  /** The kinds of secrets kept out of this prompt and how many different ones there were (SC-009). */
+  masked?: MaskedSecret[]
+}
+
+export interface MaskedSecret {
+  kind: string
+  count: number
+}
+
+/** `GET /admin/privacy` (SC-009). */
+export interface PrivacySettings {
+  maskSecrets: boolean
 }
 
 export interface GatewayAccount {

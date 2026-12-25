@@ -9,6 +9,7 @@ import {
   formatPercent,
   formatRelative,
   gatewayStatus,
+  maskedNote,
   pointLabel,
   rateTone,
   readyAccountCount,
@@ -21,6 +22,18 @@ import {
 import type { StepPreview } from "../../webview-ui/agent-manager/control-center/types"
 
 describe("Control Center formatting", () => {
+  it("SC-009: says how many secrets were masked, and their kinds", () => {
+    expect(maskedNote(undefined)).toBeUndefined()
+    expect(maskedNote([])).toBeUndefined()
+    expect(maskedNote([{ kind: "password", count: 1 }])).toEqual({ text: "1 secret masked", kinds: "1 password" })
+    expect(
+      maskedNote([
+        { kind: "GitHub token", count: 2 },
+        { kind: "password", count: 1 },
+      ]),
+    ).toEqual({ text: "3 secrets masked", kinds: "2 GitHub token, 1 password" })
+  })
+
   it("formats counts in full below ten thousand and compactly above", () => {
     expect(formatCount(0)).toBe("0")
     expect(formatCount(-3)).toBe("0")
