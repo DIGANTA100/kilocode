@@ -23,9 +23,9 @@ export class DeniedError extends Schema.TaggedErrorClass<DeniedError>()("Permiss
   reason: Schema.optional(Schema.String), // kilocode_change - SC-010: why the command is never run, whatever the rules say
 }) {
   override get message() {
-    // kilocode_change start - SC-010: no rule is involved, so don't send the model looking for one
+    // kilocode_change start - SC-010: no rule is involved, so don't send the model looking for one. The user reads this too
     if (this.reason)
-      return `CannonBolt blocked this command: ${this.reason}. No permission rule or auto-approve setting can allow it. Don't retry it or do the same thing another way. Tell the user what you were trying to do; they can run it themselves in a terminal if they really want it.`
+      return `CannonBolt blocked this command: ${this.reason}. No permission rule or auto-approve setting can allow it, so the agent must not retry it or do the same thing another way. If it's really wanted, the user can run it in a terminal.`
     // kilocode_change end
     return `The user has specified a rule which prevents you from using this specific tool call. Here are some of the relevant rules ${JSON.stringify(this.ruleset)}`
   }

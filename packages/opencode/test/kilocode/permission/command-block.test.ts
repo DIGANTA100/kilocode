@@ -72,7 +72,7 @@ describe("blocked commands", () => {
       expect(err).toBeInstanceOf(PermissionV1.DeniedError)
       const message = (err as Error).message
       expect(message).toContain("CannonBolt blocked this command: it deletes your home folder.")
-      expect(message).toContain("Don't retry it")
+      expect(message).toContain("must not retry it")
       expect(message).not.toContain("specified a rule")
     }),
   )
