@@ -224,12 +224,7 @@ import {
 } from "./kilo-provider/shortcut-hints-settings"
 import { buildShortcutContextMessage, watchShortcutContext } from "./kilo-provider/shortcut-context"
 // kilocode_change start - CannonBolt: Gateway-Lite provider (AG-006)
-import {
-  GatewayProviderSync,
-  handleCannonBoltMessage,
-  watchGatewayAddress,
-  withGatewayConnected,
-} from "./cannonbolt/gateway-provider"
+import { GatewayProviderSync, handleCannonBoltMessage, watchGatewayAddress, withGatewayConnected } from "./cannonbolt/gateway-provider"
 import { vscodeGatewayHost } from "./cannonbolt/vscode-host"
 import { OS_NOTIFICATIONS_DEFAULT } from "./cannonbolt/notifications" // kilocode_change - CannonBolt AG-019
 // kilocode_change end
@@ -1375,10 +1370,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
           openAdvancedWorktree: () => vscode.commands.executeCommand("cannonbolt.agent.agentManager.advancedWorktree"),
           openChanges: (sessionId?: string, turnId?: string) => this.openChanges(sessionId, turnId),
           openProfile: (login) =>
-            vscode.commands.executeCommand(
-              "cannonbolt.agent.profileButtonClicked",
-              login ? { login: true } : undefined,
-            ),
+            vscode.commands.executeCommand("cannonbolt.agent.profileButtonClicked", login ? { login: true } : undefined),
           currentSessionId: this.currentSession?.id,
           createWorktree: async (baseBranch, branchName) => {
             await this.createWorktreeHandler?.(baseBranch, branchName)
@@ -1952,12 +1944,11 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     const id = sessionId ?? this.currentSession?.id
     const dir = this.routeSessionDirectory(id)
     if (dir === null) return
-    const directory =
-      comment || review // kilocode_change - CannonBolt AG-020
-        ? (dir ?? this.getWorkspaceDirectory(id))
-        : id
-          ? this.sessionGitDirectories.get(id)
-          : undefined
+    const directory = comment || review // kilocode_change - CannonBolt AG-020
+      ? (dir ?? this.getWorkspaceDirectory(id))
+      : id
+        ? this.sessionGitDirectories.get(id)
+        : undefined
     const args = {
       sessionId: id,
       turnId,
@@ -2899,9 +2890,6 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     }
   }
 
-  /**
-   * Export a full session transcript as Markdown.
-   */
   // kilocode_change start - CannonBolt AG-028
   /** Searches what was said in the sessions History lists. A newer search, or another project, drops this one. */
   private async searchSessions(requestId: string, query: string): Promise<void> {
@@ -2925,6 +2913,9 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   }
   // kilocode_change end
 
+  /**
+   * Export a full session transcript as Markdown.
+   */
   private async handleExportSessionTranscript(sessionID: string): Promise<void> {
     if (!this.client) {
       this.postMessage({ type: "error", message: "Not connected to CLI backend" })
