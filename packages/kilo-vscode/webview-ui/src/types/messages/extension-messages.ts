@@ -1492,6 +1492,13 @@ export interface DiffViewerFocusCommentMessage {
   file: string
 }
 
+// kilocode_change start - CannonBolt AG-020
+export interface DiffViewerReviewFindingsMessage {
+  type: "diffViewer.reviewFindings"
+  findings: import("../../../../src/shared/review-findings").ReviewFinding[]
+}
+// kilocode_change end
+
 export interface DiffViewerDiffsMessage {
   type: "diffViewer.diffs"
   diffs: WorktreeFileDiff[]
@@ -2068,6 +2075,7 @@ export type ExtensionMessage =
   | DiffViewerContextMessage
   | DiffViewerPRCommentsMessage
   | DiffViewerFocusCommentMessage
+  | DiffViewerReviewFindingsMessage // kilocode_change - CannonBolt AG-020
   | DiffViewerDiffsMessage
   | DiffViewerLoadingMessage
   | DiffViewerRevertFileResultMessage

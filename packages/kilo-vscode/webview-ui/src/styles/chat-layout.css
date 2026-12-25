@@ -703,6 +703,58 @@
   align-items: center;
 }
 
+/* kilocode_change start - CannonBolt AG-020: a review's findings, one click from their lines */
+[data-component="review-findings-bar"] {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  max-width: 100%;
+  margin-top: 8px;
+  padding: 5px 8px 5px 10px;
+  border: 1px solid var(--border-base);
+  border-radius: 6px;
+  background: var(--surface-base);
+  color: var(--text-strong);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-small);
+  line-height: 18px;
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-component="review-findings-bar"]:hover {
+  background: var(--surface-base-hover, var(--surface-interactive-base));
+}
+
+[data-component="review-findings-bar"]:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+[data-component="review-findings-bar"] [data-slot="review-findings-label"] {
+  font-weight: var(--font-weight-medium);
+}
+
+[data-component="review-findings-bar"] [data-slot="review-findings-count"] {
+  color: var(--text-weak);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-component="review-findings-bar"] [data-slot="review-findings-count"][data-severity="critical"] {
+  color: var(--vscode-errorForeground);
+}
+
+[data-component="review-findings-bar"] [data-slot="review-findings-count"][data-severity="warning"] {
+  color: var(--vscode-editorWarning-foreground);
+}
+
+[data-component="review-findings-bar"] [data-slot="review-findings-chevron"] {
+  display: inline-flex;
+  color: var(--icon-weaker);
+}
+/* kilocode_change end */
+
 /* ============================================
    Search Active Match Highlight
    ============================================ */

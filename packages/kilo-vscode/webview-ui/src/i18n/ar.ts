@@ -1510,6 +1510,13 @@ export const dict = {
   "settings.experimental.browserLinks.external": "متصفح النظام",
   "settings.experimental.browserLinks.integrated": "المتصفح المدمج",
   "chat.search.searchingHistory": "جارٍ البحث في الرسائل السابقة…",
+  // kilocode_change start - CannonBolt AG-020
+  "review.findings.show": "عرض الملاحظات في التغييرات",
+  "review.findings.unplaced": "ليست على سطر معروض في التغييرات: {{count}}. ما زال بإمكانك قراءتها في الدردشة.",
+  "review.findings.critical": "حرج",
+  "review.findings.warning": "تحذير",
+  "review.findings.suggestion": "اقتراح",
+  // kilocode_change end
   "browserTab.noSession": "افتح المتصفح من جلسة لمعاينة تطبيق محلي أو صفحة HTTPS عامة.",
   "browserTab.disabled": "المتصفح المدمج معطّل. فعّله من إعدادات CannonBolt > تجريبي.",
 }

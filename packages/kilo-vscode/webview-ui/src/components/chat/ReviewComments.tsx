@@ -5,6 +5,7 @@ import { IconButton } from "@kilocode/kilo-ui/icon-button"
 import { Markdown } from "@kilocode/kilo-ui/markdown"
 import { Tooltip } from "@kilocode/kilo-ui/tooltip"
 import { isCIReviewComment, isPRReviewComment } from "../../../../src/shared/review-comments"
+import { findingPreview } from "../../../../src/shared/review-findings" // kilocode_change - CannonBolt AG-020
 import { PRAvatar } from "../../../agent-manager/pr/PRAvatar"
 import { useLanguage } from "../../context/language"
 import { useVSCode } from "../../context/vscode"
@@ -60,6 +61,12 @@ function Group(props: ReviewCommentsProps & { source: "local" | "pr" | "ci" }) {
   const line = (item: ReviewCommentEntry) => (!isCIReviewComment(item) && item.line ? `${side(item)}${item.line}` : "")
   const body = (item: ReviewCommentEntry) =>
     isPRReviewComment(item) || isCIReviewComment(item) ? item.body : item.comment
+  // kilocode_change start - CannonBolt AG-020: a finding of `/review` is Markdown; a comment the user typed is shown as typed
+  const finding = (item: ReviewCommentEntry) =>
+    !isPRReviewComment(item) && !isCIReviewComment(item) && item.severity !== undefined
+  const markdown = (item: ReviewCommentEntry) => isPRReviewComment(item) || isCIReviewComment(item) || finding(item)
+  const preview = (item: ReviewCommentEntry) => (finding(item) ? findingPreview(body(item)) : body(item))
+  // kilocode_change end
   const snippet = (item: ReviewCommentEntry) => {
     if (isCIReviewComment(item)) return undefined
     return isPRReviewComment(item) ? item.diffHunk : item.selectedText
@@ -174,7 +181,7 @@ function Group(props: ReviewCommentsProps & { source: "local" | "pr" | "ci" }) {
                       </Show>
                     </span>
                     <Show when={!full().includes(item.id)}>
-                      <span class="prompt-review-row-preview">{body(item)}</span>
+                      <span class="prompt-review-row-preview">{preview(item)}</span>
                     </Show>
                   </button>
                   <Show when={isPRReviewComment(item) && item.file}>
@@ -217,7 +224,7 @@ function Group(props: ReviewCommentsProps & { source: "local" | "pr" | "ci" }) {
                   <div class="prompt-review-row-detail">
                     <Show when={file(item)}>{(file) => <code class="prompt-review-row-path">{file()}</code>}</Show>
                     <div class="prompt-review-row-text">
-                      <Show when={isPRReviewComment(item) || isCIReviewComment(item)} fallback={body(item)}>
+                      <Show when={markdown(item)} fallback={body(item)}>
                         <Markdown text={body(item)} />
                       </Show>
                     </div>

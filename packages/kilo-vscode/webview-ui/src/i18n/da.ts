@@ -1543,6 +1543,13 @@ export const dict = {
   "settings.experimental.browserLinks.external": "Systembrowser",
   "settings.experimental.browserLinks.integrated": "Integreret browser",
   "chat.search.searchingHistory": "Søger i tidligere beskeder…",
+  // kilocode_change start - CannonBolt AG-020
+  "review.findings.show": "Vis fund i Ændringer",
+  "review.findings.unplaced": "Ikke på en linje, der vises i Ændringer: {{count}}. Du kan stadig læse dem i chatten.",
+  "review.findings.critical": "Kritisk",
+  "review.findings.warning": "Advarsel",
+  "review.findings.suggestion": "Forslag",
+  // kilocode_change end
   "browserTab.noSession":
     "Åbn browseren fra en session for at forhåndsvise en lokal applikation eller en offentlig HTTPS-side.",
   "browserTab.disabled":

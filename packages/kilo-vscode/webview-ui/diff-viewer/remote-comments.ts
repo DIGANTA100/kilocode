@@ -36,7 +36,8 @@ export interface RemoteCommentMap {
 
 export type RemoteLocation = "inline" | "outside" | "pending"
 
-function parsePatch(value: string): Patch | undefined {
+// kilocode_change - CannonBolt AG-020: review findings use it too
+export function parsePatch(value: string): Patch | undefined {
   const result: PatchLine[] = []
   let hunk = -1
   let old = 0

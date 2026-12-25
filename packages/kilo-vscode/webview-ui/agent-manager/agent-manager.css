@@ -165,7 +165,7 @@
 
 .am-layout .chat-view [data-component="user-message"] [data-slot="user-message-text"] {
   width: auto;
-  min-width: max-content;
+  min-width: 0; /* CannonBolt AG-020: max-content beat max-width, so a long message ran out of its bubble */
   max-width: 100%;
   margin: 0;
   padding: 0;
@@ -180,7 +180,7 @@
 
 .am-layout .chat-view [data-component="user-message"] [data-slot="user-message-body"] p {
   width: auto;
-  min-width: max-content;
+  min-width: 0;
   max-width: 100%;
   margin: 0;
   overflow-wrap: break-word;
@@ -3722,11 +3722,40 @@ body.am-wt-dragging-active * {
 }
 
 .am-annotation-comment-text {
+  white-space: pre-wrap; /* kilocode_change - CannonBolt AG-020: keep the lines of a comment */
   font-size: inherit;
   color: var(--text-base);
   line-height: 1.4;
   word-break: break-word;
 }
+
+/* kilocode_change start - CannonBolt AG-020: a finding of a review */
+.am-annotation-finding {
+  --am-finding-color: var(--text-weak);
+  align-items: flex-start;
+  border-left: 2px solid var(--am-finding-color);
+}
+
+.am-annotation-finding[data-severity="critical"] {
+  --am-finding-color: var(--vscode-errorForeground);
+}
+
+.am-annotation-finding[data-severity="warning"] {
+  --am-finding-color: var(--vscode-editorWarning-foreground);
+}
+
+.am-annotation-finding .am-annotation-comment-text {
+  white-space: normal;
+}
+
+.am-annotation-severity {
+  display: inline-block;
+  margin-bottom: 2px;
+  color: var(--am-finding-color);
+  font-size: var(--kilo-font-size-11);
+  font-weight: 600;
+}
+/* kilocode_change end */
 
 .am-annotation-comment-actions {
   display: flex;

@@ -12,7 +12,7 @@ import { IconButton } from "@kilocode/kilo-ui/icon-button"
 import { Button } from "@kilocode/kilo-ui/button"
 import { Spinner } from "@kilocode/kilo-ui/spinner"
 import { ThemeProvider } from "@kilocode/kilo-ui/theme"
-import { Toast } from "@kilocode/kilo-ui/toast"
+import { Toast, showToast } from "@kilocode/kilo-ui/toast" // kilocode_change - CannonBolt AG-020
 import { FullScreenDiffView } from "./FullScreenDiffView"
 import { mergeWorktreeDiffs, resolveDiffFile } from "./diff-state"
 import { LanguageProvider, useLanguage } from "../src/context/language"
@@ -29,6 +29,7 @@ import type { PRDiffSnapshot, PRTarget } from "../../src/shared/pr-comment-actio
 import { createPRDiffs } from "./pr-diff"
 import { DiffViewerNotice as DiffViewerNoticeBanner } from "./DiffViewerNotice"
 import { notice as noticeFor } from "./review-setup"
+import { createFindingPlacement } from "./review-findings" // kilocode_change - CannonBolt AG-020
 
 // Compare only the PR identity. Ref-only refreshes must not clear local comments.
 function samePR(a: PRTarget | undefined, b: PRTarget | undefined) {
@@ -96,6 +97,16 @@ const DiffViewerContent: Component = () => {
     worktree: () => "diff",
     canPublish: () => prMode(),
   })
+
+  // kilocode_change start - CannonBolt AG-020: the findings of a review, as comments on their lines
+  const findings = createFindingPlacement({
+    diffs: () => (loading() ? undefined : diffs()),
+    request: (_, file) => requestDiffFile(file),
+    comments: () => comments(),
+    setComments: (_, next) => setComments(next),
+    unplaced: (count) => showToast({ description: t("review.findings.unplaced", { count }) }),
+  })
+  // kilocode_change end
 
   const isWorkspaceSource = () => {
     const id = currentSourceId()
@@ -213,12 +224,15 @@ const DiffViewerContent: Component = () => {
       // Only clear local comments when the PR identity changes. Ref-only
       // refreshes (a push or rebase) must keep unsent comments.
       const changed = !samePR(target(), msg.target)
+      const known = target() !== undefined // kilocode_change - CannonBolt AG-020
       batch(() => {
         setRemote(msg.comments)
         setTarget(msg.target)
         setThreads(msg.threads ?? [])
         if (changed) {
-          setComments([])
+          // kilocode_change - CannonBolt AG-020: finding the branch's pull request is not a switch to another
+          // one. Clearing then would drop review findings, and comments written while it was looked up.
+          if (known) setComments([])
           setDiffStyle(savedDiffStyle() ?? "unified")
           setPRMode(false)
         }
@@ -227,6 +241,7 @@ const DiffViewerContent: Component = () => {
       return
     }
     if (msg.type === "diffViewer.focusComment") {
+      findings.clearFocus() // kilocode_change - CannonBolt AG-020
       setFocus({ id: msg.id, file: msg.file })
       return
     }
@@ -306,8 +321,20 @@ const DiffViewerContent: Component = () => {
     }
   })
 
+  // kilocode_change start - CannonBolt AG-020
+  onCleanup(
+    vscode.onMessage((msg) => {
+      if (msg.type !== "diffViewer.reviewFindings") return
+      setPRMode(false)
+      setFocus(undefined)
+      findings.show("diff", msg.findings)
+    }),
+  )
+  // kilocode_change end
+
   const selectSource = (id: string) => {
     if (id === currentSourceId()) return
+    findings.cancel() // kilocode_change - CannonBolt AG-020
     setFocus(undefined)
     setInitialFile(undefined)
     post({ type: "selectSource", id })
@@ -424,7 +451,7 @@ const DiffViewerContent: Component = () => {
         remoteComments={remote()}
         remoteTarget={(comment) => (threads().includes(comment.threadId) ? target() : undefined)}
         applySuggestions={false}
-        focusedComment={focus()}
+        focusedComment={focus() ?? findings.focus("diff")} // kilocode_change - CannonBolt AG-020
         comments={comments()}
         onCommentsChange={setComments}
         onSendAll={() => {}}

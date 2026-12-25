@@ -1,6 +1,7 @@
 import * as vscode from "vscode"
 import { randomUUID } from "node:crypto"
 import { isHttpsUrl, type PRReviewCommentData } from "../shared/review-comments"
+import type { ReviewFindings } from "../shared/review-findings" // kilocode_change - CannonBolt AG-020
 import { thread } from "../shared/pr-review"
 import type { KiloConnectionService } from "../services/cli-backend"
 import { appendOutput, getWorkspaceRoot, openRelativeFile } from "../review-utils"
@@ -10,6 +11,7 @@ import { watchFontSizeConfig } from "../kilo-provider/font-size"
 import { createDiffPRPolling, type DiffPRPoller, type DiffPRPollerOptions } from "./pr-poller"
 import type { DiffSourceCatalog } from "./sources/catalog"
 import { turnSourceId } from "./sources/turn"
+import { STAGED_SOURCE_ID } from "./sources/staged" // kilocode_change - CannonBolt AG-020
 import { WORKSPACE_SOURCE_ID } from "./sources/worktree"
 import { openExternalBrowser } from "../util/external-browser"
 import type { PanelContext } from "./types"
@@ -30,6 +32,7 @@ type OpenArgs = {
   directory?: string
   file?: string
   comment?: PRReviewCommentData
+  review?: ReviewFindings // kilocode_change - CannonBolt AG-020
   onComments?: CommentHandler
   beside?: boolean
 }
@@ -46,6 +49,8 @@ function openDirectory(
 
 function openSource(arg: OpenArgs | undefined, sessionId: string | undefined): string | undefined {
   if (arg?.comment) return WORKSPACE_SOURCE_ID
+  // kilocode_change - CannonBolt AG-020: open the diff the review read
+  if (arg?.review) return arg.review.scope === "staged" ? STAGED_SOURCE_ID : WORKSPACE_SOURCE_ID
   if (!arg?.turnId || !sessionId) return arg?.initialSourceId
   return turnSourceId(sessionId, arg.turnId)
 }
@@ -86,6 +91,7 @@ function context(
     sessionId,
     dir,
     comment: arg?.comment,
+    review: arg?.review, // kilocode_change - CannonBolt AG-020
     beside: arg?.beside,
     initialSourceId: source,
     initialFile: arg?.file ?? arg?.comment?.file,
@@ -126,6 +132,7 @@ export class DiffViewerProvider implements vscode.Disposable {
   private readonly prPolling: ReturnType<typeof createDiffPRPolling>
   private readonly reviews: PRReviewActions
   private focusPending = false
+  private reviewPending = false // kilocode_change - CannonBolt AG-020
   private openGeneration = 0
   private readonly identity = randomUUID()
   private readonly actions = createDiffCommentActions({
@@ -185,6 +192,10 @@ export class DiffViewerProvider implements vscode.Disposable {
       this.baseBranchOverride = undefined
     this.target = target
     this.focusPending = !!ctx.comment
+    // kilocode_change start - CannonBolt AG-020: compare with the base the review used
+    this.reviewPending = !!ctx.review
+    if (ctx.review?.base) this.baseBranchOverride = ctx.review.base
+    // kilocode_change end
     this.ctx = { ...ctx, baseBranchOverride: this.baseBranchOverride }
 
     if (this.panel && this.controller) {
@@ -347,6 +358,7 @@ export class DiffViewerProvider implements vscode.Disposable {
     selectSource: (msg) => {
       if (typeof msg.id !== "string") return
       this.focusPending = false
+      this.reviewPending = false // kilocode_change - CannonBolt AG-020
       void this.activate(msg.id, this.openGeneration, false)
     },
     "diffViewer.sendComments": (msg) => {
@@ -456,6 +468,7 @@ export class DiffViewerProvider implements vscode.Disposable {
     })
     if (generation !== this.openGeneration) return
     this.sendComments()
+    this.sendReview() // kilocode_change - CannonBolt AG-020
     if (jump) this.focus()
   }
 
@@ -467,6 +480,7 @@ export class DiffViewerProvider implements vscode.Disposable {
     })
     if (generation !== this.openGeneration) return
     this.sendComments()
+    this.sendReview() // kilocode_change - CannonBolt AG-020
     this.focus()
   }
 
@@ -528,6 +542,15 @@ export class DiffViewerProvider implements vscode.Disposable {
     this.focusPending = false
     this.focus()
   }
+
+  // kilocode_change start - CannonBolt AG-020: once per opening, after the diff was sent
+  private sendReview(): void {
+    if (!this.panel || !this.reviewPending || !this.ctx?.review) return
+    this.reviewPending = false
+    void this.panel.webview.postMessage({ type: "diffViewer.reviewFindings", findings: this.ctx.review.findings })
+    if (this.ctx.review.base) void this.sendBranches()
+  }
+  // kilocode_change end
 
   private focus(): void {
     if (!this.panel || !this.ctx?.comment?.file) return

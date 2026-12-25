@@ -1547,6 +1547,14 @@ export const dict = {
   "settings.experimental.browserLinks.external": "Системный браузер",
   "settings.experimental.browserLinks.integrated": "Встроенный браузер",
   "chat.search.searchingHistory": "Поиск в более ранних сообщениях…",
+  // kilocode_change start - CannonBolt AG-020
+  "review.findings.show": "Показать замечания в изменениях",
+  "review.findings.unplaced":
+    "Не на строках, показанных в изменениях: {{count}}. Их по-прежнему можно прочитать в чате.",
+  "review.findings.critical": "Критично",
+  "review.findings.warning": "Предупреждение",
+  "review.findings.suggestion": "Предложение",
+  // kilocode_change end
   "browserTab.noSession":
     "Откройте браузер из сеанса, чтобы просмотреть локальное приложение или публичную HTTPS-страницу.",
   "browserTab.disabled": "Встроенный браузер отключён. Включите его в Настройках CannonBolt > Экспериментальные.",

@@ -8,6 +8,7 @@ import { Config } from "@/config/config"
 import { MCP } from "../mcp"
 import { Skill } from "../skill"
 import { reviewCommand } from "@/kilocode/review/command" // kilocode_change
+import { pullRequestCommand } from "@/kilocode/pull-request/command" // kilocode_change - CannonBolt AG-020
 import { apply as applyOverride, type Override } from "@/kilocode/command/override" // kilocode_change
 import * as Reserved from "@/kilocode/command/reserved" // kilocode_change
 import PROMPT_INITIALIZE from "./template/initialize.txt"
@@ -116,6 +117,7 @@ const layer = Layer.effect(
       }
       // kilocode_change start
       commands[Default.REVIEW] = reviewCommand()
+      commands.pr = pullRequestCommand() // CannonBolt AG-020
       commands.goal = {
         name: "goal",
         description:

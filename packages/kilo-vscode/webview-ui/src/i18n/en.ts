@@ -1529,4 +1529,11 @@ export const dict = {
   "chat.search.invalidRegex": "Invalid regular expression",
   "chat.search.noResults": "No results",
   "chat.search.searchingHistory": "Searching earlier messages…",
+  // kilocode_change start - CannonBolt AG-020
+  "review.findings.show": "Show findings in Changes",
+  "review.findings.unplaced": "Not on a line shown in Changes: {{count}}. You can still read them in the chat.",
+  "review.findings.critical": "Critical",
+  "review.findings.warning": "Warning",
+  "review.findings.suggestion": "Suggestion",
+  // kilocode_change end
 }

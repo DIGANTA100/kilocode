@@ -1562,6 +1562,14 @@ export const dict = {
   "settings.experimental.browserLinks.external": "Sistem tarayıcısı",
   "settings.experimental.browserLinks.integrated": "Entegre Tarayıcı",
   "chat.search.searchingHistory": "Önceki mesajlarda aranıyor…",
+  // kilocode_change start - CannonBolt AG-020
+  "review.findings.show": "Bulguları Değişiklikler'de göster",
+  "review.findings.unplaced":
+    "Değişiklikler'de gösterilen bir satırda değil: {{count}}. Bunları sohbette okuyabilirsiniz.",
+  "review.findings.critical": "Kritik",
+  "review.findings.warning": "Uyarı",
+  "review.findings.suggestion": "Öneri",
+  // kilocode_change end
   "browserTab.noSession":
     "Yerel bir uygulamayı veya genel bir HTTPS sayfasını önizlemek için tarayıcıyı bir oturumdan açın.",
   "browserTab.disabled": "Tümleşik Tarayıcı devre dışı. CannonBolt Ayarları > Deneysel'den etkinleştirin.",

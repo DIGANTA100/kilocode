@@ -1541,6 +1541,13 @@ export const dict = {
   "settings.experimental.browserLinks.external": "システムブラウザー",
   "settings.experimental.browserLinks.integrated": "統合ブラウザー",
   "chat.search.searchingHistory": "以前のメッセージを検索しています…",
+  // kilocode_change start - CannonBolt AG-020
+  "review.findings.show": "指摘を変更ビューに表示",
+  "review.findings.unplaced": "変更ビューに表示された行にない指摘: {{count}} 件。チャットで引き続き確認できます。",
+  "review.findings.critical": "重大",
+  "review.findings.warning": "警告",
+  "review.findings.suggestion": "提案",
+  // kilocode_change end
   "browserTab.noSession": "セッションからブラウザを開いて、ローカルアプリまたは公開 HTTPS ページをプレビューします。",
   "browserTab.disabled": "統合ブラウザは無効になっています。CannonBolt 設定 > 実験的機能で有効にしてください。",
 }

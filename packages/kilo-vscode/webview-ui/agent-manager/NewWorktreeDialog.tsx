@@ -72,7 +72,7 @@ const VERSION_OPTIONS: VersionCount[] = [1, 2, 3, 4]
 // exclude set hides the session/global/navigation commands that do not apply
 // to creating a worktree.
 const WORKTREE_PROMPT_COMMANDS = new Set(["models", "agents", "variant", "sandbox", "project"])
-const WORKTREE_PROMPT_HIDDEN = ["init", "review", "resume-claude", "resume-codex"]
+const WORKTREE_PROMPT_HIDDEN = ["init", "review", "pr", "resume-claude", "resume-codex"]
 const WORKTREE_PROMPT_SCOPE = "agent-manager-worktree-prompt"
 // The `@model` entry opens the shared model selector through its programmatic
 // open event, keyed to this prompt scope so the footer model selector and slash

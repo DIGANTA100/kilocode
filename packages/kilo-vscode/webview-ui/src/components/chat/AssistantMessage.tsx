@@ -44,6 +44,7 @@ import { ProviderContext } from "../../context/provider" // kilocode_change - Ca
 import { answeredBy, modelName, showsAnsweredBy } from "../../utils/answered-by" // kilocode_change - CannonBolt IQ-009
 import { QuestionDock } from "./QuestionDock"
 import { SuggestBar } from "./SuggestBar"
+import { ReviewFindingsBar } from "./ReviewFindingsBar" // kilocode_change - CannonBolt AG-020
 import { toolDefaultOpen } from "./tool-default-open"
 
 /** Extract plan path from a completed plan_exit tool part. */
@@ -482,6 +483,11 @@ export const AssistantMessage: Component<AssistantMessageProps> = (props) => {
                   >
                     {(req) => <QuestionDock request={req()} />}
                   </Show>
+                  {/* kilocode_change start - CannonBolt AG-020 */}
+                  <Show when={part.type === "text" && !props.readonly ? part : undefined}>
+                    {(text) => <ReviewFindingsBar part={text()} done={!!props.message.time.completed} />}
+                  </Show>
+                  {/* kilocode_change end */}
                 </div>
               </div>
             </Show>

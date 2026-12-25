@@ -1543,6 +1543,14 @@ export const dict = {
   "settings.experimental.browserLinks.external": "مرورگر سیستم",
   "settings.experimental.browserLinks.integrated": "مرورگر یکپارچه",
   "chat.search.searchingHistory": "در حال جستجو در پیام‌های قبلی…",
+  // kilocode_change start - CannonBolt AG-020
+  "review.findings.show": "نمایش یافته‌ها در تغییرات",
+  "review.findings.unplaced":
+    "روی خطی که در تغییرات نشان داده شده نیستند: {{count}}. همچنان می‌توانید آن‌ها را در گفتگو بخوانید.",
+  "review.findings.critical": "بحرانی",
+  "review.findings.warning": "هشدار",
+  "review.findings.suggestion": "پیشنهاد",
+  // kilocode_change end
   "browserTab.noSession": "مرورگر را از یک نشست باز کنید تا یک برنامه محلی یا یک صفحه HTTPS عمومی را پیش‌نمایش بگیرید.",
   "browserTab.disabled": "مرورگر یکپارچه غیرفعال است. آن را در تنظیمات CannonBolt > آزمایشی فعال کنید.",
 }

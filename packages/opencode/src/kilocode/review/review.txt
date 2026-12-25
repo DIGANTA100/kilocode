@@ -301,6 +301,8 @@ If no issues found: "No issues found."
 
 ### Detailed Findings
 
+CannonBolt shows each finding as a comment on its line in the Changes view, so write every heading exactly in this form: a path relative to the repository root, then one line number of the changed file as it is after the change.
+
 Repeat the block below once for each issue listed in the table above, in the same order and numbered to match its table row. Separate consecutive findings with a blank line. Put the severity from the table in brackets in the heading so the two sections cross-reference.
 
 #### 1. [CRITICAL] `path/to/file.ts:line`: Short title from the table

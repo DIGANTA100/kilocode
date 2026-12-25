@@ -633,7 +633,7 @@ export namespace ClaudeMigration {
     base: Roots,
   ): Promise<{ ok: true; names: Set<string> } | { ok: false; reason: string }> {
     const names = new Set(BUILTIN_SKILLS.map((item) => item.name.toLowerCase()))
-    for (const name of ["init", "review", "resume-claude", "resume-codex"]) names.add(name)
+    for (const name of ["init", "review", "pr", "resume-claude", "resume-codex"]) names.add(name)
     const dirs = [
       path.join(base.config, "skills"),
       path.join(base.home, ".kilo", "skills"),
