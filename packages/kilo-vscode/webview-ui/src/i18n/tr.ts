@@ -219,6 +219,8 @@ export const dict = {
   "prompt.action.enhance": "Komutu geliştir",
   "prompt.action.more": "Diğer eylemler",
   "prompt.paste.expand": "Yapıştırılan metni genişletmek için tıklayın",
+  "prompt.images.unsupported":
+    "Görseller gönderilmeyecek: {{model}} modelinin görselleri desteklediği bilinmiyor. Görselleri destekleyen bir model seçin.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "Oturum sorunları",
   "prompt.mcp.provider": "{{name}} MCP",
   "prompt.mcp.openSettings": "Ayarlarda Aç",

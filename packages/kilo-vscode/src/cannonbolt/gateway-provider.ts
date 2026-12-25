@@ -37,7 +37,8 @@ type ListedModel = {
   max_output_tokens?: unknown
   vision?: unknown
 }
-type ModelList = { data?: Array<ListedModel> }
+/** `auto_max`: what the agent's default model takes (AG-026). It is not a listed model, so pickers don't show it. */
+type ModelList = { data?: Array<ListedModel>; auto_max?: Pick<ListedModel, "vision"> }
 type GatewayClient = Pick<KiloClient, "global" | "config" | "kilo" | "experimental">
 type SnapshotSettings = Parameters<typeof fetchSnapshot>[2]
 
@@ -93,11 +94,28 @@ function capabilityFields(model: ListedModel): Pick<GatewayModel, "limit" | "att
   }
 }
 
+/**
+ * AG-026: whether a combo or auto model takes images depends on its steps, which change. The agent's
+ * config is merged, not replaced, so a route that no longer takes images has to say so, or the old
+ * answer would stay.
+ */
+function routeImages(model: ListedModel): Pick<GatewayModel, "attachment" | "modalities"> {
+  return model.vision === true ? {} : { attachment: false, modalities: { input: ["text"] } }
+}
+
 /** The models Gateway-Lite serves to the agent, or none when it cannot be reached in time. */
 export async function fetchGatewayModels(
   host: GatewayHost,
   options: { toolCall?: boolean } = {},
 ): Promise<GatewayModels> {
+  return (await fetchGatewayList(host, options)).models
+}
+
+/** The same, with what the default model (auto-max) takes (AG-026). */
+async function fetchGatewayList(
+  host: GatewayHost,
+  options: { toolCall?: boolean } = {},
+): Promise<{ models: GatewayModels; auto: GatewayModel }> {
   const key = await fetchGatewayKey((command) => host.runCommand(command))
   const request = host.fetch ?? fetch
   const list = await request(`${trimSlash(host.baseUrl())}/models`, {
@@ -106,7 +124,7 @@ export async function fetchGatewayModels(
   })
     .then(async (response) => (response.ok ? ((await response.json()) as ModelList) : {}))
     .catch((): ModelList => ({}))
-  return Object.fromEntries(
+  const models = Object.fromEntries(
     (list.data ?? []).flatMap((model) =>
       typeof model.id === "string"
         ? [
@@ -117,12 +135,19 @@ export async function fetchGatewayModels(
                 ...(options.toolCall ? { tool_call: true } : {}),
                 ...reasoningFields(model.reasoning_efforts),
                 ...capabilityFields(model), // kilocode_change (CannonBolt IQ-017)
+                ...(model.id.startsWith(`${GATEWAY_PROVIDER_ID}/`) ? routeImages(model) : {}),
               },
             ],
           ]
         : [],
     ),
   )
+  // Without an answer nothing is known, so what an earlier run wrote stays.
+  const auto = { vision: list.auto_max?.vision }
+  return {
+    models,
+    auto: { name: "auto-max", ...(list.data ? { ...capabilityFields(auto), ...routeImages(auto) } : {}) },
+  }
 }
 
 /** The "cannonbolt" provider entry. The config keeps the key's {env:...} reference, never the key. */
@@ -162,7 +187,7 @@ export class GatewayProviderSync {
       .profile()
       .then((r) => r.data ?? null)
       .catch(() => null)
-    const models = await fetchGatewayModels(this.host)
+    const { models, auto } = await fetchGatewayList(this.host)
     // The address changed while this ran (AG-007): the run for the new address writes instead.
     if (this.host.baseUrl() !== baseURL) return
     if (profile) {
@@ -182,7 +207,7 @@ export class GatewayProviderSync {
           provider: {
             [GATEWAY_PROVIDER_ID]: gatewayProviderConfig(baseURL, models),
             kilo: {
-              ...gatewayProviderConfig(baseURL, { "auto-max": { name: "auto-max" }, ...models }),
+              ...gatewayProviderConfig(baseURL, { "auto-max": auto, ...models }),
               name: LEGACY_KILO_ROUTE_NAME,
             },
           },

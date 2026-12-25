@@ -218,6 +218,7 @@ export const dict = {
   "prompt.action.enhance": "优化提示词",
   "prompt.action.more": "更多操作",
   "prompt.paste.expand": "点击展开粘贴的文本",
+  "prompt.images.unsupported": "图像不会发送：尚不确定 {{model}} 是否支持图像。请选择支持图像的模型。", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "会话问题",
   "prompt.mcp.provider": "{{name}} MCP",
   "prompt.mcp.openSettings": "在设置中打开",

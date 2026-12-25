@@ -220,6 +220,8 @@ export const dict = {
   "prompt.action.enhance": "プロンプトを改善",
   "prompt.action.more": "その他の操作",
   "prompt.paste.expand": "クリックして貼り付けたテキストを展開",
+  "prompt.images.unsupported":
+    "画像は送信されません。{{model}} が画像に対応しているか確認できません。画像に対応したモデルを選択してください。", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "セッションの問題",
   "prompt.mcp.provider": "{{name}} MCP",
   "prompt.mcp.openSettings": "設定で開く",

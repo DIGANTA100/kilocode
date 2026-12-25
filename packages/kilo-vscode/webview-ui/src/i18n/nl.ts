@@ -221,6 +221,8 @@ export const dict = {
   "prompt.action.enhance": "Prompt verbeteren",
   "prompt.action.more": "Meer acties",
   "prompt.paste.expand": "Klik om geplakte tekst uit te vouwen",
+  "prompt.images.unsupported":
+    "Afbeeldingen worden niet verzonden: het is niet bekend of {{model}} ze ondersteunt. Kies een model dat afbeeldingen ondersteunt.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "Sessieproblemen",
   "prompt.mcp.provider": "{{name}} MCP",
   "prompt.mcp.openSettings": "Openen in Instellingen",

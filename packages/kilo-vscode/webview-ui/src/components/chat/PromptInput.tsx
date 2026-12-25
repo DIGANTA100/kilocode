@@ -44,6 +44,7 @@ import { useConfig } from "../../context/config"
 import { recommend, type ManagerContext } from "../../utils/shortcut-hint"
 import { PromptHint } from "./PromptHint"
 import { useProvider } from "../../context/provider"
+import { ImageSupportNote } from "./ImageSupportNote" // kilocode_change (CannonBolt AG-026)
 import { ModelSelector, ModelSelectorBase } from "../shared/ModelSelector"
 import { ModeSwitcher } from "../shared/ModeSwitcher"
 import { ThinkingSelector } from "../shared/ThinkingSelector"
@@ -2251,6 +2252,8 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
           </For>
         </div>
       </Show>
+      {/* kilocode_change (CannonBolt AG-026) */}
+      <ImageSupportNote images={imageAttach.images().length} model={provider.findModel(session.selected(sid()))} />
       <div class="prompt-input-wrapper">
         <div class="prompt-input-ghost-wrapper">
           <Show when={keycaps()} keyed>

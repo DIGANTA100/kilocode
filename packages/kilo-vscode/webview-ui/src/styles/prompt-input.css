@@ -344,6 +344,20 @@
   opacity: 1;
 }
 
+/* kilocode_change start - images the chosen model can't take (CannonBolt AG-026) */
+.image-support-note {
+  margin: 6px 8px 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border-warning);
+  border-radius: 6px;
+  background: var(--surface-warning);
+  color: var(--vscode-foreground);
+  font-size: var(--kilo-font-size-12);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+/* kilocode_change end */
+
 .prompt-input-container--dragging {
   border-color: var(--border-focus, var(--vscode-focusBorder, #007fd4));
   border-style: dashed;

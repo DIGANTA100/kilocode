@@ -221,6 +221,8 @@ export const dict = {
   "prompt.action.enhance": "프롬프트 개선",
   "prompt.action.more": "기타 작업",
   "prompt.paste.expand": "붙여넣은 텍스트를 확장하려면 클릭",
+  "prompt.images.unsupported":
+    "이미지가 전송되지 않습니다. {{model}}의 이미지 지원 여부를 알 수 없습니다. 이미지를 지원하는 모델을 선택하세요.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "세션 문제",
   "prompt.mcp.provider": "{{name}} MCP",
   "prompt.mcp.openSettings": "설정에서 열기",

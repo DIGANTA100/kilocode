@@ -215,6 +215,7 @@ export const dict = {
   "prompt.action.enhance": "تحسين النص",
   "prompt.action.more": "مزيد من الإجراءات",
   "prompt.paste.expand": "انقر لتوسيع النص الملصق",
+  "prompt.images.unsupported": "لن تُرسل الصور: لا يُعرف أن {{model}} يقبلها. اختر نموذجًا يقبل الصور.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "مشكلات الجلسة",
   "prompt.mcp.provider": "خادم MCP لـ {{name}}",
   "prompt.mcp.openSettings": "فتح في الإعدادات",
