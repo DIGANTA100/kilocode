@@ -1552,6 +1552,14 @@ export const dict = {
   "settings.experimental.browserLinks.external": "Sistemski preglednik",
   "settings.experimental.browserLinks.integrated": "Integrirani preglednik",
   "chat.search.searchingHistory": "Pretraživanje ranijih poruka…",
+  // kilocode_change start - CannonBolt AG-020
+  "review.findings.show": "Prikaži nalaze u Promjenama",
+  "review.findings.unplaced":
+    "Nisu na redu prikazanom u Promjenama: {{count}}. I dalje ih možete pročitati u razgovoru.",
+  "review.findings.critical": "Kritično",
+  "review.findings.warning": "Upozorenje",
+  "review.findings.suggestion": "Prijedlog",
+  // kilocode_change end
   "browserTab.noSession": "Otvorite preglednik iz sesije da pregledate lokalnu aplikaciju ili javnu HTTPS stranicu.",
   "browserTab.disabled":
     "Integrirani preglednik je onemogućen. Omogućite ga u CannonBolt postavkama > Eksperimentalno.",

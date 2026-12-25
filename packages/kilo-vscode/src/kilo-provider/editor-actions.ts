@@ -4,6 +4,7 @@ import { escapeGlob, isAbsolutePath } from "../path-utils"
 import { validateFiles } from "./file-links"
 import type { DiffVirtualFile, DiffVirtualProvider } from "../DiffVirtualProvider"
 import { isPRReviewComment, parseReview, type PRReviewCommentData } from "../shared/review-comments"
+import { parseReviewFindings, type ReviewFindings } from "../shared/review-findings" // kilocode_change - CannonBolt AG-020
 import { isWebLink, openBrowserLink } from "../browser-links"
 import { openExternalBrowser } from "../util/external-browser"
 
@@ -88,6 +89,17 @@ function previewImage(dir: vscode.Uri | undefined, dataUrl: string, filename: st
     .then(open, (err) => console.error("[Kilo New] KiloProvider: Failed to preview image:", err))
 }
 
+// kilocode_change start - CannonBolt AG-020: read the report here too, instead of trusting parsed data
+function openFindings(
+  message: { id?: unknown; text?: unknown; sessionID?: string },
+  open?: (review: ReviewFindings, sessionID?: string) => void,
+): void {
+  if (typeof message.text !== "string" || typeof message.id !== "string" || message.id.length > 256) return
+  const review = parseReviewFindings(message.text, message.id)
+  if (review) open?.(review, message.sessionID)
+}
+// kilocode_change end
+
 export function handleEditorAction(
   message: EditorOpenMessage & {
     url?: unknown
@@ -98,12 +110,14 @@ export function handleEditorAction(
     id?: string
     paths?: string[]
     comment?: unknown
+    text?: unknown // kilocode_change - CannonBolt AG-020
   },
   opts: {
     dir: (sessionID?: string) => string
     diff?: DiffVirtualProvider
     openMarkdown?: (file: string, sessionID?: string) => boolean
     openPRComment?: (comment: PRReviewCommentData, sessionID?: string) => void
+    openReviewFindings?: (review: ReviewFindings, sessionID?: string) => void // kilocode_change - CannonBolt AG-020
     openLink?: (url: string) => boolean
     storage?: vscode.Uri
     post?: (msg: unknown) => void
@@ -113,6 +127,12 @@ export function handleEditorAction(
     openReview(message, opts.openPRComment)
     return true
   }
+  // kilocode_change start - CannonBolt AG-020
+  if (message.type === "openReviewFindings") {
+    openFindings(message, opts.openReviewFindings)
+    return true
+  }
+  // kilocode_change end
   if (message.type === "openFile") {
     // Resolve the directory from the session the file reference was rendered
     // for (when the webview provides it), not whatever session happens to be

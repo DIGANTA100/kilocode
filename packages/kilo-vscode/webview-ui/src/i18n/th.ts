@@ -1518,6 +1518,13 @@ export const dict = {
   "settings.experimental.browserLinks.external": "เบราว์เซอร์ของระบบ",
   "settings.experimental.browserLinks.integrated": "เบราว์เซอร์ในตัว",
   "chat.search.searchingHistory": "กำลังค้นหาข้อความก่อนหน้า…",
+  // kilocode_change start - CannonBolt AG-020
+  "review.findings.show": "แสดงข้อค้นพบในการเปลี่ยนแปลง",
+  "review.findings.unplaced": "ไม่อยู่ในบรรทัดที่แสดงในการเปลี่ยนแปลง: {{count}} รายการ คุณยังอ่านได้ในแชท",
+  "review.findings.critical": "ร้ายแรง",
+  "review.findings.warning": "คำเตือน",
+  "review.findings.suggestion": "ข้อเสนอแนะ",
+  // kilocode_change end
   "browserTab.noSession": "เปิดเบราว์เซอร์จากเซสชันเพื่อดูตัวอย่างแอปพลิเคชันในเครื่องหรือหน้า HTTPS สาธารณะ",
   "browserTab.disabled": "เบราว์เซอร์ในตัวถูกปิดใช้งาน เปิดใช้งานได้ในการตั้งค่า CannonBolt > ทดลอง",
 }

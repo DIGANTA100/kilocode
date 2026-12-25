@@ -147,6 +147,7 @@ import { fetchAndSendPendingSuggestions } from "./kilo-provider/handlers/suggest
 import { nativeTitle } from "./kilo-provider/native-tab-title"
 import { isActivity, type Activity } from "../webview-ui/src/utils/session-activity"
 import type { PRReviewCommentData, ReviewMessageData } from "./shared/review-comments"
+import type { ReviewFindings } from "./shared/review-findings" // kilocode_change - CannonBolt AG-020
 import { feedbackMetadata, parseFeedback, type BrowserFeedbackData } from "./shared/browser-feedback"
 import { mergeInjected } from "./shared/injected-prompt"
 import { completesWithoutStatus, goalControl } from "./kilo-provider/command-completion"
@@ -1930,11 +1931,16 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     this.releaseChildSession(message.sessionID)
   }
 
-  private async openChanges(sessionId?: string, turnId?: string, comment?: PRReviewCommentData): Promise<void> {
+  private async openChanges(
+    sessionId?: string,
+    turnId?: string,
+    comment?: PRReviewCommentData,
+    review?: ReviewFindings, // kilocode_change - CannonBolt AG-020
+  ): Promise<void> {
     const id = sessionId ?? this.currentSession?.id
     const dir = this.routeSessionDirectory(id)
     if (dir === null) return
-    const directory = comment
+    const directory = comment || review // kilocode_change - CannonBolt AG-020
       ? (dir ?? this.getWorkspaceDirectory(id))
       : id
         ? this.sessionGitDirectories.get(id)
@@ -1944,6 +1950,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       turnId,
       directory,
       comment,
+      review, // kilocode_change - CannonBolt AG-020
       beside: this.opts.topBarSurface === "tab",
       onComments: (comments: unknown[], autoSend: boolean) => {
         if (!this.canReceiveReviewComments() && this.reviewCommentsHandler) {
@@ -1968,6 +1975,8 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       dir: (sessionID) => this.getWorkspaceDirectory(sessionID ?? this.currentSession?.id),
       diff: this.diffVirtualProvider,
       openPRComment: (comment, sessionID) => this.openChanges(sessionID, undefined, comment),
+      // kilocode_change - CannonBolt AG-020
+      openReviewFindings: (review, sessionID) => this.openChanges(sessionID, undefined, undefined, review),
       openLink: this.openLinkHandler ? (url) => this.openLinkHandler!(url, this.currentSession?.id) : undefined,
       openMarkdown: (file, sessionID) => {
         if (!this.documentViewerProvider) return false

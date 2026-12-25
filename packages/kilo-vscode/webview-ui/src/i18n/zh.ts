@@ -1458,6 +1458,13 @@ export const dict = {
   "settings.experimental.browserLinks.external": "系统浏览器",
   "settings.experimental.browserLinks.integrated": "集成浏览器",
   "chat.search.searchingHistory": "正在搜索更早的消息…",
+  // kilocode_change start - CannonBolt AG-020
+  "review.findings.show": "在更改中显示审查发现",
+  "review.findings.unplaced": "不在“更改”所显示行上的发现：{{count}} 条。您仍可在聊天中查看。",
+  "review.findings.critical": "严重",
+  "review.findings.warning": "警告",
+  "review.findings.suggestion": "建议",
+  // kilocode_change end
   "browserTab.noSession": "从会话中打开浏览器以预览本地应用或公共 HTTPS 页面。",
   "browserTab.disabled": "集成浏览器已禁用。请在 CannonBolt 设置 > 实验性中启用。",
 } satisfies Partial<Record<Keys, string>>

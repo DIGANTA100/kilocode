@@ -1384,6 +1384,16 @@ export interface OpenPRCommentRequest {
   sessionID?: string
 }
 
+// kilocode_change start - CannonBolt AG-020: show a review report's findings in the Changes view
+export interface OpenReviewFindingsRequest {
+  type: "openReviewFindings"
+  /** The text part that holds the report. */
+  id: string
+  text: string
+  sessionID?: string
+}
+// kilocode_change end
+
 export interface DiffViewerSendCommentsRequest {
   type: "diffViewer.sendComments"
   comments: ReviewCommentEntry[]
@@ -2023,6 +2033,7 @@ export type WebviewMessage =
   | OpenChangesRequest
   | OpenDiffVirtualRequest
   | OpenPRCommentRequest
+  | OpenReviewFindingsRequest // kilocode_change - CannonBolt AG-020
   | DiffViewerSendCommentsRequest
   | DiffViewerSetDiffStyleRequest
   | DiffViewerSetMarkdownRenderRequest

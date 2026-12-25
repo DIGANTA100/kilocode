@@ -1554,6 +1554,13 @@ export const dict = {
   "settings.experimental.browserLinks.external": "Przeglądarka systemowa",
   "settings.experimental.browserLinks.integrated": "Zintegrowana przeglądarka",
   "chat.search.searchingHistory": "Wyszukiwanie we wcześniejszych wiadomościach…",
+  // kilocode_change start - CannonBolt AG-020
+  "review.findings.show": "Pokaż uwagi w Zmianach",
+  "review.findings.unplaced": "Poza wierszami widocznymi w Zmianach: {{count}}. Nadal możesz je przeczytać na czacie.",
+  "review.findings.critical": "Krytyczne",
+  "review.findings.warning": "Ostrzeżenie",
+  "review.findings.suggestion": "Sugestia",
+  // kilocode_change end
   "browserTab.noSession":
     "Otwórz przeglądarkę z sesji, aby wyświetlić podgląd lokalnej aplikacji lub publicznej strony HTTPS.",
   "browserTab.disabled":

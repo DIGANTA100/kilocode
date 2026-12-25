@@ -4,6 +4,7 @@ import type { WorktreeFileDiff } from "../src/types/messages"
 import { extractLines, type ReviewComment } from "./review-comments"
 import type { ReviewCommentEntry } from "../src/types/messages"
 import { post } from "../src/utils/webview-message"
+import type { FindingSeverity } from "../../src/shared/review-findings" // kilocode_change - CannonBolt AG-020
 
 export interface AnnotationLabels {
   commentOnLine: (line: number) => string
@@ -16,6 +17,7 @@ export interface AnnotationLabels {
   sendToChat: string
   edit: string
   delete: string
+  severity: (value: FindingSeverity) => string // kilocode_change - CannonBolt AG-020
 }
 
 export interface CommentFormActions {
@@ -46,6 +48,13 @@ export function labels(t: (key: string, params?: UiI18nParams) => string): Annot
     sendToChat: t("agentManager.review.sendToChat"),
     edit: t("common.edit"),
     delete: t("common.delete"),
+    // kilocode_change start - CannonBolt AG-020
+    severity: (value) => {
+      if (value === "critical") return t("review.findings.critical")
+      if (value === "warning") return t("review.findings.warning")
+      return t("review.findings.suggestion")
+    },
+    // kilocode_change end
   }
 }
 
@@ -121,6 +130,8 @@ interface AnnotationHandlers {
   /** Remember the destination so the next comment keeps the same choice. */
   onDestination?: (value: "local" | "github") => void
   mount?: CommentFormMount
+  /** Render a review finding's Markdown. Returns how to dispose it. */
+  markdown?: (host: HTMLElement, text: string) => (() => void) | undefined // kilocode_change - CannonBolt AG-020
   labels: AnnotationLabels
   activeTerminalId: () => string | undefined
   speech?: {
@@ -543,13 +554,26 @@ function buildSavedAnnotation(meta: AnnotationMeta, handlers: AnnotationHandlers
   }
 
   wrapper.className = "am-annotation"
+  wrapper.dataset.threadId = comment.id // kilocode_change - CannonBolt AG-020: the view can scroll to it
 
   const body = document.createElement("div")
   body.className = "am-annotation-comment"
 
   const text = document.createElement("div")
   text.className = "am-annotation-comment-text"
-  text.textContent = comment.comment
+  // kilocode_change start - CannonBolt AG-020: a finding of `/review` shows its severity and its Markdown
+  if (comment.severity) {
+    wrapper.classList.add("am-annotation-finding")
+    wrapper.dataset.severity = comment.severity
+    const chip = document.createElement("span")
+    chip.className = "am-annotation-severity"
+    chip.textContent = handlers.labels.severity(comment.severity)
+    body.appendChild(chip)
+  }
+  const dispose = comment.severity ? handlers.markdown?.(text, comment.comment) : undefined
+  if (dispose) handlers.track?.(meta, wrapper, dispose)
+  if (!dispose) text.textContent = comment.comment
+  // kilocode_change end
   body.appendChild(text)
 
   const actions = document.createElement("div")

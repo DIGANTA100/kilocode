@@ -1577,6 +1577,14 @@ export const dict = {
   "settings.experimental.browserLinks.external": "Systeembrowser",
   "settings.experimental.browserLinks.integrated": "Geïntegreerde browser",
   "chat.search.searchingHistory": "Eerdere berichten doorzoeken…",
+  // kilocode_change start - CannonBolt AG-020
+  "review.findings.show": "Bevindingen tonen in Wijzigingen",
+  "review.findings.unplaced":
+    "Niet op een regel die in Wijzigingen staat: {{count}}. Je kunt ze nog steeds in de chat lezen.",
+  "review.findings.critical": "Kritiek",
+  "review.findings.warning": "Waarschuwing",
+  "review.findings.suggestion": "Suggestie",
+  // kilocode_change end
   "browserTab.noSession":
     "Open de browser vanuit een sessie om een lokale applicatie of een openbare HTTPS-pagina te bekijken.",
   "browserTab.disabled":

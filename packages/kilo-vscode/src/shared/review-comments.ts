@@ -1,3 +1,5 @@
+import type { FindingSeverity } from "./review-findings" // kilocode_change - CannonBolt AG-020
+
 export interface ReviewCommentData {
   id: string
   file: string
@@ -5,6 +7,7 @@ export interface ReviewCommentData {
   line: number
   comment: string
   selectedText: string
+  severity?: FindingSeverity // kilocode_change - CannonBolt AG-020: set on a finding of `/review`
 }
 
 export interface PRReviewReply {

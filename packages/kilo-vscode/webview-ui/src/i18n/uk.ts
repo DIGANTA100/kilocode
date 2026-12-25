@@ -1564,6 +1564,13 @@ export const dict = {
   "settings.experimental.browserLinks.external": "Системний браузер",
   "settings.experimental.browserLinks.integrated": "Вбудований браузер",
   "chat.search.searchingHistory": "Пошук у попередніх повідомленнях…",
+  // kilocode_change start - CannonBolt AG-020
+  "review.findings.show": "Показати зауваження у змінах",
+  "review.findings.unplaced": "Не на рядках, показаних у змінах: {{count}}. Їх і далі можна прочитати в чаті.",
+  "review.findings.critical": "Критично",
+  "review.findings.warning": "Попередження",
+  "review.findings.suggestion": "Пропозиція",
+  // kilocode_change end
   "browserTab.noSession":
     "Відкрийте браузер із сеансу, щоб переглянути локальний застосунок або загальнодоступну HTTPS-сторінку.",
   "browserTab.disabled": "Вбудований браузер вимкнено. Увімкніть його в Налаштуваннях CannonBolt > Експериментальні.",

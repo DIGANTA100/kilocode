@@ -92,7 +92,8 @@ function status(comments?: PRComment[]): PRStatus {
   }
 }
 
-function harness() {
+// kilocode_change - CannonBolt AG-020: a test can bring its own sources
+function harness(catalog: object = { defaultSourceId: () => undefined, listAvailable: () => [] }) {
   const posted: Array<{
     type: string
     id?: string
@@ -132,7 +133,7 @@ function harness() {
   const provider = new DiffViewerProvider(
     {} as vscode.Uri,
     { getServerInfo: () => undefined } as never,
-    { defaultSourceId: () => undefined, listAvailable: () => [] } as never,
+    catalog as never, // kilocode_change - CannonBolt AG-020
     {
       sessionIdProvider: () => "sidebar",
       sessionDirectoryProvider: () => "/sidebar/repo",
@@ -227,6 +228,65 @@ describe("DiffViewerProvider.openFromCommand", () => {
     expect(fallback).toHaveBeenCalledWith(["default"], false)
   })
 })
+
+// kilocode_change start - CannonBolt AG-020
+describe("DiffViewerProvider review findings", () => {
+  const findings = [
+    { id: "review:part:1", file: "src/app.ts", line: 3, severity: "critical" as const, comment: "**Breaks**" },
+  ]
+  const sources = () => {
+    const built: Array<{ id: string; base?: string }> = []
+    return {
+      built,
+      defaultSourceId: (ctx: PanelContext) => ctx.initialSourceId,
+      listAvailable: () => [],
+      listWorkspaceBranches: async () => undefined,
+      build: (id: string, ctx: PanelContext) => {
+        built.push({ id, base: ctx.baseBranchOverride })
+        return {
+          descriptor: { id, type: id, group: "Git", capabilities: { revert: false, comments: true } },
+          fetch: async () => ({ diffs: [], stopPolling: true }),
+        }
+      },
+    }
+  }
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 5))
+
+  it("opens the reviewed diff, then sends the findings once", async () => {
+    const catalog = sources()
+    const h = harness(catalog)
+    h.received.fire({ type: "webviewReady" })
+    h.provider.openFromCommand({
+      sessionId: "session-1",
+      directory: "/repo",
+      review: { scope: "staged", findings },
+    })
+    await settle()
+    expect(catalog.built.at(-1)).toEqual({ id: "staged", base: undefined })
+    expect(h.contexts.at(-1)).toMatchObject({ initialSourceId: "staged", hidePicker: false })
+    const types = h.posted.map((message) => message.type)
+    expect(h.messages("diffViewer.reviewFindings")).toEqual([{ type: "diffViewer.reviewFindings", findings }] as never)
+    expect(types.lastIndexOf("diffViewer.diffs")).toBeLessThan(types.indexOf("diffViewer.reviewFindings"))
+
+    h.received.fire({ type: "selectSource", id: "workspace" })
+    await settle()
+    expect(h.messages("diffViewer.reviewFindings")).toHaveLength(1)
+  })
+
+  it("compares a branch review with the base it used", async () => {
+    const catalog = sources()
+    const h = harness(catalog)
+    h.provider.openFromCommand({
+      sessionId: "session-1",
+      directory: "/repo",
+      review: { scope: "branch", base: "origin/dev", findings },
+    })
+    await settle()
+    expect(catalog.built).toEqual([{ id: "workspace", base: "origin/dev" }])
+    expect(h.messages("diffViewer.reviewFindings")).toHaveLength(1)
+  })
+})
+// kilocode_change end
 
 describe("DiffViewerProvider remote PR comments", () => {
   it("routes PR snapshot loading and new comment creation from the standalone panel", async () => {

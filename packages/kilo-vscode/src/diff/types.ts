@@ -2,6 +2,8 @@ export interface PanelContext {
   workspaceRoot: string | undefined
   sessionId?: string
   comment?: import("../shared/review-comments").PRReviewCommentData
+  /** A review report whose findings are shown as comments. */
+  review?: import("../shared/review-findings").ReviewFindings // kilocode_change - CannonBolt AG-020
   beside?: boolean
   /** Overrides the computed default source on open. */
   initialSourceId?: string

@@ -103,7 +103,7 @@ function reactionProps(ctrl: ReactionController | undefined, comment: PRComment)
 function findTarget(container: HTMLElement, id: string, place: "inline" | "outside"): HTMLElement | undefined {
   const selector =
     place === "inline"
-      ? ".am-remote-comment-annotations [data-thread-id]"
+      ? ".am-remote-comment-annotations [data-thread-id], .am-annotation[data-thread-id]" // kilocode_change - CannonBolt AG-020
       : ".am-remote-comments-outside [data-thread-id]"
   for (const node of container.querySelectorAll<HTMLElement>(selector)) {
     if (node.dataset.threadId === id) return node

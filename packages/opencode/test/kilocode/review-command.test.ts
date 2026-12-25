@@ -56,6 +56,15 @@ describe("review command", () => {
     expect(text).toContain("Guidance-only input such as `focus on tests` also stays on the uncommitted default")
   })
 
+  // kilocode_change start - CannonBolt AG-020: the Changes view reads this form (kilo-vscode review-findings.ts)
+  test("asks for findings the Changes view can place on their lines", () => {
+    const text = cmd.template as string
+    expect(text).toContain("CannonBolt shows each finding as a comment on its line in the Changes view")
+    expect(text).toContain("#### 1. [CRITICAL] `path/to/file.ts:line`: Short title from the table")
+    expect(text).toContain("## Local Review for **staged changes**")
+  })
+  // kilocode_change end
+
   test("documents explicit uncommitted review", () => {
     const text = cmd.template as string
     expect(text).toContain("`/review uncommitted [guidance]`")

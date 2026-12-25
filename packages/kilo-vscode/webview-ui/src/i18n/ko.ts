@@ -1519,6 +1519,13 @@ export const dict = {
   "settings.experimental.browserLinks.external": "시스템 브라우저",
   "settings.experimental.browserLinks.integrated": "통합 브라우저",
   "chat.search.searchingHistory": "이전 메시지를 검색하는 중…",
+  // kilocode_change start - CannonBolt AG-020
+  "review.findings.show": "변경 사항에서 지적 보기",
+  "review.findings.unplaced": "변경 사항에 표시된 줄에 없는 지적: {{count}}개. 채팅에서 계속 볼 수 있습니다.",
+  "review.findings.critical": "심각",
+  "review.findings.warning": "경고",
+  "review.findings.suggestion": "제안",
+  // kilocode_change end
   "browserTab.noSession": "세션에서 브라우저를 열어 로컬 애플리케이션이나 공개 HTTPS 페이지를 미리 보세요.",
   "browserTab.disabled": "통합 브라우저가 비활성화되어 있습니다. CannonBolt 설정 > 실험에서 활성화하세요.",
 }

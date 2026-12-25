@@ -1464,6 +1464,13 @@ export const dict = {
   "settings.experimental.browserLinks.external": "系統瀏覽器",
   "settings.experimental.browserLinks.integrated": "整合瀏覽器",
   "chat.search.searchingHistory": "正在搜尋較早的訊息…",
+  // kilocode_change start - CannonBolt AG-020
+  "review.findings.show": "在變更中顯示審查發現",
+  "review.findings.unplaced": "不在「變更」所顯示行上的發現：{{count}} 則。您仍可在聊天中查看。",
+  "review.findings.critical": "嚴重",
+  "review.findings.warning": "警告",
+  "review.findings.suggestion": "建議",
+  // kilocode_change end
   "browserTab.noSession": "從工作階段開啟瀏覽器以預覽本機應用程式或公開 HTTPS 頁面。",
   "browserTab.disabled": "整合瀏覽器已停用。請在 CannonBolt 設定 > 實驗性中啟用。",
 } satisfies Partial<Record<Keys, string>>

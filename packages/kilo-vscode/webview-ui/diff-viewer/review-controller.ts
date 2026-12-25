@@ -35,6 +35,7 @@ import {
 } from "./review-annotations"
 import { createReviewAnnotationSpeechRenderer } from "./review-annotation-speech"
 import { createReviewSpeech, keepsNativeFocus, reviewFocus } from "./review-setup"
+import { createCommentMarkdown, type CommentMarkdown } from "./comment-markdown" // kilocode_change - CannonBolt AG-020
 import { createRemoteCommentController, createRemoteFocus, type DiffAnnotationMeta } from "./remote-comment-renderer"
 import { createReviewOpenState } from "./review-state"
 import { createReviewScrollPreserver } from "./review-scroll"
@@ -51,6 +52,7 @@ type Props = {
   rows: Accessor<WorktreeFileDiff[]>
   comments: Accessor<ReviewComment[]>
   setComments: (comments: ReviewComment[]) => void
+  markdown?: CommentMarkdown // kilocode_change - CannonBolt AG-020
   composer: () => ReviewComposer
   key: Accessor<string | undefined>
   preserveScroll: (run: () => void) => void
@@ -274,6 +276,7 @@ export function createReviewController(props: Props) {
       completeRemoteDraft,
       onDestination: setPreferredDestination,
       mount: props.commentForm?.(),
+      markdown: props.markdown, // kilocode_change - CannonBolt AG-020
       labels: labels(props.label),
       activeTerminalId: props.activeTerminalId,
       speech,
@@ -434,6 +437,9 @@ export function createReviewView(
   const focus = createRemoteFocus(root, setFocused, { root: scroller, to: (offset) => virtualizer()?.scrollTo(offset) })
   const focusViewport = () => (scroller() ? reviewFocus(scroller) : reviewFocus(root))
   const handles = new Map<string, DiffHandle>()
+  // kilocode_change start - CannonBolt AG-020: a review finding is a local comment, and can be focused too
+  const finding = (id: string | undefined) => props.comments.find((comment) => comment.id === id)
+  // kilocode_change end
   const reveal = (file: string) => {
     const diff = props.diffs.find((item) => item.file === file)
     if (!diff || (props.markdownRender && isMarkdownFile(file)) || !shouldVirtualizeDiff(diff)) return true
@@ -444,7 +450,8 @@ export function createReviewView(
           .anchors.get(file)
           ?.find((item) => item.comments.some((comment) => comment.threadId === target.id))
       : undefined
-    return anchor ? (handles.get(file)?.scrollToLine(anchor.line, anchor.side) ?? false) : false
+    const place = anchor ?? finding(target?.id) // kilocode_change - CannonBolt AG-020
+    return place ? (handles.get(file)?.scrollToLine(place.line, place.side) ?? false) : false
   }
   const register = (file: string, handle: DiffHandle | undefined) => {
     if (!handle) return void handles.delete(file)
@@ -469,6 +476,7 @@ export function createReviewView(
     onSendAll: props.onSendAll,
     commentForm: () => overrides?.commentForm ?? props.commentForm,
     commentsGithub: overrides?.commentsGithub ?? props.commentsGithub,
+    markdown: createCommentMarkdown(), // kilocode_change - CannonBolt AG-020
   })
   const pinned = createMemo(() => {
     const keep = new Set(review.pinned())
@@ -504,7 +512,8 @@ export function createReviewView(
             if (index >= 0) virtualizer()?.scrollToIndex(index, { offset: -8, smooth: false })
             request(diff)
           },
-          () => remote.location(target.file, target.id),
+          // kilocode_change - CannonBolt AG-020
+          () => (finding(target.id) ? "inline" : remote.location(target.file, target.id)),
           () => reveal(target.file),
         )
       },

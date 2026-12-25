@@ -1567,6 +1567,14 @@ export const dict = {
   "settings.experimental.browserLinks.external": "Navegador del sistema",
   "settings.experimental.browserLinks.integrated": "Navegador integrado",
   "chat.search.searchingHistory": "Buscando en mensajes anteriores…",
+  // kilocode_change start - CannonBolt AG-020
+  "review.findings.show": "Mostrar hallazgos en Cambios",
+  "review.findings.unplaced":
+    "Fuera de las líneas que se muestran en Cambios: {{count}}. Puedes seguir leyéndolos en el chat.",
+  "review.findings.critical": "Crítico",
+  "review.findings.warning": "Advertencia",
+  "review.findings.suggestion": "Sugerencia",
+  // kilocode_change end
   "browserTab.noSession":
     "Abre el navegador desde una sesión para previsualizar una aplicación local o una página HTTPS pública.",
   "browserTab.disabled": "El navegador integrado está desactivado. Actívalo en Ajustes de CannonBolt > Experimental.",

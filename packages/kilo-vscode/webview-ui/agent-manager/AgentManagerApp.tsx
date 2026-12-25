@@ -170,6 +170,7 @@ import { useTabScroll } from "./tab-scroll"
 import { DiffPanelCache } from "./DiffPanelCache"
 import { createPRNavigation, PRPanelHost } from "./pr/PRPanelHost"
 import { createPRReview } from "./pr/review"
+import { createAgentFindings } from "./agent-findings" // kilocode_change - CannonBolt AG-020
 import { createPRDiffCommentState } from "./pr/diff-comment-state"
 import { createRevertFile } from "./revert-file"
 import { FullScreenDiffView } from "../diff-viewer/FullScreenDiffView"
@@ -1655,6 +1656,30 @@ const AgentManagerContent: Component = () => {
       panels.open(SidePanel.Diff)
     },
   })
+  // kilocode_change start - CannonBolt AG-020: the findings of a review, as comments on their lines
+  const findings = createAgentFindings({
+    context: diffCtx,
+    project: activeProjectId,
+    current: () => session.currentSessionID() ?? activePendingId(),
+    sessions: session.sessions,
+    managed: managedSessions,
+    selected: diffScopeId,
+    remote: () => remote.focus(diffScopeId()),
+    diffs: (project, id) => diffDatas()[diffDataKey(project, id)],
+    request: (id, file) => diffs.requestDiffFile(id, file),
+    comments: (id) => readReviewComments(reviewCommentsByContext(), currentProjectId() ?? "single", id),
+    setComments: (id, comments) =>
+      setReviewCommentsByContext((prev) => setReviewComments(prev, currentProjectId() ?? "single", id, comments)),
+    select: review.select,
+    selectBase: review.selectBase,
+    show: () => {
+      closeHistory()
+      setReviewActive(false)
+      panels.open(SidePanel.Diff)
+    },
+    unplaced: (count) => showToast({ title: t("review.findings.unplaced", { count }) }),
+  })
+  // kilocode_change end
   const prDiffComments = createPRDiffCommentState({
     post: vscode.postMessage,
     onMessage: vscode.onMessage,
@@ -2437,7 +2462,7 @@ const AgentManagerContent: Component = () => {
                       prSnapshot={prDiffComments.snapshot}
                       prLoading={prDiffComments.loading}
                       prError={prDiffComments.error}
-                      focusedComment={remote.focus}
+                      focusedComment={(key) => findings.focus(key) ?? remote.focus(key)} // kilocode_change - CannonBolt AG-020
                       composer={composers.get}
                       lead={() => diffScopeControls(true)}
                       canRevert={scopeCapabilities(review.scope()).revert}
