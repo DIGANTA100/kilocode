@@ -10,6 +10,7 @@ import { formatCompactCount } from "../../utils/format"
 // kilocode_change start - CannonBolt AG-017: the session's Gateway-Lite totals
 import { GatewaySessionUsage } from "./GatewaySessionUsage"
 import { gatewayTaskIds } from "../../context/gateway-task-usage"
+import { SubagentUsage } from "./SubagentUsage" // CannonBolt AG-029
 // kilocode_change end
 
 interface TaskUsageProps {
@@ -107,6 +108,8 @@ export const TaskUsage: Component<TaskUsageProps> = (props) => {
                 </section>
               )}
             </For>
+            {/* kilocode_change - CannonBolt AG-029 */}
+            <SubagentUsage subagents={props.usage?.subagents} count={count} cost={cost} />
             {/* kilocode_change - CannonBolt AG-017 */}
             <Show when={gateway()}>{(info) => <GatewaySessionUsage ids={info().ids} steps={info().steps} />}</Show>
           </div>

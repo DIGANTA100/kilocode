@@ -78,7 +78,17 @@ export function groupModelUsage(models: SessionModelUsage["models"], providers: 
   return [...groups.values()]
 }
 
-export function modelUsageName(model: SessionModelUsage["models"][number], providers: Record<string, Provider>) {
+// kilocode_change start - CannonBolt AG-029
+/** A sub-agent's title without the "(@explore subagent)" the engine adds: its agent is shown beside it. */
+export function subagentTitle(title: string) {
+  return title.replace(/\s*\(@[^()]* subagent\)$/, "") || title
+}
+// kilocode_change end
+
+// kilocode_change - CannonBolt AG-029: the ids are all it needs
+type ModelIds = Pick<SessionModelUsage["models"][number], "providerID" | "modelID">
+
+export function modelUsageName(model: ModelIds, providers: Record<string, Provider>) {
   const provider = providers[model.providerID]
   const id = model.modelID.replace(DATE_SUFFIX, "")
   const name = provider?.models[model.modelID]?.name ?? provider?.models[id]?.name ?? id
