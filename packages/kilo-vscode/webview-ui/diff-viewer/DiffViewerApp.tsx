@@ -104,7 +104,7 @@ const DiffViewerContent: Component = () => {
     request: (_, file) => requestDiffFile(file),
     comments: () => comments(),
     setComments: (_, next) => setComments(next),
-    unplaced: (count) => showToast({ title: t("review.findings.unplaced", { count }) }),
+    unplaced: (count) => showToast({ description: t("review.findings.unplaced", { count }) }),
   })
   // kilocode_change end
 

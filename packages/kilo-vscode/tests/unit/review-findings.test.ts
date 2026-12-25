@@ -184,7 +184,11 @@ describe("placeFindings", () => {
     const { placed } = placeFindings([finding("a.ts", 2)], [diff("a.ts")])
     const text = formatReviewCommentsMarkdown(placed)
     expect(text).toContain("(line 2):")
-    expect(parseReview({ version: 1, comments: placed }, text)?.comments).toHaveLength(1)
+    const sent = parseReview({ version: 1, comments: placed }, text)?.comments
+    expect(sent).toHaveLength(1)
+    expect(sent![0]).toMatchObject({ severity: "warning" })
+    const odd = placed.map((item) => ({ ...item, severity: "<b>" }))
+    expect(parseReview({ version: 1, comments: odd }, text)?.comments[0]).not.toHaveProperty("severity")
   })
 })
 

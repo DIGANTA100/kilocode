@@ -1,4 +1,4 @@
-import type { FindingSeverity } from "./review-findings" // kilocode_change - CannonBolt AG-020
+import { isFindingSeverity, type FindingSeverity } from "./review-findings" // kilocode_change - CannonBolt AG-020
 
 export interface ReviewCommentData {
   id: string
@@ -268,7 +268,10 @@ function parseComment(value: unknown): ReviewCommentEntry | undefined {
   if (side !== "additions" && side !== "deletions") return undefined
   if (typeof line !== "number" || !Number.isInteger(line) || line < 1) return undefined
 
-  return { id, file, side, line, comment, selectedText }
+  // kilocode_change start - CannonBolt AG-020: a finding keeps its severity in the chat
+  const severity = isFindingSeverity(item.severity) ? { severity: item.severity } : {}
+  return { id, file, side, line, comment, selectedText, ...severity }
+  // kilocode_change end
 }
 
 function weight(item: ReviewCommentEntry): number {

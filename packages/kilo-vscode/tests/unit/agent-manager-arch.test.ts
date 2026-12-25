@@ -282,6 +282,18 @@ describe("Agent Manager CSS/TSX Consistency", () => {
   })
 })
 
+// kilocode_change start - CannonBolt AG-020
+describe("Agent Manager chat bubble", () => {
+  it("never asks for more width than its column, so a long message wraps", () => {
+    const css = readAllCss().replace(/\/\*[\s\S]*?\*\//g, "")
+    const rules = [...css.matchAll(/([^{}]*user-message-(?:text|body)[^{}]*)\{([^{}]*)\}/g)]
+    expect(rules.length).toBeGreaterThan(0)
+    // min-width wins over max-width, so max-content here pushes the text out of the bubble.
+    expect(rules.filter((rule) => /min-width:\s*max-content/.test(rule[2]!)).map((rule) => rule[1]!.trim())).toEqual([])
+  })
+})
+// kilocode_change end
+
 describe("Browser module boundaries", () => {
   it("keeps browser core independent from Agent Manager and VS Code context", () => {
     const files = ["BrowserPanel.tsx", "controller.ts", "types.ts", "index.ts"]

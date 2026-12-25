@@ -21,6 +21,7 @@ const { createAgentFindings } = await import("../../webview-ui/agent-manager/age
 const { createFindingPlacement } = await import("../../webview-ui/diff-viewer/review-findings")
 const { buildReviewAnnotation, labels } = await import("../../webview-ui/diff-viewer/review-annotations")
 const { createCommentMarkdown } = await import("../../webview-ui/diff-viewer/comment-markdown")
+const { ReviewComments } = await import("../../webview-ui/src/components/chat/ReviewComments")
 const { useLanguage } = await import("../../webview-ui/src/context/language")
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -201,3 +202,16 @@ const plain = annotate({ ...placed[0]!, id: "mine", severity: undefined, comment
 assert.equal(plain.dataset.severity, undefined)
 assert.match(plain.textContent!, /\*\*as typed\*\*/)
 dispose()
+
+// Sent to the chat, a finding reads as text in its short form and as Markdown when opened.
+const own = { ...placed[0]!, id: "mine", severity: undefined, comment: "**as typed**" }
+const close = mount(() => <ReviewComments comments={[placed[0]!, own]} variant="message" />)
+const rows = [...root.querySelectorAll(".prompt-review-row")]
+const short = rows.map((row) => row.querySelector(".prompt-review-row-preview")!.textContent!)
+assert.ok(short[0]!.startsWith("Breaks the build\nTWO is not defined."), short[0])
+assert.equal(short[1], "**as typed**")
+for (const row of rows) row.querySelector<HTMLButtonElement>(".prompt-review-row-main")!.click()
+await wait()
+assert.equal(node(".prompt-review-row-text strong", rows[0]!).textContent, "Breaks the build")
+assert.equal(node(".prompt-review-row-text", rows[1]!).textContent, "**as typed**")
+close()

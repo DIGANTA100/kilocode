@@ -165,7 +165,7 @@
 
 .am-layout .chat-view [data-component="user-message"] [data-slot="user-message-text"] {
   width: auto;
-  min-width: max-content;
+  min-width: 0; /* CannonBolt AG-020: max-content beat max-width, so a long message ran out of its bubble */
   max-width: 100%;
   margin: 0;
   padding: 0;
@@ -180,7 +180,7 @@
 
 .am-layout .chat-view [data-component="user-message"] [data-slot="user-message-body"] p {
   width: auto;
-  min-width: max-content;
+  min-width: 0;
   max-width: 100%;
   margin: 0;
   overflow-wrap: break-word;

@@ -1677,7 +1677,7 @@ const AgentManagerContent: Component = () => {
       setReviewActive(false)
       panels.open(SidePanel.Diff)
     },
-    unplaced: (count) => showToast({ title: t("review.findings.unplaced", { count }) }),
+    unplaced: (count) => showToast({ description: t("review.findings.unplaced", { count }) }),
   })
   // kilocode_change end
   const prDiffComments = createPRDiffCommentState({

@@ -24,6 +24,18 @@ export interface ReviewFindings {
   findings: ReviewFinding[]
 }
 
+export function isFindingSeverity(value: unknown): value is FindingSeverity {
+  return value === "critical" || value === "warning" || value === "suggestion"
+}
+
+/** A finding's Markdown as the plain lines a short preview has room for. */
+export function findingPreview(comment: string): string {
+  return comment
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/`([^`\n]+)`/g, "$1")
+    .replace(/\n{2,}/g, "\n")
+}
+
 const TEXT_LIMIT = 500_000
 const COMMENT_LIMIT = 20_000
 const FINDING_LIMIT = 100
