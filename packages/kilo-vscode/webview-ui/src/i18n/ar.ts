@@ -299,6 +299,9 @@ export const dict = {
   "notification.permission.descriptionSandboxEscalation":
     "يُشغّل هذا الأمر بالكامل مع إزالة قيود نظام الملفات والشبكة، لهذا الأمر فقط. يجب أن يكتب Git في .git، وهو للقراءة فقط داخل البيئة المعزولة ويقع خارج شجرة العمل في worktree مرتبط. لا توافق قواعد سماح Bash والموافقة التلقائية على هذا الطلب تلقائياً أبداً.",
   "ui.permission.manageAutoApprove": "إدارة قواعد الموافقة التلقائية",
+  "ui.permission.risk.remoteScript": "يشغّل نصًا برمجيًا من الإنترنت مباشرةً دون أن يقرأه أحد أولًا.",
+  "ui.permission.risk.install": "يثبّت برامج. تعمل نصوص الإعداد الخاصة بها على هذا الكمبيوتر.",
+  "ui.permission.risk.network": "يستخدم الشبكة: يمكنه إرسال البيانات أو تنزيلها.",
   "ui.permission.reject": "رفض",
   "ui.permission.feedbackPlaceholder": "أخبر CannonBolt بما يجب فعله بشكل مختلف",
   "ui.permission.feedbackHint": "Enter للرفض، Esc للإلغاء",

@@ -1,7 +1,9 @@
 import { BackgroundProcess } from "@/kilocode/background-process"
 import { Tool } from "@/tool/tool"
-import { FSUtil } from "@opencode-ai/core/fs-util"
-import { containsPath } from "@/project/instance-context"
+import { ShellPermission } from "@/tool/shell"
+import { Shell } from "@opencode-ai/core/shell"
+import type { FSUtil } from "@opencode-ai/core/fs-util"
+import type { ChildProcessSpawner } from "effect/unstable/process/ChildProcessSpawner"
 import { InstanceState } from "@/effect/instance-state"
 import { KiloSession } from "@/kilocode/session"
 import { SessionID } from "@/session/schema"
@@ -221,12 +223,17 @@ function monitor(params: Params, ctx: Tool.Context<Meta>, info: BackgroundProces
   })
 }
 
-export const BackgroundProcessTool = Tool.define<typeof Params, Meta, never, "background_process">(
+export const BackgroundProcessTool = Tool.define<
+  typeof Params,
+  Meta,
+  ChildProcessSpawner | FSUtil.Service,
+  "background_process"
+>(
   "background_process",
-  Effect.succeed({
+  Effect.map(ShellPermission, (permission) => ({
     description: DESCRIPTION,
     parameters: Params,
-    execute: (params, ctx) =>
+    execute: (params: Params, ctx: Tool.Context<Meta>) =>
       Effect.gen(function* () {
         if (params.action === "list") {
           const list = yield* Effect.promise(() => BackgroundProcess.list({ sessionID: ctx.sessionID }))
@@ -283,21 +290,14 @@ export const BackgroundProcessTool = Tool.define<typeof Params, Meta, never, "ba
         if (err) return invalid(params.action, err)
         const inst = yield* InstanceState.context
         const cwd = path.resolve(inst.directory, params.workdir ?? inst.directory)
-        if (!containsPath(cwd, inst)) {
-          const pattern =
-            process.platform === "win32" ? FSUtil.normalizePathPattern(path.join(cwd, "*")) : path.join(cwd, "*")
-          yield* ctx.ask({
-            permission: "external_directory",
-            patterns: [pattern],
-            always: [pattern],
-            metadata: { command, access: "unknown" },
-          })
-        }
-        yield* ctx.ask({
-          permission: "bash",
-          patterns: [command],
-          always: [command.split(/\s+/, 1)[0] + " *"],
-          metadata: { command, description: params.description, action: "start", backgroundProcess: true },
+        // CannonBolt SC-010: the shell tool's own gate. Asking once for the whole line let `ls && curl … | sh`
+        // through on the rule for `ls`; every command in it, and every folder it reaches, is checked here too.
+        yield* permission.ask(ctx, {
+          command,
+          cwd,
+          shell: Shell.acceptable(),
+          description: params.description,
+          metadata: { action: "start", backgroundProcess: true },
         })
 
         const info = yield* Effect.promise(() =>
@@ -318,5 +318,5 @@ export const BackgroundProcessTool = Tool.define<typeof Params, Meta, never, "ba
           metadata: { processID: info.id, status: info.status },
         }
       }),
-  }),
+  })),
 )

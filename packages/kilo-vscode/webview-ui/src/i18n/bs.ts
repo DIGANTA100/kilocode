@@ -307,6 +307,9 @@ export const dict = {
   "notification.permission.descriptionSandboxEscalation":
     "Ovo izvršava cijelu komandu bez ograničenja datotečnog sistema i mreže, samo za ovu komandu. Git mora pisati u .git, koji je samo za čitanje u sandboxu i nalazi se izvan radnog stabla u povezanom worktreeu. Bash pravila dozvola i automatsko odobravanje nikada ne odobravaju ovaj upit automatski.",
   "ui.permission.manageAutoApprove": "Upravljanje pravilima automatskog odobravanja",
+  "ui.permission.risk.remoteScript": "Pokreće skriptu direktno s interneta, a da je niko prethodno nije pročitao.",
+  "ui.permission.risk.install": "Instalira softver. Njegove instalacijske skripte se izvršavaju na ovom računaru.",
+  "ui.permission.risk.network": "Koristi mrežu: može slati ili preuzimati podatke.",
   "ui.permission.reject": "Odbij",
   "ui.permission.feedbackPlaceholder": "Recite CannonBolt-u šta da uradi drugačije",
   "ui.permission.feedbackHint": "Enter za odbijanje, Esc za otkazivanje",

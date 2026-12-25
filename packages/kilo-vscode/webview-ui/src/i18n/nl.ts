@@ -311,6 +311,10 @@ export const dict = {
   "notification.permission.descriptionSandboxEscalation":
     "Dit voert het hele commando uit zonder beperkingen voor het bestandssysteem en netwerk, alleen voor dit commando. Git moet naar .git schrijven, dat alleen-lezen is in de sandbox en bij een gekoppelde worktree buiten de worktree ligt. Bash-toestemmingsregels en automatisch goedkeuren keuren deze aanvraag nooit automatisch goed.",
   "ui.permission.manageAutoApprove": "Beheer automatisch goedkeuren regels",
+  "ui.permission.risk.remoteScript":
+    "Voert een script rechtstreeks vanaf het internet uit, zonder dat iemand het eerst leest.",
+  "ui.permission.risk.install": "Installeert software. De installatiescripts worden op deze computer uitgevoerd.",
+  "ui.permission.risk.network": "Gebruikt het netwerk: kan gegevens verzenden of downloaden.",
   "ui.permission.reject": "Weigeren",
   "ui.permission.feedbackPlaceholder": "Vertel CannonBolt wat het anders moet doen",
   "ui.permission.feedbackHint": "Enter om te weigeren, Esc om te annuleren",

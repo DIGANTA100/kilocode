@@ -107,6 +107,37 @@ check({ ...base, toolName: "bash", args: { command: `echo start\nprintf ${RAW}x\
   escaped(code, "Ordinary command")
 })
 
+// CannonBolt SC-010: what makes a command risky, once each and most serious first.
+const risks = (args: PermissionRequest["args"], toolName = "bash") => {
+  const found: string[] = []
+  check({ ...base, toolName, args: { command: "x", ...args } }, (root) => {
+    for (const node of root.querySelectorAll('[data-slot="permission-risk"]')) found.push(node.textContent ?? "")
+  })
+  return found
+}
+const { dict: english } = await import("../../webview-ui/src/i18n/en")
+Object.assign(labels, english)
+assert.deepEqual(risks({}), [], "An ordinary command got a warning")
+assert.deepEqual(risks({ risks: ["network"] }), ["Uses the network: it can send or download data."])
+assert.deepEqual(risks({ risks: ["network", "install"] }), [
+  "Installs software. Its setup scripts run on this computer.",
+  "Uses the network: it can send or download data.",
+])
+assert.deepEqual(risks({ risks: ["remoteScript", "network"] }), [
+  "Runs a script straight from the internet, without anyone reading it first.",
+])
+assert.deepEqual(risks({ risks: ["install"], skillShell: true, commands: ["npm ci"], command: undefined }), [
+  "Installs software. Its setup scripts run on this computer.",
+])
+assert.deepEqual(risks({ risks: ["network"] }, "external_directory"), [], "The folder question repeated the warning")
+assert.deepEqual(risks({ risks: ["constructor"] }), [], "An unknown risk was shown")
+for (const key of Object.keys(english)) delete labels[key]
+Object.assign(labels, {
+  "ui.permission.toolLabel.read": "Read",
+  "ui.permission.toolLabel.globSearch": "Glob Search",
+  "ui.permission.toolLabel.externalDirectory": "Access External Directory",
+})
+
 // Every pattern path in a multi-pattern request.
 check({ ...base, toolName: "read", patterns: ["src/app.ts", `src/${RAW}gnp.exe`], args: {} }, (root) => {
   const paths = Array.from(root.querySelectorAll('[data-slot="permission-pattern"]'), (node) => node.textContent)

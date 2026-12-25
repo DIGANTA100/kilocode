@@ -307,6 +307,9 @@ export const dict = {
   "notification.permission.descriptionSandboxEscalation":
     "이 명령에만 적용되며, 파일 시스템 및 네트워크 제한을 해제하고 명령 전체를 실행합니다. Git은 .git에 기록해야 하며, 이 경로는 샌드박스에서 읽기 전용이고 연결된 worktree에서는 해당 worktree 밖에 있습니다. Bash 허용 규칙과 자동 승인은 이 프롬프트를 자동으로 승인하지 않습니다.",
   "ui.permission.manageAutoApprove": "자동 승인 규칙 관리",
+  "ui.permission.risk.remoteScript": "인터넷의 스크립트를 아무도 먼저 읽지 않은 채 바로 실행합니다.",
+  "ui.permission.risk.install": "소프트웨어를 설치합니다. 설치 스크립트가 이 컴퓨터에서 실행됩니다.",
+  "ui.permission.risk.network": "네트워크를 사용합니다. 데이터를 보내거나 다운로드할 수 있습니다.",
   "ui.permission.reject": "거부",
   "ui.permission.feedbackPlaceholder": "CannonBolt가 다르게 하길 원하는 내용을 알려주세요",
   "ui.permission.feedbackHint": "Enter로 거부, Esc로 취소",

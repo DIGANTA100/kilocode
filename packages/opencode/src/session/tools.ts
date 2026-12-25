@@ -156,21 +156,24 @@ export const resolve = Effect.fn("SessionTools.resolve")(function* (input: {
           ),
           // record why the call was denied too, so JSON exports and clients can explain the denial
           Effect.tapErrorTag("PermissionDeniedError", (err) =>
-            input.processor.metadata(options.toolCallId, {
-              metadata: {
-                approval: PermissionProvenance.tagOutsideWorkspace(
-                  PermissionProvenance.classifyDenial({
-                    ruleset: err.ruleset,
-                    permission: req.permission,
-                    patterns: req.patterns,
-                    agent: input.agent.name,
-                    origins: permissionOrigins,
-                  }),
-                  req.permission,
-                  PermissionProvenance.filepathOf(req.metadata),
-                ),
-              },
-            }),
+            // SC-010: a blocked command was not decided by a rule; its error already says why
+            err.reason
+              ? Effect.void
+              : input.processor.metadata(options.toolCallId, {
+                  metadata: {
+                    approval: PermissionProvenance.tagOutsideWorkspace(
+                      PermissionProvenance.classifyDenial({
+                        ruleset: err.ruleset,
+                        permission: req.permission,
+                        patterns: req.patterns,
+                        agent: input.agent.name,
+                        origins: permissionOrigins,
+                      }),
+                      req.permission,
+                      PermissionProvenance.filepathOf(req.metadata),
+                    ),
+                  },
+                }),
           ),
           Effect.asVoid,
           Effect.orDie,

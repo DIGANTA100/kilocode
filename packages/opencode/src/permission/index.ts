@@ -20,6 +20,7 @@ import { drainCovered } from "@/kilocode/permission/drain"
 import { ReadPermission } from "@/kilocode/permission/read"
 import { AgentManagerPermission } from "@/kilocode/permission/agent-manager" // kilocode_change
 import { ExternalDirectoryPermission } from "@/kilocode/permission/external-directory"
+import { CommandSafety } from "@/kilocode/permission/command-safety" // CannonBolt SC-010
 // kilocode_change end
 
 export const Event = PermissionV1.Event
@@ -200,6 +201,17 @@ const layer = Layer.effect(
       const { ruleset, hardRuleset, ...request } = input
       const s = yield* InstanceState.get(state)
       const local = s.session[request.sessionID] ?? []
+      // SC-010: a command that wipes a disk, a home or system folder or a registry hive never runs. Checked
+      // before every rule, saved approval and auto-approve, and before the user could be asked.
+      const safety = CommandSafety.request(request, {
+        cwd: yield* InstanceState.directory,
+        home: os.homedir(),
+        windows: process.platform === "win32",
+      })
+      if (safety.block) {
+        yield* Effect.logWarning("command blocked", { permission: request.permission, reason: safety.block })
+        return yield* new DeniedError({ ruleset: [], reason: safety.block })
+      }
       // kilocode_change end
       let needsAsk = false
       let approvedRule: Rule | undefined // kilocode_change - remember the rule that auto-approved
@@ -268,6 +280,7 @@ const layer = Layer.effect(
         // kilocode_change start - disable persistence for protected config paths outside one exact global skill
         metadata: {
           ...request.metadata,
+          ...(safety.risks.length > 0 ? { risks: safety.risks } : {}), // SC-010: the approval card says why it matters
           ...(skill ? { rules: [skill] } : {}),
           ...(isProtected && skill === undefined
             ? { [ConfigProtection.DISABLE_ALWAYS_KEY]: true, [ConfigProtection.CONFIG_PROTECTED_KEY]: true }

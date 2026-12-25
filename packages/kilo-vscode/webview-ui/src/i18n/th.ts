@@ -305,6 +305,9 @@ export const dict = {
   "notification.permission.descriptionSandboxEscalation":
     "การดำเนินการนี้จะรันคำสั่งทั้งหมดโดยไม่มีการจำกัดระบบไฟล์และเครือข่าย สำหรับคำสั่งนี้เท่านั้น Git ต้องเขียนลงใน .git ซึ่งเป็นแบบอ่านอย่างเดียวในแซนด์บ็อกซ์ และอยู่นอก worktree สำหรับ worktree ที่เชื่อมโยง กฎอนุญาตของ Bash และการอนุมัติอัตโนมัติจะไม่อนุมัติพร้อมท์นี้โดยอัตโนมัติ",
   "ui.permission.manageAutoApprove": "จัดการกฎการอนุมัติอัตโนมัติ",
+  "ui.permission.risk.remoteScript": "เรียกใช้สคริปต์จากอินเทอร์เน็ตโดยตรงโดยไม่มีใครอ่านก่อน",
+  "ui.permission.risk.install": "ติดตั้งซอฟต์แวร์ สคริปต์ติดตั้งจะทำงานบนคอมพิวเตอร์เครื่องนี้",
+  "ui.permission.risk.network": "ใช้เครือข่าย: อาจส่งหรือดาวน์โหลดข้อมูล",
   "ui.permission.reject": "ปฏิเสธ",
   "ui.permission.feedbackPlaceholder": "บอก CannonBolt ว่าควรทำต่างออกไปอย่างไร",
   "ui.permission.feedbackHint": "Enter เพื่อปฏิเสธ, Esc เพื่อยกเลิก",

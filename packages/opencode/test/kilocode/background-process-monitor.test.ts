@@ -1,3 +1,6 @@
+import { AppNodeBuilder } from "@opencode-ai/core/effect/app-node-builder"
+import * as CrossSpawnSpawner from "@opencode-ai/core/cross-spawn-spawner"
+import { FSUtil } from "@opencode-ai/core/fs-util"
 import { describe, expect } from "bun:test"
 import { Agent } from "@/agent/agent"
 import { BackgroundProcess } from "@/kilocode/background-process"
@@ -95,7 +98,15 @@ const truncate = Truncate.Service.of({
 function build() {
   return Effect.gen(function* () {
     const info = yield* BackgroundProcessTool.pipe(
-      Effect.provide(Layer.mergeAll(Layer.succeed(Agent.Service, agents), Layer.succeed(Truncate.Service, truncate))),
+      Effect.provide(
+        Layer.mergeAll(
+          Layer.succeed(Agent.Service, agents),
+          Layer.succeed(Truncate.Service, truncate),
+          // CannonBolt SC-010: the approval reads the command with the shell tool's own scan
+          AppNodeBuilder.build(CrossSpawnSpawner.node),
+          AppNodeBuilder.build(FSUtil.node),
+        ),
+      ),
     )
     return yield* info.init()
   })

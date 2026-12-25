@@ -290,7 +290,7 @@ const ask = Effect.fn("ShellTool.ask")(function* (
   ctx: Tool.Context,
   scan: Scan,
   command: string,
-  metadata: ReturnType<typeof heredocs>, // kilocode_change
+  metadata: ReturnType<typeof heredocs> & Record<string, unknown>, // kilocode_change
   description?: string, // kilocode_change
 ) {
   // kilocode_change
@@ -333,6 +333,7 @@ type PermissionInput = {
   shell: string
   description?: string
   escalate?: boolean // kilocode_change
+  metadata?: Record<string, unknown> // kilocode_change - SC-010: extra details for the approval
 }
 
 export const ShellPermission = Effect.gen(function* () {
@@ -430,8 +431,16 @@ export const ShellPermission = Effect.gen(function* () {
       Effect.gen(function* () {
         const tree = yield* Effect.acquireRelease(parse(input.command, ps), (tree) => Effect.sync(() => tree.delete()))
         const scan = yield* collect(tree.rootNode, input.cwd, ps, input.shell, instance)
-        const metadata = heredocs(tree.rootNode, ShellID.toKind(Shell.name(input.shell))) // kilocode_change
-        if (!containsPath(input.cwd, instance)) {
+        // kilocode_change start - SC-010: the command safety check reads the command as this shell would, from this folder
+        const outside = !containsPath(input.cwd, instance)
+        const metadata = {
+          ...input.metadata,
+          ...heredocs(tree.rootNode, ShellID.toKind(Shell.name(input.shell))),
+          shell: Shell.name(input.shell),
+          ...(outside ? { cwd: input.cwd } : {}),
+        }
+        // kilocode_change end
+        if (outside) {
           scan.dirs.add(input.cwd)
           scan.access = "unknown"
         }
@@ -445,6 +454,7 @@ export const ShellPermission = Effect.gen(function* () {
             metadata: {
               command: normalizeUrls(input.command),
               ...(input.description ? { description: input.description } : {}),
+              shell: metadata.shell, // SC-010
               sandboxEscalation: true,
             },
           })

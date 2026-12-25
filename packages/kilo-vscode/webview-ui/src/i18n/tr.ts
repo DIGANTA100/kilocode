@@ -306,6 +306,9 @@ export const dict = {
   "notification.permission.descriptionSandboxEscalation":
     "Bu, tüm komutu dosya sistemi ve ağ kısıtlamaları kaldırılmış olarak yalnızca bu komut için çalıştırır. Git, korumalı alanda salt okunur olan ve bağlı bir worktree'de worktree dışında kalan .git dosyasına yazmalıdır. Bash izin kuralları ve otomatik onay bu istemi hiçbir zaman otomatik olarak onaylamaz.",
   "ui.permission.manageAutoApprove": "Otomatik Onay Kurallarını Yönet",
+  "ui.permission.risk.remoteScript": "Bir betiği, önce kimse okumadan doğrudan internetten çalıştırır.",
+  "ui.permission.risk.install": "Yazılım yükler. Kurulum betikleri bu bilgisayarda çalışır.",
+  "ui.permission.risk.network": "Ağı kullanır: veri gönderebilir veya indirebilir.",
   "ui.permission.reject": "Reddet",
   "ui.permission.feedbackPlaceholder": "CannonBolt'ya farklı ne yapması gerektiğini söyleyin",
   "ui.permission.feedbackHint": "Reddetmek için Enter, iptal için Esc",
