@@ -7,7 +7,7 @@ import { Icon } from "@kilocode/kilo-ui/icon"
 import { useVSCode } from "../../src/context/vscode"
 import { createGatewayClient } from "./gateway-client"
 import { gatewayStatus } from "./format"
-import { openControlCenter } from "./open"
+import { openControlCenter, PROVIDERS_CHANGED_EVENT } from "./open" // kilocode_change (CannonBolt PV-021)
 import type { GatewayProvider } from "./types"
 
 export const GatewayStatus: Component = () => {
@@ -58,9 +58,11 @@ export const GatewayStatus: Component = () => {
     const timer = setInterval(() => void check(), 30_000)
     const onFocus = () => void check()
     window.addEventListener("focus", onFocus)
+    window.addEventListener(PROVIDERS_CHANGED_EVENT, onFocus) // kilocode_change (CannonBolt PV-021)
     onCleanup(() => {
       clearInterval(timer)
       window.removeEventListener("focus", onFocus)
+      window.removeEventListener(PROVIDERS_CHANGED_EVENT, onFocus) // kilocode_change (CannonBolt PV-021)
     })
   })
   onCleanup(() => {

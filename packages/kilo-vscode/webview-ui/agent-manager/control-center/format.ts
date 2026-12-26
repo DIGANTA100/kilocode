@@ -1,5 +1,5 @@
 /** Display helpers shared by the Control Center panels. Pure, so they are unit tested. */
-import { formatWait } from "../provider-health"
+import { attentionText, formatWait } from "../provider-health" // kilocode_change (CannonBolt PV-021)
 import type { ComboStrategy, GatewayProvider, StepPreview, StepStatus, UsageRange } from "./types"
 
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 })
@@ -153,18 +153,22 @@ export function rateTone(ratio: number, requests: number): Tone {
 /** The model id agents use to select a combo. */
 export const comboModelId = (id: string) => `cannonbolt/${id}`
 
-export type GatewayState = "checking" | "online" | "idle" | "offline"
+export type GatewayState = "checking" | "online" | "idle" | "offline" | "attention" // kilocode_change (CannonBolt PV-021): attention
 
 /**
  * One line on Gateway-Lite for the sidebar: whether it answers and what is connected.
  * `providers` is undefined until the first answer; `failed` means the last request failed.
  */
 export function gatewayStatus(
-  providers: Pick<GatewayProvider, "accounts">[] | undefined,
+  providers: (Pick<GatewayProvider, "accounts"> & { enabled?: boolean })[] | undefined, // kilocode_change (CannonBolt PV-021)
   failed: boolean,
 ): { state: GatewayState; text: string } {
   if (failed) return { state: "offline", text: "Not answering yet" }
   if (!providers) return { state: "checking", text: "Checking…" }
+  // kilocode_change start (CannonBolt PV-021): an account that waits for you comes first
+  const waiting = attentionText(providers)
+  if (waiting) return { state: "attention", text: waiting }
+  // kilocode_change end
   const accounts = providers.map((provider) => provider.accounts.filter((account) => account.enabled && account.hasKey).length)
   const linked = accounts.filter((count) => count > 0).length
   const total = accounts.reduce((sum, count) => sum + count, 0)

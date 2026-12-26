@@ -3,6 +3,8 @@
  * gateway's own types (cannonbolt-gateway/src) and list only what the UI reads.
  */
 
+import type { AttentionReason } from "../provider-health" // kilocode_change (CannonBolt PV-021)
+
 export type ComboStrategy = "priority" | "round-robin" | "weighted" | "quota-aware" | "fastest"
 export type ToolGrade = "A" | "B" | "C"
 
@@ -234,6 +236,8 @@ export interface GatewayAccount {
   hasKey: boolean
   state?: string
   cooldownSecondsLeft?: number
+  /** The account can't be used until you act: signed out, banned, out of credit or its provider closed. */
+  waitsForUser?: AttentionReason // kilocode_change (CannonBolt PV-021)
 }
 
 export interface GatewayModel {

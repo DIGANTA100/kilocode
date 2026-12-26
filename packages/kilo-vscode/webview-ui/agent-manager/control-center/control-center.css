@@ -300,6 +300,21 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--cb-gold) 18%, transparent);
 }
 
+/* kilocode_change start (CannonBolt PV-021): an account waits for you: amber, in the words too */
+.am-gateway-status[data-state="attention"] {
+  border-color: color-mix(in srgb, var(--vscode-editorWarning-foreground, #cca700) 45%, transparent);
+}
+
+.am-gateway-status[data-state="attention"] .am-gateway-status-light {
+  background: var(--vscode-editorWarning-foreground, #cca700);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vscode-editorWarning-foreground, #cca700) 18%, transparent);
+}
+
+.am-gateway-status[data-state="attention"] .am-gateway-status-text small {
+  color: var(--vscode-editorWarning-foreground, #cca700);
+}
+/* kilocode_change end */
+
 .am-gateway-status[data-state="offline"] .am-gateway-status-light {
   background: var(--vscode-errorForeground, #f85149);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--vscode-errorForeground, #f85149) 18%, transparent);
