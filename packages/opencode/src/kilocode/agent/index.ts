@@ -19,6 +19,8 @@ import { envGuards } from "@opencode-ai/core/kilocode/shell-env-files"
 import PROMPT_DEBUG from "../../agent/prompt/debug.txt"
 import PROMPT_ORCHESTRATOR from "../../agent/prompt/orchestrator.txt"
 import PROMPT_ASK from "../../agent/prompt/ask.txt"
+import PROMPT_SPEC from "../../agent/prompt/spec.txt" // kilocode_change - CannonBolt AG-023
+import { KiloSpec } from "@/kilocode/spec" // kilocode_change - CannonBolt AG-023
 import PROMPT_EXPLORE from "../../agent/prompt/explore.txt"
 
 const mermaidClients = new Set(["vscode", "jetbrains"])
@@ -306,6 +308,22 @@ function planEditGuard(worktree: string) {
   return Permission.fromConfig({ edit: planEditRules(worktree) })
 }
 
+// kilocode_change start - CannonBolt AG-023
+function specEditGuard() {
+  return Permission.fromConfig({ edit: KiloSpec.edits() })
+}
+
+type Override = { [key in "prompt" | "name" | "mode" | "description"]?: string | null }
+
+/**
+ * A custom agent that is called "spec" replaces the built-in one. The prompt override in Settings sets
+ * the prompt alone: that one stays the built-in Spec mode, with its read-only guard.
+ */
+export function replaced(key: string, value: Override) {
+  return key === KiloSpec.AGENT && !!value.prompt?.trim() && !!(value.name || value.mode || value.description)
+}
+// kilocode_change end
+
 export function hardenPlan(
   key: string,
   item: { native?: boolean; permission: Permission.Ruleset },
@@ -318,10 +336,13 @@ export function hardenPlan(
   // wins made their edit allows unreachable with no opt-out (#13581). A custom
   // `agent.plan` config reuses the built-in object, so `native` stays true and
   // the ceiling still applies there.
-  if (key !== "plan") return
+  // kilocode_change start - CannonBolt AG-023: Spec mode has the same ceiling, for its own files
+  if (key !== "plan" && key !== KiloSpec.AGENT) return
   if (item.native !== true) return
   const edit = explicit.map(editRestrictions)
-  item.permission = Permission.merge(item.permission, planEditGuard(worktree), ...edit)
+  const guard = key === "plan" ? planEditGuard(worktree) : specEditGuard()
+  item.permission = Permission.merge(item.permission, guard, ...edit)
+  // kilocode_change end
 }
 
 export function hardenExplore(
@@ -561,6 +582,26 @@ export function patchAgents(
       ),
     }
   }
+
+  // kilocode_change start - CannonBolt AG-023: Plan mode's read-only guard, with the spec files instead of plans
+  const spec = Permission.merge(planGuard(worktree, kilo.mcpRules, enabled), specEditGuard())
+  agents.spec = {
+    name: KiloSpec.AGENT,
+    description: "Write requirements, a design and a task list for a bigger feature, agree on them, then implement.",
+    prompt: PROMPT_SPEC,
+    options: {},
+    permission: Permission.merge(
+      defaults,
+      spec,
+      user,
+      baseline(spec, user, kilo.mcpRules),
+      specEditGuard(),
+      restrictions(user),
+    ),
+    mode: "primary",
+    native: true,
+  }
+  // kilocode_change end
 
   // Patch explore permissions and prompt
   if (agents.explore) {

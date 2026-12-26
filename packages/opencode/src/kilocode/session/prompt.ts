@@ -29,11 +29,17 @@ import { KiloMemory } from "@kilocode/kilo-memory/effect"
 import { MemoryPaths } from "@kilocode/kilo-memory/effect/paths"
 import { MemoryMarker } from "@/kilocode/memory/marker"
 import { KilocodeSystemPrompt } from "@/kilocode/system-prompt"
+import { KiloSpec } from "@/kilocode/spec" // kilocode_change - CannonBolt AG-023
 import { KiloToolRegistry } from "@/kilocode/tool/registry"
 import { consumeAutoTitle, markAutoTitle } from "@/kilo-sessions/rename-adoptions"
 
 export namespace KiloSessionPrompt {
   const modes = ["ask", "plan", "architect"]
+  // kilocode_change start - CannonBolt AG-023: the built-in Spec mode too, not a custom agent with that name
+  function readonly(agent: { name: string; native?: boolean }) {
+    return modes.includes(mode(agent.name)) || (agent.native === true && mode(agent.name) === KiloSpec.AGENT)
+  }
+  // kilocode_change end
   type Intake = { cancelled: boolean; fiber?: Fiber.Fiber<unknown, unknown> }
   const intakes = new Map<SessionID, Set<Intake>>()
 
@@ -292,11 +298,11 @@ export namespace KiloSessionPrompt {
   })
 
   export function guardPermissions(input: {
-    agent: { name: string; permission: Permission.Ruleset }
+    agent: { name: string; native?: boolean; permission: Permission.Ruleset } // kilocode_change - CannonBolt AG-023
     session: Pick<Session.Info, "permission">
   }) {
     const rules = input.session.permission ?? []
-    if (!modes.includes(mode(input.agent.name))) return rules
+    if (!readonly(input.agent)) return rules // kilocode_change - CannonBolt AG-023
     return Permission.merge(
       rules,
       input.agent.permission,
@@ -304,8 +310,12 @@ export namespace KiloSessionPrompt {
     )
   }
 
-  export function hardPermissions(input: { agent: { name: string; permission: Permission.Ruleset } }) {
-    if (!modes.includes(mode(input.agent.name))) return
+  // kilocode_change start - CannonBolt AG-023
+  export function hardPermissions(input: {
+    agent: { name: string; native?: boolean; permission: Permission.Ruleset }
+  }) {
+    if (!readonly(input.agent)) return
+    // kilocode_change end
     return input.agent.permission
   }
 
@@ -338,7 +348,7 @@ export namespace KiloSessionPrompt {
 
   /** Assemble the ruleset and hard ruleset for a permission ask, deduped. */
   export function buildAskRuleset(input: {
-    agent: Pick<Agent.Info, "name" | "permission">
+    agent: Pick<Agent.Info, "name" | "permission" | "native"> // kilocode_change - CannonBolt AG-023
     session: Pick<Session.Info, "permission">
     origins?: PermissionProvenance.Origins
   }): { ruleset: Permission.Ruleset; hardRuleset?: Permission.Ruleset } {
@@ -352,12 +362,12 @@ export namespace KiloSessionPrompt {
       Permission.merge(
         taggedAgent,
         guardPermissions({
-          agent: { name: input.agent.name, permission: taggedAgent },
+          agent: { ...input.agent, permission: taggedAgent }, // kilocode_change - CannonBolt AG-023
           session: { permission: taggedSession },
         }),
       ),
     )
-    const hardRuleset = hardPermissions({ agent: { name: input.agent.name, permission: input.agent.permission } })
+    const hardRuleset = hardPermissions({ agent: input.agent }) // kilocode_change - CannonBolt AG-023
     return { ruleset, hardRuleset: hardRuleset ? dedupeRuleset(hardRuleset) : undefined }
   }
 

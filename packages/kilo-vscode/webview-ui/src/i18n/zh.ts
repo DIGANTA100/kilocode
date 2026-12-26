@@ -1437,6 +1437,7 @@ export const dict = {
   "diffViewer.baseBranch.loading": "正在加载分支…",
   "diffViewer.baseBranch.none": "—",
   "plan.exit.ready": "计划已准备就绪：",
+  "plan.exit.spec": "规格已准备就绪：", // CannonBolt AG-023
   "chat.search.placeholder": "搜索聊天…",
   "chat.search.toggle": "搜索聊天",
   "chat.search.matchCase": "区分大小写",

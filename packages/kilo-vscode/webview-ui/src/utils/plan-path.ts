@@ -41,3 +41,8 @@ function isAbsolutePlan(p: string): boolean {
   if (/^[A-Za-z]:[\\/]/.test(p)) return true
   return false
 }
+
+/** A file of a spec (CannonBolt AG-023), as Spec mode saves it: .cannonbolt/specs/<name>/<file>.md */
+export function isSpecPath(file: string): boolean {
+  return /(?:^|[\\/])\.cannonbolt[\\/]specs[\\/][^\\/]+[\\/][^\\/]+\.md$/.test(file)
+}

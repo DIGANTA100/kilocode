@@ -1530,6 +1530,7 @@ export const dict = {
   "diffViewer.baseBranch.loading": "Loading branches…",
   "diffViewer.baseBranch.none": "—",
   "plan.exit.ready": "Plan je spreman:",
+  "plan.exit.spec": "Specifikacija je spremna:", // CannonBolt AG-023
   "chat.search.placeholder": "Pretraži chat…",
   "chat.search.toggle": "Pretraži chat",
   "chat.search.matchCase": "Podudaranje velikih/malih slova",

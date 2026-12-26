@@ -334,6 +334,7 @@ const layer = Layer.effect(
             delete agents[key]
             continue
           }
+          if (KiloAgent.replaced(key, value)) delete agents[key] // kilocode_change - CannonBolt AG-023
           let item = agents[key]
           if (!item)
             item = agents[key] = {

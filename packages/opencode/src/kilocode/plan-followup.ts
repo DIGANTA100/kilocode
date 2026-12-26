@@ -22,6 +22,7 @@ import * as Log from "@opencode-ai/core/util/log"
 import { KiloSessionPromptQueue } from "@/kilocode/session/prompt-queue"
 import { lazy } from "@/util/lazy"
 import { PlanFile } from "@/kilocode/plan-file"
+import { KiloSpec } from "@/kilocode/spec" // kilocode_change - CannonBolt AG-023
 import { AppNodeBuilder } from "@opencode-ai/core/effect/app-node-builder" // kilocode_change
 
 const agents = lazy(() => makeRuntime(Agent.Service, AppNodeBuilder.build(Agent.node)))
@@ -303,7 +304,14 @@ export namespace PlanFollowup {
     reject: (requestID: Parameters<Question.Interface["reject"]>[0]) => Promise<void>
   }
 
-  function prompt(input: { sessionID: SessionID; abort: AbortSignal; question: QuestionRuntime }) {
+  // kilocode_change start - CannonBolt AG-023: planner is the mode that "Keep refining" goes back to
+  function prompt(input: {
+    sessionID: SessionID
+    abort: AbortSignal
+    question: QuestionRuntime
+    planner: string
+  }) {
+    // kilocode_change end
     if (input.abort.aborted) return Promise.resolve(undefined)
     const promise = input.question.ask({
       sessionID: input.sessionID,
@@ -338,7 +346,7 @@ export namespace PlanFollowup {
               labelKey: "plan.followup.answer.keepRefining",
               description: "Keep planning without implementing yet",
               descriptionKey: "plan.followup.answer.keepRefining.description",
-              mode: "plan",
+              mode: input.planner, // kilocode_change - CannonBolt AG-023
             },
           ],
         },
@@ -370,6 +378,7 @@ export namespace PlanFollowup {
   async function startNew(input: {
     sessionID: SessionID
     file?: string
+    spec?: string // kilocode_change - CannonBolt AG-023: the spec's folder
     messages: MessageV2.WithParts[]
     model: MessageV2.User["model"]
     abort?: AbortSignal
@@ -415,15 +424,22 @@ export namespace PlanFollowup {
 
         try {
           const file = input.file ?? Session.plan(session, Instance.current)
-          const todos = await PlanFollowupRuntime.todo.get(input.sessionID)
-          const todoList = formatTodos(todos)
+          // kilocode_change start - CannonBolt AG-023: a spec's to-do list is its task file
+          const spec = input.spec
+          const todos = spec ? await KiloSpec.load(spec) : await PlanFollowupRuntime.todo.get(input.sessionID)
+          const todoList = spec ? "" : formatTodos(todos)
+          // kilocode_change end
 
           // Assemble the user message text with or without a handover section.
           // The section order is fixed so the initial and final renders stay
           // aligned; only the handover block grows in between.
           const compose = (handover: string) => {
             const sections = [
-              `Plan file: ${file}\nRead this file first and treat it as the source of truth for implementation.`,
+              // kilocode_change start - CannonBolt AG-023
+              spec
+                ? KiloSpec.implement(PlanFile.display(spec, Instance.current))
+                : `Plan file: ${file}\nRead this file first and treat it as the source of truth for implementation.`,
+              // kilocode_change end
             ]
             if (handover) sections.push(`## Handover from Planning Session\n\n${handover}`)
             if (todoList) sections.push(`## Todo List\n\n${todoList}`)
@@ -533,7 +549,16 @@ export namespace PlanFollowup {
     const user = latest.find((msg) => msg.info.role === "user")?.info
     if (!user || user.role !== "user" || !user.model) return "break"
 
-    const answers = await prompt({ sessionID: input.sessionID, abort: input.abort, question: input.question })
+    // kilocode_change start - CannonBolt AG-023
+    const spec = KiloSpec.folder((await locatePlan(input.sessionID, input.messages)).file)
+    const planner = spec ? KiloSpec.AGENT : "plan"
+    const answers = await prompt({
+      sessionID: input.sessionID,
+      abort: input.abort,
+      question: input.question,
+      planner,
+    })
+    // kilocode_change end
     if (!answers) {
       Telemetry.trackPlanFollowup(input.sessionID, "dismissed")
       return "break"
@@ -552,6 +577,7 @@ export namespace PlanFollowup {
       await startNew({
         sessionID: input.sessionID,
         file: file ? PlanFile.display(file, ctx) : undefined,
+        spec, // kilocode_change - CannonBolt AG-023
         messages: input.messages,
         model: user.model,
         abort: input.abort,
@@ -568,8 +594,11 @@ export namespace PlanFollowup {
         sessionID: input.sessionID,
         agent: "code",
         model: code.model,
-        text: "Implement the plan above.",
+        // kilocode_change start - CannonBolt AG-023
+        text: spec ? KiloSpec.implement(PlanFile.display(spec, Instance.current)) : "Implement the plan above.",
       })
+      if (spec) await PlanFollowupRuntime.todo.update({ sessionID: input.sessionID, todos: await KiloSpec.load(spec) })
+      // kilocode_change end
       await PlanFollowupRuntime.session((svc) =>
         svc.setAgentModel({
           sessionID: input.sessionID,
@@ -590,9 +619,11 @@ export namespace PlanFollowup {
       Telemetry.trackPlanFollowup(input.sessionID, "keep_refining")
       const msg = await inject({
         sessionID: input.sessionID,
-        agent: "plan",
+        // kilocode_change start - CannonBolt AG-023
+        agent: planner,
         model: user.model,
-        text: "Continue refining the plan. Do not implement yet.",
+        text: spec ? KiloSpec.REFINE : "Continue refining the plan. Do not implement yet.",
+        // kilocode_change end
       })
       KiloSessionPromptQueue.retarget(input.sessionID, msg.id)
       return "continue"
@@ -601,7 +632,7 @@ export namespace PlanFollowup {
     Telemetry.trackPlanFollowup(input.sessionID, "custom")
     const msg = await inject({
       sessionID: input.sessionID,
-      agent: "plan",
+      agent: planner, // kilocode_change - CannonBolt AG-023
       model: user.model,
       text: answer,
     })

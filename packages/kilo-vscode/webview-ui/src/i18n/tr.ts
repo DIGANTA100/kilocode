@@ -1540,6 +1540,7 @@ export const dict = {
   "diffViewer.baseBranch.loading": "Loading branches…",
   "diffViewer.baseBranch.none": "—",
   "plan.exit.ready": "Plan hazır:",
+  "plan.exit.spec": "Şartname hazır:", // CannonBolt AG-023
   "chat.search.placeholder": "Sohbette ara…",
   "chat.search.toggle": "Sohbette ara",
   "chat.search.matchCase": "Büyük/küçük harf eşleştir",
