@@ -300,7 +300,7 @@ function StopItem(props: { t: Translate; stop?: () => void }) {
 }
 
 /** Hover button that stops them. A working worktree can't be deleted, so it takes the delete button's place. */
-function StopButton(props: { t: Translate; stop?: () => void; onOver: (over: boolean) => void }) {
+function StopButton(props: { t: Translate; stop?: (event: MouseEvent) => void; onOver: (over: boolean) => void }) {
   return (
     <Show when={props.stop}>
       <div class="am-worktree-close" onMouseEnter={() => props.onOver(true)} onMouseLeave={() => props.onOver(false)}>
@@ -314,7 +314,7 @@ function StopButton(props: { t: Translate; stop?: () => void; onOver: (over: boo
               e.stopPropagation()
               // The button leaves with the last agent, so its mouseleave never comes.
               props.onOver(false)
-              props.stop?.()
+              props.stop?.(e)
             }}
           />
         </Tooltip>
@@ -388,6 +388,18 @@ export const WorktreeItem: Component<WorktreeItemProps> = (props) => {
   const { t } = useLanguage()
   const [hovered, setHovered] = createSignal(false)
   const [overAction, setOverAction] = createSignal(false)
+  // kilocode_change start - CannonBolt AG-021: the delete button would take Stop's place under the
+  // pointer, so extra clicks on Stop could delete the worktree. It stays away until the pointer leaves.
+  const [stopped, setStopped] = createSignal(false)
+  const stop = () => {
+    const run = props.onStop
+    if (!run) return
+    return (event: MouseEvent) => {
+      setStopped(event.detail > 0) // 0 for the keyboard, where nothing is under the pointer
+      run()
+    }
+  }
+  // kilocode_change end
   let card: HTMLDivElement | undefined
   let trash: HTMLButtonElement | undefined
   const state = () =>
@@ -419,7 +431,7 @@ export const WorktreeItem: Component<WorktreeItemProps> = (props) => {
     props.runStatus?.state === "running" ||
     props.runStatus?.state === "stopping"
 
-  const deletable = () => !blocked() && !props.pendingDelete && !props.pinned
+  const deletable = () => !blocked() && !props.pendingDelete && !props.pinned && !stopped() // kilocode_change - CannonBolt AG-021
 
   createEffect(() => {
     if (!props.pendingDelete) return
@@ -494,6 +506,7 @@ export const WorktreeItem: Component<WorktreeItemProps> = (props) => {
                   // Shift+mousedown extends the text selection. Stop it so Shift+click only pins.
                   if (e.shiftKey && pinnable()) e.preventDefault()
                 }}
+                onMouseLeave={() => setStopped(false)} // kilocode_change - CannonBolt AG-021
                 onClick={select}
               >
                 <div class="am-wt-icon" data-activity={state()} aria-label={t(label(state()))}>
@@ -616,7 +629,7 @@ export const WorktreeItem: Component<WorktreeItemProps> = (props) => {
                         </Show>
                         <UnpinButton t={t} show={unpinnable()} onToggle={props.onTogglePin} onOver={setOverAction} />
                         {/* kilocode_change - CannonBolt AG-021 */}
-                        <StopButton t={t} stop={props.onStop} onOver={setOverAction} />
+                        <StopButton t={t} stop={stop()} onOver={setOverAction} />
                         {/* A pinned worktree has no hover delete button, so a click meant for
                             the unpin button cannot delete it. Delete stays on the context menu. */}
                         <Show when={deletable()}>
