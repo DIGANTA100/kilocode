@@ -386,8 +386,8 @@ function Completion(props: ParentProps<{ completed?: boolean; onEnd?: () => void
 
 // kilocode_change start - CannonBolt AG-021: the delete button would take Stop's place under the pointer,
 // so extra clicks on Stop could delete the worktree. No row offers it until the pointer has moved away from
-// where Stop was clicked. A row can't tell: every state update rebuilds the rows, and the browser then
-// reports that the pointer left, although it has not moved.
+// where Stop was clicked. Kept outside the rows: every state update rebuilds them, and it can put another
+// worktree under the pointer.
 const [stoppedAt, setStoppedAt] = createSignal<{ x: number; y: number }>()
 const release = (event: MouseEvent) => {
   const at = stoppedAt()

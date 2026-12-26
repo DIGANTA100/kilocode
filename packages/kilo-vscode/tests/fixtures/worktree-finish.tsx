@@ -207,19 +207,19 @@ stop()!.dispatchEvent(new window.MouseEvent("click", { ...at(280, 100), detail: 
 setWorking(false)
 const trash = () => root.querySelector('button[aria-label="Delete worktree"]')
 assert.equal(trash(), null, "Delete does not take Stop's place under the pointer")
-// Every state update brings new worktree objects, which rebuilds the rows. The browser then reports
-// that the pointer left the row, although it has not moved.
+// Every state update brings new worktree objects, which rebuilds the rows.
 const row = () => root.querySelector(".am-worktree-item")!
 const old = row()
 setWorktrees([{ ...worktree, branch: "renamed" }])
 assert.notEqual(row(), old)
-for (const item of [old, row()]) item.dispatchEvent(new window.MouseEvent("mouseleave"))
 assert.equal(trash(), null, "Delete stays away when the row is rebuilt")
+setWorktrees([sibling])
+assert.equal(trash(), null, "Delete stays away when another row takes the place")
+setWorktrees([worktree])
 row().dispatchEvent(new window.MouseEvent("mousemove", at(284, 103)))
 assert.equal(trash(), null, "Delete stays away while the pointer is still where Stop was")
 row().dispatchEvent(new window.MouseEvent("mousemove", at(200, 103)))
 assert.ok(trash(), "Delete is back once the pointer has moved away")
-setWorktrees([worktree])
 // kilocode_change end
 await arm()
 root.querySelector<HTMLElement>(".am-worktree-branch")!.click()
