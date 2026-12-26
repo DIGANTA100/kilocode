@@ -236,6 +236,8 @@ export const SessionProvider: ParentComponent = (props) => {
   }
   const isSubmitting = (id: string) => (submissionMap[id] ?? 0) > 0
   const goal = (id: string) => running(store.sessions[id]?.goal, statusMap[id]?.type, closeMap[id]?.reason)
+  const stop = (id: string) =>
+    vscode.postMessage(aborts.stop(id, statusMap[id]?.type, pendingSubmissions, store.sessions[id]?.goal?.active)) // kilocode_change - CannonBolt AG-021
 
   const [loading, setLoading] = createSignal(false)
   const [loaded, setLoaded] = createSignal<Set<string>>(new Set())
@@ -3070,6 +3072,7 @@ export const SessionProvider: ParentComponent = (props) => {
     sendMessage,
     sendCommand,
     abort,
+    stop, // kilocode_change - CannonBolt AG-021
     compact,
     respondToPermission,
     replyToQuestion,

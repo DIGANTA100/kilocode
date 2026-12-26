@@ -57,6 +57,7 @@ interface Props {
   onOpenPR?: (projectId: string, worktreeId: string) => void
   busy: (projectId: string, id: string) => boolean
   blocked: (projectId: string, id: string) => boolean
+  stopFor?: (projectId: string, worktreeId: string) => (() => void) | undefined // kilocode_change - CannonBolt AG-021
   activityFor: (projectId: string, worktreeId: string | null) => Activity
   sessionActivity: (id: string) => Activity
   bindings: Record<string, string>
@@ -320,6 +321,7 @@ export const ProjectList: Component<Props> = (props) => {
           deletion={deletion}
           busy={(id) => props.busy(project.id, id)}
           blocked={(id) => props.blocked(project.id, id)}
+          stopFor={(id) => props.stopFor?.(project.id, id)} // kilocode_change - CannonBolt AG-021
           activityFor={(id) => props.activityFor(project.id, id)}
           stats={props.stats[project.id]}
           local={props.local[project.id]}

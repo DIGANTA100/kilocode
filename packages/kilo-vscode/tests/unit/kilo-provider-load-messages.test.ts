@@ -443,7 +443,7 @@ describe("KiloProvider.handleAbort", () => {
       { sessionID: "s2", directory: "/repo/other" },
     ])
     pending.resolve(undefined)
-    await stopped
+    expect(await stopped).toBe(1) // kilocode_change - CannonBolt AG-021: s2 was not running
   })
 
   it("discards a session created after its pending tab closes", async () => {

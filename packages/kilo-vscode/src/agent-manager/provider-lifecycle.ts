@@ -16,7 +16,7 @@ import { plan, type Start } from "./creation-plan"
 import { copyEnvFiles } from "./env-copy"
 import { runWorktreeSetupScript } from "./setup-script-task"
 import { broken } from "./worktree-reconcile"
-import type { PanelContext } from "./host"
+import type { Host, PanelContext } from "./host" // kilocode_change - CannonBolt AG-021
 
 export async function runLifecycleSetup(
   input: Parameters<typeof runWorktreeSetupScript>[0],
@@ -156,10 +156,30 @@ export function lifecycleSessions(
     setSessionDirectory: (sid, dir) => (browserLifecycle?.close(sid), panel?.sessions.setSessionDirectory(sid, dir)),
     registerSessionRoute: (ref, dir, gen) => panel?.sessions.registerSessionRoute?.(ref, dir, gen),
     directories: () => panel?.sessions.getSessionDirectories(),
-    abort: (ids) => panel?.sessions.abortSessions(ids) ?? Promise.resolve(),
+    // kilocode_change start - CannonBolt AG-021: the count only matters when the panel closes
+    abort: async (ids) => {
+      await panel?.sessions.abortSessions(ids)
+    },
+    // kilocode_change end
     forget: (sid) => void panelSessions.delete(sid),
   }
 }
+
+// kilocode_change start - CannonBolt AG-021
+/** Closing the panel stops its agents. Say so, and offer the way back to them. */
+export async function reportClosed(
+  stopped: Promise<number>,
+  host: Pick<Host, "choose">,
+  open: () => void,
+): Promise<void> {
+  const count = await stopped
+  if (count === 0) return
+  const what = count === 1 ? "1 running agent" : `${count} running agents`
+  const action = "Open Agent Manager"
+  const message = `Closing the Agent Manager stopped ${what}. Open it again to continue.`
+  if ((await host.choose("info", message, [action])) === action) open()
+}
+// kilocode_change end
 
 /** Create a new worktree with an auto-created first session. */
 export async function createLifecycleWorktree(

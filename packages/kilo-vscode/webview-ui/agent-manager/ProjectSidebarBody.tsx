@@ -49,6 +49,8 @@ interface Props {
   deletion: WorktreeDelete
   busy: (id: string) => boolean
   blocked: (id: string) => boolean
+  /** Stops the agents working in a worktree; undefined while none is. */
+  stopFor: (worktreeId: string) => (() => void) | undefined // kilocode_change - CannonBolt AG-021
   activityFor: (worktreeId: string | null) => Activity
   stats?: Record<string, WorktreeGitStats>
   local?: LocalGitStats
@@ -275,6 +277,7 @@ export const ProjectSidebarBody: Component<Props> = (props) => {
           busy={props.busy(worktree.id)}
           activity={props.activityFor(worktree.id)}
           blocked={props.blocked(worktree.id)}
+          onStop={props.stopFor(worktree.id)} // kilocode_change - CannonBolt AG-021
           stale={
             state()?.staleWorktreeIds?.includes(worktree.id) === true ||
             actionable(state()?.worktreeHealth?.[worktree.id])

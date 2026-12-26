@@ -20,6 +20,7 @@ import {
   promoteLifecycleSession,
   removeStaleLifecycleWorktree,
   removeWorktreeSnapshot,
+  reportClosed, // kilocode_change - CannonBolt AG-021
   type LifecycleHost,
 } from "./provider-lifecycle"
 import { Timing } from "./creation-timing"
@@ -490,7 +491,10 @@ export class AgentManagerProvider implements Disposable {
         if (this.activeSessionId) ids.push(this.activeSessionId)
         this.panelSessions.clear()
         this.busySessions.clear()
-        void ctx.sessions.abortSessions(ids).catch((err) => this.log("Failed to abort sessions on panel close:", err))
+        // kilocode_change - CannonBolt AG-021: reportClosed tells the user which work the close ended
+        void reportClosed(ctx.sessions.abortSessions(ids), this.host, () => this.openPanel()).catch((err) =>
+          this.log("Failed to abort sessions on panel close:", err),
+        )
         this.statsPoller.stop()
         this.projectPollers.dispose()
         this.prBridge.poller.stop()

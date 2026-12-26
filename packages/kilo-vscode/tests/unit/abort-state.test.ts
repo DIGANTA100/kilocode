@@ -12,6 +12,29 @@ describe("pending prompt abort state", () => {
     expect(aborts.update("draft", "busy")).toBe(false)
   })
 
+  // kilocode_change start - CannonBolt AG-021
+  it("stops any session with its subagents, also before its turn starts", () => {
+    const aborts = createAbortState()
+    const message = (sessionID: string) => ({ type: "abort", sessionID, scope: "tree" })
+    const pending = new Map([
+      ["m1", "waiting"],
+      ["m2", "other"],
+    ])
+
+    expect(aborts.stop("working", "busy", pending)).toEqual(message("working"))
+    expect(aborts.update("working", "idle")).toBe(false)
+    expect(aborts.update("working", "busy")).toBe(false)
+
+    expect(aborts.stop("waiting", undefined, pending)).toEqual(message("waiting"))
+    expect(aborts.update("waiting", "busy")).toBe(true)
+    expect(aborts.update("other", "busy")).toBe(false)
+
+    // Only its subagents run: nothing is recorded, so its own next turn is left alone.
+    expect(aborts.stop("parent", "idle", pending)).toEqual(message("parent"))
+    expect(aborts.update("parent", "busy")).toBe(false)
+  })
+  // kilocode_change end
+
   it("moves pending cancellation to the created session", () => {
     const aborts = createAbortState()
 

@@ -2192,6 +2192,12 @@ const AgentManagerContent: Component = () => {
           onCreate={creation.schedule}
           onSelect={activateSelection}
           onOpenComments={(projectId, worktreeId) => comments.open({ projectId, worktreeId })}
+          // kilocode_change start - CannonBolt AG-021
+          stopFor={(projectId, id) => {
+            const ids = activity.stoppable(id, projectId)
+            return ids.length > 0 ? () => ids.forEach(session.stop) : undefined
+          }}
+          // kilocode_change end
           onOpenPR={(projectId, worktreeId) => comments.open({ projectId, worktreeId })}
           bindings={kb()}
           t={t}

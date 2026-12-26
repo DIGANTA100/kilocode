@@ -5109,7 +5109,9 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     this.closedDrafts.delete(draftID)
   }
 
-  public async abortSessions(ids: readonly string[]): Promise<void> {
+  // kilocode_change start - CannonBolt AG-021: resolves to how many of them were running
+  public async abortSessions(ids: readonly string[]): Promise<number> {
+    // kilocode_change end
     const sessions = [...new Set(ids)]
     const targets = new Set(sessions.filter((sid) => !sid.startsWith("pending:")))
     for (const draft of sessions.filter((sid) => sid.startsWith("pending:"))) {
@@ -5124,7 +5126,10 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       this.closedDrafts.add(draft)
       if (sid) targets.add(sid)
     }
-    await Promise.all([...targets].map((sid) => this.stopSession(sid)))
+    // kilocode_change start - CannonBolt AG-021
+    const stopped = await Promise.all([...targets].map((sid) => this.stopSession(sid)))
+    return stopped.filter(Boolean).length
+    // kilocode_change end
   }
 
   private stopSession(sid: string, scope?: "session" | "tree"): Promise<boolean> {

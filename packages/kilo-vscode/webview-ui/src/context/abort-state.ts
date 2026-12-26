@@ -8,6 +8,17 @@ export function createAbortState() {
   const entries = new Map<string, Entry>()
 
   return {
+    // kilocode_change start - CannonBolt AG-021
+    /**
+     * Stop any session, open or not, with its subagents. Recording the request also stops a prompt whose
+     * turn the engine has not started yet: `update` sees it go busy and asks for the abort.
+     */
+    stop(id: string, status = "idle", pending: ReadonlyMap<string, string>, preserve?: boolean) {
+      const messageID = [...pending].reverse().find(([, sid]) => sid === id)?.[0]
+      this.request(id, status, messageID, preserve)
+      return { type: "abort", sessionID: id, scope: "tree" } as const
+    },
+    // kilocode_change end
     request(id: string, status: string, messageID?: string, preserve = false) {
       const entry = entries.get(id)
       if (entry?.phase === "active") return status !== "idle"

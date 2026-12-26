@@ -40,6 +40,10 @@ document.body.append(root)
 let deletion: WorktreeDelete
 const pending = () => deletion.pending()?.projectId === project() && deletion.pending()?.worktreeId === worktree.id
 const [busy, setBusy] = createSignal(false)
+// kilocode_change start - CannonBolt AG-021
+const [working, setWorking] = createSignal(false)
+let stops = 0
+// kilocode_change end
 const worktree: WorktreeState = {
   id: "wt-test",
   branch: "task",
@@ -106,6 +110,7 @@ const Items = () => {
             navigations++
           }}
           onDelete={() => deletion.confirm(project(), worktree.id)}
+          onStop={working() ? () => stops++ : undefined} // kilocode_change - CannonBolt AG-021
           onCancelDelete={deletion.cancel}
           onStartRename={noop}
           onRenameInput={noop}
@@ -184,6 +189,18 @@ for (const state of ["running", "stopping"] as const) {
   assert.equal(deletion.pending(), undefined, `${state} worktrees cannot arm deletion`)
 }
 stores.get("legacy")!.setRunStatuses({})
+// kilocode_change start - CannonBolt AG-021
+const stop = () => root.querySelector<HTMLButtonElement>('button[aria-label="Stop agents"]')
+assert.equal(stop(), null, "no Stop on a worktree without a working agent")
+setWorking(true)
+assert.ok(stop(), "a working worktree can be stopped from its row")
+stop()!.click()
+assert.equal(stops, 1)
+assert.equal(navigations, 0, "Stop does not open the worktree")
+assert.equal(pending(), false, "Stop does not arm deletion")
+setWorking(false)
+assert.equal(stop(), null)
+// kilocode_change end
 await arm()
 root.querySelector<HTMLElement>(".am-worktree-branch")!.click()
 assert.equal(navigations, 1)

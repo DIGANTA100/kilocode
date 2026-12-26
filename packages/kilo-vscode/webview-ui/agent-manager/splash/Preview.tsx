@@ -58,6 +58,7 @@ function Fleet(props: { example: Example; marker: (id: string) => JSX.Element | 
             deletion={deletion}
             busy={() => false}
             blocked={() => false}
+            stopFor={noop} // kilocode_change - CannonBolt AG-021
             activityFor={(id) => (id === null ? "idle" : (row.activity[id] ?? "idle"))}
             stats={row.stats}
             local={row.local}

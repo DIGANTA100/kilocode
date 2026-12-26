@@ -5,6 +5,7 @@ import { strongest, type Activity } from "../../src/utils/session-activity"
 interface Item {
   id: string
   worktreeId?: string | null
+  parentID?: string | null // kilocode_change - CannonBolt AG-021
 }
 
 export function createSessionActivity(opts: {
@@ -68,6 +69,17 @@ export function createWorktreeActivity(
         id === null ? "idle" : working(id, project),
         opts.terminal?.(id, project) ?? "idle",
       ]),
+    // kilocode_change start - CannonBolt AG-021: the sessions a worktree's Stop ends. A subagent is
+    // left out when its parent is listed, because stopping the parent stops it.
+    stoppable: (id: string, project?: string) => {
+      const items = project && project !== opts.active() ? (opts.projects()[project] ?? []) : opts.managed()
+      const live = items.filter(
+        (item) => item.worktreeId === id && ["busy", "retry", "waiting"].includes(opts.activityFor(item.id)),
+      )
+      const ids = new Set(live.map((item) => item.id))
+      return live.filter((item) => !item.parentID || !ids.has(item.parentID)).map((item) => item.id)
+    },
+    // kilocode_change end
     blocked: (id: string, project?: string) => {
       if (working(id, project) === "busy") return true
       const items = project && project !== opts.active() ? (opts.projects()[project] ?? []) : opts.managed()
