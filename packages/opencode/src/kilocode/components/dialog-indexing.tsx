@@ -9,7 +9,12 @@
 import { useDialog } from "@tui/ui/dialog"
 import { DialogSelect, type DialogSelectOption } from "@tui/ui/dialog-select"
 import { DialogPrompt } from "@tui/ui/dialog-prompt"
-import { DEFAULT_VECTOR_STORE, isFileExtension, parseFileExtensions } from "@kilocode/kilo-indexing/config"
+import {
+  DEFAULT_VECTOR_STORE,
+  indexingProvider,
+  isFileExtension,
+  parseFileExtensions,
+} from "@kilocode/kilo-indexing/config"
 import { useSync } from "@tui/context/sync"
 import { useToast } from "@tui/ui/toast"
 import { createEffect, createMemo, createResource, createSignal, Show } from "solid-js"
@@ -527,7 +532,7 @@ export function DialogIndexing(props: DialogIndexingProps) {
   })
   const options = createMemo<DialogSelectOption<string>[]>(() => {
     const indexing = state.config()
-    const provider = indexing.provider ? PROVIDER_LABELS[indexing.provider] : "not set"
+    const provider = PROVIDER_LABELS[indexingProvider(indexing)] + (indexing.provider ? "" : " (default)")
     const store = indexing.vectorStore ?? DEFAULT_VECTOR_STORE
     const storeLabel = VECTOR_STORE_LABELS[store] ?? store
     const mark = (value: string, paths: readonly (readonly string[])[]) =>

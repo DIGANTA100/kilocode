@@ -9,6 +9,8 @@ const KEY = "kilo.indexingConsent.v1"
 interface File {
   version: 1
   projects: Record<string, boolean>
+  /** CannonBolt AG-014: the addresses the user agreed to send each project's code to. */
+  agreed?: Record<string, string[]>
 }
 
 export interface IndexingProject {
@@ -22,6 +24,16 @@ interface Storage {
   write(value: unknown): PromiseLike<void> | void
 }
 
+function agreements(raw: unknown): Record<string, string[]> {
+  if (!raw || typeof raw !== "object") return {}
+  return Object.fromEntries(
+    Object.entries(raw).filter(
+      (entry): entry is [string, string[]] =>
+        Array.isArray(entry[1]) && entry[1].every((item) => typeof item === "string"),
+    ),
+  )
+}
+
 function parse(raw: unknown): File {
   if (!raw || typeof raw !== "object") return { version: 1, projects: {} }
   const file = raw as Partial<File>
@@ -31,6 +43,7 @@ function parse(raw: unknown): File {
   return {
     version: 1,
     projects: Object.fromEntries(Object.entries(file.projects).filter((entry) => typeof entry[1] === "boolean")),
+    agreed: agreements(file.agreed),
   }
 }
 
@@ -51,12 +64,22 @@ export class IndexingConsentStore {
     return parse(this.storage.read()).projects[id] === true
   }
 
-  set(id: string, enabled: boolean): Promise<void> {
+  /** The addresses the user agreed to for this project. Empty while indexing is off. */
+  agreed(id: string): string[] {
+    const file = parse(this.storage.read())
+    return file.projects[id] === true ? (file.agreed?.[id] ?? []) : []
+  }
+
+  set(id: string, enabled: boolean, agree: readonly string[] = []): Promise<void> {
     const task = this.queue
       .catch(() => {})
       .then(async () => {
         const file = parse(this.storage.read())
-        await this.storage.write({ ...file, projects: { ...file.projects, [id]: enabled } })
+        await this.storage.write({
+          ...file,
+          projects: { ...file.projects, [id]: enabled },
+          agreed: { ...file.agreed, [id]: enabled ? [...agree] : [] },
+        })
       })
     this.queue = task.then(
       () => {},

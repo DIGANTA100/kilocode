@@ -1288,6 +1288,18 @@ export const dict = {
   "settings.indexing.dimension.placeholder": "自動",
   "settings.indexing.dimension.title": "向量維度",
   "settings.indexing.enable.description": "開啟或關閉語意程式碼庫索引。",
+  // CannonBolt AG-014: what indexing sends where
+  "settings.indexing.sent.title": "傳送什麼、傳送到哪裡",
+  "settings.indexing.sent.code": "您的程式碼片段和搜尋內容",
+  "settings.indexing.sent.index": "索引：這些片段及其向量",
+  "settings.indexing.sent.here": "保留在這台電腦上",
+  "settings.indexing.sent.server": "傳送到這台電腦上的伺服器（{{host}}），該伺服器可能會轉送",
+  "settings.indexing.sent.away": "傳送到 {{host}}",
+  "settings.indexing.sent.ignored": "會略過 .gitignore 或 .kilocodeignore 排除的檔案。",
+  "settings.indexing.sent.secrets": "程式碼中的金鑰和密碼不會被隱藏。",
+  "settings.indexing.sent.download": "首次使用時，會從 npm 登錄檔下載 LanceDB（索引的資料庫）。",
+  "settings.indexing.sent.agree": "開啟索引即表示您同意將此專案的程式碼傳送到 {{hosts}}。",
+  "settings.indexing.retry": "重試",
   "settings.indexing.showButton.title": "索引關閉時顯示按鈕",
   "settings.indexing.showButton.description":
     "索引關閉時，在提示詞下方顯示索引按鈕。如果該按鈕已隱藏，請開啟「設定 > 索引」以啟用索引。",

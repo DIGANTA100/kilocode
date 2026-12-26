@@ -534,11 +534,19 @@ export interface IndexingStatusLoadedMessage {
   projectId?: string
 }
 
+/** CannonBolt AG-014: where indexing sends the project's code with the saved settings. */
+export interface IndexingDestinationsLoadedMessage {
+  type: "indexingDestinationsLoaded"
+  projectId: string
+  destinations: import("@kilocode/kilo-indexing/destination-types").IndexingDestinations
+}
+
 export interface IndexingSettingsLoadedMessage {
   type: "indexingSettingsLoaded"
   settings: {
     showButtonWhenDisabled: boolean
     consent: boolean
+    agreed: string[]
     projects: Array<{ id: string; root: string; label: string }>
     projectId?: string
   }
@@ -1960,6 +1968,7 @@ export type ExtensionMessage =
   | AgentManagerSettingsBranchesLoadedMessage
   | IndexingStatusLoadedMessage
   | IndexingSettingsLoadedMessage
+  | IndexingDestinationsLoadedMessage
   | ChatSettingsLoadedMessage
   | KiloEmbeddingModelsLoadedMessage
   | ImageModelsLoadedMessage

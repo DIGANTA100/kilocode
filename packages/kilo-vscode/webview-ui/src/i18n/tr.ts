@@ -732,6 +732,19 @@ export const dict = {
   "settings.indexing.status.title": "Durum",
   "settings.indexing.enable.title": "İndekslemeyi etkinleştir",
   "settings.indexing.enable.description": "Anlamsal kod tabanı indekslemeyi açın veya kapatın.",
+  // CannonBolt AG-014: what indexing sends where
+  "settings.indexing.sent.title": "Ne nereye gönderiliyor",
+  "settings.indexing.sent.code": "Kodunuzun parçaları ve aradıklarınız",
+  "settings.indexing.sent.index": "Dizin: bu parçalar ve vektörleri",
+  "settings.indexing.sent.here": "Bu bilgisayarda kalır",
+  "settings.indexing.sent.server": "Bu bilgisayardaki bir sunucuya ({{host}}) gider; sunucu bunu başka yere iletebilir",
+  "settings.indexing.sent.away": "{{host}} adresine gönderilir",
+  "settings.indexing.sent.ignored": ".gitignore veya .kilocodeignore ile hariç tutulan dosyalar atlanır.",
+  "settings.indexing.sent.secrets": "Kodunuzdaki anahtarlar ve parolalar gizlenmez.",
+  "settings.indexing.sent.download": "İlk seferde LanceDB (dizinin veritabanı) npm kayıt defterinden indirilir.",
+  "settings.indexing.sent.agree":
+    "Dizinlemeyi açarak bu projenin kodunun {{hosts}} adresine gönderilmesini kabul edersiniz.",
+  "settings.indexing.retry": "Yeniden dene",
   "settings.indexing.showButton.title": "İndeksleme kapalıyken düğmeyi göster",
   "settings.indexing.showButton.description":
     "İndeksleme kapalıyken istem alanının altında indeksleme düğmesini göster. Düğme gizliyse indekslemeyi etkinleştirmek için Ayarlar > İndeksleme'yi açın.",

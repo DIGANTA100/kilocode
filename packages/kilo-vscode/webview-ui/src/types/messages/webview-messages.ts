@@ -656,6 +656,16 @@ export interface SetIndexingConsentMessage {
   type: "setIndexingConsent"
   projectId: string
   enabled: boolean
+  /** CannonBolt AG-014: the addresses the user saw and agreed to send code to. */
+  agree?: string[]
+  /** Start indexing again after it failed. */
+  retry?: boolean
+}
+
+/** CannonBolt AG-014: ask where indexing would send this project's code. */
+export interface RequestIndexingDestinationsMessage {
+  type: "requestIndexingDestinations"
+  projectId: string
 }
 
 export interface RequestChatSettingsMessage {
@@ -1944,6 +1954,7 @@ export type WebviewMessage =
   | RequestIndexingStatusMessage
   | RequestIndexingSettingsMessage
   | SetIndexingConsentMessage
+  | RequestIndexingDestinationsMessage
   | RequestChatSettingsMessage
   | RequestKiloEmbeddingModelsMessage
   | UpdateConfigMessage

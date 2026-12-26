@@ -44,4 +44,39 @@ describe("IndexingConsentStore", () => {
     expect(store.enabled(first.id)).toBe(true)
     expect(store.enabled(second.id)).toBe(true)
   })
+
+  // CannonBolt AG-014
+  it("remembers the addresses the user agreed to, until indexing is turned off", async () => {
+    let value: unknown
+    const store = new IndexingConsentStore(
+      {
+        read: () => value,
+        write: (next) => {
+          value = next
+        },
+      },
+      async (dir) => dir,
+    )
+    const first = await store.project("/repo/a")
+    const second = await store.project("/repo/b")
+
+    await store.set(first.id, true, ["https://api.openai.com"])
+    await store.set(second.id, true)
+    expect(store.agreed(first.id)).toEqual(["https://api.openai.com"])
+    expect(store.agreed(second.id)).toEqual([])
+
+    await store.set(first.id, false)
+    expect(store.agreed(first.id)).toEqual([])
+    await store.set(first.id, true)
+    expect(store.agreed(first.id)).toEqual([])
+  })
+
+  it("keeps consent given before addresses were recorded, without agreeing to any", async () => {
+    const store = new IndexingConsentStore(
+      { read: () => ({ version: 1, projects: { "prj-old": true }, agreed: { "prj-old": [1], x: "y" } }), write() {} },
+      async (dir) => dir,
+    )
+    expect(store.enabled("prj-old")).toBe(true)
+    expect(store.agreed("prj-old")).toEqual([])
+  })
 })

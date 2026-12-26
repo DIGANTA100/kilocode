@@ -733,6 +733,18 @@ export const dict = {
   "settings.indexing.status.title": "Статус",
   "settings.indexing.enable.title": "Увімкнути індексування",
   "settings.indexing.enable.description": "Увімкніть або вимкніть семантичне індексування кодової бази.",
+  // CannonBolt AG-014: what indexing sends where
+  "settings.indexing.sent.title": "Що і куди надсилається",
+  "settings.indexing.sent.code": "Фрагменти вашого коду та ваші пошукові запити",
+  "settings.indexing.sent.index": "Індекс: ці фрагменти та їхні вектори",
+  "settings.indexing.sent.here": "Залишається на цьому комп'ютері",
+  "settings.indexing.sent.server": "Передається серверу на цьому комп'ютері ({{host}}), який може переслати це далі",
+  "settings.indexing.sent.away": "Надсилається на {{host}}",
+  "settings.indexing.sent.ignored": "Файли, виключені через .gitignore або .kilocodeignore, пропускаються.",
+  "settings.indexing.sent.secrets": "Ключі та паролі у вашому коді не приховуються.",
+  "settings.indexing.sent.download": "Першого разу LanceDB (база даних індексу) завантажується з реєстру npm.",
+  "settings.indexing.sent.agree": "Вмикаючи індексування, ви погоджуєтеся надсилати код цього проєкту на {{hosts}}.",
+  "settings.indexing.retry": "Спробувати ще раз",
   "settings.indexing.showButton.title": "Показувати кнопку, коли індексування вимкнено",
   "settings.indexing.showButton.description":
     "Показувати кнопку індексування під полем введення, поки індексування вимкнено. Якщо кнопку приховано, відкрийте «Налаштування > Індексування», щоб увімкнути індексування.",

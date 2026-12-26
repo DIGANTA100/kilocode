@@ -978,6 +978,18 @@ export const dict = {
   "settings.indexing.dimension.placeholder": "Automatycznie",
   "settings.indexing.dimension.title": "Wymiar wektora",
   "settings.indexing.enable.description": "Włącz lub wyłącz semantyczne indeksowanie bazy kodu.",
+  // CannonBolt AG-014: what indexing sends where
+  "settings.indexing.sent.title": "Co i dokąd jest wysyłane",
+  "settings.indexing.sent.code": "Fragmenty Twojego kodu i to, czego szukasz",
+  "settings.indexing.sent.index": "Indeks: te fragmenty i ich wektory",
+  "settings.indexing.sent.here": "Zostaje na tym komputerze",
+  "settings.indexing.sent.server": "Trafia do serwera na tym komputerze ({{host}}), który może to przekazać dalej",
+  "settings.indexing.sent.away": "Wysyłane do {{host}}",
+  "settings.indexing.sent.ignored": "Pliki wykluczone przez .gitignore lub .kilocodeignore są pomijane.",
+  "settings.indexing.sent.secrets": "Klucze i hasła w Twoim kodzie nie są ukrywane.",
+  "settings.indexing.sent.download": "Za pierwszym razem LanceDB (baza danych indeksu) jest pobierana z rejestru npm.",
+  "settings.indexing.sent.agree": "Włączając indeksowanie, zgadzasz się na wysyłanie kodu tego projektu do {{hosts}}.",
+  "settings.indexing.retry": "Spróbuj ponownie",
   "settings.indexing.showButton.title": "Pokazuj przycisk, gdy indeksowanie jest wyłączone",
   "settings.indexing.showButton.description":
     "Pokazuj przycisk indeksowania pod monitem, gdy indeksowanie jest wyłączone. Jeśli przycisk jest ukryty, otwórz Ustawienia > Indeksowanie, aby włączyć indeksowanie.",

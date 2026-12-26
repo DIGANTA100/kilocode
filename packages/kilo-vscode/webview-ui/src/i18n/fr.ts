@@ -424,6 +424,19 @@ export const dict = {
   "settings.indexing.dimension.placeholder": "Auto",
   "settings.indexing.dimension.title": "Dimension vectorielle",
   "settings.indexing.enable.description": "Activer ou désactiver l'indexation sémantique de la base de code.",
+  // CannonBolt AG-014: what indexing sends where
+  "settings.indexing.sent.title": "Ce qui est envoyé et où",
+  "settings.indexing.sent.code": "Des extraits de votre code et vos recherches",
+  "settings.indexing.sent.index": "L'index : ces extraits et leurs vecteurs",
+  "settings.indexing.sent.here": "Reste sur cet ordinateur",
+  "settings.indexing.sent.server": "Va à un serveur sur cet ordinateur ({{host}}), qui peut le transmettre",
+  "settings.indexing.sent.away": "Envoyé à {{host}}",
+  "settings.indexing.sent.ignored": "Les fichiers exclus par .gitignore ou .kilocodeignore sont ignorés.",
+  "settings.indexing.sent.secrets": "Les clés et mots de passe présents dans votre code ne sont pas masqués.",
+  "settings.indexing.sent.download":
+    "La première fois, LanceDB (la base de données de l'index) est téléchargé depuis le registre npm.",
+  "settings.indexing.sent.agree": "En activant l'indexation, vous acceptez d'envoyer le code de ce projet à {{hosts}}.",
+  "settings.indexing.retry": "Réessayer",
   "settings.indexing.showButton.title": "Afficher le bouton lorsque l’indexation est désactivée",
   "settings.indexing.showButton.description":
     "Affichez le bouton d’indexation sous le champ de saisie lorsque l’indexation est désactivée. S’il est masqué, ouvrez Paramètres > Indexation pour activer l’indexation.",

@@ -1,10 +1,13 @@
 import { describe, expect, it } from "bun:test"
 import {
   indexingConfig,
+  indexingConsented,
   indexingDescription,
   indexingEnabled,
   indexingEnabledInherited,
+  indexingFlow,
   indexingInheritance,
+  indexingNotes,
   indexingSource,
   indexingUpdate,
 } from "../../webview-ui/src/components/settings/indexing-tab-state"
@@ -134,5 +137,58 @@ describe("indexing tab scope state", () => {
     expect(indexingConfig("project", global, { fileExtensions: [".php"] }).fileExtensions).toEqual([".php"])
     expect(indexingInheritance("project", global, {}, [["fileExtensions"]])).toBe("inherited")
     expect(indexingInheritance("project", global, { fileExtensions: [".php"] }, [["fileExtensions"]])).toBe("none")
+  })
+})
+
+// CannonBolt AG-014
+describe("what indexing sends where", () => {
+  const local = {
+    embeddings: { name: "Ollama", reach: "here", place: "localhost:11434", model: "nomic-embed-text" },
+    store: { name: "LanceDB", reach: "here", place: "/state/lancedb" },
+    agree: [],
+  } as const
+  const cloud = {
+    embeddings: { name: "OpenAI", reach: "away", place: "api.openai.com", model: "text-embedding-3-small" },
+    store: { name: "Qdrant", reach: "away", place: "qdrant.example.com" },
+    agree: ["https://api.openai.com", "https://qdrant.example.com"],
+  } as const
+  const mutable = (value: typeof local | typeof cloud) => ({ ...value, agree: [...value.agree] })
+
+  it("says that a local model and index keep everything on this computer", () => {
+    expect(indexingFlow(mutable(local))).toEqual([
+      {
+        what: "settings.indexing.sent.code",
+        where: "settings.indexing.sent.here",
+        reach: "here",
+        place: "localhost:11434",
+        detail: "Ollama · nomic-embed-text · localhost:11434",
+      },
+      {
+        what: "settings.indexing.sent.index",
+        where: "settings.indexing.sent.here",
+        reach: "here",
+        place: "/state/lancedb",
+        detail: "LanceDB · /state/lancedb",
+      },
+    ])
+    expect(indexingNotes(mutable(local))).toEqual(["settings.indexing.sent.ignored", "settings.indexing.sent.download"])
+  })
+
+  it("names the host that gets the code, and warns that secrets aren't hidden", () => {
+    const rows = indexingFlow(mutable(cloud))
+    expect(rows.map((row) => [row.where, row.place, row.detail])).toEqual([
+      ["settings.indexing.sent.away", "api.openai.com", "OpenAI · text-embedding-3-small"],
+      ["settings.indexing.sent.away", "qdrant.example.com", "Qdrant"],
+    ])
+    expect(indexingNotes(mutable(cloud))).toEqual(["settings.indexing.sent.ignored", "settings.indexing.sent.secrets"])
+  })
+
+  it("shows indexing as off when the settings send code somewhere the user hasn't agreed to", () => {
+    expect(indexingConsented(false, [], mutable(local))).toBe(false)
+    expect(indexingConsented(true, [], mutable(local))).toBe(true)
+    expect(indexingConsented(true, [], undefined)).toBe(true)
+    expect(indexingConsented(true, [], mutable(cloud))).toBe(false)
+    expect(indexingConsented(true, ["https://api.openai.com"], mutable(cloud))).toBe(false)
+    expect(indexingConsented(true, [...cloud.agree], mutable(cloud))).toBe(true)
   })
 })

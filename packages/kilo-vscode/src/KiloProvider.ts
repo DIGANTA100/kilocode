@@ -197,7 +197,9 @@ import { sandboxDefault, sandboxSessionMetadata } from "./shared/sandbox-session
 import { REVERT_ERROR_CODE } from "./shared/revert-error"
 import { SESSION_ROUTE_UNRESOLVED } from "./shared/session-route-error"
 import {
+  agreedAddresses,
   buildIndexingSettingsMessage,
+  fetchIndexingDestinations,
   validIndexingSetting,
   watchIndexingConfig,
 } from "./kilo-provider/indexing-settings"
@@ -1633,13 +1635,20 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
             console.error("[Kilo New] fetchAndSendIndexingStatus failed:", e),
           )
           break
-        case "requestIndexingSettings": {
-          const project = await this.sendIndexingSettings(message.projectId)
-          if (message.projectId && project) await this.fetchAndSendIndexingStatus(project.root, project.id)
+        case "requestIndexingSettings":
+          await this.selectIndexingProject(message.projectId)
           break
-        }
         case "setIndexingConsent":
-          await this.setIndexingConsent(message.projectId, message.enabled)
+          await this.setIndexingConsent(
+            message.projectId,
+            message.enabled,
+            agreedAddresses(message.agree),
+            message.retry === true,
+          )
+          break
+        // kilocode_change - CannonBolt AG-014
+        case "requestIndexingDestinations":
+          await this.sendIndexingDestinations(message.projectId)
           break
         case "requestKiloEmbeddingModels":
           this.fetchAndSendKiloEmbeddingModels().catch((e) =>
@@ -3492,7 +3501,8 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       if (target !== this.indexingScope) return
       target.directory = project.root
       const request = ++this.indexingStatusRequest
-      const status = await this.syncIndexingConsent(project.root, store.enabled(project.id), config)
+      const agree = store.agreed(project.id)
+      const status = await this.syncIndexingConsent(project.root, { enabled: store.enabled(project.id), agree }, config)
       if (request !== this.indexingStatusRequest || target !== this.indexingScope) return
       const message = {
         type: "indexingStatusLoaded",
@@ -4613,23 +4623,54 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         ? this.indexingProjectId
         : projects[0]?.id
     this.indexingProjectId = id
-    this.postMessage(buildIndexingSettingsMessage(id ? store.enabled(id) : false, projects, id))
+    this.postMessage(
+      buildIndexingSettingsMessage(id ? store.enabled(id) : false, projects, id, id ? store.agreed(id) : []),
+    )
     return projects.find((project) => project.id === id)
   }
 
-  private async setIndexingConsent(projectId: string, enabled: boolean): Promise<void> {
+  private async selectIndexingProject(projectId?: string): Promise<void> {
+    const project = await this.sendIndexingSettings(projectId)
+    if (projectId && project) await this.fetchAndSendIndexingStatus(project.root, project.id)
+  }
+
+  // kilocode_change start - CannonBolt AG-014: what indexing would send where, for the consent screen
+  private async sendIndexingDestinations(projectId: string): Promise<void> {
+    if (!this.extensionContext) return
+    const config = this.connectionService.getServerConfig()
+    if (!config) return
+    const store = indexingConsentStore(this.extensionContext)
+    const projects = await store.list(this.getRootDirectory(), registeredProjects(this.extensionContext))
+    const project = projects.find((item) => item.id === projectId)
+    if (!project) return
+    try {
+      const destinations = await fetchIndexingDestinations(project.root, config)
+      this.postMessage({ type: "indexingDestinationsLoaded", projectId, destinations })
+    } catch (error) {
+      console.error("[Kilo New] KiloProvider: Failed to fetch indexing destinations:", error)
+    }
+  }
+  // kilocode_change end
+
+  private async setIndexingConsent(
+    projectId: string,
+    enabled: boolean,
+    agree: string[] = [],
+    retry = false,
+  ): Promise<void> {
     if (!this.extensionContext) return
     const store = indexingConsentStore(this.extensionContext)
     const projects = await store.list(this.getRootDirectory(), registeredProjects(this.extensionContext))
     const project = projects.find((item) => item.id === projectId)
     if (!project) return
-    await store.set(project.id, enabled)
+    await store.set(project.id, enabled, agree)
+    const consent = { enabled, agree: enabled ? agree : [], retry }
     this.indexingProjectId = project.id
     await this.sendIndexingSettings(project.id)
     const config = this.connectionService.getServerConfig()
     if (!config) return
     if (this.indexingProjectId !== project.id) {
-      await this.syncIndexingConsent(project.root, enabled, config)
+      await this.syncIndexingConsent(project.root, consent, config)
       return
     }
     const target = {
@@ -4639,7 +4680,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     }
     this.indexingTarget = target
     const request = ++this.indexingStatusRequest
-    const status = await this.syncIndexingConsent(project.root, enabled, config)
+    const status = await this.syncIndexingConsent(project.root, consent, config)
     if (
       (enabled && request !== this.indexingStatusRequest) ||
       target !== this.indexingScope ||
@@ -4653,7 +4694,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
 
   private async syncIndexingConsent(
     dir: string,
-    enabled: boolean,
+    consent: { enabled: boolean; agree: string[]; retry?: boolean },
     config: { baseUrl: string; password: string },
   ): Promise<IndexingStatus> {
     const auth = Buffer.from(`kilo:${config.password}`).toString("base64")
@@ -4664,7 +4705,11 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
         "Content-Type": "application/json",
         "x-kilo-directory": encodeURIComponent(dir),
       },
-      body: JSON.stringify({ enabled }),
+      body: JSON.stringify({
+        enabled: consent.enabled,
+        ...(consent.agree.length > 0 ? { agree: consent.agree } : {}),
+        ...(consent.retry ? { retry: true } : {}),
+      }),
     })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     return (await res.json()) as IndexingStatus

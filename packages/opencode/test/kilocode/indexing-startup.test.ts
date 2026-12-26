@@ -57,6 +57,7 @@ const kilo: Partial<Config.Info> = {
   plugin: ["@kilocode/kilo-indexing"],
   indexing: {
     enabled: true,
+    provider: "kilo",
     vectorStore: "qdrant",
   },
 }
@@ -1056,6 +1057,145 @@ describe("indexing startup degradation", () => {
       init.mockRestore()
     }
   })
+
+  // kilocode_change start - CannonBolt AG-014
+  test("indexes with Ollama on this computer by default, even when a Kilo key exists", async () => {
+    const init = spyOn(CodeIndexManager.prototype, "initialize").mockResolvedValue({ requiresRestart: false })
+    const calls: string[] = []
+    global.fetch = (async (url: RequestInfo | URL) => {
+      calls.push(String(url))
+      return new Response(undefined, { status: 500 })
+    }) as unknown as typeof global.fetch
+    const key = process.env.KILO_API_KEY
+
+    await using tmp = await tmpdir({
+      git: true,
+      config: { plugin: ["@kilocode/kilo-indexing"], indexing: { enabled: true, vectorStore: "qdrant" } },
+    })
+    process.env["KILO_CONFIG_DIR"] = tmp.path
+    process.env.KILO_API_KEY = "kilo-token"
+
+    try {
+      await provideTestInstance({
+        directory: tmp.path,
+        init: Effect.promise(() => KiloIndexing.init()),
+        fn: async () => {
+          await called(init)
+          expect(init.mock.calls[0]?.[0]).toMatchObject({ enabled: true, embedderProvider: "ollama" })
+          expect(calls.filter((url) => url.includes("embedding-models"))).toEqual([])
+        },
+      })
+    } finally {
+      if (key === undefined) delete process.env.KILO_API_KEY
+      else process.env.KILO_API_KEY = key
+      init.mockRestore()
+    }
+  })
+
+  describe("consent to where the code goes", () => {
+    const standby = { state: "Standby" as const, message: "Ready.", processedFiles: 0, totalFiles: 0, percent: 0 }
+    const local: Partial<Config.Info> = {
+      plugin: ["@kilocode/kilo-indexing"],
+      indexing: { vectorStore: "qdrant" },
+    }
+    const cloud: Partial<Config.Info> = {
+      plugin: ["@kilocode/kilo-indexing"],
+      indexing: { provider: "mistral", vectorStore: "qdrant", mistral: { apiKey: "mistral-token" } },
+    }
+
+    function driver(init: (attempt: number) => Promise<KiloIndexing.Status> = async () => standby) {
+      const created: string[] = []
+      IndexingWorker.override((directory) => {
+        const attempt = created.push(directory)
+        return { init: () => init(attempt), search: async () => [], dispose: async () => {} }
+      })
+      return created
+    }
+
+    async function run(config: Partial<Config.Info>, fn: (dir: string) => Promise<void>) {
+      await using tmp = await tmpdir({ git: true, config })
+      process.env["KILO_CONFIG_DIR"] = tmp.path
+      process.env["KILO_PLATFORM"] = "vscode"
+      await withTestInstance({ directory: tmp.path, fn: () => fn(tmp.path) })
+    }
+
+    test("a local model needs no more than the switch", async () => {
+      const created = driver()
+      await run(local, async (dir) => {
+        await KiloIndexing.setConsent(true)
+        await wait(() => KiloIndexing.current(), "Standby")
+        expect(created).toEqual([dir])
+        expect(await KiloIndexing.consented(dir)).toBe(true)
+      })
+    })
+
+    test("a cloud address nobody agreed to gets no code", async () => {
+      const created = driver()
+      await run(cloud, async (dir) => {
+        await KiloIndexing.setConsent(true)
+        const status = await KiloIndexing.current()
+        expect(status.state).toBe("Disabled")
+        expect(status.message).toContain("it would send your code to https://api.mistral.ai")
+        expect(created).toEqual([])
+        // The agent isn't offered a search that can't answer.
+        expect(await KiloIndexing.consented(dir)).toBe(false)
+
+        await KiloIndexing.setConsent(true, { agree: ["https://api.openai.com"] })
+        expect((await KiloIndexing.current()).state).toBe("Disabled")
+        expect(created).toEqual([])
+
+        await KiloIndexing.setConsent(true, { agree: ["https://api.mistral.ai"] })
+        await wait(() => KiloIndexing.current(), "Standby")
+        expect(created).toEqual([dir])
+        expect(await KiloIndexing.consented(dir)).toBe(true)
+      })
+    })
+
+    test("trying again starts indexing that failed, and only then", async () => {
+      const created = driver(async (attempt) => {
+        if (attempt === 1) throw new Error("Ollama service is not running")
+        return standby
+      })
+      await run(local, async () => {
+        await KiloIndexing.setConsent(true)
+        await wait(() => KiloIndexing.current(), "Error")
+        await KiloIndexing.setConsent(true)
+        expect((await KiloIndexing.current()).state).toBe("Error")
+
+        await KiloIndexing.setConsent(true, { retry: true })
+        await wait(() => KiloIndexing.current(), "Standby")
+        expect(created).toHaveLength(2)
+      })
+    })
+
+    test("the server says where the code goes before anyone consents, and takes the agreement", async () => {
+      const created = driver()
+      await run(cloud, async (dir) => {
+        await KiloIndexing.setConsent(false)
+        const headers = { "x-kilo-directory": dir, "Content-Type": "application/json" }
+        const app = Server.Default().app
+        const response = await app.request("/indexing/destinations", { headers })
+        expect(response.status).toBe(200)
+        const body = await response.json()
+        expect(body).toEqual({
+          embeddings: { name: "Mistral", reach: "away", place: "api.mistral.ai", model: "codestral-embed-2505" },
+          store: { name: "Qdrant", reach: "here", place: "localhost:6333" },
+          agree: ["https://api.mistral.ai"],
+        })
+        expect(created).toEqual([])
+
+        const put = await app.request("/indexing/consent", {
+          method: "PUT",
+          headers,
+          body: JSON.stringify({ enabled: true, agree: body.agree }),
+        })
+        expect(put.status).toBe(200)
+        await wait(() => KiloIndexing.current(), "Standby")
+        expect(created).toEqual([dir])
+      })
+    })
+  })
+  // kilocode_change end
 
   test("stays disabled when VS Code starts without a workspace folder", async () => {
     await using tmp = await tmpdir({ git: true, config: cfg })

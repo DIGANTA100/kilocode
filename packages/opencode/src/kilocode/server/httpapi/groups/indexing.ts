@@ -28,11 +28,30 @@ export const KiloEmbeddingModelCatalog = Schema.Struct({
 const root = "/indexing"
 const IndexingConsent = Schema.Struct({
   enabled: Schema.Boolean,
+  agree: Schema.optional(Schema.Array(Schema.String)).annotate({
+    description: "Addresses the user agreed to send code to",
+  }),
+  retry: Schema.optional(Schema.Boolean).annotate({ description: "Start indexing again after it failed" }),
 })
+
+const IndexingDestination = Schema.Struct({
+  name: Schema.String,
+  reach: Schema.Literals(["here", "server", "away"]),
+  place: Schema.String,
+  model: Schema.optional(Schema.String),
+})
+
+/** Where indexing sends a project's code, for the consent screen (CannonBolt AG-014). */
+export const IndexingDestinationsInfo = Schema.Struct({
+  embeddings: IndexingDestination,
+  store: IndexingDestination,
+  agree: Schema.Array(Schema.String),
+}).annotate({ identifier: "IndexingDestinations" })
 
 export const IndexingPaths = {
   status: `${root}/status`,
   consent: `${root}/consent`,
+  destinations: `${root}/destinations`,
   models: `${root}/models`,
   warnings: `${root}/warnings`,
 } as const
@@ -84,6 +103,18 @@ export const IndexingApi = HttpApi.make("indexing")
             identifier: "indexing.consent",
             summary: "Set indexing consent",
             description: "Set machine-local code indexing consent for the active project.",
+          }),
+        ),
+      )
+      .add(
+        HttpApiEndpoint.get("destinations", IndexingPaths.destinations, {
+          query: WorkspaceRoutingQuery,
+          success: described(IndexingDestinationsInfo, "Indexing destinations"),
+        }).annotateMerge(
+          OpenApi.annotations({
+            identifier: "indexing.destinations",
+            summary: "Get indexing destinations",
+            description: "Retrieve where code indexing sends the active project's code with the saved settings.",
           }),
         ),
       )

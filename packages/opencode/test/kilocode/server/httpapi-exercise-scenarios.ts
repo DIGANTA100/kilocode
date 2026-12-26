@@ -279,6 +279,13 @@ export const kiloScenarios: Scenario[] = [
   http.protected.get("/indexing/status", "indexing.status").json(200, object),
   http.protected.get("/indexing/models", "indexing.models").json(200, object),
   http.protected.get("/indexing/warnings", "indexing.warnings").json(200, array),
+  // CannonBolt AG-014: with no indexing settings, the code stays on this computer
+  http.protected.get("/indexing/destinations", "indexing.destinations").json(200, (body) => {
+    object(body)
+    object(body.embeddings)
+    check(body.embeddings.name === "Ollama" && body.embeddings.reach === "here", "indexing should default to Ollama")
+    check(Array.isArray(body.agree) && body.agree.length === 0, "a local index should need no agreement")
+  }),
   http.protected
     .put("/indexing/consent", "indexing.consent")
     .mutating()

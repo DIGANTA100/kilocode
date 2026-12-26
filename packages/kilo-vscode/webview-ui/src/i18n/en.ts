@@ -684,6 +684,19 @@ export const dict = {
   "settings.indexing.status.title": "Status",
   "settings.indexing.enable.title": "Enable indexing",
   "settings.indexing.enable.description": "Turn semantic codebase indexing on or off.",
+  // CannonBolt AG-014: what indexing sends where
+  "settings.indexing.sent.title": "What is sent where",
+  "settings.indexing.sent.code": "Pieces of your code, and what you search for",
+  "settings.indexing.sent.index": "The index: those pieces and their vectors",
+  "settings.indexing.sent.here": "Stays on this computer",
+  "settings.indexing.sent.server": "Goes to a server on this computer ({{host}}), which may pass it on",
+  "settings.indexing.sent.away": "Sent to {{host}}",
+  "settings.indexing.sent.ignored": "Files that .gitignore or .kilocodeignore leaves out are skipped.",
+  "settings.indexing.sent.secrets": "Keys and passwords in your code aren't hidden.",
+  "settings.indexing.sent.download":
+    "The first time, LanceDB (the index's database) is downloaded from the npm registry.",
+  "settings.indexing.sent.agree": "By turning indexing on, you agree to send this project's code to {{hosts}}.",
+  "settings.indexing.retry": "Try again",
   "settings.indexing.showButton.title": "Show button when indexing is off",
   "settings.indexing.showButton.description":
     "Show the indexing button below the prompt while indexing is off. If hidden, open Settings > Indexing to enable indexing.",

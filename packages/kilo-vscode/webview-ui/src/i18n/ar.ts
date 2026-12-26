@@ -723,6 +723,18 @@ export const dict = {
   "settings.indexing.title": "الفهرسة",
   "settings.indexing.enable.title": "تمكين الفهرسة",
   "settings.indexing.enable.description": "تشغيل أو إيقاف فهرسة قاعدة الكود الدلالية.",
+  // CannonBolt AG-014: what indexing sends where
+  "settings.indexing.sent.title": "ما الذي يُرسل وإلى أين",
+  "settings.indexing.sent.code": "أجزاء من الكود الخاص بك وما تبحث عنه",
+  "settings.indexing.sent.index": "الفهرس: تلك الأجزاء ومتجهاتها",
+  "settings.indexing.sent.here": "يبقى على هذا الكمبيوتر",
+  "settings.indexing.sent.server": "يذهب إلى خادم على هذا الكمبيوتر ({{host}}) وقد يمرّره إلى جهة أخرى",
+  "settings.indexing.sent.away": "يُرسل إلى {{host}}",
+  "settings.indexing.sent.ignored": "يتم تخطي الملفات التي يستبعدها .gitignore أو .kilocodeignore.",
+  "settings.indexing.sent.secrets": "لا يتم إخفاء المفاتيح وكلمات المرور الموجودة في الكود الخاص بك.",
+  "settings.indexing.sent.download": "في المرة الأولى، يتم تنزيل LanceDB (قاعدة بيانات الفهرس) من سجل npm.",
+  "settings.indexing.sent.agree": "بتشغيل الفهرسة، فإنك توافق على إرسال كود هذا المشروع إلى {{hosts}}.",
+  "settings.indexing.retry": "حاول مرة أخرى",
   "settings.indexing.showButton.title": "إظهار الزر عند تعطيل الفهرسة",
   "settings.indexing.showButton.description":
     "إظهار زر الفهرسة أسفل حقل الإدخال عندما تكون الفهرسة معطلة. إذا كان الزر مخفيًا، فافتح الإعدادات > الفهرسة لتفعيل الفهرسة.",

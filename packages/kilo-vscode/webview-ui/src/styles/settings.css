@@ -461,3 +461,93 @@
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* CannonBolt AG-014: what indexing sends where */
+.indexing-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.indexing-status-badge--success {
+  color: var(--icon-success-base);
+}
+
+.indexing-status-badge--warning {
+  color: var(--icon-warning-base);
+}
+
+.indexing-status-badge--error {
+  color: var(--icon-critical-base);
+}
+
+[data-component="indexing-destinations"] {
+  margin-bottom: 8px;
+  padding: 12px;
+  border: 1px solid var(--border-weak-base);
+  border-radius: 6px;
+  background: var(--surface-base);
+  font-size: var(--font-size-small);
+
+  [data-slot="title"] {
+    margin-bottom: 8px;
+    font-size: var(--font-size-base);
+    font-weight: 500;
+  }
+
+  dl,
+  dd,
+  ul,
+  p {
+    margin: 0;
+  }
+
+  [data-slot="flow"] + [data-slot="flow"] {
+    margin-top: 8px;
+  }
+
+  dt,
+  ul {
+    color: var(--text-weak-base, var(--vscode-descriptionForeground));
+  }
+
+  [data-slot="where"] {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-wrap: anywhere;
+  }
+
+  [data-reach="here"] [data-slot="where"] [data-component="icon"] {
+    color: var(--icon-success-base);
+  }
+
+  [data-reach="server"] [data-slot="where"],
+  [data-reach="away"] [data-slot="where"] {
+    font-weight: 500;
+
+    [data-component="icon"] {
+      color: var(--icon-warning-base);
+    }
+  }
+
+  [data-slot="detail"] {
+    display: block;
+    color: var(--text-weak-base, var(--vscode-descriptionForeground));
+    overflow-wrap: anywhere;
+  }
+
+  ul {
+    margin-top: 8px;
+    padding-inline-start: 16px;
+    list-style: disc;
+  }
+
+  [data-slot="agree"] {
+    margin-top: 8px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+}

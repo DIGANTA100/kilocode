@@ -248,8 +248,18 @@ export const IndexingSchema = Schema.Struct({
   description: "Codebase indexing configuration",
 })
 
+// kilocode_change start - CannonBolt AG-014: a local model unless the user chose or set up a cloud provider
+/** The embedding provider in effect. Without a choice it is Ollama on this computer, so no code leaves it. */
+export function indexingProvider(cfg: IndexingConfig | undefined): EmbedderProvider {
+  if (cfg?.provider) return cfg.provider
+  if (cfg?.openai?.apiKey) return "openai"
+  if (cfg?.kilo?.apiKey) return "kilo"
+  return "ollama"
+}
+// kilocode_change end
+
 export function toIndexingConfigInput(cfg: IndexingConfig | undefined): IndexingConfigInput {
-  const provider = cfg?.provider ?? "openai"
+  const provider = indexingProvider(cfg) // kilocode_change - CannonBolt AG-014
 
   return {
     enabled: cfg?.enabled ?? false,

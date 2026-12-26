@@ -443,6 +443,18 @@ export const dict = {
   "settings.indexing.title": "索引",
   "settings.indexing.enable.title": "启用索引",
   "settings.indexing.enable.description": "打开或关闭语义代码库索引。",
+  // CannonBolt AG-014: what indexing sends where
+  "settings.indexing.sent.title": "发送什么、发送到哪里",
+  "settings.indexing.sent.code": "您的代码片段和搜索内容",
+  "settings.indexing.sent.index": "索引：这些片段及其向量",
+  "settings.indexing.sent.here": "保留在此计算机上",
+  "settings.indexing.sent.server": "发送到此计算机上的服务器（{{host}}），该服务器可能会转发",
+  "settings.indexing.sent.away": "发送到 {{host}}",
+  "settings.indexing.sent.ignored": "会跳过 .gitignore 或 .kilocodeignore 排除的文件。",
+  "settings.indexing.sent.secrets": "代码中的密钥和密码不会被隐藏。",
+  "settings.indexing.sent.download": "首次使用时，会从 npm 注册表下载 LanceDB（索引的数据库）。",
+  "settings.indexing.sent.agree": "开启索引即表示您同意将此项目的代码发送到 {{hosts}}。",
+  "settings.indexing.retry": "重试",
   "settings.indexing.showButton.title": "索引关闭时显示按钮",
   "settings.indexing.showButton.description":
     "索引关闭时，在提示词下方显示索引按钮。如果该按钮已隐藏，请打开“设置 > 索引”以启用索引。",

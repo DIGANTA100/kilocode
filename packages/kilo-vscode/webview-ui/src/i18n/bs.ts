@@ -463,6 +463,18 @@ export const dict = {
   "settings.indexing.dimension.placeholder": "Auto",
   "settings.indexing.dimension.title": "Dimenzija vektora",
   "settings.indexing.enable.description": "Uključite ili isključite semantičko indeksiranje baze koda.",
+  // CannonBolt AG-014: what indexing sends where
+  "settings.indexing.sent.title": "Šta se šalje i kuda",
+  "settings.indexing.sent.code": "Dijelovi vašeg koda i ono što pretražujete",
+  "settings.indexing.sent.index": "Indeks: ti dijelovi i njihovi vektori",
+  "settings.indexing.sent.here": "Ostaje na ovom računaru",
+  "settings.indexing.sent.server": "Ide na server na ovom računaru ({{host}}), koji to može proslijediti",
+  "settings.indexing.sent.away": "Šalje se na {{host}}",
+  "settings.indexing.sent.ignored": "Datoteke koje .gitignore ili .kilocodeignore izostavlja se preskaču.",
+  "settings.indexing.sent.secrets": "Ključevi i lozinke u vašem kodu se ne skrivaju.",
+  "settings.indexing.sent.download": "Prvi put se LanceDB (baza podataka indeksa) preuzima iz npm registra.",
+  "settings.indexing.sent.agree": "Uključivanjem indeksiranja pristajete na slanje koda ovog projekta na {{hosts}}.",
+  "settings.indexing.retry": "Pokušaj ponovo",
   "settings.indexing.showButton.title": "Prikaži dugme kada je indeksiranje isključeno",
   "settings.indexing.showButton.description":
     "Prikaži dugme za indeksiranje ispod polja za unos dok je indeksiranje isključeno. Ako je dugme skriveno, otvorite Postavke > Indeksiranje da biste omogućili indeksiranje.",
