@@ -18,7 +18,7 @@ export interface ProviderBreaker {
   sharedLimit?: { reason: string; secondsLeft: number }
 }
 
-export type AttentionReason = "banned" | "expired" | "out-of-credit"
+export type AttentionReason = "banned" | "expired" | "out-of-credit" | "retired" // kilocode_change (CannonBolt PV-021): retired
 
 export interface AccountHealth {
   enabled?: boolean
@@ -102,7 +102,21 @@ const attentionLabels: Record<AttentionReason, string> = {
   banned: "Banned",
   expired: "Signed out",
   "out-of-credit": "Out of credit",
+  retired: "Provider closed", // kilocode_change (CannonBolt PV-021)
 }
+
+// kilocode_change start (CannonBolt PV-021)
+/** "1 account needs you" for the accounts in use that wait for the user, or nothing. */
+export function attentionText(
+  providers: { enabled?: boolean; accounts: Pick<AccountHealth, "enabled" | "waitsForUser">[] }[],
+): string | undefined {
+  const count = providers
+    .filter((provider) => provider.enabled !== false)
+    .reduce((sum, item) => sum + item.accounts.filter((account) => account.enabled && account.waitsForUser).length, 0)
+  if (!count) return undefined
+  return count === 1 ? "1 account needs you" : `${count} accounts need you`
+}
+// kilocode_change end
 
 /** An account's status in a few words. One that waits for you says why first. */
 export function accountStatus(account: AccountHealth): string {

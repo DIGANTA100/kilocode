@@ -7,8 +7,10 @@ import { providerListView } from "./provider-list-view" // kilocode_change (Cann
 import { modelFacts, notAnsweringText, NOTHING_FOUND, runtimeSummary, type LocalDetection, type LocalRuntime } from "./local-runtimes" // kilocode_change (CannonBolt PV-020)
 import { useVSCode } from "../src/context/vscode"
 import { CodexConnect } from "./codex-connect" // kilocode_change (CannonBolt PV-033)
+import { needsReconnect, reconnectTarget, signInRequest, type ReconnectTarget } from "./reconnect" // kilocode_change (CannonBolt PV-021)
+import { PROVIDERS_CHANGED_EVENT } from "./control-center/open" // kilocode_change (CannonBolt PV-021)
 import { accountsWithKey, connectedSince, connectGuide, countText, keyFormProblem, methodText, modelsToAdd, stepLabels, testableModels, WIZARD_STEPS, wizardTestModels, type WizardStep } from "./connect-wizard" // kilocode_change (CannonBolt PV-014)
-import { accountMatchesFilter, accountQuotaLabel, accountStatus, CODEX_WINDOWS, codexWindowLabel, breakerNotice, modelLockLabel, modelLockTitle, type AccountQuota, type AttentionReason, type ModelLock, type ProviderBreaker } from "./provider-health"
+import { attentionText, accountMatchesFilter, accountQuotaLabel, accountStatus, CODEX_WINDOWS, codexWindowLabel, breakerNotice, modelLockLabel, modelLockTitle, type AccountQuota, type AttentionReason, type ModelLock, type ProviderBreaker } from "./provider-health"
 
 type Account = {
   id: string
@@ -29,6 +31,8 @@ type Account = {
   /** GW-042: why the account waits for you, and the models locked on it. */
   waitsForUser?: AttentionReason
   lockedModels?: ModelLock[]
+  /** PV-021: a CodeBuddy account that holds an API key, not a sign-in. */
+  apiKey?: boolean // kilocode_change (CannonBolt PV-021)
 }
 type Model = { id: string; name?: string; sizeBytes?: number; contextTokens?: number; visible?: boolean; custom?: boolean; free?: boolean; vision?: boolean; reasoning?: boolean; verified?: boolean; verification?: string; agentEnabled?: boolean; chatEligible?: boolean; capabilities?: string[]; verifiedAccountIds?: string[] }
 type Provider = {
@@ -87,7 +91,7 @@ const testStatusTone = (result: { category?: string; status?: number; error?: st
 const savedVerificationText = (verification?: string) => verification === "quota" ? "Quota exhausted" : verification === "rate_limited" ? "Rate/capacity limited · retry later" : verification === "auth" ? "Auth error" : "Test failed"
 const savedVerificationClasses = (verification?: string) => ({ "am-providers-model-failed": verification !== "rate_limited", "am-providers-model-neutral": verification === "rate_limited" })
 type ModelTestResult = { ok?: boolean; category?: string; status?: number; error?: string; message?: string; accountIds?: string[] }
-type DeviceSession = { sessionId: string; userCode?: string; verificationUrl: string; expiresIn: number; interval: number; flow: "device" | "browser"; accountId?: string }
+type DeviceSession = { sessionId: string; userCode?: string; verificationUrl: string; expiresIn: number; interval: number; flow: "device" | "browser" }
 type AntigravitySession = { sessionId: string; authorizationUrl: string; expiresIn: number; interval: number }
 type CodexOAuthSession = { sessionId: string; authorizationUrl: string; expiresIn: number; redirectUri: string }
 type CopilotOAuthSession = { sessionId: string; userCode: string; verificationUrl: string; expiresIn: number; interval: number }
@@ -147,7 +151,8 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
   const [cursorLabel, setCursorLabel] = createSignal("")
   const [grokTab, setGrokTab] = createSignal<"device" | "browser" | "import">("device")
   const [deviceSession, setDeviceSession] = createSignal<DeviceSession>()
-  const [reconnectAccountId, setReconnectAccountId] = createSignal<string>()
+  // kilocode_change (CannonBolt PV-021): the account being reconnected; a sign-in that finishes goes into it
+  const [reconnect, setReconnect] = createSignal<ReconnectTarget>()
   // A sign-in that failed only because its callback port was busy can be started again from the notice.
   const [retrySignIn, setRetrySignIn] = createSignal<() => void>()
   const [deviceWait, setDeviceWait] = createSignal(false)
@@ -219,7 +224,7 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
     const value = result.data as DeviceSession & { authorizationUrl?: string }
     const browser = action === "grok.browser.start"
     const session: DeviceSession = browser
-      ? { ...value, flow: "browser", verificationUrl: value.authorizationUrl ?? "", accountId: reconnectAccountId() }
+      ? { ...value, flow: "browser", verificationUrl: value.authorizationUrl ?? "" }
       : { ...value, flow: "device" }
     setDeviceSession(session)
     setDeviceRemaining(session.expiresIn)
@@ -229,17 +234,31 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
     setNotice(browser ? "Browser login opened. Complete sign-in there, then paste xAI’s code here if it asks you to return a code to Grok Build." : "Waiting for authorization…")
     if (browser) void request("grok.browser.open", "grok-build", undefined, { url: session.verificationUrl })
   }
+  // kilocode_change start (CannonBolt PV-021): a finished sign-in is a new account, or goes into the one being
+  // reconnected; then this says how it went and answers undefined.
+  const saveSignIn = async (providerId: string, signIn: { key: string; identifier?: string }, fresh: Record<string, unknown>) => {
+    const target = reconnect()
+    const save = signInRequest(target, providerId, signIn, fresh)
+    const saved = await request(save.action, providerId, save.accountId, save.payload)
+    if (!target || !save.accountId) return saved
+    if (providerId === "openai-codex") codexFlow.done()
+    closeSignIns()
+    setReconnect(undefined)
+    if (saved.ok) { setAuthJson(""); setCodexAuthJson(""); setCursorToken(""); setCursorLabel(""); await refresh() }
+    setNotice(saved.ok ? `Reconnected ${target.name}.` : (saved.error ?? `${target.name} could not be reconnected.`))
+    return undefined
+  }
+  // kilocode_change end
   const saveAuthorizedAccount = async (result: GatewayResult) => {
     const value = result.data as { credential?: string; email?: string; identifier?: string; label?: string; accountId?: string }
     if (!value.credential) return
     setDeviceWait(false)
     const provider = providers().find((item) => item.id === "grok-build")
     const identifier = value.identifier ?? value.email ?? value.accountId ?? ""
-    const existingId = deviceSession()?.accountId
-    const saved = existingId
-      ? await request("account.patch", "grok-build", existingId, { key: value.credential, ...(identifier ? { identifier, label: maskedIdentifier(identifier) } : {}) })
-      : await request("account.add", "grok-build", undefined, { key: value.credential, label: identifier ? maskedIdentifier(identifier) : `Grok Build account ${(provider?.accounts.length ?? 0) + 1}`, identifier, priority: provider?.accounts.length ?? 0 })
-    if (saved.ok) { setGrokConnect(false); setDeviceSession(undefined); setReconnectAccountId(undefined); refresh() }
+    // kilocode_change (CannonBolt PV-021)
+    const saved = await saveSignIn("grok-build", { key: value.credential, identifier }, { label: identifier ? maskedIdentifier(identifier) : `Grok Build account ${(provider?.accounts.length ?? 0) + 1}`, priority: provider?.accounts.length ?? 0 })
+    if (!saved) return
+    if (saved.ok) { setGrokConnect(false); setDeviceSession(undefined); refresh() }
     else setNotice(saved.error ?? "Grok Build credentials could not be saved.")
   }
   const handleAuthPoll = (result: GatewayResult) => {
@@ -259,15 +278,16 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
       refresh()
     }
   }
-  const saveAntigravityAccount = async (value: { credential: string; email?: string; accountId?: string }) => {
+  const saveAntigravityAccount = async (value: { credential: string; identifier?: string; email?: string; accountId?: string }) => {
     const provider = providers().find((item) => item.id === "antigravity")
-    const identifier = value.email ?? value.accountId ?? ""
-    const saved = await request("account.add", "antigravity", undefined, {
-      key: value.credential,
-      identifier,
+    // kilocode_change start (CannonBolt PV-021): Gateway-Lite names the Google account in "identifier"
+    const identifier = value.identifier ?? value.email ?? value.accountId ?? ""
+    const saved = await saveSignIn("antigravity", { key: value.credential, identifier }, {
       label: identifier ? maskedIdentifier(identifier) : `Antigravity account ${(provider?.accounts.length ?? 0) + 1}`,
       priority: provider?.accounts.length ?? 0,
     })
+    if (!saved) return
+    // kilocode_change end
     if (saved.ok) {
       setAntigravityWait(false)
       setAntigravitySession(undefined)
@@ -282,8 +302,8 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
       return true
     }
     if (action === "antigravity.oauth.poll" || action === "antigravity.oauth.exchange") {
-      const value = result.data as { authorized?: boolean; credential?: string; email?: string; accountId?: string }
-      if (value?.authorized && value.credential) void saveAntigravityAccount(value as { credential: string; email?: string; accountId?: string })
+      const value = result.data as { authorized?: boolean; credential?: string; identifier?: string; email?: string; accountId?: string }
+      if (value?.authorized && value.credential) void saveAntigravityAccount({ ...value, credential: value.credential })
       return true
     }
     return false
@@ -292,14 +312,18 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
     if (!value.credential) return
     const provider = providers().find((item) => item.id === "openai-codex")
     const identifier = value.identifier ?? value.email ?? ""
-    const saved = await request("account.add", "openai-codex", undefined, { key: value.credential, identifier, label: identifier ? maskedIdentifier(identifier) : `OpenAI Codex account ${(provider?.accounts.length ?? 0) + 1}`, priority: provider?.accounts.length ?? 0 })
+    // kilocode_change (CannonBolt PV-021)
+    const saved = await saveSignIn("openai-codex", { key: value.credential, identifier }, { label: identifier ? maskedIdentifier(identifier) : `OpenAI Codex account ${(provider?.accounts.length ?? 0) + 1}`, priority: provider?.accounts.length ?? 0 })
+    if (!saved) return
     if (saved.ok) { codexFlow.done(); setCodexWait(false); setCodexConnect(false); setCodexSession(undefined); setCodexAuthJson(""); refresh() }
     else setNotice(saved.error ?? "OpenAI Codex credentials could not be saved.")
   }
   const saveCodeBuddyAccount = async (value: { credential?: string; label?: string; identifier?: string; tier?: string }) => {
     if (!value.credential) return
     const provider = providers().find((item) => item.id === "codebuddy-intl")
-    const saved = await request("account.add", "codebuddy-intl", undefined, { key: value.credential, label: value.label || `OAuth Account ${(provider?.accounts.length ?? 0) + 1}`, identifier: value.identifier ?? "", priority: provider?.accounts.length ?? 0, tier: value.tier || "Free Plan Subscription" })
+    // kilocode_change (CannonBolt PV-021)
+    const saved = await saveSignIn("codebuddy-intl", { key: value.credential, identifier: value.identifier }, { label: value.label || `OAuth Account ${(provider?.accounts.length ?? 0) + 1}`, priority: provider?.accounts.length ?? 0, tier: value.tier || "Free Plan Subscription" })
+    if (!saved) return
     if (saved.ok) { setCodebuddyWait(false); setCodebuddyConnect(false); setCodebuddySession(undefined); await refresh(); setNotice("CodeBuddy Intl account connected.") }
     else setNotice(saved.error ?? "CodeBuddy Intl account could not be saved.")
   }
@@ -307,12 +331,12 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
     if (!value.credential) return
     const provider = providers().find((item) => item.id === "cursor")
     const identifier = value.identifier ?? ""
-    const saved = await request("account.add", "cursor", undefined, {
-      key: value.credential,
-      identifier,
+    // kilocode_change (CannonBolt PV-021)
+    const saved = await saveSignIn("cursor", { key: value.credential, identifier }, {
       label: cursorLabel().trim() || value.label || (identifier ? maskedIdentifier(identifier) : `Cursor account ${(provider?.accounts.length ?? 0) + 1}`),
       priority: provider?.accounts.length ?? 0,
     })
+    if (!saved) return
     if (saved.ok) {
       setCursorWait(false); setCursorConnect(false); setCursorSession(undefined); setCursorToken(""); setCursorLabel("");
       refresh()
@@ -379,10 +403,9 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
     if (action === "cursor.oauth.poll") setCursorWait(false)
     if (action === "codebuddy.oauth.poll") setCodebuddyWait(false)
     if (action.startsWith("codex.oauth.")) setCodexWait(false)
-    const accountId = reconnectAccountId()
     const retry = result.errorCode !== "callback_port_busy" ? undefined
       : action === "codex.oauth.start" ? startCodexAuth
-      : action === "grok.browser.start" ? () => void startGrokAuth(true, accountId)
+      : action === "grok.browser.start" ? () => void startGrokAuth(true)
       : undefined
     setRetrySignIn(() => retry)
     // kilocode_change start (CannonBolt UX-010): a list that never arrived is shown in the grid, not as a notice over "Loading"
@@ -391,6 +414,8 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
       if (!providers().length) return
     }
     // kilocode_change end
+    // kilocode_change (CannonBolt PV-021): Copilot saves the account itself, so its poll is what refuses another person's sign-in
+    if (action === "copilot.oauth.poll" && reconnect()) { closeSignIns(); setReconnect(undefined) }
     setNotice(result.error ?? "The request could not be completed.")
   }
   const isGrokAction = (action: GatewayAction) => [
@@ -401,6 +426,17 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
     "account.add", "account.patch", "account.remove", "account.reorder", "provider.patch",
     "provider.refreshModels", "models.patch", "models.add", "models.remove",
   ].includes(action)
+  // kilocode_change start (CannonBolt PV-021): Copilot's account is saved by Gateway-Lite; a reconnected one says so
+  const handleCopilotPoll = (result: GatewayResult) => {
+    const value = result.data as { pending?: boolean; authorized?: boolean; warning?: string; account?: { label?: string } }
+    if (!value.authorized) return
+    setCopilotWait(false); setCopilotConnect(false); setCopilotSession(undefined)
+    const target = reconnect()
+    setReconnect(undefined)
+    const notice = value.warning ?? (target ? `Reconnected ${target.name}.` : `Connected ${value.account?.label ?? "GitHub Copilot account"}.`)
+    void refresh().then(() => setNotice(notice))
+  }
+  // kilocode_change end
   const handleGatewayResult = (
     result: GatewayResult,
     action: GatewayAction,
@@ -418,15 +454,7 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
       setNotice("Enter the GitHub device code in your browser. Tokens stay inside Gateway-Lite.")
       return
     }
-    if (action === "copilot.oauth.poll") {
-      const value = result.data as { pending?: boolean; authorized?: boolean; warning?: string; account?: { label?: string } }
-      if (value.authorized) {
-        setCopilotWait(false); setCopilotConnect(false); setCopilotSession(undefined)
-        const notice = value.warning ?? `Connected ${value.account?.label ?? "GitHub Copilot account"}.`
-        void refresh().then(() => setNotice(notice))
-      }
-      return
-    }
+    if (action === "copilot.oauth.poll") { handleCopilotPoll(result); return } // kilocode_change (CannonBolt PV-021)
     if (handleAntigravityResult(action, result)) return
     if (handleCodexResult(action, result)) return
     if (handleCursorResult(action, result)) return
@@ -441,6 +469,7 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
     if (isGrokAction(action)) { handleGrokResult(action, result); return }
     if (action === "providers.list" && Array.isArray(result.data)) {
       setProviders(result.data as Provider[])
+      window.dispatchEvent(new Event(PROVIDERS_CHANGED_EVENT)) // kilocode_change (CannonBolt PV-021): the sidebar shows it at once
       setListLoaded(true) // kilocode_change (CannonBolt UX-010)
       setLoadError("") // kilocode_change (CannonBolt UX-010)
       setNotice("")
@@ -544,7 +573,9 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
       const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
       setCopilotRemaining(remaining)
       if (!remaining) { setCopilotWait(false); setNotice("GitHub device code expired. Start a new connection."); return }
-      const result = await request("copilot.oauth.poll", "github-copilot", undefined, { sessionId: session.sessionId })
+      // kilocode_change (CannonBolt PV-021): into the account being reconnected
+      const target = reconnect()
+      const result = await request("copilot.oauth.poll", "github-copilot", undefined, { sessionId: session.sessionId, ...(target ? { accountId: target.accountId } : {}) })
       if (!stopped && result.ok && (result.data as { pending?: boolean }).pending) timer = setTimeout(() => void poll(), Math.max(2, session.interval) * 1000)
     }
     timer = setTimeout(() => void poll(), Math.max(2, session.interval) * 1000)
@@ -630,9 +661,8 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
     request("account.add", provider.id, undefined, { label: label().trim() || `Manual API key ${provider.accounts.length + 1}`, identifier: identifier().trim(), key: secret(), priority: Number(priority()) || provider.accounts.length })
     setSecret(""); setLabel(""); setIdentifier(""); setPriority(""); setAccountForm(false)
   }
-  const startGrokAuth = async (browserLogin: boolean, accountId?: string) => {
+  const startGrokAuth = async (browserLogin: boolean) => {
     setDeviceSession(undefined); setDeviceWait(false)
-    setReconnectAccountId(accountId)
     const result = await request(browserLogin ? "grok.browser.start" : "grok.device.start", "grok-build")
     if (!result.ok) setNotice(result.error ?? "Could not start Grok Build authorization.")
   }
@@ -658,7 +688,7 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
   // kilocode_change start (CannonBolt PV-014): Add account opens the connect wizard: About, then the provider's own
   // sign-in (or a key, or nothing for a local runtime), then a test of its models that adds the working ones to Agent.
   const startConnect = (provider: Provider) => {
-    if (provider.id === "grok-build") { setReconnectAccountId(undefined); setGrokConnect(true); setGrokTab("browser"); return }
+    if (provider.id === "grok-build") { setGrokConnect(true); setGrokTab("browser"); return }
     if (provider.id === "antigravity") { startAntigravityAuth(); return }
     if (provider.id === "openai-codex") { openCodexConnect(); return } // kilocode_change (CannonBolt PV-033)
     if (provider.id === "github-copilot") { startCopilotAuth(); return }
@@ -669,11 +699,12 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
   const wizardGuide = () => { const provider = wizardProvider(); return provider ? connectGuide(provider) : undefined }
   const openWizard = (provider: Provider, step: WizardStep = "about") => {
     setAccountForm(false); setSecret(""); setLabel(""); setIdentifier(""); setPriority(""); setNotice("")
+    setReconnect(undefined) // kilocode_change (CannonBolt PV-021): this adds an account
     setWizard({ providerId: provider.id, step, accountsBefore: accountsWithKey(provider), tested: [], testing: false, skip: {} })
   }
   const addAccount = (provider: Provider) => openWizard(provider)
   const closeSignIns = () => {
-    setGrokConnect(false); setDeviceWait(false)
+    setGrokConnect(false); setDeviceWait(false); setDeviceSession(undefined)
     setAntigravityWait(false); setAntigravitySession(undefined)
     if (codexConnect()) closeCodexConnect()
     setCopilotConnect(false); setCopilotWait(false)
@@ -681,6 +712,56 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
     setCodebuddyConnect(false); setCodebuddyWait(false)
   }
   const closeWizard = () => { setWizard(undefined); closeSignIns(); setSecret(""); setLabel("") }
+  // kilocode_change start (CannonBolt PV-021): Reconnect signs in again, or takes a new key, for the same account
+  const startReconnect = (provider: Provider, account: Account) => {
+    closeWizard(); setAccountForm(false); setNotice("")
+    const target = reconnectTarget(provider.id, account, account.identifier ? maskedIdentifier(account.identifier) : account.label)
+    setReconnect(target)
+    if (target.how === "key") return
+    startConnect(provider)
+    if (provider.id === "grok-build") void startGrokAuth(true)
+  }
+  const closeKeyReconnect = () => { setReconnect(undefined); setSecret(""); setNotice("") }
+  const saveReconnectKey = async () => {
+    const target = reconnect()
+    const problem = keyFormProblem({ secret: secret() })
+    if (!target || problem) { setNotice(problem ?? "Choose an account first."); return }
+    const saved = await request("account.patch", target.providerId, target.accountId, { key: secret().trim() })
+    if (!saved.ok) return
+    closeKeyReconnect()
+    // A new key isn't known to work until the provider takes it: the row says which.
+    await request("account.test", target.providerId, target.accountId)
+  }
+  const keyReconnect = () => {
+    const target = reconnect()
+    const provider = target?.how === "key" ? providers().find((item) => item.id === target.providerId) : undefined
+    return target && provider ? { target, provider, page: connectGuide(provider).keyPage } : undefined
+  }
+  const reconnectNote = () => (
+    <Show when={reconnect()}>{(target) => <p class="am-wizard-note am-reconnect-note">Reconnecting <strong>{target().name}</strong>. It keeps its priority, its settings and its combo steps.</p>}</Show>
+  )
+  const keyReconnectDialog = () => (
+    <Show when={keyReconnect()}>
+      {(current) => (
+        <div class="am-grok-connect-scrim" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeKeyReconnect() }}>
+          <section class="am-grok-connect am-connect-wizard" role="dialog" aria-modal="true" aria-labelledby="cb-reconnect-title">
+            <header><h2 id="cb-reconnect-title">Reconnect {current().provider.friendlyName}</h2><button aria-label="Close" onClick={closeKeyReconnect}>×</button></header>
+            {reconnectNote()}
+            <div class="am-grok-import am-wizard-key">
+              <Show when={current().page} fallback={<p>Paste the service's new API key.</p>}>{(page) => <p>Create a key on the provider's page, then paste it here: <a href={page().url} target="_blank" rel="noreferrer">{page().label} ↗</a></p>}</Show>
+              <label>New API key<input type="password" autocomplete="new-password" value={secret()} onInput={(event) => setSecret(event.currentTarget.value)} placeholder="Paste API key"/></label>
+            </div>
+            <Show when={notice()}><p class="am-wizard-notice" role="status">{notice()}</p></Show>
+            <footer>
+              <span class="am-grok-auth-note">Credentials are held by Gateway-Lite.</span>
+              <button onClick={closeKeyReconnect}>Cancel</button><button class="primary" disabled={busy() || !secret().trim()} onClick={() => void saveReconnectKey()}>Save and test</button>
+            </footer>
+          </section>
+        </div>
+      )}
+    </Show>
+  )
+  // kilocode_change end
   const continueWizard = () => {
     const current = wizard(); const provider = wizardProvider(); const guide = wizardGuide()
     if (!current || !provider || !guide) return
@@ -798,13 +879,14 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
   }
   createEffect(on(signInOpen, (open, wasOpen) => { if (wasOpen && !open) untrack(() => void settleSignIn()) }, { defer: true }))
   const wizardSteps = () => (
+    <>{reconnectNote()}{/* kilocode_change (CannonBolt PV-021) */}
     <Show when={wizard()}>
       {(current) => {
         const labels = () => stepLabels(wizardGuide()?.method ?? "key")
         const at = () => WIZARD_STEPS.indexOf(current().step)
         return <ol class="am-wizard-steps" aria-label="Connect steps"><For each={WIZARD_STEPS}>{(step, index) => <li classList={{ active: at() === index(), done: at() > index() }} aria-current={at() === index() ? "step" : undefined}><span>{index() + 1}</span>{labels()[step]}</li>}</For></ol>
       }}
-    </Show>
+    </Show></>
   )
   // The wizard's own steps (About, a key, a local runtime, Test and add); a sign-in step shows in the provider's dialog.
   const wizardAt = (step: WizardStep, method?: string) => wizard()?.step === step && (!method || wizardGuide()?.method === method)
@@ -885,8 +967,9 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
   const submitCodexCallback = () => { const session = codexSession(); if (session && codexCallback().trim()) void request("codex.oauth.exchange", "openai-codex", undefined, { sessionId: session.sessionId, url: codexCallback().trim() }) }
   const importCodexAuth = async () => {
     if (!codexAuthJson().trim()) { setNotice("Paste the full ~/.codex/auth.json contents first."); return }
-    const result = await request("account.add", "openai-codex", undefined, { key: codexAuthJson().trim(), label: "OpenAI Codex account", priority: providers().find((item) => item.id === "openai-codex")?.accounts.length ?? 0 })
-    if (result.ok) { setCodexAuthJson(""); setCodexConnect(false); refresh() }
+    // kilocode_change (CannonBolt PV-021)
+    const result = await saveSignIn("openai-codex", { key: codexAuthJson().trim() }, { label: "OpenAI Codex account", priority: providers().find((item) => item.id === "openai-codex")?.accounts.length ?? 0 })
+    if (result?.ok) { setCodexAuthJson(""); setCodexConnect(false); refresh() }
   }
   const submitAntigravityCallback = () => {
     const session = antigravitySession()
@@ -898,9 +981,8 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
     if (!session || session.flow !== "browser" || !code) { setNotice("Paste the code displayed by xAI first."); return }
     setDeviceWait(false)
     const result = await request("grok.browser.exchange", "grok-build", undefined, { sessionId: session.sessionId, code })
-    if (!result.ok) { setNotice(result.error ?? "Grok Build sign-in could not be completed. Check the code and try again."); return }
-    setDeviceWait(false)
-    handleAuthPoll(result)
+    // kilocode_change (CannonBolt PV-021): the result handler saves the account; saving it here too added it twice
+    if (!result.ok) setNotice(result.error ?? "Grok Build sign-in could not be completed. Check the code and try again.")
   }
   const selectGrokTab = (tab: "device" | "browser" | "import") => {
     if (deviceWait() && deviceSession()?.flow !== tab) {
@@ -916,8 +998,9 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
       const record = JSON.parse(authJson())
       if (!record || typeof record !== "object" || !JSON.stringify(record).includes("refresh_token")) throw new Error("The full auth.json must include refresh_token.")
     } catch (error) { setNotice(error instanceof Error ? error.message : "Invalid auth.json."); return }
-    const result = await request("account.add", "grok-build", undefined, { key: authJson().trim(), label: `Grok Build account ${(provider?.accounts.length ?? 0) + 1}`, priority: provider?.accounts.length ?? 0 })
-    if (result.ok) { setAuthJson(""); setGrokConnect(false); refresh() }
+    // kilocode_change (CannonBolt PV-021)
+    const result = await saveSignIn("grok-build", { key: authJson().trim() }, { label: `Grok Build account ${(provider?.accounts.length ?? 0) + 1}`, priority: provider?.accounts.length ?? 0 })
+    if (result?.ok) { setAuthJson(""); setGrokConnect(false); refresh() }
   }
   const reorder = (accountId: string, direction: -1 | 1) => {
     const provider = selected()
@@ -934,31 +1017,32 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
         <div class="am-providers-body">
           <Show when={notice()}><div class="am-providers-notice" role="status"><span>{notice()}</span><Show when={retrySignIn()}>{(retry) => <button type="button" class="am-providers-notice-retry" onClick={() => { const run = retry(); setRetrySignIn(undefined); setNotice(""); run() }}>Retry</button>}</Show></div></Show>
           <Show when={selected()} fallback={<>
-            <div class="am-providers-content"><div class="am-providers-grid-head"><div><span>{connectedCount()} connected account{connectedCount() === 1 ? "" : "s"}</span>{/* kilocode_change (CannonBolt UX-010): first-account hint */}<p>{gridHint()}</p></div><div class="am-providers-actions"><button onClick={refresh} disabled={busy()}>↻ Refresh</button><button class="primary" onClick={() => request("provider.testAll")}>▷ Test all</button></div></div><Show when={listView() === "list" && !search().trim()}>{localSection()}</Show>{/* kilocode_change (CannonBolt PV-020): On this PC */}<div class="am-providers-search"><input aria-label="Search providers" value={search()} onInput={(event) => setSearch(event.currentTarget.value)} placeholder="Search providers"/></div>{/* kilocode_change (CannonBolt UX-010): every empty grid says why and what to do */}<Switch><Match when={listView() === "loading"}><div class="am-providers-loading" role="status"><strong>Loading providers</strong><span>Connecting to Gateway-Lite…</span><button onClick={refresh}>Try again</button></div></Match><Match when={listView() === "failed"}><EmptyState art="error" title="Providers couldn't be loaded" body={loadError()}><button type="button" class="am-cc-btn am-cc-btn-primary" onClick={refresh}>Try again</button></EmptyState></Match><Match when={listView() === "none"}><EmptyState art="providers" title="No providers to show" body="Gateway-Lite answered with an empty list. Run “CannonBolt: Restart Gateway-Lite” from the Command Palette, then try again."><button type="button" class="am-cc-btn" onClick={refresh}>Try again</button></EmptyState></Match><Match when={listView() === "no-match"}><EmptyState art="search" title={`No provider matches “${search().trim()}”`} body="Check the spelling, or clear the search to see every provider."><button type="button" class="am-cc-btn" onClick={() => setSearch("")}>Clear search</button></EmptyState></Match><Match when={listView() === "list"}><div class="am-providers-grid"><For each={visibleProviders()}>{(provider) => <article class="am-providers-provider" onClick={() => { setSelectedId(provider.id); setNotice(""); }}><div class="am-providers-provider-head"><div classList={{ "am-providers-icon": true, "am-providers-grok-icon": provider.id === "grok-build", "am-providers-antigravity-icon": provider.id === "antigravity", "am-providers-codex-icon": provider.id === "openai-codex", "am-providers-copilot-icon": provider.id === "github-copilot", "am-providers-cursor-icon": provider.id === "cursor", "am-providers-codebuddy-icon": provider.id === "codebuddy-intl" }}>{provider.id === "codebuddy-intl" ? <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13h10V3h6v10h10l-7 6h-3v10h-6V19H3z" fill="currentColor"/></svg> : provider.id === "grok-build" ? "◉" : provider.id === "antigravity" ? "A" : provider.id === "openai-codex" ? "⌘" : provider.id === "github-copilot" ? "◉" : provider.id === "cursor" ? <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13L16 2Zm0 4L7 11.2v9.6l9 5.2 9-5.2v-9.6L16 6Zm0 3 8 4.6v4.8L16 23l-8-4.6v-4.8L16 9Z" fill="currentColor"/><path d="m16 9 8 4.6-8 4.6-8-4.6L16 9Z" fill="#f4f1e9"/></svg> : provider.friendlyName.slice(0, 1).toUpperCase()}</div><div><strong>{provider.friendlyName}</strong><span>{limitScopeLabel(provider.limits?.scope ?? provider.limitScope)}</span></div><button class="am-providers-toggle" aria-label={`${provider.enabled ? "Disable" : "Enable"} ${provider.friendlyName}`} aria-pressed={provider.enabled} onClick={(event) => { event.stopPropagation(); request("provider.patch", provider.id, undefined, { enabled: !provider.enabled }) }}><i classList={{ on: provider.enabled }}/></button></div><div class="am-providers-capabilities"><For each={provider.capabilities?.length ? provider.capabilities : ["Chat"]}>{(capability) => <span>{capability}</span>}</For></div><div class="am-providers-card-foot"><span>{provider.accounts.filter((account) => account.enabled && account.hasKey).length ? `${provider.accounts.filter((account) => account.enabled && account.hasKey).length} connected` : "No connections"}</span><button onClick={(event) => { event.stopPropagation(); request("provider.test", provider.id) }}>▷ Test</button></div></article>}</For></div></Match></Switch></div>
+            <div class="am-providers-content"><div class="am-providers-grid-head"><div><span>{connectedCount()} connected account{connectedCount() === 1 ? "" : "s"}</span>{/* kilocode_change (CannonBolt UX-010): first-account hint */}<p>{gridHint()}</p></div><div class="am-providers-actions"><button onClick={refresh} disabled={busy()}>↻ Refresh</button><button class="primary" onClick={() => request("provider.testAll")}>▷ Test all</button></div></div><Show when={listView() === "list" && !search().trim()}>{localSection()}</Show>{/* kilocode_change (CannonBolt PV-020): On this PC */}<div class="am-providers-search"><input aria-label="Search providers" value={search()} onInput={(event) => setSearch(event.currentTarget.value)} placeholder="Search providers"/></div>{/* kilocode_change (CannonBolt UX-010): every empty grid says why and what to do */}<Switch><Match when={listView() === "loading"}><div class="am-providers-loading" role="status"><strong>Loading providers</strong><span>Connecting to Gateway-Lite…</span><button onClick={refresh}>Try again</button></div></Match><Match when={listView() === "failed"}><EmptyState art="error" title="Providers couldn't be loaded" body={loadError()}><button type="button" class="am-cc-btn am-cc-btn-primary" onClick={refresh}>Try again</button></EmptyState></Match><Match when={listView() === "none"}><EmptyState art="providers" title="No providers to show" body="Gateway-Lite answered with an empty list. Run “CannonBolt: Restart Gateway-Lite” from the Command Palette, then try again."><button type="button" class="am-cc-btn" onClick={refresh}>Try again</button></EmptyState></Match><Match when={listView() === "no-match"}><EmptyState art="search" title={`No provider matches “${search().trim()}”`} body="Check the spelling, or clear the search to see every provider."><button type="button" class="am-cc-btn" onClick={() => setSearch("")}>Clear search</button></EmptyState></Match><Match when={listView() === "list"}><div class="am-providers-grid"><For each={visibleProviders()}>{(provider) => <article class="am-providers-provider" onClick={() => { setSelectedId(provider.id); setNotice(""); }}><div class="am-providers-provider-head"><div classList={{ "am-providers-icon": true, "am-providers-grok-icon": provider.id === "grok-build", "am-providers-antigravity-icon": provider.id === "antigravity", "am-providers-codex-icon": provider.id === "openai-codex", "am-providers-copilot-icon": provider.id === "github-copilot", "am-providers-cursor-icon": provider.id === "cursor", "am-providers-codebuddy-icon": provider.id === "codebuddy-intl" }}>{provider.id === "codebuddy-intl" ? <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13h10V3h6v10h10l-7 6h-3v10h-6V19H3z" fill="currentColor"/></svg> : provider.id === "grok-build" ? "◉" : provider.id === "antigravity" ? "A" : provider.id === "openai-codex" ? "⌘" : provider.id === "github-copilot" ? "◉" : provider.id === "cursor" ? <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13L16 2Zm0 4L7 11.2v9.6l9 5.2 9-5.2v-9.6L16 6Zm0 3 8 4.6v4.8L16 23l-8-4.6v-4.8L16 9Z" fill="currentColor"/><path d="m16 9 8 4.6-8 4.6-8-4.6L16 9Z" fill="#f4f1e9"/></svg> : provider.friendlyName.slice(0, 1).toUpperCase()}</div><div><strong>{provider.friendlyName}</strong><span>{limitScopeLabel(provider.limits?.scope ?? provider.limitScope)}</span></div><button class="am-providers-toggle" aria-label={`${provider.enabled ? "Disable" : "Enable"} ${provider.friendlyName}`} aria-pressed={provider.enabled} onClick={(event) => { event.stopPropagation(); request("provider.patch", provider.id, undefined, { enabled: !provider.enabled }) }}><i classList={{ on: provider.enabled }}/></button></div><div class="am-providers-capabilities"><For each={provider.capabilities?.length ? provider.capabilities : ["Chat"]}>{(capability) => <span>{capability}</span>}</For></div><div class="am-providers-card-foot"><span>{provider.accounts.filter((account) => account.enabled && account.hasKey).length ? `${provider.accounts.filter((account) => account.enabled && account.hasKey).length} connected` : "No connections"}<Show when={attentionText([provider])}>{(waiting) => <em class="am-providers-attention-text"> · {waiting()}</em>}</Show></span><button onClick={(event) => { event.stopPropagation(); request("provider.test", provider.id) }}>▷ Test</button></div></article>}</For></div></Match></Switch></div>
 
           </>}>
-            {(providerAccessor) => {
-              const provider = providerAccessor()
-              const ordered = () => [...provider.accounts].sort((a, b) => a.priority - b.priority)
+            {/* kilocode_change (CannonBolt PV-021): read through the accessor, so the page follows every new list */}
+            {(provider) => {
+              const ordered = () => [...provider().accounts].sort((a, b) => a.priority - b.priority)
               return (
 <div class="am-providers-content">
               <button class="am-providers-back" onClick={() => { setSelectedId(undefined); setSearch(""); setFilter("all") }}>← All providers</button>
-              <div class="am-providers-detail-head"><div classList={{ "am-providers-icon": true, "am-providers-grok-icon": provider.id === "grok-build", "am-providers-antigravity-icon": provider.id === "antigravity", "am-providers-codex-icon": provider.id === "openai-codex", "am-providers-copilot-icon": provider.id === "github-copilot", "am-providers-cursor-icon": provider.id === "cursor", "am-providers-codebuddy-icon": provider.id === "codebuddy-intl" }}>{provider.id === "codebuddy-intl" ? <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13h10V3h6v10h10l-7 6h-3v10h-6V19H3z" fill="currentColor"/></svg> : provider.id === "grok-build" ? "◉" : provider.id === "antigravity" ? "A" : provider.id === "openai-codex" ? "⌘" : provider.id === "github-copilot" ? "◉" : provider.id === "cursor" ? <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13L16 2Zm0 4L7 11.2v9.6l9 5.2 9-5.2v-9.6L16 6Zm0 3 8 4.6v4.8L16 23l-8-4.6v-4.8L16 9Z" fill="currentColor"/><path d="m16 9 8 4.6-8 4.6-8-4.6L16 9Z" fill="#f4f1e9"/></svg> : provider.friendlyName.slice(0, 1).toUpperCase()}</div><div><span class="am-providers-eyebrow">PROVIDER</span><h2>{provider.friendlyName}</h2><p>{provider.accounts.filter((account) => account.hasKey).length} connected account{provider.accounts.filter((account) => account.hasKey).length === 1 ? "" : "s"} · {limitScopeLabel(provider.limits?.scope ?? provider.limitScope)}</p></div><div class="am-providers-actions"><button disabled={busy()} onClick={() => request("provider.refreshModels", provider.id)}>↻ Refresh models</button></div></div>
-              <Show when={breakerNotice(provider.breaker)}>{(notice) => <section classList={{ "am-providers-card": true, "am-providers-breaker": true, warn: notice().tone === "warn" }} role="status"><div><strong>{notice().title}</strong><span>{notice().detail}</span></div></section>}</Show>
-              <Show when={provider.lockedModels?.length}><section class="am-providers-card am-providers-breaker warn" role="status"><div><strong>Models locked on this provider's own key</strong><span>A request for these models goes to the next step until the wait ends.</span></div><div class="am-providers-locks"><For each={provider.lockedModels ?? []}>{(lock) => <span class="am-providers-quota am-providers-lock" title={modelLockTitle(lock, "provider")}>{modelLockLabel(lock)}</span>}</For></div></section></Show>
-              <section class="am-providers-card am-providers-retry"><div><strong>Retry delay</strong><span>Provider Retry-After values take precedence over this delay.</span></div><select value={provider.retryDelaySeconds ?? 60} onChange={(event) => request("provider.patch", provider.id, undefined, { retryDelaySeconds: Number(event.currentTarget.value) })}><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option></select></section>
-              <section class="am-providers-card"><div class="am-providers-section-heading"><div><h3>Multi-account routing</h3><p>Choose how Gateway-Lite selects an eligible credential.</p></div></div><label class="am-providers-strategy"><span>Account strategy</span><select value={provider.accountStrategy ?? "quota-aware"} onChange={(event) => request("provider.patch", provider.id, undefined, { accountStrategy: event.currentTarget.value })}><option value="quota-aware">Quota-aware</option><option value="round-robin">Round-robin</option><option value="least-used">Least-used</option><option value="sticky">Sticky session</option><option value="inherit">Inherit global default</option></select></label>
-                <div class="am-providers-section-heading am-providers-section-toolbar"><div><h3>Connections</h3><p>{provider.accounts.length} saved account{provider.accounts.length === 1 ? "" : "s"}</p></div><div class="am-providers-actions"><button onClick={() => request("account.testAll", provider.id)}>▷ Test all</button><button onClick={() => request("account.reorder", provider.id, undefined, { ids: ordered().reverse().map((account) => account.id) })}>↕ Reorder</button><Show when={provider.id === "codebuddy-intl"}><button class="primary" onClick={() => addAccount(provider)}>Connect</button><button onClick={() => setAccountForm(!accountForm())}>＋ Manual API key</button></Show><Show when={provider.id !== "codebuddy-intl"}><button class="primary" onClick={() => addAccount(provider)}>＋ Add account</button></Show></div></div>
+              <div class="am-providers-detail-head"><div classList={{ "am-providers-icon": true, "am-providers-grok-icon": provider().id === "grok-build", "am-providers-antigravity-icon": provider().id === "antigravity", "am-providers-codex-icon": provider().id === "openai-codex", "am-providers-copilot-icon": provider().id === "github-copilot", "am-providers-cursor-icon": provider().id === "cursor", "am-providers-codebuddy-icon": provider().id === "codebuddy-intl" }}>{provider().id === "codebuddy-intl" ? <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13h10V3h6v10h10l-7 6h-3v10h-6V19H3z" fill="currentColor"/></svg> : provider().id === "grok-build" ? "◉" : provider().id === "antigravity" ? "A" : provider().id === "openai-codex" ? "⌘" : provider().id === "github-copilot" ? "◉" : provider().id === "cursor" ? <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13L16 2Zm0 4L7 11.2v9.6l9 5.2 9-5.2v-9.6L16 6Zm0 3 8 4.6v4.8L16 23l-8-4.6v-4.8L16 9Z" fill="currentColor"/><path d="m16 9 8 4.6-8 4.6-8-4.6L16 9Z" fill="#f4f1e9"/></svg> : provider().friendlyName.slice(0, 1).toUpperCase()}</div><div><span class="am-providers-eyebrow">PROVIDER</span><h2>{provider().friendlyName}</h2><p>{provider().accounts.filter((account) => account.hasKey).length} connected account{provider().accounts.filter((account) => account.hasKey).length === 1 ? "" : "s"} · {limitScopeLabel(provider().limits?.scope ?? provider().limitScope)}</p></div><div class="am-providers-actions"><button disabled={busy()} onClick={() => request("provider.refreshModels", provider().id)}>↻ Refresh models</button></div></div>
+              <Show when={breakerNotice(provider().breaker)}>{(notice) => <section classList={{ "am-providers-card": true, "am-providers-breaker": true, warn: notice().tone === "warn" }} role="status"><div><strong>{notice().title}</strong><span>{notice().detail}</span></div></section>}</Show>
+              <Show when={provider().lockedModels?.length}><section class="am-providers-card am-providers-breaker warn" role="status"><div><strong>Models locked on this provider's own key</strong><span>A request for these models goes to the next step until the wait ends.</span></div><div class="am-providers-locks"><For each={provider().lockedModels ?? []}>{(lock) => <span class="am-providers-quota am-providers-lock" title={modelLockTitle(lock, "provider")}>{modelLockLabel(lock)}</span>}</For></div></section></Show>
+              <section class="am-providers-card am-providers-retry"><div><strong>Retry delay</strong><span>Provider Retry-After values take precedence over this delay.</span></div><select value={provider().retryDelaySeconds ?? 60} onChange={(event) => request("provider.patch", provider().id, undefined, { retryDelaySeconds: Number(event.currentTarget.value) })}><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option></select></section>
+              <section class="am-providers-card"><div class="am-providers-section-heading"><div><h3>Multi-account routing</h3><p>Choose how Gateway-Lite selects an eligible credential.</p></div></div><label class="am-providers-strategy"><span>Account strategy</span><select value={provider().accountStrategy ?? "quota-aware"} onChange={(event) => request("provider.patch", provider().id, undefined, { accountStrategy: event.currentTarget.value })}><option value="quota-aware">Quota-aware</option><option value="round-robin">Round-robin</option><option value="least-used">Least-used</option><option value="sticky">Sticky session</option><option value="inherit">Inherit global default</option></select></label>
+                <div class="am-providers-section-heading am-providers-section-toolbar"><div><h3>Connections</h3><p>{provider().accounts.length} saved account{provider().accounts.length === 1 ? "" : "s"}</p></div><div class="am-providers-actions"><button onClick={() => request("account.testAll", provider().id)}>▷ Test all</button><button onClick={() => request("account.reorder", provider().id, undefined, { ids: ordered().reverse().map((account) => account.id) })}>↕ Reorder</button><Show when={provider().id === "codebuddy-intl"}><button class="primary" onClick={() => addAccount(provider())}>Connect</button><button onClick={() => setAccountForm(!accountForm())}>＋ Manual API key</button></Show><Show when={provider().id !== "codebuddy-intl"}><button class="primary" onClick={() => addAccount(provider())}>＋ Add account</button></Show></div></div>
                 <div class="am-providers-filters"><input aria-label="Search accounts" value={search()} onInput={(event) => setSearch(event.currentTarget.value)} placeholder="Search accounts"/><For each={filters}>{([key, title]) => <button classList={{ selected: filter() === key }} onClick={() => setFilter(key)}>{title}</button>}</For></div>
-                <Show when={accountForm() && provider.id !== "cursor"}><div class="am-providers-add-form"><strong>{provider.id === "codebuddy-intl" ? "Add manual API key" : "Add provider account"}</strong><p>Credentials go to Gateway-Lite and are excluded from metadata files.</p><div class="am-providers-form-grid"><label>Account label (optional)<input value={label()} onInput={(event) => setLabel(event.currentTarget.value)} placeholder="OAuth Account"/></label><label>Identifier (optional)<input value={identifier()} onInput={(event) => setIdentifier(event.currentTarget.value)} placeholder="Account ID or email"/></label><label>API key<input type="password" autocomplete="new-password" value={secret()} onInput={(event) => setSecret(event.currentTarget.value)} placeholder="Paste API key"/></label><label>Priority<input inputmode="numeric" value={priority()} onInput={(event) => setPriority(event.currentTarget.value)} placeholder={`${provider.accounts.length}`}/></label></div><div class="am-providers-actions"><button onClick={() => { setAccountForm(false); setSecret("") }}>Cancel</button><button class="primary" onClick={saveAccount}>Save connection</button></div></div></Show>
-            <div class="am-providers-account-list"><For each={provider.accounts.filter(accountMatches)}>{(account, index) => <div class="am-providers-account"><div class="am-providers-order"><button aria-label="Move account up" onClick={() => reorder(account.id, -1)}>⌃</button><button aria-label="Move account down" onClick={() => reorder(account.id, 1)}>⌄</button></div><i classList={{ ready: account.hasKey, error: account.state === "error", cooling: account.state === "cooling" }}/><div class="am-providers-account-label"><strong>{account.identifier ? maskedIdentifier(account.identifier) : account.label}</strong><span>{account.id.slice(0, 8)} · Priority {account.priority}</span></div><span class="am-providers-status">{accountStatus(account)}</span><For each={account.lockedModels ?? []}>{(lock) => <span class="am-providers-quota am-providers-lock" title={modelLockTitle(lock, "account")}>{modelLockLabel(lock)}</span>}</For><Show when={account.quota?.remaining !== undefined && accountQuotaLabel(provider.id, account)}>{(label) => <span class="am-providers-quota">{label()}</span>}</Show><Show when={account.tier}><span class="am-providers-quota">{accountPlanLabel(provider, account)}</span></Show><Show when={(provider.id === "github-copilot" || account.waitsForUser) && account.lastError}><span class="am-providers-model-neutral">{account.lastError}</span></Show><Show when={provider.id === "github-copilot" && account.usageWindow === undefined}><span class="am-providers-quota">Quota unavailable</span></Show><Show when={provider.id === "openai-codex" && account.quotaByModel}>{CODEX_WINDOWS.map((window) => account.quotaByModel?.[window] !== undefined ? <span class="am-providers-quota">{codexWindowLabel(window, account.quotaByModel[window], account.quotaResets?.[window])}</span> : null)}</Show>{cursorQuotaPills(provider, account)}<Show when={provider.id === "antigravity" && account.quotaByModel}>{Object.entries(account.quotaByModel ?? {}).slice(0, 3).map(([model, remaining]) => <span class="am-providers-quota">{model} · {remaining}%</span>)}</Show><Show when={testResults()[`${provider.id}:${account.id}`]}>{(test) => <span classList={{ "am-providers-status": true, "am-providers-test-ok": test().ok, "am-providers-test-error": !test().ok }}>{test().text}</span>}</Show><button class="am-providers-toggle" aria-label={`${account.enabled ? "Disable" : "Enable"} ${account.label}`} aria-pressed={account.enabled} onClick={() => request("account.patch", provider.id, account.id, { enabled: !account.enabled })}><i classList={{ on: account.enabled }}/></button><Show when={provider.id === "grok-build" || provider.id === "openai-codex" || provider.id === "codebuddy-intl"}><button aria-label={`Sync ${account.label}`} onClick={() => request("account.sync", provider.id, account.id)}>↻ Sync</button></Show><Show when={provider.id === "grok-build"}><button aria-label={`Reconnect ${account.label}`} onClick={() => { openWizard(provider, "connect"); setGrokConnect(true); setGrokTab("browser"); void startGrokAuth(true, account.id) }}>Reconnect</button></Show><Show when={supportsAccountSync(provider.id)}><button aria-label={`Sync ${account.label}`} onClick={() => request("account.sync", provider.id, account.id)}>↻ Sync</button></Show><button aria-label={`Test ${account.label}`} onClick={() => request("account.test", provider.id, account.id)}>▷ Retest</button><button class="danger" aria-label={`Remove ${account.label}`} onClick={() => { if (window.confirm(`Remove ${account.label}?`)) request("account.remove", provider.id, account.id) }}>×</button></div>}</For><Show when={!provider.accounts.filter(accountMatches).length}><div class="am-providers-empty-small">No accounts match this filter.</div></Show></div>
+                <Show when={accountForm() && provider().id !== "cursor"}><div class="am-providers-add-form"><strong>{provider().id === "codebuddy-intl" ? "Add manual API key" : "Add provider account"}</strong><p>Credentials go to Gateway-Lite and are excluded from metadata files.</p><div class="am-providers-form-grid"><label>Account label (optional)<input value={label()} onInput={(event) => setLabel(event.currentTarget.value)} placeholder="OAuth Account"/></label><label>Identifier (optional)<input value={identifier()} onInput={(event) => setIdentifier(event.currentTarget.value)} placeholder="Account ID or email"/></label><label>API key<input type="password" autocomplete="new-password" value={secret()} onInput={(event) => setSecret(event.currentTarget.value)} placeholder="Paste API key"/></label><label>Priority<input inputmode="numeric" value={priority()} onInput={(event) => setPriority(event.currentTarget.value)} placeholder={`${provider().accounts.length}`}/></label></div><div class="am-providers-actions"><button onClick={() => { setAccountForm(false); setSecret("") }}>Cancel</button><button class="primary" onClick={saveAccount}>Save connection</button></div></div></Show>
+            <div class="am-providers-account-list"><For each={provider().accounts.filter(accountMatches)}>{(account, index) => <div class="am-providers-account"><div class="am-providers-order"><button aria-label="Move account up" onClick={() => reorder(account.id, -1)}>⌃</button><button aria-label="Move account down" onClick={() => reorder(account.id, 1)}>⌄</button></div><i classList={{ ready: account.hasKey && account.state !== "error" && account.state !== "cooling", error: account.state === "error", cooling: account.state === "cooling" }}/><div class="am-providers-account-label"><strong>{account.identifier ? maskedIdentifier(account.identifier) : account.label}</strong><span>{account.id.slice(0, 8)} · Priority {account.priority}</span></div><span classList={{ "am-providers-status": true, "am-providers-attention": Boolean(account.waitsForUser) }}>{accountStatus(account)}</span><For each={account.lockedModels ?? []}>{(lock) => <span class="am-providers-quota am-providers-lock" title={modelLockTitle(lock, "account")}>{modelLockLabel(lock)}</span>}</For><Show when={account.quota?.remaining !== undefined && accountQuotaLabel(provider().id, account)}>{(label) => <span class="am-providers-quota">{label()}</span>}</Show><Show when={account.tier}><span class="am-providers-quota">{accountPlanLabel(provider(), account)}</span></Show><Show when={(provider().id === "github-copilot" || account.waitsForUser) && account.lastError}><span class="am-providers-model-neutral">{account.lastError}</span></Show><Show when={provider().id === "github-copilot" && account.usageWindow === undefined}><span class="am-providers-quota">Quota unavailable</span></Show><Show when={provider().id === "openai-codex" && account.quotaByModel}>{CODEX_WINDOWS.map((window) => account.quotaByModel?.[window] !== undefined ? <span class="am-providers-quota">{codexWindowLabel(window, account.quotaByModel[window], account.quotaResets?.[window])}</span> : null)}</Show>{cursorQuotaPills(provider(), account)}<Show when={provider().id === "antigravity" && account.quotaByModel}>{Object.entries(account.quotaByModel ?? {}).slice(0, 3).map(([model, remaining]) => <span class="am-providers-quota">{model} · {remaining}%</span>)}</Show><Show when={testResults()[`${provider().id}:${account.id}`]}>{(test) => <span classList={{ "am-providers-status": true, "am-providers-test-ok": test().ok, "am-providers-test-error": !test().ok }}>{test().text}</span>}</Show><button class="am-providers-toggle" aria-label={`${account.enabled ? "Disable" : "Enable"} ${account.label}`} aria-pressed={account.enabled} onClick={() => request("account.patch", provider().id, account.id, { enabled: !account.enabled })}><i classList={{ on: account.enabled }}/></button><Show when={provider().id === "grok-build" || provider().id === "openai-codex" || provider().id === "codebuddy-intl"}><button aria-label={`Sync ${account.label}`} onClick={() => request("account.sync", provider().id, account.id)}>↻ Sync</button></Show><Show when={provider().id === "grok-build" || needsReconnect(account)}><button classList={{ "am-providers-reconnect": needsReconnect(account) }} aria-label={`Reconnect ${account.label}`} onClick={() => startReconnect(provider(), account)}>Reconnect</button></Show><Show when={supportsAccountSync(provider().id)}><button aria-label={`Sync ${account.label}`} onClick={() => request("account.sync", provider().id, account.id)}>↻ Sync</button></Show><button aria-label={`Test ${account.label}`} onClick={() => request("account.test", provider().id, account.id)}>▷ Retest</button><button class="danger" aria-label={`Remove ${account.label}`} onClick={() => { if (window.confirm(`Remove ${account.label}?`)) request("account.remove", provider().id, account.id) }}>×</button></div>}</For><Show when={!provider().accounts.filter(accountMatches).length}><div class="am-providers-empty-small">No accounts match this filter.</div></Show></div>
               </section>
-              <section class="am-providers-card"><div class="am-providers-section-heading am-providers-section-toolbar"><div><h3>Available models</h3><p>{provider.models.length} model options · {provider.models.filter((model) => modelIsWorking(provider, model)).length} working on connected accounts</p></div><div class="am-providers-actions"><button disabled={batchState().running} onClick={() => void testAllModels(provider)}><Show when={batchState().running}><span class="am-providers-spinner" aria-hidden="true"/>Testing {batchState().done}/{batchState().total}…</Show><Show when={!batchState().running}>▷ Test all models</Show></button><button onClick={() => request("models.patch", provider.id, undefined, { visibility: false })}>Hide all</button></div></div><div class="am-providers-filters"><input aria-label="Filter models" value={search()} onInput={(event) => setSearch(event.currentTarget.value)} placeholder="Filter models"/><For each={[["all", "All"], ["visible", "Visible only"], ["hidden", "Hidden only"], ["free", "Free only"], ["paid", "Paid only"], ["working", "Working only"]]}>{([key, title]) => <button classList={{ selected: modelFilter() === key }} onClick={() => setModelFilter(key)}>{title}</button>}</For></div><div class="am-providers-model-grid"><For each={visibleModels()}>{(model) => <article><strong title={model.id}>{model.name ?? model.id}</strong><code>{provider.id === "codebuddy-intl" ? `cbai/${model.id}` : model.id}</code><Show when={modelFacts(model)}>{(facts) => <span class="am-providers-model-facts">{facts()}</span>}</Show>{/* kilocode_change (CannonBolt PV-020) */}<For each={model.capabilities?.length ? model.capabilities : [model.chatEligible === false ? "Non-chat" : model.custom ? "Custom" : model.free ? "Free" : "Model"]}>{(capability) => <span class="am-providers-model-capability">{capability}</span>}</For><Show when={!testResults()[`${provider.id}:model:${model.id}`] && model.verified}><span class="am-providers-model-verified">✓ Working{model.verifiedAccountIds?.length ? ` · ${verifiedAccountLabels(provider, model)}` : ""}</span></Show><Show when={!testResults()[`${provider.id}:model:${model.id}`] && model.verification && model.verification !== "working"}><span classList={savedVerificationClasses(model.verification)}>{savedVerificationText(model.verification)}</span></Show><Show when={testResults()[`${provider.id}:model:${model.id}`]}>{(test) => <span classList={{ "am-providers-model-verified": test().ok, "am-providers-model-failed": !test().ok && !test().neutral, "am-providers-model-neutral": !test().ok && test().neutral }}>{test().text}</span>}</Show><div><button disabled={testingModels()[modelTestKey(provider.id, model.id)]} aria-label={`Test ${model.id}`} onClick={() => void testModel(provider, model.id)}><Show when={testingModels()[modelTestKey(provider.id, model.id)]}><span class="am-providers-spinner" aria-hidden="true"/>Testing…</Show><Show when={!testingModels()[modelTestKey(provider.id, model.id)]}>▷ Test</Show></button><button classList={{ "am-providers-agent-enabled": model.agentEnabled }} disabled={!model.verified || model.chatEligible === false} title={model.chatEligible === false ? "This model does not support Agent chat." : undefined} aria-label={`${model.agentEnabled ? "Remove from" : "Add to"} Agent ${model.id}`} onClick={() => request("models.patch", provider.id, undefined, { modelId: model.id, agentEnabled: !model.agentEnabled })}>{model.agentEnabled ? "Shown in Agent" : "Add to Agent"}</button><button aria-label={`${model.visible === false ? "Show" : "Hide"} ${model.id}`} onClick={() => request("models.patch", provider.id, undefined, { modelId: model.id, visible: model.visible === false })}>{model.visible === false ? "◌" : "◉"}</button><Show when={model.custom}><button aria-label={`Remove ${model.id}`} onClick={() => request("models.remove", provider.id, undefined, { modelId: model.id })}>×</button></Show></div></article>}</For><Show when={!visibleModels().length}><div class="am-providers-empty-small">No models are listed yet. Add a provider credential and refresh models, or add a custom model ID below.</div></Show></div><div class="am-providers-custom"><div><strong>Custom models</strong><p>Add a model ID that is not included in the upstream list.</p></div><label>Model ID<input value={customModel()} onInput={(event) => setCustomModel(event.currentTarget.value)} placeholder="e.g. cbai/custom-model"/></label><label>Display name<input value={displayName()} onInput={(event) => setDisplayName(event.currentTarget.value)} placeholder="Optional"/></label><button class="primary" onClick={() => { if (!customModel().trim()) return; request("models.add", provider.id, undefined, { id: customModel().trim(), name: displayName().trim() }); setCustomModel(""); setDisplayName("") }}>＋ Add model</button></div></section>
+              <section class="am-providers-card"><div class="am-providers-section-heading am-providers-section-toolbar"><div><h3>Available models</h3><p>{provider().models.length} model options · {provider().models.filter((model) => modelIsWorking(provider(), model)).length} working on connected accounts</p></div><div class="am-providers-actions"><button disabled={batchState().running} onClick={() => void testAllModels(provider())}><Show when={batchState().running}><span class="am-providers-spinner" aria-hidden="true"/>Testing {batchState().done}/{batchState().total}…</Show><Show when={!batchState().running}>▷ Test all models</Show></button><button onClick={() => request("models.patch", provider().id, undefined, { visibility: false })}>Hide all</button></div></div><div class="am-providers-filters"><input aria-label="Filter models" value={search()} onInput={(event) => setSearch(event.currentTarget.value)} placeholder="Filter models"/><For each={[["all", "All"], ["visible", "Visible only"], ["hidden", "Hidden only"], ["free", "Free only"], ["paid", "Paid only"], ["working", "Working only"]]}>{([key, title]) => <button classList={{ selected: modelFilter() === key }} onClick={() => setModelFilter(key)}>{title}</button>}</For></div><div class="am-providers-model-grid"><For each={visibleModels()}>{(model) => <article><strong title={model.id}>{model.name ?? model.id}</strong><code>{provider().id === "codebuddy-intl" ? `cbai/${model.id}` : model.id}</code><Show when={modelFacts(model)}>{(facts) => <span class="am-providers-model-facts">{facts()}</span>}</Show>{/* kilocode_change (CannonBolt PV-020) */}<For each={model.capabilities?.length ? model.capabilities : [model.chatEligible === false ? "Non-chat" : model.custom ? "Custom" : model.free ? "Free" : "Model"]}>{(capability) => <span class="am-providers-model-capability">{capability}</span>}</For><Show when={!testResults()[`${provider().id}:model:${model.id}`] && model.verified}><span class="am-providers-model-verified">✓ Working{model.verifiedAccountIds?.length ? ` · ${verifiedAccountLabels(provider(), model)}` : ""}</span></Show><Show when={!testResults()[`${provider().id}:model:${model.id}`] && model.verification && model.verification !== "working"}><span classList={savedVerificationClasses(model.verification)}>{savedVerificationText(model.verification)}</span></Show><Show when={testResults()[`${provider().id}:model:${model.id}`]}>{(test) => <span classList={{ "am-providers-model-verified": test().ok, "am-providers-model-failed": !test().ok && !test().neutral, "am-providers-model-neutral": !test().ok && test().neutral }}>{test().text}</span>}</Show><div><button disabled={testingModels()[modelTestKey(provider().id, model.id)]} aria-label={`Test ${model.id}`} onClick={() => void testModel(provider(), model.id)}><Show when={testingModels()[modelTestKey(provider().id, model.id)]}><span class="am-providers-spinner" aria-hidden="true"/>Testing…</Show><Show when={!testingModels()[modelTestKey(provider().id, model.id)]}>▷ Test</Show></button><button classList={{ "am-providers-agent-enabled": model.agentEnabled }} disabled={!model.verified || model.chatEligible === false} title={model.chatEligible === false ? "This model does not support Agent chat." : undefined} aria-label={`${model.agentEnabled ? "Remove from" : "Add to"} Agent ${model.id}`} onClick={() => request("models.patch", provider().id, undefined, { modelId: model.id, agentEnabled: !model.agentEnabled })}>{model.agentEnabled ? "Shown in Agent" : "Add to Agent"}</button><button aria-label={`${model.visible === false ? "Show" : "Hide"} ${model.id}`} onClick={() => request("models.patch", provider().id, undefined, { modelId: model.id, visible: model.visible === false })}>{model.visible === false ? "◌" : "◉"}</button><Show when={model.custom}><button aria-label={`Remove ${model.id}`} onClick={() => request("models.remove", provider().id, undefined, { modelId: model.id })}>×</button></Show></div></article>}</For><Show when={!visibleModels().length}><div class="am-providers-empty-small">No models are listed yet. Add a provider credential and refresh models, or add a custom model ID below.</div></Show></div><div class="am-providers-custom"><div><strong>Custom models</strong><p>Add a model ID that is not included in the upstream list.</p></div><label>Model ID<input value={customModel()} onInput={(event) => setCustomModel(event.currentTarget.value)} placeholder="e.g. cbai/custom-model"/></label><label>Display name<input value={displayName()} onInput={(event) => setDisplayName(event.currentTarget.value)} placeholder="Optional"/></label><button class="primary" onClick={() => { if (!customModel().trim()) return; request("models.add", provider().id, undefined, { id: customModel().trim(), name: displayName().trim() }); setCustomModel(""); setDisplayName("") }}>＋ Add model</button></div></section>
             </div>
 
               )
             }}
           </Show>
+          {keyReconnectDialog()}{/* kilocode_change (CannonBolt PV-021) */}
           {wizardDialog()}{/* kilocode_change (CannonBolt PV-014): the connect wizard's own steps; a sign-in step shows in the provider's dialog */}
           <Show when={codebuddyConnect()}>
             <div class="am-codebuddy-connect-scrim" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setCodebuddyConnect(false); setCodebuddyWait(false) } }}>
@@ -1011,7 +1095,7 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
                 <nav class="am-grok-tabs" aria-label="Connection method"><button classList={{ active: codexTab() === "browser" }} onClick={() => selectCodexTab("browser")}>Browser login</button><button classList={{ active: codexTab() === "import" }} onClick={() => selectCodexTab("import")}>Import auth.json</button></nav>
                 <Show when={codexTab() === "browser" && !codexWait() && !codexSession()}><div class="am-grok-device"><p>Sign in with your ChatGPT account. OpenAI's sign-in page opens in your browser, and CannonBolt waits for it on this computer.</p><div class="am-providers-actions"><button onClick={closeCodexConnect}>Cancel</button><button class="primary" disabled={busy()} onClick={startCodexAuth}>Sign in with OpenAI</button></div></div></Show>
                 <Show when={codexTab() === "browser" && (codexWait() || codexSession())}><div class="am-codex-wait"><span class="am-antigravity-spinner" aria-hidden="true"/><strong>Waiting for authorization</strong><p>Complete authorization in popup.</p><Show when={codexSession()?.authorizationUrl}><div class="am-grok-url"><a href={codexSession()?.authorizationUrl} target="_blank" rel="noreferrer">Open OpenAI authorization</a><button onClick={() => void navigator.clipboard?.writeText(codexSession()?.authorizationUrl ?? "")}>Copy URL</button></div></Show><label>Popup blocked? Enter URL manually<input aria-label="OAuth callback URL" value={codexCallback()} onInput={(event) => setCodexCallback(event.currentTarget.value)} placeholder="Paste the redirected callback URL" /></label><div class="am-providers-actions"><button onClick={closeCodexConnect}>Cancel</button><button class="primary" disabled={busy() || !codexCallback().trim()} onClick={submitCodexCallback}>Complete authorization</button></div></div></Show>
-                <Show when={codexTab() === "import"}><div class="am-grok-import"><p>Import the full <code>~/.codex/auth.json</code> contents. Tokens are saved through VS Code secure storage.</p><button onClick={() => request("codex.auth.discover")}>Import from ~/.codex/auth.json</button><textarea aria-label="Codex auth.json contents" value={codexAuthJson()} onInput={(event) => setCodexAuthJson(event.currentTarget.value)} placeholder={'{"tokens":{"access_token":"…","refresh_token":"…"}}'} /><div class="am-providers-actions"><button onClick={closeCodexConnect}>Cancel</button><button class="primary" disabled={busy()} onClick={() => void importCodexAuth()}>Save connection</button></div></div></Show>
+                <Show when={codexTab() === "import"}><div class="am-grok-import"><p>Import the full <code>~/.codex/auth.json</code> contents. Tokens are saved through secure storage.</p><button onClick={() => request("codex.auth.discover")}>Import from ~/.codex/auth.json</button><textarea aria-label="Codex auth.json contents" value={codexAuthJson()} onInput={(event) => setCodexAuthJson(event.currentTarget.value)} placeholder={'{"tokens":{"access_token":"…","refresh_token":"…"}}'} /><div class="am-providers-actions"><button onClick={closeCodexConnect}>Cancel</button><button class="primary" disabled={busy()} onClick={() => void importCodexAuth()}>Save connection</button></div></div></Show>
                 <footer><span class="am-grok-auth-note">OpenAI Codex uses OAuth with PKCE. Existing Codex CLI credentials can be imported.</span><button onClick={closeCodexConnect}>Cancel</button></footer>
               </section>
             </div>
@@ -1039,7 +1123,7 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
                     {(session) => <><span class="am-grok-label">Verification URL</span><div class="am-grok-url"><a href={session().verificationUrl} target="_blank" rel="noreferrer">{session().verificationUrl}</a><button aria-label="Copy verification URL" onClick={() => void navigator.clipboard?.writeText(session().verificationUrl)}>▢</button></div><div class="am-grok-code"><span>Your code</span><strong>{session().userCode ?? ""}</strong><button aria-label="Copy user code" onClick={() => void navigator.clipboard?.writeText(session().userCode ?? "")}>▢</button><small>{Math.floor(deviceRemaining() / 60)}:{String(deviceRemaining() % 60).padStart(2, "0")}</small></div><div class="am-grok-wait"><Show when={deviceWait()}><span class="am-providers-spinner" aria-hidden="true"/>Waiting for authorization…</Show><Show when={!deviceWait() && deviceRemaining() === 0}><span>Code expired</span><button onClick={() => void startGrokAuth(false)}>Generate a new code</button></Show></div></>}
                   </Show></div>
                 </Show>
-                <Show when={grokTab() === "browser"}><div class="am-grok-device"><p>Browser login requests the required <code>api:access</code> permission for Grok Build model inference. If xAI shows “Enter this code to finish signing in,” paste that code below.</p><Show when={reconnectAccountId()}><div class="am-grok-auth-note">This authorization replaces the selected account credentials and preserves enabled state and priority.</div></Show><Show when={!deviceSession() || deviceSession()?.flow !== "browser"}><button class="primary" disabled={busy()} onClick={() => void startGrokAuth(true)}>Sign in with Grok Build</button></Show><Show when={deviceSession()?.flow === "browser"}><Show when={deviceWait()}><div class="am-grok-wait"><span class="am-providers-spinner" aria-hidden="true"/>Waiting for authorization… <small>{Math.floor(deviceRemaining() / 60)}:{String(deviceRemaining() % 60).padStart(2, "0")}</small></div></Show><label class="am-grok-label" for="cb-grok-browser-code">Code from xAI</label><input id="cb-grok-browser-code" autocomplete="one-time-code" value={browserCode()} onInput={(event) => setBrowserCode(event.currentTarget.value)} placeholder="Paste the code shown in your browser"/><button class="primary" disabled={busy() || !browserCode().trim()} onClick={() => void completeBrowserCode()}>Complete sign-in and connect</button><button disabled={busy()} onClick={() => void request("grok.browser.open", "grok-build", undefined, { url: deviceSession()!.verificationUrl })}>Open sign-in page again</button></Show></div></Show>
+                <Show when={grokTab() === "browser"}><div class="am-grok-device"><p>Browser login requests the required <code>api:access</code> permission for Grok Build model inference. If xAI shows “Enter this code to finish signing in,” paste that code below.</p><Show when={!deviceSession() || deviceSession()?.flow !== "browser"}><button class="primary" disabled={busy()} onClick={() => void startGrokAuth(true)}>Sign in with Grok Build</button></Show><Show when={deviceSession()?.flow === "browser"}><Show when={deviceWait()}><div class="am-grok-wait"><span class="am-providers-spinner" aria-hidden="true"/>Waiting for authorization… <small>{Math.floor(deviceRemaining() / 60)}:{String(deviceRemaining() % 60).padStart(2, "0")}</small></div></Show><label class="am-grok-label" for="cb-grok-browser-code">Code from xAI</label><input id="cb-grok-browser-code" autocomplete="one-time-code" value={browserCode()} onInput={(event) => setBrowserCode(event.currentTarget.value)} placeholder="Paste the code shown in your browser"/><button class="primary" disabled={busy() || !browserCode().trim()} onClick={() => void completeBrowserCode()}>Complete sign-in and connect</button><button disabled={busy()} onClick={() => void request("grok.browser.open", "grok-build", undefined, { url: deviceSession()!.verificationUrl })}>Open sign-in page again</button></Show></div></Show>
                 <Show when={grokTab() === "import"}><div class="am-grok-import"><p>Paste the full contents of <code>~/.grok/auth.json</code>, including both the access key and <code>refresh_token</code>. The credential is saved through secure storage.</p><button onClick={() => request("grok.auth.discover")}>Import from ~/.grok/auth.json</button><textarea aria-label="Full auth.json contents" value={authJson()} onInput={(event) => setAuthJson(event.currentTarget.value)} placeholder={'{"https://auth.x.ai:clientId": {"key": "…", "refresh_token": "…"}}'} /><div class="am-providers-actions"><button onClick={() => setGrokConnect(false)}>Cancel</button><button class="primary" disabled={busy()} onClick={() => void importGrokAuth()}>Save connection</button></div></div></Show>
                 <footer><span class="am-grok-auth-note">Grok Build connects through OAuth. Import the full auth.json to keep refresh credentials.</span><button onClick={() => { setGrokConnect(false); setDeviceWait(false) }}>Cancel</button></footer>
               </section>

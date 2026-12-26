@@ -100,6 +100,18 @@
 .am-providers-breaker.warn>div>strong{color:var(--vscode-editorWarning-foreground, #cca700)}
 .am-providers-locks{display:flex;flex-wrap:wrap;gap:6px}
 .am-providers-account>button{width:29px;padding:0}
+/* kilocode_change start (CannonBolt PV-021): an account that waits for you, and the way back */
+.am-providers-attention{background:color-mix(in srgb, var(--vscode-editorWarning-foreground, #cca700) 14%, transparent);color:var(--vscode-editorWarning-foreground, #cca700)}
+.am-providers-attention-text{color:var(--vscode-editorWarning-foreground, #cca700);font-style:normal}
+.am-providers-account>button:not(.am-providers-toggle,.danger){width:auto;padding:0 11px}
+.am-providers-account>button.am-providers-toggle{width:auto;height:auto;padding:3px;border:0;background:transparent}
+.am-providers-account>button.am-providers-reconnect{border-color:var(--cb-gold);background:var(--cb-gold);color:var(--cb-gold-ink);font-weight:650}
+.am-providers-account>button.am-providers-reconnect:hover{background:color-mix(in srgb, var(--cb-gold) 82%, var(--cb-text-strong))}
+.am-providers-account>button,.am-providers-account>.am-providers-toggle{flex:none}
+.am-providers-account>.am-providers-model-neutral{min-width:0;color:var(--cb-text-muted);font-size:var(--kilo-font-size-11);line-height:1.4}
+:is(.am-codex-connect,.am-grok-connect,.am-cursor-connect) .am-providers-actions button.primary{padding:0 20px}
+.am-wizard-note.am-reconnect-note{margin:14px 0;color:var(--cb-text);font-size:var(--kilo-font-size-12)}
+/* kilocode_change end */
 .am-providers-account>button.danger:hover{color:var(--vscode-errorForeground, #f48771)}
 .am-providers-empty-small{padding:20px;text-align:center;color:var(--cb-text-muted);font-size:var(--kilo-font-size-11)} /* kilocode_change */
 .am-providers-model-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px;margin-top:9px}
