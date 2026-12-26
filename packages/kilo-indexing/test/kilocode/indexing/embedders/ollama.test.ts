@@ -196,7 +196,8 @@ describe("CodeIndexOllamaEmbedder", () => {
       const result = await embedder.validateConfiguration()
 
       expect(result.valid).toBe(false)
-      expect(result.error).toContain("not found")
+      // CannonBolt AG-014: the default model isn't there on a fresh Ollama, so the message has the command.
+      expect(result.error).toContain('Run "ollama pull nomic-embed-text", then try again.')
     })
 
     test("should fail validation when model exists but doesn't support embeddings", async () => {

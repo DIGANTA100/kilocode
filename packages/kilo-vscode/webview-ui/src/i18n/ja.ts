@@ -462,6 +462,21 @@ export const dict = {
   "settings.indexing.dimension.placeholder": "自動",
   "settings.indexing.dimension.title": "ベクトル次元",
   "settings.indexing.enable.description": "セマンティックコードベースインデックスをオンまたはオフにします。",
+  // CannonBolt AG-014: what indexing sends where
+  "settings.indexing.sent.title": "何がどこに送られるか",
+  "settings.indexing.sent.code": "コードの断片と検索内容",
+  "settings.indexing.sent.index": "インデックス：その断片とベクトル",
+  "settings.indexing.sent.here": "このコンピューターに残ります",
+  "settings.indexing.sent.server":
+    "このコンピューター上のサーバー（{{host}}）に送られ、そこから転送される場合があります",
+  "settings.indexing.sent.away": "{{host}} に送信されます",
+  "settings.indexing.sent.ignored": ".gitignore または .kilocodeignore で除外されたファイルはスキップされます。",
+  "settings.indexing.sent.secrets": "コード内のキーやパスワードは隠されません。",
+  "settings.indexing.sent.download":
+    "初回は、LanceDB（インデックスのデータベース）が npm レジストリからダウンロードされます。",
+  "settings.indexing.sent.agree":
+    "インデックスをオンにすると、このプロジェクトのコードを {{hosts}} に送信することに同意したことになります。",
+  "settings.indexing.retry": "再試行",
   "settings.indexing.showButton.title": "インデックス作成がオフのときにボタンを表示",
   "settings.indexing.showButton.description":
     "インデックス作成がオフの間、プロンプトの下にインデックス作成ボタンを表示します。ボタンが非表示の場合は、設定 > インデックス作成を開いてインデックス作成を有効にしてください。",

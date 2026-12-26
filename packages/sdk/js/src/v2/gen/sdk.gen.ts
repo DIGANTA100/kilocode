@@ -148,6 +148,8 @@ import type {
   GlobalUpgradeResponses,
   IndexingConsentErrors,
   IndexingConsentResponses,
+  IndexingDestinationsErrors,
+  IndexingDestinationsResponses,
   IndexingModelsErrors,
   IndexingModelsResponses,
   IndexingStatusErrors,
@@ -6940,6 +6942,8 @@ export class Indexing extends HeyApiClient {
       directory?: string
       workspace?: string
       enabled: boolean
+      agree?: Array<string>
+      retry?: boolean
     },
     options?: Options<never, ThrowOnError>,
   ) {
@@ -6951,6 +6955,8 @@ export class Indexing extends HeyApiClient {
             { in: "query", key: "directory" },
             { in: "query", key: "workspace" },
             { in: "body", key: "enabled" },
+            { in: "body", key: "agree" },
+            { in: "body", key: "retry" },
           ],
         },
       ],
@@ -6964,6 +6970,40 @@ export class Indexing extends HeyApiClient {
         ...options?.headers,
         ...params.headers,
       },
+    })
+  }
+
+  /**
+   * Get indexing destinations
+   *
+   * Retrieve where code indexing sends the active project's code with the saved settings.
+   */
+  public destinations<ThrowOnError extends boolean = false>(
+    parameters?: {
+      directory?: string
+      workspace?: string
+    },
+    options?: Options<never, ThrowOnError>,
+  ) {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "query", key: "directory" },
+            { in: "query", key: "workspace" },
+          ],
+        },
+      ],
+    )
+    return (options?.client ?? this.client).get<
+      IndexingDestinationsResponses,
+      IndexingDestinationsErrors,
+      ThrowOnError
+    >({
+      url: "/indexing/destinations",
+      ...options,
+      ...params,
     })
   }
 }

@@ -738,6 +738,18 @@ export const dict = {
   "settings.indexing.dimension.placeholder": "자동",
   "settings.indexing.dimension.title": "벡터 차원",
   "settings.indexing.enable.description": "의미적 코드베이스 인덱싱을 켜거나 끕니다.",
+  // CannonBolt AG-014: what indexing sends where
+  "settings.indexing.sent.title": "무엇이 어디로 전송되는지",
+  "settings.indexing.sent.code": "코드 조각과 검색 내용",
+  "settings.indexing.sent.index": "인덱스: 해당 조각과 벡터",
+  "settings.indexing.sent.here": "이 컴퓨터에 남습니다",
+  "settings.indexing.sent.server": "이 컴퓨터의 서버({{host}})로 전달되며, 서버가 다른 곳으로 보낼 수 있습니다",
+  "settings.indexing.sent.away": "{{host}}(으)로 전송됩니다",
+  "settings.indexing.sent.ignored": ".gitignore 또는 .kilocodeignore에서 제외한 파일은 건너뜁니다.",
+  "settings.indexing.sent.secrets": "코드에 있는 키와 비밀번호는 숨겨지지 않습니다.",
+  "settings.indexing.sent.download": "처음에는 LanceDB(인덱스 데이터베이스)를 npm 레지스트리에서 다운로드합니다.",
+  "settings.indexing.sent.agree": "인덱싱을 켜면 이 프로젝트의 코드를 {{hosts}}(으)로 보내는 데 동의하는 것입니다.",
+  "settings.indexing.retry": "다시 시도",
   "settings.indexing.showButton.title": "인덱싱이 꺼져 있을 때 버튼 표시",
   "settings.indexing.showButton.description":
     "인덱싱이 꺼져 있는 동안 프롬프트 아래에 인덱싱 버튼을 표시합니다. 버튼이 숨겨져 있는 경우 설정 > 인덱싱을 열어 인덱싱을 활성화하세요.",

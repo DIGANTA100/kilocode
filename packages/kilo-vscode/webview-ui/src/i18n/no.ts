@@ -977,6 +977,19 @@ export const dict = {
   "settings.indexing.title": "Indeksering",
   "settings.indexing.enable.title": "Aktiver indeksering",
   "settings.indexing.enable.description": "Slå semantisk kodebaseindeksering på eller av.",
+  // CannonBolt AG-014: what indexing sends where
+  "settings.indexing.sent.title": "Hva som sendes hvor",
+  "settings.indexing.sent.code": "Deler av koden din og det du søker etter",
+  "settings.indexing.sent.index": "Indeksen: de delene og vektorene deres",
+  "settings.indexing.sent.here": "Blir på denne datamaskinen",
+  "settings.indexing.sent.server": "Går til en server på denne datamaskinen ({{host}}), som kan sende det videre",
+  "settings.indexing.sent.away": "Sendes til {{host}}",
+  "settings.indexing.sent.ignored": "Filer som .gitignore eller .kilocodeignore utelater, hoppes over.",
+  "settings.indexing.sent.secrets": "Nøkler og passord i koden din skjules ikke.",
+  "settings.indexing.sent.download": "Første gang lastes LanceDB (indeksens database) ned fra npm-registeret.",
+  "settings.indexing.sent.agree":
+    "Når du slår på indeksering, godtar du å sende koden i dette prosjektet til {{hosts}}.",
+  "settings.indexing.retry": "Prøv igjen",
   "settings.indexing.showButton.title": "Vis knappen når indeksering er slått av",
   "settings.indexing.showButton.description":
     "Vis indekseringsknappen under ledeteksten mens indeksering er slått av. Hvis knappen er skjult, åpner du Innstillinger > Indeksering for å aktivere indeksering.",

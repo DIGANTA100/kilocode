@@ -4,6 +4,7 @@ import { realpathSync } from "node:fs"
 import { Effect, Schema } from "effect"
 import { type IndexingTelemetryEvent, type VectorStoreSearchResult } from "@kilocode/kilo-indexing/engine"
 import { toIndexingConfigInput, type IndexingConfig } from "@kilocode/kilo-indexing/config"
+import { indexingDestinations, type IndexingDestinations } from "@kilocode/kilo-indexing/destinations"
 import { hasIndexingPlugin } from "@kilocode/kilo-indexing/detect"
 import { IndexingStatus, disabledIndexingStatus } from "@kilocode/kilo-indexing/status"
 import { Telemetry } from "@kilocode/kilo-telemetry"
@@ -30,13 +31,19 @@ import { primaryWorktree } from "./primary-worktree"
 
 const log = Log.create({ service: "kilocode-indexing" })
 const auth = makeRuntime(Auth.Service, Auth.defaultLayer)
-const consent = new Map<string, boolean>()
+// CannonBolt AG-014: consent covers the addresses the user saw, so a changed config can't send code elsewhere.
+const consent = new Map<string, { enabled: boolean; agree: string[] }>()
+const storage = () => path.join(Global.Path.state, "indexing")
 const missing = () => disabledIndexingStatus("Indexing plugin is not enabled for this workspace.")
 const noWorkspace = () =>
   disabledIndexingStatus("Codebase indexing is disabled because no workspace folder is open in CannonBolt.")
 const unsafeRoot = () => disabledIndexingStatus(message)
 const noConsent = () =>
-  disabledIndexingStatus("Codebase indexing is disabled until you enable it for this project in Kilo Settings.")
+  disabledIndexingStatus("Codebase indexing is disabled until you enable it for this project in Settings > Indexing.")
+const noAgreement = (hosts: string[]) =>
+  disabledIndexingStatus(
+    `Codebase indexing is paused: it would send your code to ${hosts.join(" and ")}. Agree to that in Settings > Indexing, or choose another provider.`,
+  )
 
 export const IndexingModelError = NamedError.create("IndexingModelError", {
   model: Schema.String,
@@ -97,6 +104,16 @@ function enrichKilo(input: ReturnType<typeof toIndexingConfigInput>, auth: KiloI
     kiloBaseUrl: input.kiloBaseUrl ?? auth.baseUrl,
     kiloOrganizationId: input.kiloOrganizationId ?? auth.organizationId,
   }
+}
+
+/** The indexing settings in effect for the current directory, before any model lookup. */
+async function resolve(cfg: Config.Info) {
+  const auth = await kiloAuth(cfg)
+  const globalConfig = await AppRuntime.runPromise(Config.Service.use((svc) => svc.getGlobal()))
+  const global = globalConfig.indexing
+  const merged = indexingWithKiloDefault({ ...global, ...cfg.indexing }, auth) ?? {}
+  const enabled = process.env["KILO_PLATFORM"] === "vscode" ? true : merged.enabled
+  return { auth, input: enrichKilo(KiloIndexing.input({ ...merged, enabled }, global), auth) }
 }
 
 async function model(input: ReturnType<typeof toIndexingConfigInput>, auth: KiloIndexingAuth) {
@@ -236,6 +253,7 @@ export namespace KiloIndexing {
     reject(err: unknown): void
     entry?: Entry
     disposed?: boolean
+    paused?: boolean
   }
 
   export const Event = IndexingEvent
@@ -287,7 +305,7 @@ export namespace KiloIndexing {
     const cfg = startup.cfg
     const project = (await AppRuntime.runPromise(primaryWorktree(dir))) ?? dir
     projects.set(dir, project)
-    if (process.env["KILO_PLATFORM"] === "vscode" && !consent.get(project)) {
+    if (process.env["KILO_PLATFORM"] === "vscode" && !consent.get(project)?.enabled) {
       return track(hit, await inert(() => noConsent()))
     }
     if (!hasIndexingPlugin(cfg.plugin)) {
@@ -295,20 +313,19 @@ export namespace KiloIndexing {
     }
 
     log.info("initializing project indexing", { workspacePath: dir, baselineDirectory: baseline })
-    const root = path.join(Global.Path.state, "indexing")
-    const auth = await kiloAuth(cfg)
-    const globalConfig = await AppRuntime.runPromise(Config.Service.use((svc) => svc.getGlobal()))
-    const global = globalConfig.indexing
-    const merged = indexingWithKiloDefault({ ...global, ...cfg.indexing }, auth) ?? {}
+    const root = storage()
+    const resolved = await resolve(cfg)
+    if (process.env["KILO_PLATFORM"] === "vscode") {
+      const agreed = consent.get(project)?.agree ?? []
+      const unseen = indexingDestinations(resolved.input, root).agree.filter((item) => !agreed.includes(item))
+      if (unseen.length > 0) {
+        hit.paused = true
+        return track(hit, await inert(() => noAgreement(unseen)))
+      }
+    }
     let cfgInput: Awaited<ReturnType<typeof model>>
     try {
-      cfgInput = await model(
-        enrichKilo(
-          input({ ...merged, enabled: process.env["KILO_PLATFORM"] === "vscode" ? true : merged.enabled }, global),
-          auth,
-        ),
-        auth,
-      )
+      cfgInput = await model(resolved.input, resolved.auth)
     } catch (err) {
       log.warn("indexing model resolution failed", { err })
       return track(hit, await inert(() => failed(err)))
@@ -518,13 +535,19 @@ export namespace KiloIndexing {
     await current.ready
   }
 
-  /** VS Code supplies machine-local project consent before indexing can start. */
-  export async function setConsent(enabled: boolean) {
+  /**
+   * The editor supplies machine-local project consent before indexing can start. `agree` lists the addresses the
+   * user agreed to send code to. `retry` starts indexing again after it failed, for example once Ollama runs.
+   */
+  export async function setConsent(enabled: boolean, opts: { agree?: readonly string[]; retry?: boolean } = {}) {
     if (process.env["KILO_PLATFORM"] !== "vscode") return
     const dir = Instance.directory
     const project = (await AppRuntime.runPromise(primaryWorktree(dir))) ?? dir
-    if (consent.get(project) === enabled) return
-    consent.set(project, enabled)
+    const agree = [...new Set(opts.agree ?? [])].sort()
+    const before = consent.get(project)
+    const same = before?.enabled === enabled && before.agree.join("\n") === agree.join("\n")
+    if (same && !opts.retry) return
+    consent.set(project, { enabled, agree })
     const hits = [...cache.entries()].filter(([path]) => (projects.get(path) ?? path) === project)
     for (const [path, hit] of hits) {
       cache.delete(path)
@@ -538,7 +561,13 @@ export namespace KiloIndexing {
   export async function consented(dir: string) {
     const project = projects.get(dir) ?? (await AppRuntime.runPromise(primaryWorktree(dir))) ?? dir
     projects.set(dir, project)
-    return consent.get(project) === true
+    return consent.get(project)?.enabled === true && !cache.get(dir)?.paused
+  }
+
+  /** Where indexing sends this project's code with the saved settings, whether or not it may start. */
+  export async function destinations(): Promise<IndexingDestinations> {
+    const cfg = await AppRuntime.runPromise(Config.Service.use((svc) => svc.get()))
+    return indexingDestinations((await resolve(cfg)).input, path.join(storage(), "lancedb"))
   }
 
   export async function current(): Promise<Status> {

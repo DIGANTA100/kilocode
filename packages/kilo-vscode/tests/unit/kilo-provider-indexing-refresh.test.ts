@@ -27,7 +27,8 @@ type Internals = {
   fetchAndSendNotifications: () => Promise<void>
   fetchAndSendIndexingStatus: (directory?: string, projectId?: string) => Promise<void>
   sendIndexingSettings: (projectId?: string) => Promise<IndexingProject | undefined>
-  setIndexingConsent: (projectId: string, enabled: boolean) => Promise<void>
+  setIndexingConsent: (projectId: string, enabled: boolean, agree?: string[], retry?: boolean) => Promise<void>
+  sendIndexingDestinations: (projectId: string) => Promise<void>
   initializeConnection: () => Promise<void>
   connectionGeneration: number
   configBindings: {
@@ -451,6 +452,78 @@ describe("KiloProvider indexing refresh", () => {
     } finally {
       response.resolve(Response.json(disabled))
       await request
+      globalThis.fetch = original
+    }
+  })
+
+  // CannonBolt AG-014
+  it("asks the engine where the project's code goes and tells the settings page", async () => {
+    const fixture = indexing()
+    const project = await fixture.store.project("/repo")
+    fixture.store.list = async () => [project]
+    const destinations = {
+      embeddings: { name: "OpenAI", reach: "away", place: "api.openai.com", model: "text-embedding-3-small" },
+      store: { name: "LanceDB", reach: "here", place: "/state/lancedb" },
+      agree: ["https://api.openai.com"],
+    }
+    const calls: Array<{ url: string; dir: string; method?: string }> = []
+    const original = globalThis.fetch
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const dir = decodeURIComponent(new Headers(init?.headers).get("x-kilo-directory") ?? "")
+      calls.push({ url: String(input), dir, method: init?.method })
+      return Response.json(destinations)
+    }) as typeof fetch
+
+    try {
+      await fixture.internal.sendIndexingDestinations("prj-unknown")
+      expect(calls).toEqual([])
+      await fixture.internal.sendIndexingDestinations(project.id)
+      expect(calls).toEqual([{ url: "http://127.0.0.1:9999/indexing/destinations", dir: "/repo", method: undefined }])
+      expect(fixture.messages).toEqual([{ type: "indexingDestinationsLoaded", projectId: project.id, destinations }])
+    } finally {
+      globalThis.fetch = original
+    }
+  })
+
+  it("sends the engine the addresses the user agreed to, now and on later refreshes", async () => {
+    const fixture = indexing()
+    const state = new Map<string, unknown>()
+    const context = {
+      globalState: {
+        get: (key: string) => state.get(key),
+        update: async (key: string, value: unknown) => state.set(key, value),
+      },
+    }
+    const store = indexingConsentStore(context as never)
+    store.project = fixture.store.project
+    const project = await store.project("/repo")
+    store.list = async () => [project]
+    Object.assign(fixture.internal, { extensionContext: context })
+    const bodies: unknown[] = []
+    const original = globalThis.fetch
+    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      bodies.push(JSON.parse(String(init?.body)))
+      return Response.json(initial)
+    }) as typeof fetch
+
+    try {
+      const agree = ["https://api.openai.com"]
+      await fixture.internal.setIndexingConsent(project.id, true, agree)
+      await fixture.internal.fetchAndSendIndexingStatus(project.root, project.id)
+      await fixture.internal.setIndexingConsent(project.id, true, agree, true)
+      await fixture.internal.setIndexingConsent(project.id, false, agree)
+      await fixture.internal.fetchAndSendIndexingStatus(project.root, project.id)
+      expect(bodies).toEqual([
+        { enabled: true, agree },
+        { enabled: true, agree },
+        { enabled: true, agree, retry: true },
+        { enabled: false },
+        { enabled: false },
+      ])
+      expect(fixture.messages.find((message) => message.type === "indexingSettingsLoaded")).toMatchObject({
+        settings: { consent: true, agreed: agree },
+      })
+    } finally {
       globalThis.fetch = original
     }
   })

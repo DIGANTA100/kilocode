@@ -738,6 +738,7 @@ export const ConfigProvider: ParentComponent = (props) => {
     mergeSettings({
       "indexing.showButtonWhenDisabled": message.settings.showButtonWhenDisabled,
       "indexing.consent": message.settings.consent,
+      "indexing.agreed": message.settings.agreed,
       "indexing.projects": message.settings.projects,
       "indexing.projectId": message.settings.projectId,
     })

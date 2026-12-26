@@ -105,6 +105,8 @@ export function hasKiloIndexingAuth(input: Parameters<typeof resolveKiloIndexing
 export function shouldDefaultIndexingToKilo(indexing: unknown, auth: KiloIndexingAuth): boolean {
   const cfg = record(indexing)
   if (cfg.provider !== undefined || !auth.apiKey) return false
+  // CannonBolt AG-014: a Kilo key alone must not send code to Kilo's cloud. Only Kilo settings for indexing do.
+  if (!value(cfg.kilo)) return false
   return !hasOtherProvider(cfg)
 }
 

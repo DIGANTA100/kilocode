@@ -458,6 +458,18 @@ export const dict = {
   "settings.indexing.title": "การสร้างดัชนี",
   "settings.indexing.enable.title": "เปิดใช้งานการสร้างดัชนี",
   "settings.indexing.enable.description": "เปิดหรือปิดการสร้างดัชนีโค้ดเบสเชิงความหมาย",
+  // CannonBolt AG-014: what indexing sends where
+  "settings.indexing.sent.title": "ส่งอะไรไปที่ไหน",
+  "settings.indexing.sent.code": "ส่วนของโค้ดของคุณและสิ่งที่คุณค้นหา",
+  "settings.indexing.sent.index": "ดัชนี: ส่วนเหล่านั้นและเวกเตอร์ของมัน",
+  "settings.indexing.sent.here": "อยู่บนคอมพิวเตอร์เครื่องนี้",
+  "settings.indexing.sent.server": "ไปที่เซิร์ฟเวอร์บนคอมพิวเตอร์เครื่องนี้ ({{host}}) ซึ่งอาจส่งต่อ",
+  "settings.indexing.sent.away": "ส่งไปที่ {{host}}",
+  "settings.indexing.sent.ignored": "ไฟล์ที่ .gitignore หรือ .kilocodeignore ยกเว้นจะถูกข้าม",
+  "settings.indexing.sent.secrets": "คีย์และรหัสผ่านในโค้ดของคุณจะไม่ถูกซ่อน",
+  "settings.indexing.sent.download": "ครั้งแรก LanceDB (ฐานข้อมูลของดัชนี) จะถูกดาวน์โหลดจากรีจิสทรี npm",
+  "settings.indexing.sent.agree": "เมื่อเปิดการทำดัชนี คุณยินยอมให้ส่งโค้ดของโปรเจกต์นี้ไปที่ {{hosts}}",
+  "settings.indexing.retry": "ลองอีกครั้ง",
   "settings.indexing.showButton.title": "แสดงปุ่มเมื่อปิดการสร้างดัชนี",
   "settings.indexing.showButton.description":
     "แสดงปุ่มการสร้างดัชนีใต้ช่องพรอมต์ขณะปิดการสร้างดัชนี หากซ่อนปุ่มไว้ ให้เปิด การตั้งค่า > การสร้างดัชนี เพื่อเปิดใช้การสร้างดัชนี",

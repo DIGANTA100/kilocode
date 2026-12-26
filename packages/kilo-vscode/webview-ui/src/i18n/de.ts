@@ -473,6 +473,20 @@ export const dict = {
   "settings.indexing.dimension.placeholder": "Auto",
   "settings.indexing.dimension.title": "Vektordimension",
   "settings.indexing.enable.description": "Semantische Codebasis-Indizierung ein- oder ausschalten.",
+  // CannonBolt AG-014: what indexing sends where
+  "settings.indexing.sent.title": "Was wohin gesendet wird",
+  "settings.indexing.sent.code": "Teile deines Codes und deine Suchanfragen",
+  "settings.indexing.sent.index": "Der Index: diese Teile und ihre Vektoren",
+  "settings.indexing.sent.here": "Bleibt auf diesem Computer",
+  "settings.indexing.sent.server": "Geht an einen Server auf diesem Computer ({{host}}), der es weitergeben kann",
+  "settings.indexing.sent.away": "Wird an {{host}} gesendet",
+  "settings.indexing.sent.ignored": "Dateien, die .gitignore oder .kilocodeignore ausschließt, werden übersprungen.",
+  "settings.indexing.sent.secrets": "Schlüssel und Passwörter in deinem Code werden nicht verborgen.",
+  "settings.indexing.sent.download":
+    "Beim ersten Mal wird LanceDB (die Datenbank des Index) aus der npm-Registry heruntergeladen.",
+  "settings.indexing.sent.agree":
+    "Wenn du die Indexierung einschaltest, stimmst du zu, den Code dieses Projekts an {{hosts}} zu senden.",
+  "settings.indexing.retry": "Erneut versuchen",
   "settings.indexing.showButton.title": "Schaltfläche anzeigen, wenn die Indizierung deaktiviert ist",
   "settings.indexing.showButton.description":
     "Zeigt die Schaltfläche für die Indizierung unter dem Eingabefeld an, solange die Indizierung deaktiviert ist. Wenn die Schaltfläche ausgeblendet ist, öffnen Sie Einstellungen > Indizierung, um die Indizierung zu aktivieren.",

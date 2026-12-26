@@ -459,6 +459,19 @@ export const dict = {
   "settings.indexing.title": "Индексация",
   "settings.indexing.enable.title": "Включить индексацию",
   "settings.indexing.enable.description": "Включить или отключить семантическую индексацию кодовой базы.",
+  // CannonBolt AG-014: what indexing sends where
+  "settings.indexing.sent.title": "Что и куда отправляется",
+  "settings.indexing.sent.code": "Фрагменты вашего кода и ваши поисковые запросы",
+  "settings.indexing.sent.index": "Индекс: эти фрагменты и их векторы",
+  "settings.indexing.sent.here": "Остаётся на этом компьютере",
+  "settings.indexing.sent.server":
+    "Передаётся серверу на этом компьютере ({{host}}), который может переслать это дальше",
+  "settings.indexing.sent.away": "Отправляется на {{host}}",
+  "settings.indexing.sent.ignored": "Файлы, исключённые через .gitignore или .kilocodeignore, пропускаются.",
+  "settings.indexing.sent.secrets": "Ключи и пароли в вашем коде не скрываются.",
+  "settings.indexing.sent.download": "В первый раз LanceDB (база данных индекса) загружается из реестра npm.",
+  "settings.indexing.sent.agree": "Включая индексирование, вы соглашаетесь отправлять код этого проекта на {{hosts}}.",
+  "settings.indexing.retry": "Повторить",
   "settings.indexing.showButton.title": "Показывать кнопку, когда индексация отключена",
   "settings.indexing.showButton.description":
     "Показывать кнопку индексации под полем ввода, пока индексация отключена. Если кнопка скрыта, откройте «Настройки > Индексация», чтобы включить индексацию.",

@@ -609,6 +609,20 @@ export const dict = {
   "settings.indexing.status.title": "Stato",
   "settings.indexing.enable.title": "Abilita indicizzazione",
   "settings.indexing.enable.description": "Attiva o disattiva l'indicizzazione semantica del codebase.",
+  // CannonBolt AG-014: what indexing sends where
+  "settings.indexing.sent.title": "Cosa viene inviato e dove",
+  "settings.indexing.sent.code": "Parti del tuo codice e ciò che cerchi",
+  "settings.indexing.sent.index": "L'indice: quelle parti e i loro vettori",
+  "settings.indexing.sent.here": "Resta su questo computer",
+  "settings.indexing.sent.server": "Va a un server su questo computer ({{host}}), che può inoltrarlo",
+  "settings.indexing.sent.away": "Inviato a {{host}}",
+  "settings.indexing.sent.ignored": "I file esclusi da .gitignore o .kilocodeignore vengono saltati.",
+  "settings.indexing.sent.secrets": "Le chiavi e le password nel tuo codice non vengono nascoste.",
+  "settings.indexing.sent.download":
+    "La prima volta, LanceDB (il database dell'indice) viene scaricato dal registro npm.",
+  "settings.indexing.sent.agree":
+    "Attivando l'indicizzazione, accetti di inviare il codice di questo progetto a {{hosts}}.",
+  "settings.indexing.retry": "Riprova",
   "settings.indexing.showButton.title": "Mostra il pulsante quando l'indicizzazione è disattivata",
   "settings.indexing.showButton.description":
     "Mostra il pulsante di indicizzazione sotto il prompt quando l'indicizzazione è disattivata. Se il pulsante è nascosto, apri Impostazioni > Indicizzazione per attivare l'indicizzazione.",

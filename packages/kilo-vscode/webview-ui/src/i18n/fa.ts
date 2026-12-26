@@ -693,6 +693,18 @@ export const dict = {
   "settings.indexing.status.title": "وضعیت",
   "settings.indexing.enable.title": "فعال‌سازی ایندکس‌گذاری",
   "settings.indexing.enable.description": "ایندکس‌گذاری معنایی پایگاه کد را روشن یا خاموش کنید.",
+  // CannonBolt AG-014: what indexing sends where
+  "settings.indexing.sent.title": "چه چیزی به کجا فرستاده می‌شود",
+  "settings.indexing.sent.code": "بخش‌هایی از کد شما و آنچه جستجو می‌کنید",
+  "settings.indexing.sent.index": "نمایه: همان بخش‌ها و بردارهایشان",
+  "settings.indexing.sent.here": "روی همین رایانه می‌ماند",
+  "settings.indexing.sent.server": "به سروری روی همین رایانه ({{host}}) می‌رود که ممکن است آن را به جای دیگری بفرستد",
+  "settings.indexing.sent.away": "به {{host}} فرستاده می‌شود",
+  "settings.indexing.sent.ignored": "فایل‌هایی که .gitignore یا .kilocodeignore کنار می‌گذارد، رد می‌شوند.",
+  "settings.indexing.sent.secrets": "کلیدها و گذرواژه‌های داخل کد شما پنهان نمی‌شوند.",
+  "settings.indexing.sent.download": "بار اول، LanceDB (پایگاه دادهٔ نمایه) از رجیستری npm دانلود می‌شود.",
+  "settings.indexing.sent.agree": "با روشن کردن نمایه‌سازی، موافقت می‌کنید که کد این پروژه به {{hosts}} فرستاده شود.",
+  "settings.indexing.retry": "تلاش دوباره",
   "settings.indexing.showButton.title": "نمایش دکمه هنگامی که ایندکس‌گذاری خاموش است",
   "settings.indexing.showButton.description":
     "دکمه ایندکس‌گذاری را در زیر پرامپت هنگامی که ایندکس‌گذاری خاموش است نشان دهید. در صورت پنهان بودن، برای فعال‌سازی ایندکس‌گذاری به تنظیمات > ایندکس‌گذاری بروید.",

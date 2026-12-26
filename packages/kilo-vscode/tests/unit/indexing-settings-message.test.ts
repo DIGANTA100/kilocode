@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test"
 import * as vscode from "vscode"
-import { buildIndexingSettingsMessage, validIndexingSetting } from "../../src/kilo-provider/indexing-settings"
+import {
+  agreedAddresses,
+  buildIndexingSettingsMessage,
+  validIndexingSetting,
+} from "../../src/kilo-provider/indexing-settings"
 
 type Stub = {
   getConfiguration: (section?: string) => {
@@ -41,6 +45,21 @@ describe("buildIndexingSettingsMessage", () => {
     state.set("showButtonWhenDisabled", false)
 
     expect(buildIndexingSettingsMessage().settings.showButtonWhenDisabled).toBe(false)
+  })
+
+  // CannonBolt AG-014
+  it("says which addresses the user agreed to", () => {
+    expect(buildIndexingSettingsMessage().settings.agreed).toEqual([])
+    const agreed = ["https://api.openai.com"]
+    expect(buildIndexingSettingsMessage(true, [], "prj", agreed).settings).toMatchObject({ consent: true, agreed })
+  })
+})
+
+describe("agreedAddresses", () => {
+  it("keeps only the strings a webview message lists", () => {
+    expect(agreedAddresses(["https://a.example", 3, null])).toEqual(["https://a.example"])
+    expect(agreedAddresses(undefined)).toEqual([])
+    expect(agreedAddresses("https://a.example")).toEqual([])
   })
 })
 

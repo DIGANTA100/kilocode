@@ -18,6 +18,10 @@ type OllamaModelsResult = {
   models?: OllamaModel[]
 }
 
+// kilocode_change start - CannonBolt AG-014: Ollama is the default, so its errors say what to do next
+const stopped = (url: string) => `Ollama service is not running at ${url}. Start Ollama, then try again.`
+// kilocode_change end
+
 /**
  * Implements the IEmbedder interface using a local Ollama instance.
  */
@@ -121,7 +125,7 @@ export class CodeIndexOllamaEmbedder implements IEmbedder {
         error instanceof Error &&
         (error.message.includes("fetch failed") || ("code" in error && error.code === "ECONNREFUSED"))
       ) {
-        throw new Error(`Ollama service is not running at ${this.baseUrl}`)
+        throw new Error(stopped(this.baseUrl)) // kilocode_change - CannonBolt AG-014
       } else if (error instanceof Error && "code" in error && error.code === "ENOTFOUND") {
         throw new Error(`Ollama host not found at ${this.baseUrl}`)
       }
@@ -158,7 +162,7 @@ export class CodeIndexOllamaEmbedder implements IEmbedder {
           if (modelsResponse.status === 404) {
             return {
               valid: false,
-              error: `Ollama service is not running at ${this.baseUrl}`,
+              error: stopped(this.baseUrl), // kilocode_change - CannonBolt AG-014
             }
           }
           return {
@@ -185,7 +189,11 @@ export class CodeIndexOllamaEmbedder implements IEmbedder {
           const availableModels = models.map((m) => m.name ?? "").join(", ")
           return {
             valid: false,
-            error: `Model '${this.defaultModelId}' not found. Available models: ${availableModels}`,
+            // kilocode_change start - CannonBolt AG-014
+            error:
+              `Model '${this.defaultModelId}' not found in Ollama. Run "ollama pull ${this.defaultModelId}", then try again.` +
+              (availableModels ? ` Available models: ${availableModels}` : ""),
+            // kilocode_change end
           }
         }
 
@@ -233,7 +241,7 @@ export class CodeIndexOllamaEmbedder implements IEmbedder {
             })
             return {
               valid: false,
-              error: `Ollama service is not running at ${this.baseUrl}`,
+              error: stopped(this.baseUrl), // kilocode_change - CannonBolt AG-014
             }
           } else if (error?.code === "ENOTFOUND" || error?.message?.includes("ENOTFOUND")) {
             log.error("Ollama host not found", {

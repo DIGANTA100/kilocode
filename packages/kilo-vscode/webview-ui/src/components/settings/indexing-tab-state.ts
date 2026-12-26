@@ -1,4 +1,9 @@
 import type { IndexingConfig } from "@kilocode/kilo-indexing/config"
+import type {
+  IndexingDestination,
+  IndexingDestinations,
+  IndexingReach,
+} from "@kilocode/kilo-indexing/destination-types"
 
 export type IndexingScope = "global" | "project"
 export type IndexingInheritance = "none" | "inherited" | "partial"
@@ -83,6 +88,49 @@ export function indexingDescription(description: string, inheritance: IndexingIn
   if (inheritance === "partial") return `${description} Some values are inherited from global config.`
   return description
 }
+
+// kilocode_change start - CannonBolt AG-014: the consent screen
+const where = {
+  here: "settings.indexing.sent.here",
+  server: "settings.indexing.sent.server",
+  away: "settings.indexing.sent.away",
+} as const satisfies Record<IndexingReach, string>
+
+function flow(what: "settings.indexing.sent.code" | "settings.indexing.sent.index", item: IndexingDestination) {
+  // The host is already in the sentence unless it all stays here.
+  const parts = [item.name, item.model, item.reach === "here" ? item.place : undefined]
+  return {
+    what,
+    where: where[item.reach],
+    reach: item.reach,
+    place: item.place,
+    detail: parts.filter(Boolean).join(" · "),
+  }
+}
+
+/** One row for the code that is embedded, one for the index. */
+export function indexingFlow(destinations: IndexingDestinations) {
+  return [
+    flow("settings.indexing.sent.code", destinations.embeddings),
+    flow("settings.indexing.sent.index", destinations.store),
+  ]
+}
+
+export function indexingNotes(destinations: IndexingDestinations) {
+  const leaves = destinations.agree.length > 0
+  return [
+    "settings.indexing.sent.ignored" as const,
+    ...(leaves ? ["settings.indexing.sent.secrets" as const] : []),
+    ...(destinations.store.name === "LanceDB" ? ["settings.indexing.sent.download" as const] : []),
+  ]
+}
+
+/** Consent holds only for the addresses the user agreed to. A changed provider asks again. */
+export function indexingConsented(consent: boolean, agreed: readonly string[], destinations?: IndexingDestinations) {
+  if (!consent) return false
+  return (destinations?.agree ?? []).every((item) => agreed.includes(item))
+}
+// kilocode_change end
 
 export function indexingEnabled(scope: IndexingScope, global: IndexingConfig, project: IndexingConfig) {
   return indexingConfig(scope, global, project).enabled === true

@@ -735,6 +735,20 @@ export const dict = {
   "settings.indexing.status.title": "Status",
   "settings.indexing.enable.title": "Indexering inschakelen",
   "settings.indexing.enable.description": "Schakel semantische codebase-indexering in of uit.",
+  // CannonBolt AG-014: what indexing sends where
+  "settings.indexing.sent.title": "Wat waarheen wordt gestuurd",
+  "settings.indexing.sent.code": "Stukken van je code en wat je zoekt",
+  "settings.indexing.sent.index": "De index: die stukken en hun vectoren",
+  "settings.indexing.sent.here": "Blijft op deze computer",
+  "settings.indexing.sent.server": "Gaat naar een server op deze computer ({{host}}), die het kan doorsturen",
+  "settings.indexing.sent.away": "Verzonden naar {{host}}",
+  "settings.indexing.sent.ignored": "Bestanden die .gitignore of .kilocodeignore uitsluit, worden overgeslagen.",
+  "settings.indexing.sent.secrets": "Sleutels en wachtwoorden in je code worden niet verborgen.",
+  "settings.indexing.sent.download":
+    "De eerste keer wordt LanceDB (de database van de index) gedownload uit het npm-register.",
+  "settings.indexing.sent.agree":
+    "Door indexering in te schakelen, ga je akkoord met het verzenden van de code van dit project naar {{hosts}}.",
+  "settings.indexing.retry": "Opnieuw proberen",
   "settings.indexing.showButton.title": "Knop weergeven wanneer indexering is uitgeschakeld",
   "settings.indexing.showButton.description":
     "Geef de indexeringsknop onder de prompt weer wanneer indexering is uitgeschakeld. Als de knop verborgen is, opent u Instellingen > Indexering om indexering in te schakelen.",

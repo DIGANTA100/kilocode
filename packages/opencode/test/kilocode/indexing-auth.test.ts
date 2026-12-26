@@ -34,10 +34,12 @@ describe("Kilo indexing auth resolution", () => {
     })
   })
 
-  test("defaults to Kilo only when no provider or other embedder config is present", () => {
+  test("defaults to Kilo only when the user set up Kilo for indexing", () => {
     const auth = { apiKey: "kilo-token" }
 
-    expect(shouldDefaultIndexingToKilo({}, auth)).toBe(true)
+    // CannonBolt AG-014: a Kilo key on the machine must not send code to Kilo's cloud by itself.
+    expect(shouldDefaultIndexingToKilo({}, auth)).toBe(false)
+    expect(shouldDefaultIndexingToKilo({ kilo: { apiKey: "kilo-token" } }, auth)).toBe(true)
     expect(shouldDefaultIndexingToKilo({ provider: "openai" }, auth)).toBe(false)
     expect(shouldDefaultIndexingToKilo({ openai: { apiKey: "openai-key" } }, auth)).toBe(false)
     expect(shouldDefaultIndexingToKilo({ ollama: { baseUrl: "http://localhost:11434" } }, auth)).toBe(false)

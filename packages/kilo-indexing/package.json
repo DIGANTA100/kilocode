@@ -16,6 +16,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./config": "./src/config.ts",
+    "./destination-types": "./src/destination-types.ts",
+    "./destinations": "./src/destinations.ts",
     "./detect": "./src/detect.ts",
     "./embedding-models": "./src/kilo-embedding-models.ts",
     "./engine": "./src/indexing/index.ts",

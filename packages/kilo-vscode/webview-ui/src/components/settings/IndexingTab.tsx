@@ -1,7 +1,13 @@
-import { Component, For, Show, createMemo, createSignal } from "solid-js"
+import { Component, For, Show, createEffect, createMemo, createSignal, onCleanup } from "solid-js"
 import { Button } from "@kilocode/kilo-ui/button"
 import { Card } from "@kilocode/kilo-ui/card"
-import { DEFAULT_VECTOR_STORE, isFileExtension, parseFileExtensions } from "@kilocode/kilo-indexing/config"
+import {
+  DEFAULT_VECTOR_STORE,
+  indexingProvider,
+  isFileExtension,
+  parseFileExtensions,
+} from "@kilocode/kilo-indexing/config"
+import type { IndexingDestinations as Destinations } from "@kilocode/kilo-indexing/destination-types"
 import { formatKiloEmbeddingModelLabel, getKiloEmbeddingModel } from "@kilocode/kilo-indexing/embedding-models"
 import { Select } from "@kilocode/kilo-ui/select"
 import { Switch } from "@kilocode/kilo-ui/switch"
@@ -17,8 +23,10 @@ import type { IndexingConfig, IndexingProvider as ProviderId } from "../../types
 import { KILO_PROVIDER_ID } from "../../../../src/shared/provider-model"
 import { KILO_ACCOUNT_FEATURES } from "../../../../src/cannonbolt/kilo-account"
 import SettingsRow from "./SettingsRow"
+import IndexingDestinations from "./IndexingDestinations"
 import {
   indexingConfig,
+  indexingConsented,
   indexingDescription,
   indexingEnabled,
   indexingEnabledInherited,
@@ -183,10 +191,34 @@ const IndexingTab: Component = () => {
   const cfg = createMemo<IndexingConfig>(() => indexingConfig(scope(), globalCfg(), projectCfg()))
   const enabled = createMemo(() => indexingEnabled(scope(), globalCfg(), projectCfg()))
   const inherited = createMemo(() => indexingEnabledInherited(scope(), globalCfg(), projectCfg()))
-  const consent = createMemo(() => settings()["indexing.consent"] === true)
   const projects = createMemo(() => (settings()["indexing.projects"] as Project[] | undefined) ?? [])
   const projectId = createMemo(() => settings()["indexing.projectId"] as string | undefined)
   const project = createMemo(() => projects().find((item) => item.id === projectId()))
+  // kilocode_change start - CannonBolt AG-014: where this project's code goes, asked again whenever the settings change
+  const [loaded, setLoaded] = createSignal<{ projectId: string; destinations: Destinations }>()
+  const destinations = createMemo(() => (loaded()?.projectId === projectId() ? loaded()?.destinations : undefined))
+  const consent = createMemo(() =>
+    indexingConsented(
+      settings()["indexing.consent"] === true,
+      (settings()["indexing.agreed"] as string[] | undefined) ?? [],
+      destinations(),
+    ),
+  )
+  const askDestinations = () => {
+    const id = projectId()
+    if (id) vscode.postMessage({ type: "requestIndexingDestinations", projectId: id })
+  }
+  createEffect(askDestinations)
+  onCleanup(
+    vscode.onMessage((message) => {
+      if (message.type === "indexingDestinationsLoaded") {
+        setLoaded({ projectId: message.projectId, destinations: message.destinations })
+        return
+      }
+      if (message.type === "configLoaded" || message.type === "configUpdated") askDestinations()
+    }),
+  )
+  // kilocode_change end
   const inheritance = (paths: readonly (readonly string[])[]) =>
     indexingInheritance(scope(), globalCfg(), projectCfg(), paths)
   const tag = (current: IndexingScope, paths: readonly (readonly string[])[]) =>
@@ -224,7 +256,7 @@ const IndexingTab: Component = () => {
   // CannonBolt AG-008: Kilo's cloud embeddings need a Kilo account, which CannonBolt does not offer.
   const kiloAvailable = () =>
     KILO_ACCOUNT_FEATURES && (!!server.profileData() || provider.authStates()[KILO_PROVIDER_ID] !== undefined)
-  const selectedProvider = () => cfg().provider ?? (kiloAvailable() ? "kilo" : undefined)
+  const selectedProvider = () => cfg().provider ?? (kiloAvailable() ? "kilo" : indexingProvider(cfg())) // kilocode_change - CannonBolt AG-014
   const staleKiloModel = () => selectedProvider() === "kilo" && !!cfg().model && !knownKiloModel(cfg().model)
   const providers = createMemo(() =>
     allProviders.filter((item) => item.value !== "kilo" || kiloAvailable() || selectedProvider() === "kilo"),
@@ -245,9 +277,12 @@ const IndexingTab: Component = () => {
   }
 
   /** Machine-local consent for the selected project; never written to config. */
-  const saveConsent = (granted: boolean) => {
+  const saveConsent = (granted: boolean, retry = false) => {
     const id = projectId()
-    if (id) vscode.postMessage({ type: "setIndexingConsent", projectId: id, enabled: granted })
+    if (!id) return
+    // The user agrees to the addresses on the screen, no others.
+    const agree = granted ? (destinations()?.agree ?? []) : []
+    vscode.postMessage({ type: "setIndexingConsent", projectId: id, enabled: granted, agree, retry })
   }
 
   const saveEnabled = (next: boolean) => {
@@ -374,15 +409,29 @@ const IndexingTab: Component = () => {
           />
         </SettingsRow>
         <SettingsRow title={language.t("settings.indexing.status.title")} description={indexing.status().message}>
-          <span class={`indexing-status-badge indexing-status-badge--${indexing.tone()}`}>
-            {formatIndexingLabel(indexing.status())}
-          </span>
+          <div class="indexing-status">
+            <span class={`indexing-status-badge indexing-status-badge--${indexing.tone()}`}>
+              {/* The error itself is the row's description. */}
+              {indexing.status().state === "Error" ? "IDX Error" : formatIndexingLabel(indexing.status())}
+            </span>
+            <Show when={consent() && indexing.status().state === "Error"}>
+              <Button variant="secondary" size="small" onClick={() => saveConsent(true, true)}>
+                {language.t("settings.indexing.retry")}
+              </Button>
+            </Show>
+          </div>
         </SettingsRow>
+        <Show when={destinations()}>{(value) => <IndexingDestinations destinations={value()} />}</Show>
         <SettingsRow
           title={language.t("settings.indexing.enable.title")}
           description={language.t("settings.indexing.enable.description")}
         >
-          <Switch checked={consent()} onChange={saveConsent} hideLabel>
+          <Switch
+            checked={consent()}
+            disabled={!consent() && !destinations()}
+            onChange={(granted) => saveConsent(granted)}
+            hideLabel
+          >
             {language.t("settings.indexing.enable.title")}
           </Switch>
         </SettingsRow>

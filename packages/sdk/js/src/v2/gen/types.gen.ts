@@ -4189,6 +4189,22 @@ export type KiloEmbeddingModelCatalog = {
   }
 }
 
+export type IndexingDestinations = {
+  embeddings: {
+    name: string
+    reach: "here" | "server" | "away"
+    place: string
+    model?: string
+  }
+  store: {
+    name: string
+    reach: "here" | "server" | "away"
+    place: string
+    model?: string
+  }
+  agree: Array<string>
+}
+
 export type InlineEditFailedError = {
   message: string
 }
@@ -17133,6 +17149,8 @@ export type IndexingModelsResponse = IndexingModelsResponses[keyof IndexingModel
 export type IndexingConsentData = {
   body?: {
     enabled: boolean
+    agree?: Array<string>
+    retry?: boolean
   }
   path?: never
   query?: {
@@ -17159,6 +17177,34 @@ export type IndexingConsentResponses = {
 }
 
 export type IndexingConsentResponse = IndexingConsentResponses[keyof IndexingConsentResponses]
+
+export type IndexingDestinationsData = {
+  body?: never
+  path?: never
+  query?: {
+    directory?: string
+    workspace?: string
+  }
+  url: "/indexing/destinations"
+}
+
+export type IndexingDestinationsErrors = {
+  /**
+   * Bad request
+   */
+  400: BadRequestError
+}
+
+export type IndexingDestinationsError = IndexingDestinationsErrors[keyof IndexingDestinationsErrors]
+
+export type IndexingDestinationsResponses = {
+  /**
+   * Indexing destinations
+   */
+  200: IndexingDestinations
+}
+
+export type IndexingDestinationsResponse = IndexingDestinationsResponses[keyof IndexingDestinationsResponses]
 
 export type InlineEditGenerateData = {
   body?: {
