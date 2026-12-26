@@ -130,6 +130,11 @@
 
 /* The UI message component uses a full-width animated GrowBox. In Agent Manager
    let that wrapper size to the bubble while retaining the full-width turn row. */
+/* CannonBolt AG-023: a message with only hidden text, such as "implement the plan", has no bubble */
+.am-layout .chat-view [data-component="user-message"]:empty {
+  display: none;
+}
+
 .am-layout .vscode-session-turn-user {
   display: flex;
   min-height: unset;

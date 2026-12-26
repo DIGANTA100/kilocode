@@ -584,7 +584,10 @@ export function patchAgents(
   }
 
   // kilocode_change start - CannonBolt AG-023: Plan mode's read-only guard, with the spec files instead of plans
-  const spec = Permission.merge(planGuard(worktree, kilo.mcpRules, enabled), specEditGuard())
+  const spec = Permission.merge(
+    planGuard(worktree, kilo.mcpRules, enabled).filter((rule) => rule.permission !== "edit"),
+    specEditGuard(),
+  )
   agents.spec = {
     name: KiloSpec.AGENT,
     description: "Write requirements, a design and a task list for a bigger feature, agree on them, then implement.",

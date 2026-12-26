@@ -110,6 +110,16 @@ describe("plan_exit renderer uses openFile not openDiff (source)", () => {
   })
 })
 
+describe("a hidden handover message", () => {
+  it("has no bubble in the Agent Manager", () => {
+    const css = fs.readFileSync(
+      path.resolve(import.meta.dir, "../../webview-ui/agent-manager/agent-manager.css"),
+      "utf-8",
+    )
+    expect(css).toMatch(/\.chat-view \[data-component="user-message"\]:empty \{\s*display: none;/)
+  })
+})
+
 describe("isSpecPath", () => {
   it("recognises the files Spec mode saves", () => {
     expect(isSpecPath(".cannonbolt/specs/csv-export/tasks.md")).toBe(true)

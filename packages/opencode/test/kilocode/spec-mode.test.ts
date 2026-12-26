@@ -84,6 +84,12 @@ describe("Spec mode", () => {
     })
   }
 
+  test("its refusals name only the spec files", async () => {
+    const rules = (await spec()).permission.filter((rule) => rule.permission === "edit" && rule.action === "allow")
+    expect(rules.length).toBeGreaterThan(0)
+    for (const rule of rules) expect(rule.pattern).toContain(path.join(".cannonbolt", "specs"))
+  })
+
   test("an always-allow answered in another mode does not widen it in the same session", async () => {
     const item = await spec()
     const session = {
