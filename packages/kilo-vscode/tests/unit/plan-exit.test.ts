@@ -71,6 +71,11 @@ describe("plan_exit renderer uses openFile not openDiff (source)", () => {
     expect(src).not.toContain('language.t("plan.exit.readyNew")')
   })
 
+  it("says a spec is ready, without the plan badge", () => {
+    expect(src).toContain('spec() ? language.t("plan.exit.spec") : language.t("plan.exit.ready")')
+    expect(src).toMatch(/<Show when=.!spec\(\).>\s*<span data-slot="plan-exit-badge">/)
+  })
+
   it("does not infer status from tool history", () => {
     expect(src).not.toContain("function inferPlanStatus")
     expect(src).not.toContain("function patchUpdatedPlan")
