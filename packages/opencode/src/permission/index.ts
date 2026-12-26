@@ -579,6 +579,7 @@ const ALIASES = new Map<string, string>([
   ["list_mcp_resources", "read"],
   ["list_mcp_resource_templates", "read"],
   ["read_mcp_resource", "read"],
+  ["browser_act", "browser_open"], // CannonBolt AG-022
 ])
 
 export function permissionFor(tool: string): string {

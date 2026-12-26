@@ -2,7 +2,8 @@ Open a local application or public HTTPS page in the Integrated Browser panel fo
 
 Use this tool when the user asks you to inspect or verify a web page.
 The user sees a live view of this same browser page in Agent Manager. Reuse this
-browser instead of launching another browser. Native select menus on macOS are
+browser instead of launching another browser. To click, type or read the page after
+opening it, use `browser_act`. Native select menus on macOS are
 not captured by the streamed view.
 
 HTTP URLs on localhost or 127.0.0.1 and public HTTPS URLs are supported. Use localhost

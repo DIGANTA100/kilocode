@@ -13,7 +13,8 @@ const Parameters = Schema.Struct({
   }),
 })
 
-const State = Schema.Struct({
+// kilocode_change - exported for browser_act (CannonBolt AG-022)
+export const State = Schema.Struct({
   browserId: Schema.String,
   sessionId: Schema.String,
   status: Schema.Literals(["starting", "ready", "loading", "error", "closed"]),

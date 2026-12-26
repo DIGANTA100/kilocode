@@ -180,6 +180,13 @@ describe("describePatterns", () => {
     expect(result).toEqual({ kind: "single", text: "Integrated Browser http://localhost:3000" })
   })
 
+  // kilocode_change start - CannonBolt AG-022
+  test("browser_open says when the agent wants to click and type on a site", () => {
+    const result = describePatterns("browser_open", ["act:https://example.com"], t)
+    expect(result).toEqual({ kind: "single", text: "Integrated Browser https://example.com (click and type)" })
+  })
+  // kilocode_change end
+
   test("browser_open keeps multiple origins readable", () => {
     const result = describePatterns(
       "browser_open",

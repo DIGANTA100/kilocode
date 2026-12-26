@@ -239,6 +239,7 @@ export function describeRule(
 // origin. Hide the prefix in the prompt; the saved rule keeps it.
 function displayPattern(tool: string, rule: string) {
   if (tool !== "browser_open") return rule
+  if (rule.startsWith("act:")) return `${rule.slice("act:".length)} (click and type)` // kilocode_change - CannonBolt AG-022
   return rule.startsWith("navigate:") ? rule.slice("navigate:".length) : rule
 }
 

@@ -9,9 +9,11 @@ import {
   type BrowserContextOptions,
   type CDPSession,
   type LaunchOptions,
+  type Locator, // kilocode_change - CannonBolt AG-022
   type Page,
 } from "playwright-core"
 import { BrowserDevtools } from "./browser-devtools"
+import { outline, parseAction, perform, type BrowserAction } from "./browser-act" // kilocode_change - CannonBolt AG-022
 import { capture as element, locate } from "./browser-element"
 import { options } from "./browser-runtime"
 import { BrowserStream } from "./browser-stream"
@@ -160,6 +162,8 @@ type RequestBody = {
   projectID?: unknown
   directory?: unknown
   url?: unknown
+  origin?: unknown // kilocode_change - CannonBolt AG-022
+  action?: unknown // kilocode_change - CannonBolt AG-022
 }
 
 const MAX_BODY = 32 * 1024
@@ -750,6 +754,35 @@ export class BrowserBroker {
     })
   }
 
+  // kilocode_change start - CannonBolt AG-022
+  /**
+   * One action of the agent on the page the session has open, then the page as it is after it. `origin` is the site the
+   * user approved: if the page has moved to another one since, nothing is done.
+   */
+  act(
+    sessionId: string,
+    projectId: string | undefined,
+    origin: string,
+    action: BrowserAction,
+  ): Promise<BrowserState & { outline: string }> {
+    return this.serial(this.key(sessionId, projectId), async () => {
+      this.available()
+      const entry = this.require(sessionId, undefined, projectId)
+      if (entry.dead || entry.state.status !== "ready") throw new Error("The page is not ready. Open it again first.")
+      if (URL.parse(entry.page.url())?.origin !== origin)
+        throw new Error("The page has moved to another site. Look at it again first.")
+      entry.state.error = undefined
+      await perform(entry.page, action)
+      const waiting = [...entry.waiting]
+      if (waiting.length) entry.state.error = `Moving to ${waiting.join(", ")} waits for the user's approval.`
+      await this.update(entry)
+      const seen = await outline(entry.page)
+      await this.capture(entry, seen.secrets)
+      return { ...this.copy(entry.state), outline: seen.text }
+    })
+  }
+  // kilocode_change end
+
   close(sessionId: string, projectId?: string): Promise<void> {
     const keys = new Set([...this.entries.keys(), ...this.pending.keys()])
     return Promise.all(
@@ -1066,10 +1099,16 @@ export class BrowserBroker {
     return { back: web(result.currentIndex - 1), forward: web(result.currentIndex + 1) }
   }
 
-  private async capture(entry: Entry): Promise<void> {
+  // kilocode_change - CannonBolt AG-022: `mask` covers the user's secrets
+  private async capture(entry: Entry, mask: Locator[] = []): Promise<void> {
     // Playwright restores its viewport after a screenshot. Run the screenshot in the stream queue, so it cannot
     // overwrite a concurrent stream resize and leave Chromium at a size that the stream rejects.
-    const data = await this.cast(entry).exclusive(() => entry.page.screenshot({ type: "jpeg", quality: 70 }))
+    // kilocode_change start - CannonBolt AG-022
+    const covered = mask.length ? { mask, maskColor: "#3f3f46" } : {}
+    const data = await this.cast(entry).exclusive(() =>
+      entry.page.screenshot({ type: "jpeg", quality: 70, ...covered }),
+    )
+    // kilocode_change end
     if (data.byteLength > MAX_SCREENSHOT) throw new Error("Browser screenshot is too large")
     entry.state.screenshot = `data:image/jpeg;base64,${data.toString("base64")}`
     entry.state.mime = "image/jpeg"
@@ -1171,8 +1210,15 @@ export class BrowserBroker {
       if (typeof body.url !== "string") throw new Error("A local application URL is required")
       return this.open({ projectId: project, sessionId: body.sessionID, directory: body.directory }, body.url)
     }
-    if (!["/browser/refresh", "/browser/close"].includes(path)) return undefined
+    if (!["/browser/refresh", "/browser/close", "/browser/state", "/browser/act"].includes(path)) return undefined // kilocode_change - CannonBolt AG-022
     const entry = this.require(body.sessionID, body.directory, project)
+    // kilocode_change start - CannonBolt AG-022
+    if (path === "/browser/state") return { ...this.copy(entry.state), screenshot: undefined }
+    if (path === "/browser/act") {
+      if (typeof body.origin !== "string") throw new Error("The approved origin is required")
+      return this.act(entry.route.sessionId, entry.route.projectId, body.origin, parseAction(body.action))
+    }
+    // kilocode_change end
     if (path === "/browser/refresh") return this.refresh(entry.route.sessionId, entry.route.projectId)
     await this.close(entry.route.sessionId, entry.route.projectId)
     return { sessionId: entry.route.sessionId, status: "closed" as const }
