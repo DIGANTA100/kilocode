@@ -385,9 +385,21 @@ function Completion(props: ParentProps<{ completed?: boolean; onEnd?: () => void
 }
 
 // kilocode_change start - CannonBolt AG-021: the delete button would take Stop's place under the pointer,
-// so extra clicks on Stop could delete the worktree. It stays away until the pointer leaves the row.
-// Kept outside the row, because every state update rebuilds the rows.
-const [stopped, setStopped] = createSignal<string>()
+// so extra clicks on Stop could delete the worktree. No row offers it until the pointer has moved away from
+// where Stop was clicked. A row can't tell: every state update rebuilds the rows, and the browser then
+// reports that the pointer left, although it has not moved.
+const [stoppedAt, setStoppedAt] = createSignal<{ x: number; y: number }>()
+const release = (event: MouseEvent) => {
+  const at = stoppedAt()
+  if (at && Math.hypot(event.clientX - at.x, event.clientY - at.y) < 32) return
+  setStoppedAt(undefined)
+  window.removeEventListener("mousemove", release)
+}
+const hold = (event: MouseEvent) => {
+  if (event.detail === 0) return // the keyboard: nothing is under the pointer
+  setStoppedAt({ x: event.clientX, y: event.clientY })
+  window.addEventListener("mousemove", release)
+}
 // kilocode_change end
 
 export const WorktreeItem: Component<WorktreeItemProps> = (props) => {
@@ -399,7 +411,7 @@ export const WorktreeItem: Component<WorktreeItemProps> = (props) => {
     const run = props.onStop
     if (!run) return
     return (event: MouseEvent) => {
-      if (event.detail > 0) setStopped(props.worktree.id) // 0 for the keyboard, where nothing is under the pointer
+      hold(event)
       run()
     }
   }
@@ -435,7 +447,7 @@ export const WorktreeItem: Component<WorktreeItemProps> = (props) => {
     props.runStatus?.state === "running" ||
     props.runStatus?.state === "stopping"
 
-  const deletable = () => !blocked() && !props.pendingDelete && !props.pinned && stopped() !== props.worktree.id // kilocode_change - CannonBolt AG-021
+  const deletable = () => !blocked() && !props.pendingDelete && !props.pinned && !stoppedAt() // kilocode_change - CannonBolt AG-021
 
   createEffect(() => {
     if (!props.pendingDelete) return
@@ -510,7 +522,6 @@ export const WorktreeItem: Component<WorktreeItemProps> = (props) => {
                   // Shift+mousedown extends the text selection. Stop it so Shift+click only pins.
                   if (e.shiftKey && pinnable()) e.preventDefault()
                 }}
-                onMouseLeave={() => setStopped(undefined)} // kilocode_change - CannonBolt AG-021
                 onClick={select}
               >
                 <div class="am-wt-icon" data-activity={state()} aria-label={t(label(state()))}>
