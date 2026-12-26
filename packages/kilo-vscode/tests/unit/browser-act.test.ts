@@ -3,6 +3,7 @@ import { afterEach, describe, expect, test } from "bun:test"
 import type { Page } from "playwright-core"
 import { KEYS, outline, parseAction, perform, secretField } from "../../src/services/browser-automation/browser-act"
 import { BrowserBroker, type BrowserBrokerOptions } from "../../src/services/browser-automation/browser-broker"
+import { fixture } from "../fixtures/run"
 
 type Field = Record<string, string>
 
@@ -132,6 +133,8 @@ describe("browser actions", () => {
     expect(calls).toEqual([])
   })
 })
+
+test("the session shows each browser step in words, with its screenshot", () => fixture("browser-tool-render"), 60_000)
 
 describe("the browser's action route", () => {
   const brokers: BrowserBroker[] = []

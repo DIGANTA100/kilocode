@@ -11,6 +11,7 @@ import { createMemo, For, Show } from "solid-js"
 import { Dynamic } from "solid-js/web"
 import { BasicTool } from "@kilocode/kilo-ui/basic-tool"
 import { ToolRegistry, type ToolProps } from "@kilocode/kilo-ui/message-part"
+import { browserStep } from "./browser-step" // kilocode_change - CannonBolt AG-022
 
 /** Tools that should be open by default in the VS Code sidebar. */
 const DEFAULT_OPEN_TOOLS = ["bash"]
@@ -151,7 +152,37 @@ function BackgroundProcessTool(props: ToolProps) {
   )
 }
 
+// kilocode_change start - CannonBolt AG-022
+/** The agent's browser: what it did and where. Its screenshot shows below the row, which opens to the page as text. */
+function BrowserTool(props: ToolProps) {
+  const step = createMemo(() => browserStep(props.tool === "browser_open" ? "open" : props.input.action, props.input))
+  const place = createMemo(() => text(props.metadata.title) ?? text(props.metadata.url) ?? text(props.input.url))
+  return (
+    <BasicTool
+      {...props}
+      icon="window-cursor"
+      trigger={{ title: "Browser", subtitle: [step(), place()].filter(Boolean).join(" · ") }}
+    >
+      <Show when={output(props.output)}>
+        {(value) => (
+          <div data-component="tool-output" data-variant="preview" data-scrollable>
+            <pre data-slot="background-process-output">{value()}</pre>
+          </div>
+        )}
+      </Show>
+    </BasicTool>
+  )
+}
+// kilocode_change end
+
 export function registerVscodeToolOverrides() {
+  // kilocode_change start - CannonBolt AG-022
+  for (const name of ["browser_open", "browser_act"]) {
+    if (registered.has(name)) continue
+    ToolRegistry.register({ name, render: BrowserTool })
+    registered.add(name)
+  }
+  // kilocode_change end
   if (!registered.has("background_process")) {
     ToolRegistry.register({
       name: "background_process",

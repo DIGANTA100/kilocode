@@ -74,18 +74,21 @@ export const BrowserActTool = Tool.define<typeof Parameters, Meta, HttpClient.Ht
           }
 
           const rule = browserRule(params.action, url)
+          const { action, ref, text, key, direction } = params
           yield* ctx.ask({
             permission: "browser_open",
             patterns: [`${rule}:${url.origin}`],
             always: [`${rule}:${url.origin}`],
             metadata: {
-              operation: params.action,
+              operation: action,
+              text,
+              key,
+              direction,
               url: url.href,
               rules: [`${rule}:${url.origin}`, `${rule}:*`],
             },
           })
 
-          const { action, ref, text, key, direction } = params
           const done = yield* call("/browser/act", {
             origin: url.origin,
             action: { action, ref, text, key, direction },

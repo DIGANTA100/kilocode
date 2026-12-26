@@ -1,4 +1,5 @@
 import type { PermissionRule } from "../../types/messages"
+import { browserStep } from "./browser-step" // kilocode_change - CannonBolt AG-022
 
 export type RuleDecision = "approved" | "denied" | "pending"
 
@@ -254,6 +255,7 @@ export function describePatterns(
   tool: string,
   patterns: string[],
   t: (key: string, params?: Record<string, string>) => string,
+  args: Record<string, unknown> = {}, // kilocode_change - CannonBolt AG-022
 ): PatternDescription | null {
   const filtered = patterns.filter((p) => p !== "*")
   if (filtered.length === 0) return null
@@ -267,6 +269,13 @@ export function describePatterns(
   }
 
   const label = resolveLabel(tool, t)
+  // kilocode_change start - CannonBolt AG-022: say what the agent is about to do on the site
+  const step = tool === "browser_open" ? browserStep(args.operation, args) : undefined
+  if (filtered.length === 1 && step) {
+    const site = filtered[0].replace(/^(?:navigate|act):/, "")
+    return { kind: "single", text: `${label} ${displayText(site)}: ${displayText(step)}` }
+  }
+  // kilocode_change end
   if (filtered.length === 1)
     return { kind: "single", text: `${label} ${displayText(displayPattern(tool, filtered[0]))}` }
   return {

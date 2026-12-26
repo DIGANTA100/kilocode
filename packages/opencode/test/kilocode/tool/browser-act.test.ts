@@ -65,6 +65,7 @@ const browser = Effect.fn(function* (url: string | undefined, act: (state: objec
   yield* env.set("KILO_BROWSER_BROKER_TOKEN", "browser-secret")
   const tool = yield* (yield* BrowserActTool).init()
   const asked: Array<{ permission: string; patterns: readonly string[]; always: readonly string[] }> = []
+  const steps: Array<Record<string, unknown>> = []
   const call = (args: Tool.InferParameters<typeof BrowserActTool>, allow = true) =>
     run(
       profile,
@@ -74,13 +75,14 @@ const browser = Effect.fn(function* (url: string | undefined, act: (state: objec
           ...ctx,
           ask: (request) =>
             Effect.gen(function* () {
+              steps.push(request.metadata)
               asked.push({ permission: request.permission, patterns: request.patterns, always: request.always })
               if (!allow) yield* Effect.die(new Error("rejected by the user"))
             }),
         }),
       ),
     )
-  return { call, seen, asked }
+  return { call, seen, asked, steps }
 })
 
 describe("browser_act", () => {
@@ -121,6 +123,7 @@ describe("browser_act", () => {
       const exit = yield* Effect.exit(page.call({ action: "type", ref: "e4", text: "hello" }, false))
       expect(Exit.isFailure(exit)).toBe(true)
       expect(page.asked.at(-1)?.patterns).toEqual(["act:https://example.com"])
+      expect(page.steps.at(-1)).toMatchObject({ operation: "type", text: "hello" })
       expect(page.seen.slice(before).map((item) => item.path)).toEqual(["/browser/state"])
     }).pipe(Effect.scoped),
   )
