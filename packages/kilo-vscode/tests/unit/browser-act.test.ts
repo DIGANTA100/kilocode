@@ -1,7 +1,14 @@
 // kilocode_change - new file (CannonBolt AG-022): the agent's actions on the page it opened.
 import { afterEach, describe, expect, test } from "bun:test"
 import type { Page } from "playwright-core"
-import { KEYS, outline, parseAction, perform, secretField } from "../../src/services/browser-automation/browser-act"
+import {
+  covers,
+  KEYS,
+  outline,
+  parseAction,
+  perform,
+  secretField,
+} from "../../src/services/browser-automation/browser-act"
 import { BrowserBroker, type BrowserBrokerOptions } from "../../src/services/browser-automation/browser-broker"
 import { fixture } from "../fixtures/run"
 
@@ -136,6 +143,20 @@ describe("browser actions", () => {
 
 test("the session shows each browser step in words, with its screenshot", () => fixture("browser-tool-render"), 60_000)
 
+test("covers every field when the page can't be read to tell the secret ones apart", async () => {
+  const { raw } = fake()
+  const frame = (name: string) => ({ locator: (selector: string) => `${name}: ${selector}` })
+  const page = {
+    ...raw,
+    ariaSnapshot: async () => Promise.reject(new Error("Timeout 5000ms exceeded")),
+    frames: () => [frame("main"), frame("inner")],
+  }
+  expect((await covers(page as unknown as Page)) as unknown[]).toEqual([
+    "main: input, textarea",
+    "inner: input, textarea",
+  ])
+})
+
 describe("the browser's action route", () => {
   const brokers: BrowserBroker[] = []
   type Network = NonNullable<BrowserBrokerOptions["network"]>
@@ -192,7 +213,10 @@ describe("the browser's action route", () => {
   test("acts on the open page and answers with the page after it, secrets covered", async () => {
     const { post, calls, shots } = await open()
     expect((await post("/browser/state")).status).toBe(400)
-    await post("/browser/open", { url: `${origin}/` })
+    const opened = await post("/browser/open", { url: `${origin}/` })
+    expect(opened.body.mime).toBe("image/jpeg")
+    // The model gets this first screenshot too, and a page can keep what the user typed when it opens again.
+    expect(shots.at(-1)?.mask?.map((item) => item.ref)).toEqual(["e6", "e10", "e11", "f1e3"])
     const state = await post("/browser/state")
     expect(state.body).toMatchObject({ status: "ready", url: `${origin}/` })
     expect(state.body.screenshot).toBeUndefined()

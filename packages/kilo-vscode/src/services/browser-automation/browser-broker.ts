@@ -13,7 +13,7 @@ import {
   type Page,
 } from "playwright-core"
 import { BrowserDevtools } from "./browser-devtools"
-import { outline, parseAction, perform, type BrowserAction } from "./browser-act" // kilocode_change - CannonBolt AG-022
+import { covers, outline, parseAction, perform, type BrowserAction } from "./browser-act" // kilocode_change - CannonBolt AG-022
 import { capture as element, locate } from "./browser-element"
 import { options } from "./browser-runtime"
 import { BrowserStream } from "./browser-stream"
@@ -1099,11 +1099,12 @@ export class BrowserBroker {
     return { back: web(result.currentIndex - 1), forward: web(result.currentIndex + 1) }
   }
 
-  // kilocode_change - CannonBolt AG-022: `mask` covers the user's secrets
-  private async capture(entry: Entry, mask: Locator[] = []): Promise<void> {
+  // kilocode_change - CannonBolt AG-022: the user's secrets are covered; `secrets` when they are already known
+  private async capture(entry: Entry, secrets?: Locator[]): Promise<void> {
     // Playwright restores its viewport after a screenshot. Run the screenshot in the stream queue, so it cannot
     // overwrite a concurrent stream resize and leave Chromium at a size that the stream rejects.
     // kilocode_change start - CannonBolt AG-022
+    const mask = secrets ?? (await covers(entry.page))
     const covered = mask.length ? { mask, maskColor: "#3f3f46" } : {}
     const data = await this.cast(entry).exclusive(() =>
       entry.page.screenshot({ type: "jpeg", quality: 70, ...covered }),

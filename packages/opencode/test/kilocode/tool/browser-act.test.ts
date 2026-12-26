@@ -1,6 +1,8 @@
 // kilocode_change - new file (CannonBolt AG-022): the agent's browser_act tool asks for the right site, then acts.
 import { AppNodeBuilder } from "@opencode-ai/core/effect/app-node-builder"
 import { describe, expect, test } from "bun:test"
+import { createServer } from "node:http"
+import type { AddressInfo } from "node:net"
 import { Effect, Exit, Layer } from "effect"
 import { run, type Profile } from "@kilocode/sandbox"
 import { Agent } from "@/agent/agent"
@@ -142,6 +144,44 @@ describe("browser_act", () => {
       const failed = yield* page.call({ action: "click", ref: "e9" })
       expect(failed.output).toContain("There is no element e9 on the page now.")
       expect(failed.metadata.status).toBe("error")
+    }).pipe(Effect.scoped),
+  )
+
+  it.instance("asks again for the page when the browser doesn't answer, but never repeats an action", () =>
+    Effect.gen(function* () {
+      const seen: string[] = []
+      const drop = { state: 2, act: 1 }
+      const state = {
+        browserId: "b",
+        sessionId: ctx.sessionID,
+        status: "ready",
+        url: "http://localhost:3000/",
+        errors: 0,
+      }
+      const server = yield* Effect.acquireRelease(
+        Effect.promise(async () => {
+          const server = createServer((req, res) => {
+            const name = req.url === "/browser/act" ? "act" : "state"
+            seen.push(name)
+            if (drop[name]-- > 0) return void req.socket.destroy()
+            req.resume().on("end", () => res.end(JSON.stringify(state)))
+          })
+          await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve))
+          return server
+        }),
+        (server) => Effect.sync(() => (server.closeAllConnections(), server.close())),
+      )
+      const env = yield* Env.Service
+      yield* env.set("KILO_BROWSER_BROKER_URL", `http://127.0.0.1:${(server.address() as AddressInfo).port}`)
+      yield* env.set("KILO_BROWSER_BROKER_TOKEN", "browser-secret")
+      const tool = yield* (yield* BrowserActTool).init()
+      const result = yield* run(
+        profile,
+        ToolNetwork.tool(ToolNetwork.builtin({ id: "browser_act" }), tool.execute({ action: "click", ref: "e3" }, ctx)),
+      )
+      expect(result.output).toContain("The browser could not do that: Transport error")
+      expect(seen.filter((name) => name === "act")).toHaveLength(1)
+      expect(seen.filter((name) => name === "state").length).toBeGreaterThanOrEqual(3)
     }).pipe(Effect.scoped),
   )
 

@@ -80,6 +80,7 @@ describe("BrowserBroker", () => {
     const page = {
       url: () => "about:blank",
       title: async () => "",
+      ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
       screenshot: async () => Buffer.from("jpeg"),
       off: () => undefined,
       on: (_type: string, _listener: (...args: never[]) => void) => undefined,
@@ -119,6 +120,7 @@ describe("BrowserBroker", () => {
       {
         url: () => "about:blank",
         title: async () => "",
+        ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
         screenshot: async () => Buffer.from("jpeg"),
         off: () => undefined,
         on: () => undefined,
@@ -169,6 +171,7 @@ describe("BrowserBroker", () => {
     const page = {
       url: () => url,
       title: async () => "Local fixture",
+      ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
       screenshot: async () => Buffer.from(`shot-${++shots}`),
       off: () => undefined,
       on: () => undefined,
@@ -202,6 +205,7 @@ describe("BrowserBroker", () => {
     const page = {
       url: () => "http://localhost:3000/",
       title: async () => "Themed",
+      ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
       screenshot: async () => Buffer.from("jpeg"),
       off: () => undefined,
       on: () => undefined,
@@ -242,6 +246,7 @@ describe("BrowserBroker", () => {
     const page = {
       url: () => "http://localhost:3000/",
       title: async () => `Application version ${version}`,
+      ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
       screenshot: async () => Buffer.from(`version-${version}`),
       off: () => undefined,
       on: (type: string, listener: (value: unknown) => void) => {
@@ -387,6 +392,7 @@ describe("BrowserBroker", () => {
         const page = {
           url: () => "http://localhost:3000/",
           title: async () => "Developer tools test",
+          ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
           screenshot: async () => Buffer.from("jpeg"),
           off: () => undefined,
           on: (_type: string, _listener: (...args: never[]) => void) => undefined,
@@ -576,6 +582,7 @@ describe("BrowserBroker", () => {
         const page = {
           url: () => "http://localhost:3000/",
           title: async () => "Local app",
+          ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
           screenshot: async () => Buffer.from("jpeg"),
           off: () => undefined,
           on: () => undefined,
@@ -777,6 +784,7 @@ describe("BrowserBroker", () => {
       return {
         url: () => target,
         title: async () => "Local app",
+        ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
         screenshot: async () => Buffer.from("jpeg"),
         off: () => undefined,
         on: (_type: string, _listener: (...args: never[]) => void) => undefined,
@@ -827,6 +835,7 @@ describe("BrowserBroker", () => {
     const page = {
       url: () => target,
       title: async () => "Local app",
+      ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
       screenshot: async () => Buffer.from("jpeg"),
       off: () => undefined,
       on: (type: string, listener: () => void) => {
@@ -872,6 +881,7 @@ describe("BrowserBroker", () => {
     const page = {
       url: () => target,
       title: async () => "",
+      ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
       screenshot: async () => Buffer.from("jpeg"),
       off: () => undefined,
       on: (type: string, listener: (value: unknown) => void) => listeners.set(type, listener),
@@ -916,6 +926,7 @@ describe("BrowserBroker", () => {
         order.push("resized")
       },
       evaluate: async () => undefined,
+      ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
       screenshot: async () => {
         order.push("screenshot")
         return Buffer.from("jpeg")
@@ -947,6 +958,7 @@ describe("BrowserBroker", () => {
     const page = {
       url: () => pages[index],
       title: async () => `Page ${index}`,
+      ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
       screenshot: async () => Buffer.from("jpeg"),
       off: () => undefined,
       on: () => undefined,
@@ -1012,6 +1024,7 @@ describe("BrowserBroker", () => {
     const page = {
       url: () => target,
       title: async () => "Local app",
+      ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
       screenshot: async () => Buffer.from("jpeg"),
       off: () => undefined,
       on: (_type: string, _listener: (...args: never[]) => void) => undefined,
@@ -1052,6 +1065,7 @@ describe("BrowserBroker", () => {
     const page = {
       url: () => "http://localhost:3000/",
       title: async () => "App",
+      ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
       screenshot: async () => Buffer.from("jpeg"),
       off: () => undefined,
       on: (_type: string, _listener: (...args: never[]) => void) => undefined,
@@ -1086,6 +1100,7 @@ describe("BrowserBroker", () => {
             newPage: async () => ({
               url: () => "http://localhost:3000/",
               title: async () => "App",
+              ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
               screenshot: async () => Buffer.from("jpeg"),
               off: () => undefined,
               on: (_type: string, _listener: (...args: never[]) => void) => undefined,
@@ -1123,6 +1138,7 @@ describe("BrowserBroker", () => {
             newPage: async () => ({
               url: () => "http://localhost:3000/",
               title: async () => "App",
+              ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
               screenshot: async () => Buffer.from("jpeg"),
               off: () => undefined,
               on: (_type: string, _listener: (...args: never[]) => void) => undefined,
@@ -1152,6 +1168,7 @@ describe("BrowserBroker", () => {
     const page = {
       url: () => "http://localhost:3000/",
       title: async () => "App",
+      ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
       screenshot: async () => Buffer.from("jpeg"),
       off: () => undefined,
       on: (_type: string, _listener: (...args: never[]) => void) => undefined,
@@ -1174,6 +1191,7 @@ describe("BrowserBroker", () => {
     const page = Object.assign(events, {
       url: () => target,
       title: async () => "Local app",
+      ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
       screenshot: async () => Buffer.from("jpeg"),
       mainFrame: () => page,
       goto: async (url: string) => {
@@ -1206,6 +1224,7 @@ describe("BrowserBroker", () => {
     const page = {
       url: () => target,
       title: async () => (status === 404 ? "Missing page" : "Local app"),
+      ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
       screenshot: async () => Buffer.from("jpeg"),
       off: () => undefined,
       on: (_type: string, _listener: (...args: never[]) => void) => undefined,
@@ -1263,6 +1282,7 @@ describe("BrowserBroker", () => {
     const page = {
       url: () => target,
       title: async () => "Local app",
+      ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
       screenshot: async () => Buffer.from("jpeg"),
       off: () => undefined,
       on: (_type: string, _listener: (...args: never[]) => void) => undefined,
@@ -1298,6 +1318,7 @@ describe("BrowserBroker", () => {
     const page = {
       url: () => target,
       title: async () => "Local app",
+      ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
       screenshot: async () => Buffer.from("jpeg"),
       off: () => undefined,
       on: (_type: string, _listener: (...args: never[]) => void) => undefined,
@@ -1361,6 +1382,7 @@ describe("BrowserBroker", () => {
               newPage: async () => ({
                 url: () => target,
                 title: async () => "Application",
+                ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
                 screenshot: async () => Buffer.from("jpeg"),
                 off: () => undefined,
                 on: () => undefined,
@@ -1428,6 +1450,7 @@ describe("BrowserBroker", () => {
             newPage: async () => ({
               url: () => target,
               title: async () => "Application",
+              ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
               screenshot: async () => Buffer.from("jpeg"),
               off: () => undefined,
               on: () => undefined,
@@ -1498,6 +1521,7 @@ describe("BrowserBroker", () => {
     const page = {
       url: () => "http://localhost:3000/",
       title: async () => "Feedback demo",
+      ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
       screenshot: async () => Buffer.from("jpeg"),
       off: () => undefined,
       on: (type: string, listener: (value: unknown) => void) => {
@@ -1570,6 +1594,7 @@ describe("BrowserBroker", () => {
     const page = {
       url: () => "http://localhost:3000/",
       title: async () => "Local app",
+      ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
       screenshot: async () => Buffer.from("jpeg"),
       off: () => undefined,
       on: (type: string, listener: (...args: never[]) => void) => {
@@ -1612,6 +1637,7 @@ describe("BrowserBroker", () => {
     const page = Object.assign(new EventEmitter(), {
       url: () => "http://localhost:3000/",
       title: async () => "Application",
+      ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
       screenshot: async () => Buffer.from("jpeg"),
       context: () => ({ newCDPSession: async () => protocol }),
       mainFrame: () => page,
@@ -1703,6 +1729,7 @@ describe("BrowserBroker", () => {
     const page = Object.assign(new EventEmitter(), {
       url: () => "http://localhost:3000/",
       title: async () => "Application",
+      ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
       screenshot: async () => Buffer.from("jpeg"),
       context: () => ({ newCDPSession: async () => protocol }),
       mainFrame: () => page,
@@ -1789,6 +1816,7 @@ describe("BrowserBroker", () => {
             newPage: async () => ({
               url: () => target,
               title: async () => "Application",
+              ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
               screenshot: async () => Buffer.from("jpeg"),
               off: () => undefined,
               on: () => undefined,
@@ -1825,6 +1853,7 @@ describe("BrowserBroker", () => {
     const page = {
       url: () => target,
       title: async () => "Application",
+      ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
       screenshot: async () => Buffer.from("jpeg"),
       off: () => undefined,
       on: () => undefined,

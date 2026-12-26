@@ -26,6 +26,7 @@ async function fixture() {
   const page = Object.assign(new EventEmitter(), {
     url: () => "http://localhost:3000/",
     title: async () => "",
+    ariaSnapshot: async () => "", // kilocode_change - CannonBolt AG-022
     screenshot: async () => Buffer.from("jpeg"),
     mainFrame: () => page,
     context: () => ({ newCDPSession: async () => protocol }),

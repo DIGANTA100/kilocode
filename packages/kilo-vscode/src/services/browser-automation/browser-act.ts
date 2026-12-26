@@ -104,6 +104,15 @@ export async function outline(page: ActionPage): Promise<{ text: string; secrets
   return { text: `${cut}\n(The outline is cut here: the page has more.)`, secrets }
 }
 
+/**
+ * What to cover in a screenshot, because the model gets it: the secret fields, or every field when the page can't be
+ * read to tell them apart.
+ */
+export async function covers(page: ActionPage & Pick<Page, "frames">): Promise<Locator[]> {
+  const seen = await outline(page).catch(() => undefined)
+  return seen?.secrets ?? page.frames().map((frame) => frame.locator("input, textarea"))
+}
+
 async function find(page: ActionPage, ref: string): Promise<Locator> {
   const target = page.locator(`aria-ref=${ref}`)
   if ((await target.count()) === 0)

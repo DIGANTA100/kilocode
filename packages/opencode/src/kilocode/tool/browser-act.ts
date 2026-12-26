@@ -1,6 +1,6 @@
 // kilocode_change - new file (CannonBolt AG-022): the agent clicks and types in the page that browser_open opened.
 import { HttpClient } from "effect/unstable/http"
-import { Effect, Schema } from "effect"
+import { Effect, Schedule, Schema } from "effect"
 import { Env } from "@/env"
 import { InstanceState } from "@/effect/instance-state"
 import * as Network from "@/kilocode/sandbox/network"
@@ -23,6 +23,13 @@ const Parameters = Schema.Struct({
 const Result = Schema.Struct({ ...State.fields, outline: Schema.optional(Schema.String) })
 
 type Meta = { action: string; status: string; url?: string; title?: string; errors: number }
+
+/** The error and what caused it: "Transport error" alone doesn't say why. */
+function explain(error: unknown): string {
+  if (!(error instanceof Error)) return String(error)
+  const cause = error.cause instanceof Error ? ` (${explain(error.cause)})` : ""
+  return `${error.message}${cause}.`
+}
 
 /** A website asks for its own approval before the agent changes anything on it; the user's own app asks only once. */
 export function browserRule(action: string, url: URL) {
@@ -58,15 +65,30 @@ export const BrowserActTool = Tool.define<typeof Parameters, Meta, HttpClient.Ht
               const response = yield* Network.broker(http, new URL(base), token, input, ctx.abort, path)
               const body = yield* response.json.pipe(Effect.orElseSucceed(() => undefined))
               if (response.status >= 200 && response.status < 300) {
-                return { state: yield* Schema.decodeUnknownEffect(Result)(body), error: undefined }
+                return { state: yield* Schema.decodeUnknownEffect(Result)(body), error: undefined, silent: false }
               }
               const message = body && typeof body === "object" && "error" in body ? body.error : undefined
-              return { state: undefined, error: typeof message === "string" ? message : `HTTP ${response.status}` }
+              return {
+                state: undefined,
+                error: typeof message === "string" ? message : `HTTP ${response.status}`,
+                silent: false,
+              }
             }).pipe(
-              Effect.catch((error) => Effect.succeed({ state: undefined, error: String(error.message).slice(0, 500) })),
+              Effect.catch((error) =>
+                Effect.succeed({ state: undefined, error: explain(error).slice(0, 500), silent: true }),
+              ),
             )
 
-          const open = yield* call("/browser/state")
+          // The editor can be too busy to answer for a moment. Finding the page changes nothing, so it is tried again;
+          // an action never is: it may have been done.
+          const open = yield* call("/browser/state").pipe(
+            Effect.repeat({
+              while: (result) => result.silent && !ctx.abort.aborted,
+              times: 3,
+              schedule: Schedule.spaced("1 second"),
+            }),
+          )
+          if (open.silent) return failed(`The browser did not answer: ${open.error} Try again.`)
           const url = open.state?.url ? URL.parse(open.state.url) : undefined
           if (!url) {
             const reason = open.error ? ` (${open.error})` : ""
