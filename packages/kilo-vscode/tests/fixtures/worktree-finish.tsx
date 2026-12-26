@@ -206,8 +206,12 @@ stop()!.dispatchEvent(new window.MouseEvent("click", { bubbles: true, detail: 1 
 setWorking(false)
 const trash = () => root.querySelector('button[aria-label="Delete worktree"]')
 assert.equal(trash(), null, "Delete does not take Stop's place under the pointer")
+// Every state update brings new worktree objects, which rebuilds the rows.
+setWorktrees([{ ...worktree, branch: "renamed" }])
+assert.equal(trash(), null, "Delete stays away when the row is rebuilt")
 root.querySelector(".am-worktree-item")!.dispatchEvent(new window.MouseEvent("mouseleave"))
 assert.ok(trash(), "Delete is back once the pointer has left the row")
+setWorktrees([worktree])
 // kilocode_change end
 await arm()
 root.querySelector<HTMLElement>(".am-worktree-branch")!.click()

@@ -384,18 +384,22 @@ function Completion(props: ParentProps<{ completed?: boolean; onEnd?: () => void
   )
 }
 
+// kilocode_change start - CannonBolt AG-021: the delete button would take Stop's place under the pointer,
+// so extra clicks on Stop could delete the worktree. It stays away until the pointer leaves the row.
+// Kept outside the row, because every state update rebuilds the rows.
+const [stopped, setStopped] = createSignal<string>()
+// kilocode_change end
+
 export const WorktreeItem: Component<WorktreeItemProps> = (props) => {
   const { t } = useLanguage()
   const [hovered, setHovered] = createSignal(false)
   const [overAction, setOverAction] = createSignal(false)
-  // kilocode_change start - CannonBolt AG-021: the delete button would take Stop's place under the
-  // pointer, so extra clicks on Stop could delete the worktree. It stays away until the pointer leaves.
-  const [stopped, setStopped] = createSignal(false)
+  // kilocode_change start - CannonBolt AG-021
   const stop = () => {
     const run = props.onStop
     if (!run) return
     return (event: MouseEvent) => {
-      setStopped(event.detail > 0) // 0 for the keyboard, where nothing is under the pointer
+      if (event.detail > 0) setStopped(props.worktree.id) // 0 for the keyboard, where nothing is under the pointer
       run()
     }
   }
@@ -431,7 +435,7 @@ export const WorktreeItem: Component<WorktreeItemProps> = (props) => {
     props.runStatus?.state === "running" ||
     props.runStatus?.state === "stopping"
 
-  const deletable = () => !blocked() && !props.pendingDelete && !props.pinned && !stopped() // kilocode_change - CannonBolt AG-021
+  const deletable = () => !blocked() && !props.pendingDelete && !props.pinned && stopped() !== props.worktree.id // kilocode_change - CannonBolt AG-021
 
   createEffect(() => {
     if (!props.pendingDelete) return
@@ -506,7 +510,7 @@ export const WorktreeItem: Component<WorktreeItemProps> = (props) => {
                   // Shift+mousedown extends the text selection. Stop it so Shift+click only pins.
                   if (e.shiftKey && pinnable()) e.preventDefault()
                 }}
-                onMouseLeave={() => setStopped(false)} // kilocode_change - CannonBolt AG-021
+                onMouseLeave={() => setStopped(undefined)} // kilocode_change - CannonBolt AG-021
                 onClick={select}
               >
                 <div class="am-wt-icon" data-activity={state()} aria-label={t(label(state()))}>
