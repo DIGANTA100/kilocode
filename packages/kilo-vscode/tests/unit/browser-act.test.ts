@@ -203,6 +203,21 @@ describe("the browser's action route", () => {
     expect(shots.at(-1)?.mask?.map((item) => item.ref)).toEqual(["e6", "e10", "e11", "f1e3"])
   })
 
+  test("finds the page when its owner keeps the directory in another form, and only for that owner's sessions", async () => {
+    const { broker, post, calls } = await open()
+    // Agent Manager stores the canonical directory: on Windows it differs from the one the engine sends.
+    broker.bind((route) =>
+      route.sessionId === "one" ? { ...route, projectId: "shop", directory: "/canonical/project" } : undefined,
+    )
+    expect((await post("/browser/open", { url: `${origin}/` })).status).toBe(200)
+    expect((await post("/browser/state")).body).toMatchObject({ status: "ready", url: `${origin}/` })
+    expect((await post("/browser/act", { origin, action: { action: "click", ref: "e3" } })).status).toBe(200)
+    expect(calls).toEqual(["click e3"])
+    const other = await post("/browser/state", { sessionID: "two" })
+    expect(other.status).toBe(400)
+    expect(other.body.error).toContain("does not belong")
+  })
+
   test("does nothing without the token, for a bad action, or when the page has moved to another site", async () => {
     const { post, calls, at } = await open()
     await post("/browser/open", { url: `${origin}/` })

@@ -1211,8 +1211,11 @@ export class BrowserBroker {
       return this.open({ projectId: project, sessionId: body.sessionID, directory: body.directory }, body.url)
     }
     if (!["/browser/refresh", "/browser/close", "/browser/state", "/browser/act"].includes(path)) return undefined // kilocode_change - CannonBolt AG-022
-    const entry = this.require(body.sessionID, body.directory, project)
     // kilocode_change start - CannonBolt AG-022
+    // Find the page the way `open` stored it: Agent Manager keeps the canonical directory, not the one the engine sends.
+    const scope = this.resolve({ projectId: project, sessionId: body.sessionID, directory: body.directory })?.scope
+    if (!scope) throw new Error("Browser session does not belong to the requested project or directory")
+    const entry = this.require(scope.sessionId, scope.directory, scope.projectId)
     if (path === "/browser/state") return { ...this.copy(entry.state), screenshot: undefined }
     if (path === "/browser/act") {
       if (typeof body.origin !== "string") throw new Error("The approved origin is required")

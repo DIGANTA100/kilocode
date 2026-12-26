@@ -68,7 +68,10 @@ export const BrowserActTool = Tool.define<typeof Parameters, Meta, HttpClient.Ht
 
           const open = yield* call("/browser/state")
           const url = open.state?.url ? URL.parse(open.state.url) : undefined
-          if (!url) return failed("No page is open in this session's browser. Open one with browser_open first.")
+          if (!url) {
+            const reason = open.error ? ` (${open.error})` : ""
+            return failed(`No page is open in this session's browser${reason}. Open one with browser_open first.`)
+          }
 
           const rule = browserRule(params.action, url)
           yield* ctx.ask({

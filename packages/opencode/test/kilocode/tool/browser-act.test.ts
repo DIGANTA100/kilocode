@@ -130,6 +130,7 @@ describe("browser_act", () => {
       const none = yield* browser(undefined, () => Response.json({}))
       const missing = yield* none.call({ action: "look" })
       expect(missing.output).toContain("Open one with browser_open first")
+      expect(missing.output).toContain("Browser session not found")
       expect(none.asked).toEqual([])
 
       const page = yield* browser("http://localhost:3000/", () =>
