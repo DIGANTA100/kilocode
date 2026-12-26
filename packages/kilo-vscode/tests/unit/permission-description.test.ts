@@ -180,6 +180,34 @@ describe("describePatterns", () => {
     expect(result).toEqual({ kind: "single", text: "Integrated Browser http://localhost:3000" })
   })
 
+  // kilocode_change start - CannonBolt AG-022
+  test("browser_open says when the agent wants to click and type on a site", () => {
+    const result = describePatterns("browser_open", ["act:https://example.com"], t)
+    expect(result).toEqual({ kind: "single", text: "Integrated Browser https://example.com (click and type)" })
+  })
+
+  test("browser_open says which step the agent wants to take", () => {
+    const ask = (rule: string, args: Record<string, unknown>) =>
+      describePatterns("browser_open", [`${rule}:https://example.com`], t, args)
+    const site = "Integrated Browser https://example.com"
+    expect(ask("navigate", { operation: "open" })).toEqual({ kind: "single", text: `${site}: Open` })
+    expect(ask("navigate", { operation: "scroll", direction: "up" })).toEqual({
+      kind: "single",
+      text: `${site}: Scroll up`,
+    })
+    expect(ask("act", { operation: "click" })).toEqual({ kind: "single", text: `${site}: Click` })
+    expect(ask("act", { operation: "press", key: "Enter" })).toEqual({ kind: "single", text: `${site}: Press Enter` })
+    // What the model wants to type is shown as it is: a line break or an invisible character can't hide.
+    expect(ask("act", { operation: "type", text: "a\nb\u200b" })).toEqual({
+      kind: "single",
+      text: `${site}: Type "a\\nb\\u200b"`,
+    })
+    const long = ask("act", { operation: "type", text: "x".repeat(300) })
+    expect(long).toEqual({ kind: "single", text: `${site}: Type "${"x".repeat(200)}…" (300 characters)` })
+    expect(ask("act", { operation: "unknown" })).toEqual({ kind: "single", text: `${site} (click and type)` })
+  })
+  // kilocode_change end
+
   test("browser_open keeps multiple origins readable", () => {
     const result = describePatterns(
       "browser_open",

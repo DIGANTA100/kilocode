@@ -1529,10 +1529,15 @@ PART_MAPPING["tool"] = function ToolPartDisplay(props) {
                 readonly={props.readonly}
               />
             </ToolApprovalProvider>
-            {/* Tools without a dedicated card (generate_image, MCP tools) show returned images even when collapsed.
+            {/* Tools without a dedicated card (generate_image, MCP tools), and the agent's browser (CannonBolt AG-022),
+                show returned images even when collapsed.
                 send_file attachments are unnormalized mobile deliveries, so they stay out of the transcript. */}
             <Show
-              when={!ToolRegistry.render(part.tool) && part.tool !== "send_file" && part.state.status === "completed"}
+              when={
+                (!ToolRegistry.render(part.tool) || part.tool === "browser_open" || part.tool === "browser_act") &&
+                part.tool !== "send_file" &&
+                part.state.status === "completed"
+              }
             >
               <ImageList files={part.state.status === "completed" ? part.state.attachments : undefined} />
             </Show>
@@ -1926,7 +1931,9 @@ PART_MAPPING["reasoning"] = function ReasoningPartDisplay(props: MessagePartProp
   }
 
   // Throttle markdown re-renders during streaming
-  const display = createThrottledValue(text, () => (done() ? TEXT_RENDER_THROTTLE_MS : STREAMING_TEXT_RENDER_THROTTLE_MS))
+  const display = createThrottledValue(text, () =>
+    done() ? TEXT_RENDER_THROTTLE_MS : STREAMING_TEXT_RENDER_THROTTLE_MS,
+  )
   const view = createMemo(() => reasoningHeading(display(), !done()))
 
   const id = (props.part as any).id as string

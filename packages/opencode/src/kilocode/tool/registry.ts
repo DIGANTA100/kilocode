@@ -5,6 +5,7 @@ import { AgentManagerTool } from "./agent-manager"
 import { BackgroundProcessTool } from "./background-process"
 import { BoardReadTool, BoardPostTool } from "./board"
 import { BrowserOpenTool } from "./browser-open"
+import { BrowserActTool } from "./browser-act" // kilocode_change - CannonBolt AG-022
 import { CancelWakeupTool } from "./cancel-wakeup"
 import { ChartTool } from "./chart"
 import { CronCreateTool, CronDeleteTool, CronListTool } from "./cron"
@@ -103,6 +104,7 @@ export namespace KiloToolRegistry {
       const manager = yield* AgentManagerTool.pipe(Effect.provideService(AgentManager.Service, host ?? unavailable))
       const process = yield* BackgroundProcessTool
       const browser = Flag.KILO_CLIENT === "vscode" ? yield* BrowserOpenTool : undefined
+      const browserAct = Flag.KILO_CLIENT === "vscode" ? yield* BrowserActTool : undefined // kilocode_change - CannonBolt AG-022
       const chart = yield* ChartTool
       const image = yield* GenerateImageTool
       // The notify_user tool depends on KiloSessions.Service, which the tool-registry layer provides
@@ -134,6 +136,7 @@ export namespace KiloToolRegistry {
           manager,
           process,
           browser,
+          browserAct, // kilocode_change - CannonBolt AG-022
           chart,
           image,
           notify,
@@ -160,6 +163,7 @@ export namespace KiloToolRegistry {
         manager,
         process,
         browser,
+        browserAct, // kilocode_change - CannonBolt AG-022
         chart,
         image,
         notify,
@@ -188,6 +192,7 @@ export namespace KiloToolRegistry {
       manager: Tool.Info
       process: Tool.Info
       browser?: Tool.Info
+      browserAct?: Tool.Info // kilocode_change - CannonBolt AG-022
       chart: Tool.Info
       image: Tool.Info
       notify: Tool.Info
@@ -237,6 +242,7 @@ export namespace KiloToolRegistry {
           ? yield* Effect.all({ boardRead: Tool.init(tools.boardRead), boardPost: Tool.init(tools.boardPost) })
           : {}
       const browser = tools.browser ? yield* Tool.init(tools.browser) : undefined
+      const browserAct = tools.browserAct ? yield* Tool.init(tools.browserAct) : undefined // kilocode_change - CannonBolt AG-022
       const notebooks =
         tools.notebookRead && tools.notebookEdit && tools.notebookExecute
           ? yield* Effect.all({
@@ -252,6 +258,7 @@ export namespace KiloToolRegistry {
         ...report,
         ...goal,
         browser,
+        browserAct, // kilocode_change - CannonBolt AG-022
         ...notebooks,
         semantic,
         openPlan,
@@ -320,6 +327,7 @@ export namespace KiloToolRegistry {
       manager: Tool.Def
       process: Tool.Def
       browser?: Tool.Def
+      browserAct?: Tool.Def // kilocode_change - CannonBolt AG-022
       chart: Tool.Def
       image: Tool.Def
       notify: Tool.Def
@@ -368,6 +376,7 @@ export namespace KiloToolRegistry {
       tools.managerModels,
       ...(Flag.KILO_CLIENT === "vscode" ? [tools.manager] : []),
       ...(Flag.KILO_CLIENT === "vscode" && tools.browser ? [tools.browser] : []),
+      ...(Flag.KILO_CLIENT === "vscode" && tools.browserAct ? [tools.browserAct] : []), // kilocode_change - CannonBolt AG-022
       ...(Flag.KILO_CLIENT === "vscode" &&
       cfg.experimental?.native_notebook_tools === true &&
       tools.notebookRead &&
@@ -438,7 +447,7 @@ export namespace KiloToolRegistry {
         : true
     return tools.flatMap((tool) => {
       if (tool.id.startsWith("kilo_memory_")) return memoryEnabled ? [tool] : []
-      if (tool.id === "browser_open") return browser ? [tool] : []
+      if (tool.id === "browser_open" || tool.id === "browser_act") return browser ? [tool] : [] // kilocode_change - CannonBolt AG-022
       if (semantic) return [tool]
       if (tool.id === "semantic_search") return []
       if (tool.id !== "glob" && tool.id !== "grep") return [tool]

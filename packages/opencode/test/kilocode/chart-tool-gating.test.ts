@@ -13,6 +13,7 @@ const tools = {
   manager: stub("manager"),
   process: stub("process"),
   browser: stub("browser_open"),
+  browserAct: stub("browser_act"), // kilocode_change - CannonBolt AG-022
   chart: stub("chart"),
   image: stub("image"),
   notify: stub("notify"),
@@ -48,6 +49,8 @@ test("browser tool is included only for vscode clients", () => {
   expect(ids("vscode")).toContain("browser_open")
   expect(ids("cli")).not.toContain("browser_open")
   expect(ids("jetbrains")).not.toContain("browser_open")
+  expect(ids("vscode")).toContain("browser_act") // kilocode_change - CannonBolt AG-022
+  expect(ids("cli")).not.toContain("browser_act") // kilocode_change - CannonBolt AG-022
 })
 
 test("open plan tool is included only for vscode clients", () => {

@@ -37,12 +37,13 @@ export function broker(
   http: HttpClient.HttpClient,
   endpoint: URL,
   token: string,
-  input: { sessionID: string; directory: string; url: string },
+  input: { sessionID: string; directory: string; [key: string]: unknown }, // kilocode_change - CannonBolt AG-022
   signal: AbortSignal,
+  path: "/browser/open" | "/browser/state" | "/browser/act" = "/browser/open", // kilocode_change - CannonBolt AG-022
 ) {
   return Effect.gen(function* () {
     if (!local(endpoint)) return yield* Effect.fail(new Error("Invalid browser broker endpoint"))
-    const request = yield* HttpClientRequest.post(new URL("/browser/open", endpoint).href).pipe(
+    const request = yield* HttpClientRequest.post(new URL(path, endpoint).href).pipe(
       HttpClientRequest.bearerToken(token),
       HttpClientRequest.acceptJson,
       HttpClientRequest.bodyJson(input),
