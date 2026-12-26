@@ -31,7 +31,7 @@ import { useDisplay } from "../../context/display"
 import { useConfig } from "../../context/config"
 import { useLanguage } from "../../context/language"
 import { useServer } from "../../context/server"
-import { planDisplayPath } from "../../utils/plan-path"
+import { isSpecPath, planDisplayPath } from "../../utils/plan-path"
 import { isRenderable, UPSTREAM_SUPPRESSED_TOOLS } from "../../utils/transcript-parts"
 import { messageThroughput, formatTG } from "../../context/session-utils"
 import { formatClock, formatDuration } from "../../utils/message-time"
@@ -69,9 +69,11 @@ function PlanExitCard(props: { part: ToolPart; sessionID: string }) {
     if (!i) return ""
     return planDisplayPath(i.plan, server.workspaceDirectory())
   })
+  // kilocode_change - CannonBolt AG-023: Spec mode ends with the same tool
+  const spec = () => isSpecPath(info()?.plan ?? "")
   const label = createMemo(() => {
     if (!info()) return ""
-    return language.t("plan.exit.ready")
+    return spec() ? language.t("plan.exit.spec") : language.t("plan.exit.ready")
   })
   const open = (e: MouseEvent) => {
     e.preventDefault()
@@ -83,7 +85,9 @@ function PlanExitCard(props: { part: ToolPart; sessionID: string }) {
     <Show when={info()}>
       <div data-component="plan-exit-card">
         <span data-slot="plan-exit-label">{label()}</span>{" "}
-        <span data-slot="plan-exit-badge">{language.t("ui.patch.action.plan")}</span>
+        <Show when={!spec()}>
+          <span data-slot="plan-exit-badge">{language.t("ui.patch.action.plan")}</span>
+        </Show>
         <a data-slot="plan-exit-link" href="#" onClick={open}>
           {display()}
         </a>

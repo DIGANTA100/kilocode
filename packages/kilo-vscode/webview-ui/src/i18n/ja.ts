@@ -1519,6 +1519,7 @@ export const dict = {
   "diffViewer.baseBranch.loading": "ブランチを読み込み中…",
   "diffViewer.baseBranch.none": "—",
   "plan.exit.ready": "プランの準備ができました:",
+  "plan.exit.spec": "仕様の準備ができました:", // CannonBolt AG-023
   "chat.search.placeholder": "チャットを検索…",
   "chat.search.toggle": "チャットを検索",
   "chat.search.matchCase": "大文字と小文字を区別する",

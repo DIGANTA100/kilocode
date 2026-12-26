@@ -1488,6 +1488,7 @@ export const dict = {
   "diffViewer.baseBranch.loading": "جارٍ تحميل الفروع…",
   "diffViewer.baseBranch.none": "—",
   "plan.exit.ready": "الخطة جاهزة:",
+  "plan.exit.spec": "المواصفات جاهزة:", // CannonBolt AG-023
   "chat.search.placeholder": "البحث في المحادثة…",
   "chat.search.toggle": "البحث في المحادثة",
   "chat.search.matchCase": "مطابقة حالة الأحرف",

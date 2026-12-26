@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from "bun:test"
-import { planDisplayPath } from "../../webview-ui/src/utils/plan-path"
+import { isSpecPath, planDisplayPath } from "../../webview-ui/src/utils/plan-path"
 import fs from "node:fs"
 import path from "node:path"
 
@@ -71,6 +71,11 @@ describe("plan_exit renderer uses openFile not openDiff (source)", () => {
     expect(src).not.toContain('language.t("plan.exit.readyNew")')
   })
 
+  it("says a spec is ready, without the plan badge", () => {
+    expect(src).toContain('spec() ? language.t("plan.exit.spec") : language.t("plan.exit.ready")')
+    expect(src).toMatch(/<Show when=.!spec\(\).>\s*<span data-slot="plan-exit-badge">/)
+  })
+
   it("does not infer status from tool history", () => {
     expect(src).not.toContain("function inferPlanStatus")
     expect(src).not.toContain("function patchUpdatedPlan")
@@ -107,5 +112,28 @@ describe("plan_exit renderer uses openFile not openDiff (source)", () => {
     expect(planExitIdx).toBeGreaterThan(0)
     expect(partIdx).toBeGreaterThan(0)
     expect(planExitIdx).toBeLessThan(partIdx)
+  })
+})
+
+describe("a hidden handover message", () => {
+  it("has no bubble in the Agent Manager", () => {
+    const css = fs.readFileSync(
+      path.resolve(import.meta.dir, "../../webview-ui/agent-manager/agent-manager.css"),
+      "utf-8",
+    )
+    expect(css).toMatch(/\.chat-view \[data-component="user-message"\]:empty \{\s*display: none;/)
+  })
+})
+
+describe("isSpecPath", () => {
+  it("recognises the files Spec mode saves", () => {
+    expect(isSpecPath(".cannonbolt/specs/csv-export/tasks.md")).toBe(true)
+    expect(isSpecPath(".cannonbolt\\specs\\csv-export\\tasks.md")).toBe(true)
+    expect(isSpecPath("C:\\repo\\.cannonbolt\\specs\\csv-export\\design.md")).toBe(true)
+  })
+
+  it("leaves plans and other files alone", () => {
+    for (const file of ["", ".kilo/plans/specs.md", ".cannonbolt/rules/a.md", ".cannonbolt/specs/tasks.md"])
+      expect(isSpecPath(file)).toBe(false)
   })
 })

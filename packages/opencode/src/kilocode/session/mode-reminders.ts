@@ -6,6 +6,7 @@ import { PartID } from "@/session/schema"
 import { Session } from "@/session/session"
 import AGENT_SWITCH from "./agent-switch.txt"
 import { KiloSessionPrompt } from "./prompt"
+import { KiloSpec } from "@/kilocode/spec" // kilocode_change - CannonBolt AG-023
 
 /**
  * Single policy for the mode reminders sent to the model.
@@ -28,12 +29,18 @@ export namespace KiloModeReminders {
   export const NEUTRAL =
     "Use the tools according to this agent's configured permissions; the permission system reports what is allowed."
 
+  // kilocode_change start - CannonBolt AG-023: "cannot modify files" would stop it from writing the spec
+  export const SPEC =
+    "This agent may write only the spec files (requirements.md, design.md and tasks.md in .cannonbolt/specs/<name>/) and cannot run mutating commands. It does not implement the feature."
+  // kilocode_change end
+
   export function writable(agent: Target) {
     return Permission.evaluate("edit", "*", agent.permission).action !== "deny"
   }
 
   export function capability(agent: Target) {
     if (agent.native !== true) return NEUTRAL
+    if (agent.name === KiloSpec.AGENT) return SPEC // kilocode_change - CannonBolt AG-023
     return writable(agent) ? WRITABLE : READONLY
   }
 

@@ -1482,6 +1482,7 @@ export const dict = {
 
   // Plan exit
   "plan.exit.ready": "Il piano è pronto:",
+  "plan.exit.spec": "La specifica è pronta:", // CannonBolt AG-023
 
   // Toast
   "toast.session.rename.invalid.title": "Titolo sessione non valido",

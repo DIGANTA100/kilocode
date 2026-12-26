@@ -1525,6 +1525,7 @@ export const dict = {
   "diffViewer.baseBranch.loading": "Загрузка веток…",
   "diffViewer.baseBranch.none": "—",
   "plan.exit.ready": "План готов:",
+  "plan.exit.spec": "Спецификация готова:", // CannonBolt AG-023
   "chat.search.placeholder": "Поиск в чате…",
   "chat.search.toggle": "Поиск в чате",
   "chat.search.matchCase": "Учитывать регистр",

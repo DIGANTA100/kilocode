@@ -789,6 +789,7 @@ it.instance(
         plan: { disable: true },
         debug: { disable: true },
         orchestrator: { disable: true },
+        spec: { disable: true }, // kilocode_change - CannonBolt AG-023
         ask: { disable: true },
       },
     },

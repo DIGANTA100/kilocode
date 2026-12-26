@@ -1639,6 +1639,99 @@ describe("plan follow-up", () => {
       expect(loop).not.toHaveBeenCalled()
     }))
 
+  // kilocode_change start - CannonBolt AG-023: the same question ends a spec
+  async function spec(answer: string, custom?: (sessionID: SessionID) => Promise<void>) {
+    const dir = path.join(".cannonbolt", "specs", "csv-export")
+    const files = {
+      "requirements.md": "R1",
+      "design.md": "How",
+      "tasks.md": "- [x] 1. Add the writer (R1)\n- [ ] 2. Add the button (R2)\n",
+    }
+    for (const [name, text] of Object.entries(files)) await Bun.write(path.join(Instance.worktree, dir, name), text)
+    const seeded = await seed({
+      text: "The spec is ready.",
+      tools: [{ tool: "plan_exit", input: { path: path.join(dir, "tasks.md") }, output: "ok" }],
+    })
+    await custom?.(seeded.sessionID)
+    const pending = PlanFollowup.ask({
+      question,
+      sessionID: seeded.sessionID,
+      messages: seeded.messages,
+      abort: AbortSignal.any([]),
+    })
+    const item = await waitQuestion(seeded.sessionID)
+    if (!item) throw new Error("expected the follow-up question")
+    await question.reply({ requestID: item.id, answers: [[answer]] })
+    return { dir, item, seeded, action: await pending }
+  }
+
+  function first(message: MessageV2.WithParts | undefined) {
+    const part = message?.parts.find((item) => item.type === "text")
+    return part?.type === "text" ? part.text : ""
+  }
+
+  const list = [
+    { content: "1. Add the writer (R1)", status: "completed", priority: "medium" },
+    { content: "2. Add the button (R2)", status: "pending", priority: "medium" },
+  ]
+
+  test("ask - Continue here implements the spec with its tasks as the to-do list", () =>
+    withInstance(async () => {
+      const result = await spec(PlanFollowup.ANSWER_CONTINUE, (sessionID) =>
+        todo.update({ sessionID, todos: [{ content: "Write the design", status: "completed", priority: "low" }] }),
+      )
+      expect(result.action).toBe("continue")
+      const user = await latestUser(result.seeded.sessionID)
+      expect(user?.info.agent).toBe("code")
+      expect(first(user)).toContain(`Implement the spec in ${result.dir}.`)
+      expect(await todo.get(result.seeded.sessionID)).toEqual(list)
+    }))
+
+  test("ask - Keep refining and typed feedback stay in Spec mode", () =>
+    withInstance(async () => {
+      const refine = await spec(PlanFollowup.ANSWER_KEEP_REFINING)
+      expect(refine.item.questions[0].options.map((option) => option.mode)).toEqual([undefined, "code", "spec"])
+      const user = await latestUser(refine.seeded.sessionID)
+      expect(user?.info.agent).toBe("spec")
+      expect(first(user)).toBe("Continue refining the spec. Do not implement yet.")
+      expect(await todo.get(refine.seeded.sessionID)).toEqual([])
+
+      const typed = await spec("Drop R2")
+      const reply = await latestUser(typed.seeded.sessionID)
+      expect(reply?.info.agent).toBe("spec")
+      expect(first(reply)).toBe("Drop R2")
+    }))
+
+  test("ask - Start new session hands over the spec and its tasks", () =>
+    withInstance(async () => {
+      const loop = spyOn(PlanFollowupRuntime, "loop").mockResolvedValue(undefined as any)
+      const handover = spyOn(PlanFollowupRuntime, "handover").mockResolvedValue("## Discoveries\n\nUses papaparse")
+      const available = spyOn(PlanFollowupRuntime, "modelIfAvailable").mockResolvedValue(fakeModel)
+      using _ = {
+        [Symbol.dispose]() {
+          loop.mockRestore()
+          handover.mockRestore()
+          available.mockRestore()
+        },
+      }
+      const created: SessionID[] = []
+      const unsub = subscribe(TuiEvent.SessionSelect, (event) => {
+        created.push(event.properties.sessionID)
+      })
+      const result = await spec(PlanFollowup.ANSWER_NEW_SESSION)
+      unsub()
+      expect(result.action).toBe("break")
+      expect(created).toHaveLength(1)
+      const user = await latestUser(created[0])
+      expect(user?.info.agent).toBe("code")
+      const text = first(user)
+      expect(text).toContain(`Implement the spec in ${result.dir}.`)
+      expect(text).toContain("Uses papaparse")
+      expect(text).not.toContain("## Todo List")
+      expect(await todo.get(created[0])).toEqual(list)
+    }))
+  // kilocode_change end
+
   test("ask - returns break when assistant text is empty", () =>
     withInstance(async () => {
       const seeded = await seed({ text: "   " })
