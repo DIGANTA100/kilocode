@@ -40,6 +40,10 @@ document.body.append(root)
 let deletion: WorktreeDelete
 const pending = () => deletion.pending()?.projectId === project() && deletion.pending()?.worktreeId === worktree.id
 const [busy, setBusy] = createSignal(false)
+// kilocode_change start - CannonBolt AG-021
+const [working, setWorking] = createSignal(false)
+let stops = 0
+// kilocode_change end
 const worktree: WorktreeState = {
   id: "wt-test",
   branch: "task",
@@ -106,6 +110,7 @@ const Items = () => {
             navigations++
           }}
           onDelete={() => deletion.confirm(project(), worktree.id)}
+          onStop={working() ? () => stops++ : undefined} // kilocode_change - CannonBolt AG-021
           onCancelDelete={deletion.cancel}
           onStartRename={noop}
           onRenameInput={noop}
@@ -184,6 +189,38 @@ for (const state of ["running", "stopping"] as const) {
   assert.equal(deletion.pending(), undefined, `${state} worktrees cannot arm deletion`)
 }
 stores.get("legacy")!.setRunStatuses({})
+// kilocode_change start - CannonBolt AG-021
+const stop = () => root.querySelector<HTMLButtonElement>('button[aria-label="Stop agents"]')
+assert.equal(stop(), null, "no Stop on a worktree without a working agent")
+setWorking(true)
+assert.ok(stop(), "a working worktree can be stopped from its row")
+stop()!.click()
+assert.equal(stops, 1)
+assert.equal(navigations, 0, "Stop does not open the worktree")
+assert.equal(pending(), false, "Stop does not arm deletion")
+setWorking(false)
+assert.equal(stop(), null)
+assert.ok(button("Delete worktree"), "a keyboard Stop leaves Delete in reach")
+setWorking(true)
+const at = (x: number, y: number) => ({ bubbles: true, clientX: x, clientY: y })
+stop()!.dispatchEvent(new window.MouseEvent("click", { ...at(280, 100), detail: 1 }))
+setWorking(false)
+const trash = () => root.querySelector('button[aria-label="Delete worktree"]')
+assert.equal(trash(), null, "Delete does not take Stop's place under the pointer")
+// Every state update brings new worktree objects, which rebuilds the rows.
+const row = () => root.querySelector(".am-worktree-item")!
+const old = row()
+setWorktrees([{ ...worktree, branch: "renamed" }])
+assert.notEqual(row(), old)
+assert.equal(trash(), null, "Delete stays away when the row is rebuilt")
+setWorktrees([sibling])
+assert.equal(trash(), null, "Delete stays away when another row takes the place")
+setWorktrees([worktree])
+row().dispatchEvent(new window.MouseEvent("mousemove", at(284, 103)))
+assert.equal(trash(), null, "Delete stays away while the pointer is still where Stop was")
+row().dispatchEvent(new window.MouseEvent("mousemove", at(200, 103)))
+assert.ok(trash(), "Delete is back once the pointer has moved away")
+// kilocode_change end
 await arm()
 root.querySelector<HTMLElement>(".am-worktree-branch")!.click()
 assert.equal(navigations, 1)

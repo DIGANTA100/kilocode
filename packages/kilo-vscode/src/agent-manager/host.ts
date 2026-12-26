@@ -52,7 +52,8 @@ export interface SessionProvider {
    *  can route it to the correct worktree instead of LOCAL. */
   onFollowupAdopted(cb: (session: Session, directory: string) => void): void
   acknowledgeDraft(draftID: string, sessionID: string): void
-  abortSessions(ids: readonly string[]): Promise<void>
+  /** Stop sessions and their subagents; resolves to how many were running. */
+  abortSessions(ids: readonly string[]): Promise<number> // kilocode_change - CannonBolt AG-021
   showMemory(sessionID?: string): Promise<void>
   toggleMemory(sessionID?: string): Promise<void>
   /** Register a project root with the shared route service. */

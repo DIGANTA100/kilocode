@@ -1,6 +1,7 @@
 import { describe, expect, it, mock } from "bun:test"
 
 const { AgentManagerProvider } = await import("../../src/agent-manager/AgentManagerProvider")
+const { reportClosed } = await import("../../src/agent-manager/provider-lifecycle") // kilocode_change - CannonBolt AG-021
 
 type Manager = {
   projectScope: { current: () => unknown; run: (ctx: unknown, fn: () => unknown) => unknown }
@@ -110,3 +111,34 @@ describe("AgentManagerProvider closeSession", () => {
     expect(removed).toEqual([])
   })
 })
+
+// kilocode_change start - CannonBolt AG-021
+describe("closing the Agent Manager", () => {
+  const report = async (count: number, answer?: string) => {
+    const shown: unknown[] = []
+    const open = mock(() => undefined)
+    const choose = async (kind: string, message: string, actions: readonly string[]) => {
+      shown.push([kind, message, [...actions]])
+      return answer
+    }
+    await reportClosed(Promise.resolve(count), { choose }, open)
+    return { shown, opened: open.mock.calls.length }
+  }
+
+  it("says how many agents it stopped", async () => {
+    const message = (what: string) => `Closing the Agent Manager stopped ${what}. Open it again to continue.`
+    const actions = ["Open Agent Manager"]
+    expect((await report(1)).shown).toEqual([["info", message("1 running agent"), actions]])
+    expect((await report(3)).shown).toEqual([["info", message("3 running agents"), actions]])
+  })
+
+  it("stays quiet when nothing was running", async () => {
+    expect((await report(0)).shown).toEqual([])
+  })
+
+  it("opens the Agent Manager again only when asked", async () => {
+    expect((await report(2, "Open Agent Manager")).opened).toBe(1)
+    expect((await report(2)).opened).toBe(0)
+  })
+})
+// kilocode_change end

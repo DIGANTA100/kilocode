@@ -210,6 +210,8 @@ export interface SessionContextValue {
     projectId?: string,
   ) => boolean
   abort: () => void
+  /** Stop any session together with its subagents. */
+  stop: (sessionID: string) => void // kilocode_change - CannonBolt AG-021
   compact: () => void
   respondToPermission: (
     permissionId: string,

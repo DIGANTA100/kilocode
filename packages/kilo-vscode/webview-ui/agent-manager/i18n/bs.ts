@@ -77,6 +77,7 @@ export const dict = {
   "agentManager.worktree.new": "Novi Worktree",
   "agentManager.worktree.setupScript": "Skripta za postavljanje Worktree-a",
   "agentManager.worktree.delete": "Obriši Worktree",
+  "agentManager.worktree.stop": "Zaustavi agente", // kilocode_change - CannonBolt AG-021
   "agentManager.worktree.confirmDelete": "Izbrisati?",
   "agentManager.worktree.stale": "Zastario",
   "agentManager.worktree.staleTooltip": "Nedostaje na disku ili ga git worktree više ne prati",

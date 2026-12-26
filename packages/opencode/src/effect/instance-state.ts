@@ -10,6 +10,7 @@ const TypeId = "~opencode/InstanceState"
 export interface InstanceState<A, E = never, R = never> {
   readonly [TypeId]: typeof TypeId
   readonly cache: ScopedCache.ScopedCache<string, A, E, R>
+  readonly lookups: KiloInstanceState.Lookups<A, E> // kilocode_change
 }
 
 export const context = Effect.gen(function* () {
@@ -39,18 +40,25 @@ export const make = <A, E = never, R = never>(
         }),
     })
 
-    const off = registerDisposer((directory) => Effect.runPromise(ScopedCache.invalidate(cache, directory)))
+    // kilocode_change start - a caller after the disposal starts a new lookup instead of joining the old one
+    const lookups: KiloInstanceState.Lookups<A, E> = new Map()
+    const off = registerDisposer((directory) => {
+      lookups.delete(directory)
+      return Effect.runPromise(ScopedCache.invalidate(cache, directory))
+    })
+    // kilocode_change end
     yield* Effect.addFinalizer(() => Effect.sync(off))
 
     return {
       [TypeId]: TypeId,
       cache,
+      lookups, // kilocode_change
     }
   })
 
 export const get = <A, E, R>(self: InstanceState<A, E, R>) =>
   Effect.gen(function* () {
-    return yield* ScopedCache.get(self.cache, yield* directory)
+    return yield* KiloInstanceState.get(self.cache, self.lookups, yield* directory) // kilocode_change
   })
 
 export const use = <A, E, R, B>(self: InstanceState<A, E, R>, select: (value: A) => B) => Effect.map(get(self), select)
@@ -67,7 +75,11 @@ export const has = <A, E, R>(self: InstanceState<A, E, R>) =>
 
 export const invalidate = <A, E, R>(self: InstanceState<A, E, R>) =>
   Effect.gen(function* () {
-    return yield* ScopedCache.invalidate(self.cache, yield* directory)
+    // kilocode_change start
+    const dir = yield* directory
+    self.lookups.delete(dir)
+    return yield* ScopedCache.invalidate(self.cache, dir)
+    // kilocode_change end
   })
 
 export * as InstanceState from "./instance-state"

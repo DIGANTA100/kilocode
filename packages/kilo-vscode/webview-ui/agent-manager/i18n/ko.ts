@@ -77,6 +77,7 @@ export const dict = {
   "agentManager.worktree.new": "새 Worktree",
   "agentManager.worktree.setupScript": "Worktree 설정 스크립트",
   "agentManager.worktree.delete": "Worktree 삭제",
+  "agentManager.worktree.stop": "에이전트 중지", // kilocode_change - CannonBolt AG-021
   "agentManager.worktree.confirmDelete": "삭제하시겠습니까?",
   "agentManager.worktree.stale": "오래됨",
   "agentManager.worktree.staleTooltip": "디스크에 없거나 더 이상 git worktree에서 추적되지 않습니다",

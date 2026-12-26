@@ -81,6 +81,7 @@ export const dict = {
   "agentManager.worktree.new": "Nuevo Worktree",
   "agentManager.worktree.setupScript": "Script de configuración de Worktree",
   "agentManager.worktree.delete": "Eliminar Worktree",
+  "agentManager.worktree.stop": "Detener agentes", // kilocode_change - CannonBolt AG-021
   "agentManager.worktree.confirmDelete": "¿Eliminar?",
   "agentManager.worktree.stale": "Obsoleto",
   "agentManager.worktree.staleTooltip": "No está en disco o ya no está seguido por git worktree",

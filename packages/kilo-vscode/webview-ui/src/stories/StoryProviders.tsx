@@ -290,6 +290,7 @@ export function mockSessionValue(overrides?: {
     sendMessage: () => true,
     sendCommand: () => true,
     abort: noop,
+    stop: noop, // kilocode_change - CannonBolt AG-021
     compact: noop,
     respondToPermission: noop,
     replyToQuestion: noop,

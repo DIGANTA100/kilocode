@@ -576,6 +576,7 @@ describe("Agent Manager Provider Messages", () => {
     const dispose = body.indexOf("ctx.sessions.dispose()")
     expect(abort).toBeGreaterThanOrEqual(0)
     expect(dispose).toBeGreaterThan(abort)
+    expect(body).toContain("void reportClosed(ctx.sessions.abortSessions(ids), this.host") // kilocode_change - CannonBolt AG-021
     expect(body).toContain("const ids = [...this.panelSessions]")
     expect(body).toContain("if (this.activeSessionId) ids.push(this.activeSessionId)")
     // Presence must be cleared via visiblePresence.clear() — a direct

@@ -1363,6 +1363,33 @@ try {
   await check("root", "idle")
   await check("background", "idle")
 
+  // kilocode_change start - CannonBolt AG-021: a worktree row stops a session that is not open
+  {
+    value.setCurrentSessionID("root")
+    const start = sent.length
+    const stops = () => sent.slice(start).filter((message) => message.type === "abort")
+    const tree = { type: "abort", sessionID: "background", scope: "tree" }
+    await emit({ type: "sessionStatus", sessionID: "background", status: "busy" })
+    value.stop("background")
+    assert.deepEqual(stops(), [tree])
+    await emit({ type: "sessionStatus", sessionID: "background", status: "idle" })
+    await emit({ type: "sessionStatus", sessionID: "background", status: "busy" })
+    assert.deepEqual(stops(), [tree], "a later turn is not stopped")
+    await emit({ type: "sessionStatus", sessionID: "background", status: "idle" })
+    // The prompt was sent, but its turn starts only after Stop was pressed.
+    value.setCurrentSessionID("background")
+    assert.equal(value.sendMessage("Slow to start"), true)
+    value.setCurrentSessionID("root")
+    value.stop("background")
+    assert.deepEqual(stops(), [tree, tree])
+    await emit({ type: "sessionStatus", sessionID: "background", status: "busy" })
+    assert.equal(stops().length, 3, "the turn that starts after Stop is stopped too")
+    assert.equal(stops().at(-1)?.sessionID, "background")
+    await emit({ type: "sessionStatus", sessionID: "background", status: "idle" })
+    assert.equal(value.currentSessionID(), "root", "stopping does not switch sessions")
+  }
+  // kilocode_change end
+
   const goal = { text: "Fix the failing tests", active: true }
   await emit({ type: "sessionUpdated", session: { ...info("root"), goal } })
   assert.equal(value.currentSession()?.goal?.text, goal.text)

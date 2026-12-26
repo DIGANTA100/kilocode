@@ -72,10 +72,17 @@ export interface TabBarProps {
   track: ReturnType<typeof tracker>["click"]
 }
 
+// kilocode_change start - CannonBolt AG-021
+const inWorktree = (props: TabBarProps) => props.selection() !== null && props.selection() !== LOCAL
+/** A lone session needs no tab. */
+const tabbed = (props: TabBarProps) => props.ids().length > 1 || props.reviewActive()
+// kilocode_change end
+
 /** Tab bar with sortable session/terminal/review tabs and the run/diff/apply actions. */
 export const TabBar: Component<TabBarProps> = (props) => (
   <Show
-    when={props.selection() !== null && !props.empty() && (props.ids().length > 1 || props.reviewActive())}
+    // kilocode_change - CannonBolt AG-021: a worktree keeps its toolbar (changes, apply, open) with one session too
+    when={props.selection() !== null && !props.empty() && (tabbed(props) || inWorktree(props))}
     fallback={
       <Show when={props.collapsed}>
         <div class="am-tab-bar am-tab-bar-empty">
@@ -100,26 +107,30 @@ export const TabBar: Component<TabBarProps> = (props) => (
             <SidebarToggleButton collapsed={props.collapsed} onClick={props.onToggleSidebar} />
           </div>
         </Show>
-        <div class="am-tab-scroll-area">
-          <div class={`am-tab-fade am-tab-fade-left ${props.scroll.showLeft() ? "am-tab-fade-visible" : ""}`} />
-          <div class="am-tab-list-wrap">
-            <div
-              class="am-tab-list"
-              ref={props.scroll.setRef}
-              role="tablist"
-              aria-label={props.t("agentManager.shortcuts.category.tabs")}
-              style={{ "--tab-count": `${props.ids().length}` } as JSX.CSSProperties}
-            >
-              <SortableProvider ids={props.ids()}>
-                <For each={props.ids()}>{(id) => props.renderTab(id)}</For>
-              </SortableProvider>
+        <Show when={tabbed(props)}>
+          <div class="am-tab-scroll-area">
+            <div class={`am-tab-fade am-tab-fade-left ${props.scroll.showLeft() ? "am-tab-fade-visible" : ""}`} />
+            <div class="am-tab-list-wrap">
+              <div
+                class="am-tab-list"
+                ref={props.scroll.setRef}
+                role="tablist"
+                aria-label={props.t("agentManager.shortcuts.category.tabs")}
+                style={{ "--tab-count": `${props.ids().length}` } as JSX.CSSProperties}
+              >
+                <SortableProvider ids={props.ids()}>
+                  <For each={props.ids()}>{(id) => props.renderTab(id)}</For>
+                </SortableProvider>
+              </div>
             </div>
+            <div class={`am-tab-fade am-tab-fade-right ${props.scroll.showRight() ? "am-tab-fade-visible" : ""}`} />
           </div>
-          <div class={`am-tab-fade am-tab-fade-right ${props.scroll.showRight() ? "am-tab-fade-visible" : ""}`} />
-        </div>
+        </Show>
         <Show when={props.selection() !== null}>
           <div class="am-tab-add-wrap">
-            <div class="am-tab-add-separator" />
+            <Show when={tabbed(props)}>
+              <div class="am-tab-add-separator" />
+            </Show>
             {props.newTab()}
           </div>
         </Show>

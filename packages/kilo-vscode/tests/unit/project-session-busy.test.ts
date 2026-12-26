@@ -83,6 +83,40 @@ describe("createWorktreeActivity", () => {
     expect(state.agent("wt-current")).toBe("busy")
   })
 
+  // kilocode_change start - CannonBolt AG-021
+  it("lists the sessions a worktree's Stop ends", () => {
+    const base = options({
+      "current-wt": "done",
+      "current-other": "error",
+      "priority-busy": "busy",
+      "priority-waiting": "waiting",
+      "priority-child": "busy",
+      "priority-orphan": "retry",
+      "background-local": "busy",
+      "background-wt": "busy",
+      "other-project": "busy",
+    })
+    const state = createWorktreeActivity({
+      ...base,
+      managed: () => [
+        ...base.managed(),
+        { id: "priority-child", worktreeId: "wt-priority", parentID: "priority-busy" },
+        { id: "priority-orphan", worktreeId: "wt-priority", parentID: "not-listed" },
+      ],
+      projects: () => ({ ...base.projects(), current: [{ id: "other-project", worktreeId: "wt-current" }] }),
+      worktrees: () => [],
+      subscribe: () => () => undefined,
+    })
+    expect(state.stoppable("wt-priority")).toEqual(["priority-busy", "priority-waiting", "priority-orphan"])
+    expect(state.stoppable("wt-priority", "current")).toEqual(state.stoppable("wt-priority"))
+    expect(state.stoppable("wt-current")).toEqual([])
+    expect(state.stoppable("wt-other")).toEqual([])
+    expect(state.stoppable("wt-background", "background")).toEqual(["background-wt"])
+    expect(state.stoppable("wt-background")).toEqual([])
+    expect(state.stoppable("wt-background", "missing")).toEqual([])
+  })
+  // kilocode_change end
+
   it("keeps directory activity separate from parent status and other projects", () => {
     const listeners = new Set<(message: ExtensionMessage) => void>()
     const state = createWorktreeActivity({
