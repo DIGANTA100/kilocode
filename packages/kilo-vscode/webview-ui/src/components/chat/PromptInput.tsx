@@ -135,6 +135,7 @@ import {
 import { partInjected } from "../../../../src/shared/injected-prompt"
 import { formatCodeContexts, mergeCodeContexts, type CodeContext } from "../../../../src/shared/code-context"
 import { isEnterKeyCommitNotIme } from "../../utils/ime-enter"
+import { createTaskHold } from "../../utils/task-hold" // kilocode_change - CannonBolt ED-024
 import { parseMemoryCommand, type ParsedMemoryCommand } from "../../utils/memory-command"
 import { useMemory } from "../../context/memory"
 
@@ -1225,6 +1226,41 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
     }
   }
 
+  // kilocode_change start - CannonBolt ED-024: the action may be what opens the chat, before it is connected
+  const tasks = createTaskHold<Extract<ExtensionMessage, { type: "triggerTask" }>>({
+    ready: () => server.isConnected() && !!session.selected(sid()),
+    send: (task) => {
+      if (isDisabled()) return false
+      const sel = session.selected(sid())
+      return session.sendMessage(
+        task.text,
+        sel?.providerID,
+        sel?.modelID,
+        undefined,
+        undefined,
+        ctx(),
+        undefined,
+        undefined,
+        undefined,
+        task.injectedTitle,
+      )
+    },
+    show: (task) => appendBox({ type: "appendChatBoxMessage", text: task.text }),
+    shown: (task) => text() === task.text,
+    clear: () => {
+      setText("")
+      drafts.delete(draftKey())
+      if (!textareaRef) return
+      textareaRef.value = ""
+      adjustHeight()
+      syncHighlightScroll()
+    },
+  })
+  createEffect(() => {
+    if (server.isConnected() && session.selected(sid())) queueMicrotask(tasks.flush)
+  })
+  // kilocode_change end
+
   const unsubscribe = vscode.onMessage((message) => {
     if (handleSandboxMessage(message)) return
 
@@ -1238,22 +1274,7 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
 
     if (message.type === "appendReviewComments") appendReviews(message)
 
-    if (message.type === "triggerTask") {
-      if (isDisabled()) return
-      const sel = session.selected(sid())
-      session.sendMessage(
-        message.text,
-        sel?.providerID,
-        sel?.modelID,
-        undefined,
-        undefined,
-        ctx(),
-        undefined,
-        undefined,
-        undefined,
-        message.injectedTitle,
-      )
-    }
+    if (message.type === "triggerTask") tasks.add(message) // kilocode_change - CannonBolt ED-024
 
     if (message.type === "sendMessageFailed") {
       if (message.messageID && goal.finish(message.messageID, false)) {

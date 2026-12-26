@@ -3,6 +3,7 @@ import type { KiloProvider } from "../../KiloProvider"
 import type { AgentManagerProvider } from "../../agent-manager/AgentManagerProvider"
 import { createPrompt } from "./support-prompt"
 import { getTerminalContents } from "../terminal/context"
+import { registerFailedCommand } from "../terminal/failed-command" // kilocode_change - CannonBolt ED-024
 
 export function registerTerminalActions(
   context: vscode.ExtensionContext,
@@ -14,6 +15,14 @@ export function registerTerminalActions(
     await vscode.commands.executeCommand("cannonbolt-agent.SidebarProvider.focus")
     await provider.waitForReady()
   }
+
+  // kilocode_change start - CannonBolt ED-024
+  registerFailedCommand(context, async () => {
+    const view = target()
+    if (view === provider) await reveal()
+    return view
+  })
+  // kilocode_change end
 
   context.subscriptions.push(
     vscode.commands.registerCommand("cannonbolt.agent.terminalAddToContext", async (args: any) => {

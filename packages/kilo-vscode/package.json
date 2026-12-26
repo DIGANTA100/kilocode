@@ -463,6 +463,12 @@
         "category": "CannonBolt AI"
       },
       {
+        "command": "cannonbolt.agent.terminalExplainError",
+        "title": "Explain Terminal Error",
+        "category": "CannonBolt AI",
+        "icon": "$(lightbulb)"
+      },
+      {
         "command": "cannonbolt.agent.focusChatInput",
         "title": "Focus Chat Input",
         "category": "CannonBolt AI"
@@ -521,6 +527,10 @@
     "menus": {
       "commandPalette": [
         {
+          "command": "cannonbolt.agent.terminalExplainError",
+          "when": "cannonbolt.agent.terminalFailed"
+        },
+        {
           "command": "cannonbolt.agent.sidebarTitle.plusButtonClicked",
           "when": "false"
         },
@@ -566,6 +576,11 @@
         }
       ],
       "view/title": [
+        {
+          "command": "cannonbolt.agent.terminalExplainError",
+          "group": "navigation@-10",
+          "when": "view == terminal && cannonbolt.agent.terminalFailed"
+        },
         {
           "command": "cannonbolt.agent.sidebarTitle.plusButtonClicked",
           "group": "navigation@0",
@@ -674,6 +689,11 @@
         }
       ],
       "cannonbolt.agent.terminalContextMenu": [
+        {
+          "command": "cannonbolt.agent.terminalExplainError",
+          "group": "0_error@1",
+          "when": "cannonbolt.agent.terminalFailed"
+        },
         {
           "command": "cannonbolt.agent.terminalAddToContext",
           "group": "1_actions@1"

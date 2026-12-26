@@ -23,6 +23,7 @@ type PromptType =
   | "TERMINAL_ADD_TO_CONTEXT"
   | "TERMINAL_FIX"
   | "TERMINAL_EXPLAIN"
+  | "TERMINAL_ERROR" // kilocode_change - CannonBolt ED-024
 
 const templates: Record<PromptType, string> = {
   EXPLAIN: `Explain the following code from file path \${filePath}:\${startLine}-\${endLine}
@@ -98,6 +99,22 @@ Please provide:
 1. What the command does
 2. Explanation of each part/flag
 3. Expected output and behavior`,
+
+  // kilocode_change start - CannonBolt ED-024: a command that failed
+  TERMINAL_ERROR: `This command failed in my terminal\${folder}:
+\${fence}
+\${command}
+\${fence}
+
+Exit code: \${exitCode}
+
+Output:
+\${fence}
+\${output}
+\${fence}
+
+Explain in plain words what went wrong, then propose a fix. Look at the project's files if you need to. Don't change files or run the fix until I agree.`,
+  // kilocode_change end
 }
 
 export function createPrompt(type: PromptType, params: Params): string {
