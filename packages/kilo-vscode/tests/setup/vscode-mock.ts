@@ -95,6 +95,12 @@ const mockVscode = {
     onDidChangeWindowState: () => ({ dispose: noop }),
     onDidChangeTextEditorSelection: () => ({ dispose: noop }),
     onDidChangeActiveTextEditor: () => ({ dispose: noop }),
+    // kilocode_change start - CannonBolt ED-024
+    activeTerminal: undefined,
+    onDidStartTerminalShellExecution: () => ({ dispose: noop }),
+    onDidEndTerminalShellExecution: () => ({ dispose: noop }),
+    onDidChangeActiveTerminal: () => ({ dispose: noop }),
+    // kilocode_change end
     activeNotebookEditor: undefined,
     visibleTextEditors: [],
     visibleNotebookEditors: [],
