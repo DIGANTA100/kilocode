@@ -20,7 +20,8 @@ import {
   type PickerCombo,
   type PickerOption,
 } from "../../../../src/shared/gateway-picker"
-import { controlCenterAvailable, openControlCenter } from "../../../agent-manager/control-center/open"
+import { KILO_AUTO } from "../../../../src/shared/provider-model"
+import { STRICT_EVENT, controlCenterAvailable, openControlCenter } from "../../../agent-manager/control-center/open"
 
 type ProviderModel = {
   id: string
@@ -50,6 +51,8 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
   const [providers, setProviders] = createSignal<ProviderEntry[]>([])
   const [combos, setCombos] = createSignal<PickerCombo[]>([])
   const [autos, setAutos] = createSignal<PickerAuto[]>([])
+  // kilocode_change - CannonBolt IQ-018: only the exact model that was picked, so combos and Auto are not offered.
+  const [strict, setStrict] = createSignal(false)
   const [loaded, setLoaded] = createSignal(false)
   const [loading, setLoading] = createSignal(false)
   const [loadError, setLoadError] = createSignal("")
@@ -62,6 +65,7 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
   const providersRequest = `agent-models-list-${nonce}`
   const combosRequest = `agent-combos-list-${nonce}`
   const autosRequest = `agent-auto-list-${nonce}`
+  const strictRequest = `agent-strict-${nonce}`
   let selectionRequestId = ""
   let addRequestId = ""
   // Gateway-Lite starts with CannonBolt, so a first failure is often just early: ask again soon.
@@ -77,6 +81,7 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
     vscode.postMessage({ type: "gateway.request", id: providersRequest, action: "providers.list" })
     vscode.postMessage({ type: "gateway.request", id: combosRequest, action: "combos.list" })
     vscode.postMessage({ type: "gateway.request", id: autosRequest, action: "auto.list" })
+    vscode.postMessage({ type: "gateway.request", id: strictRequest, action: "strict.get" })
   }
   const register = (item: PickerOption) => {
     selectionRequestId = `provider-model-register-${Math.random().toString(36).slice(2)}`
@@ -99,6 +104,9 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
     if (id === combosRequest) setCombos(data as PickerCombo[])
     if (id === autosRequest) setAutos(data as PickerAuto[])
   }
+  // A gateway without the switch answers with an error: it is not strict.
+  const receiveStrict = (ok: boolean, data: unknown) =>
+    setStrict(ok && (data as { strictModel?: unknown } | undefined)?.strictModel === true)
   const unsubscribe = vscode.onMessage((message) => {
     if (message.type === "providerModelRegistered" && message.requestId === selectionRequestId) {
       selectionRequestId = ""
@@ -137,6 +145,8 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
           )
         }
       }
+    } else if (message.id === strictRequest) {
+      receiveStrict(message.ok, message.data)
     } else if (message.ok && Array.isArray(message.data)) {
       receiveList(message.id, message.data)
     }
@@ -147,29 +157,39 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
   const listed = (text: string) =>
     gatewayPickerOptions(
       gatewayAgentModelOptions(providers()),
-      combos(),
+      strict() ? [] : combos(),
       text,
       gatewayAddableModelOptions(providers()),
-      autos(),
+      strict() ? [] : autos(),
     )
   const options = createMemo(() => listed(""))
   const visible = createMemo(() => listed(query()))
   // A model waiting under "Add to Agent" is not usable yet, so it never counts as the choice.
   const chosen = () =>
     options().find((item) => item.kind !== "add" && isGatewayAgentSelection(selected(), item.modelID))
-  const stale = () => active() && loaded() && !loadError() && !chosen()
+  // The agent's own default is Gateway-Lite's automatic route, which strict mode refuses too.
+  const automatic = () =>
+    active()
+      ? (selected()?.modelID.startsWith("cannonbolt/") ?? false)
+      : selected()?.providerID === KILO_AUTO.providerID && selected()?.modelID === KILO_AUTO.modelID
+  const mustPick = () => strict() && loaded() && !loadError() && automatic()
+  const stale = () => mustPick() || (active() && loaded() && !loadError() && !chosen())
   const staleLabel = () => selectionLabel(selected()?.modelID ?? "", providers(), combos(), autos())
   const staleCombo = () => selected()?.modelID.startsWith("cannonbolt/") ?? false
   const triggerLabel = () => {
     const item = chosen()
     if (item) return item.kind === "combo" || item.kind === "auto" ? item.name : `${item.group} · ${item.name}`
+    if (mustPick()) return "Pick a model"
     // Active but not listed (a combo switched off, an account removed): say what the session holds.
     if (active()) return staleLabel()
-    return "Combos & models"
+    return strict() ? "Models" : "Combos & models"
   }
   const triggerTitle = () => {
+    if (mustPick()) return "Strict mode is on. Pick one model before you send."
     if (stale()) return `${staleLabel()} is not available right now. Choose another combo or model.`
-    return chosen()?.detail ?? "Choose a combo or a tested provider model"
+    return (
+      chosen()?.detail ?? (strict() ? "Choose a tested provider model" : "Choose a combo or a tested provider model")
+    )
   }
   const triggerIcon = () => {
     if (stale()) return "warning" as const
@@ -236,12 +256,14 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
   onMount(() => {
     load()
     window.addEventListener("focus", load)
+    window.addEventListener(STRICT_EVENT, load)
     document.addEventListener("pointerdown", onPointerDown, true)
   })
   onCleanup(() => {
     unsubscribe()
     clearTimeout(retry)
     window.removeEventListener("focus", load)
+    window.removeEventListener(STRICT_EVENT, load)
     document.removeEventListener("pointerdown", onPointerDown, true)
   })
 
@@ -299,8 +321,8 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
               <input
                 ref={search}
                 value={query()}
-                placeholder="Search combos and models"
-                aria-label="Search combos and models"
+                placeholder={strict() ? "Search models" : "Search combos and models"}
+                aria-label={strict() ? "Search models" : "Search combos and models"}
                 aria-controls="provider-model-list"
                 onInput={(event) => {
                   setQuery(event.currentTarget.value)
@@ -314,7 +336,18 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
               </Show>
             </button>
           </header>
-          <Show when={stale()}>
+          <Show when={strict()}>
+            <p class="provider-model-strict" classList={{ "provider-model-stale": mustPick() }} role="status">
+              <Icon name={mustPick() ? "warning" : "circle-check"} size="small" />
+              <span>
+                <strong>Strict mode is on.</strong>
+                {mustPick()
+                  ? " Pick one model before you send: combos and Auto are not used."
+                  : " Only the model you pick is used. Combos and Auto are not listed."}
+              </span>
+            </p>
+          </Show>
+          <Show when={stale() && !mustPick()}>
             <p class="provider-model-stale" role="status">
               <Icon name="warning" size="small" />
               <span>
@@ -330,7 +363,7 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
             id="provider-model-list"
             class="provider-model-list"
             role="listbox"
-            aria-label="Combos and models"
+            aria-label={strict() ? "Models" : "Combos and models"}
           >
             <Show
               when={visible().length > 0}

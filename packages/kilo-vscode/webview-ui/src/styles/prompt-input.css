@@ -1260,6 +1260,9 @@ body.vscode-reduce-motion .prompt-issues-menu {
 .provider-model-empty{margin:0;padding:22px 12px;color:var(--pm-muted);font-size:var(--kilo-font-size-12);line-height:1.55;text-align:center} /* kilocode_change */
 .provider-model-error{margin:0 8px 8px;padding:7px 9px;border:1px solid color-mix(in srgb,var(--vscode-errorForeground,#f48771) 40%,transparent);border-radius:8px;background:color-mix(in srgb,var(--vscode-errorForeground,#f48771) 9%,transparent);color:var(--pm-strong);font-size:var(--kilo-font-size-11);line-height:1.5} /* kilocode_change */
 .provider-model-stale{display:flex;align-items:flex-start;gap:8px;margin:8px 8px 2px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--pm-warn) 35%,transparent);border-radius:9px;background:color-mix(in srgb,var(--pm-warn) 8%,transparent);color:var(--pm-text);font-size:var(--kilo-font-size-11);line-height:1.5} /* kilocode_change */
+.provider-model-strict:not(.provider-model-stale){display:flex;align-items:flex-start;gap:8px;margin:8px 8px 2px;padding:8px 10px;border:1px solid var(--pm-border);border-radius:9px;color:var(--pm-text);font-size:var(--kilo-font-size-11);line-height:1.5} /* kilocode_change - CannonBolt IQ-018 */
+.provider-model-strict:not(.provider-model-stale) [data-component="icon"]{flex:none;margin-top:1px;color:var(--pm-gold)}
+.provider-model-strict strong{color:var(--pm-strong);font-weight:600}
 .provider-model-stale [data-component="icon"]{flex:none;margin-top:1px;color:var(--pm-warn)}
 .provider-model-stale strong{color:var(--pm-strong);font-weight:600}
 .provider-model-option-add{display:inline-flex;flex:none;align-items:center;gap:1px;height:20px;padding:0 8px 0 4px;border:1px solid color-mix(in srgb,var(--pm-gold) 40%,transparent);border-radius:999px;color:var(--pm-gold);font-size:var(--kilo-font-size-11);font-weight:600} /* kilocode_change */

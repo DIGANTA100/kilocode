@@ -308,6 +308,83 @@ describe("handleRegisterProviderModel", () => {
   })
 })
 
+// IQ-018: the engine reads strict mode from the provider's options, for its own requests (titles, commit messages).
+describe("strict mode", () => {
+  const strictHost = (strict: unknown, answer?: unknown): GatewayHost => ({
+    ...host().host,
+    fetch: (async () => Response.json({ data: [{ id: "groq/llama" }], strict })) as unknown as typeof fetch,
+    ...(answer === undefined ? {} : { runCommand: async <T>() => answer as T }),
+  })
+  const options = (c: ReturnType<typeof client>, id = "cannonbolt") =>
+    (c.updates.at(-1) as { provider: Record<string, any> }).provider[id].options
+  const request = (id: string, action: string) => ({ type: "gateway.request", id, action })
+
+  it("goes into both of Gateway-Lite's providers, and is left out when the gateway doesn't say", async () => {
+    for (const strict of [true, false]) {
+      const c = client()
+      await new GatewayProviderSync(strictHost(strict)).ensure(c.client, "/work", settings)
+      for (const id of ["cannonbolt", "kilo"]) expect(options(c, id)).toMatchObject({ apiKey: GATEWAY_KEY_REF, strict })
+    }
+    const old = client()
+    await new GatewayProviderSync(strictHost(undefined)).ensure(old.client, "/work", settings)
+    expect(options(old)).not.toHaveProperty("strict")
+  })
+
+  it("is refreshed when a model is chosen", async () => {
+    const c = client({ config: { provider: { cannonbolt: { options: { strict: true, timeout: 5 } } } } })
+    const message = { requestId: "r", providerID: "cannonbolt", gatewayProviderID: "groq", modelID: "groq/llama" }
+    await handleRegisterProviderModel(c.client, strictHost(false), message, () => {})
+    expect(options(c)).toEqual({
+      baseURL: "http://127.0.0.1:20128/v1",
+      apiKey: GATEWAY_KEY_REF,
+      timeout: 5,
+      strict: false,
+    })
+  })
+
+  it("reaches the engine as soon as it is switched, before the switch is answered", async () => {
+    const result = { type: "gateway.result", id: "s1", ok: true, data: { strictModel: true } }
+    const c = client({ config: { provider: { cannonbolt: {}, kilo: { name: "CannonBolt Gateway" } } } })
+    const seen: number[] = []
+    await handleCannonBoltMessage(c.client, strictHost(true, result), request("s1", "strict.set"), () =>
+      seen.push(c.updates.length),
+    )
+    expect(c.updates).toEqual([
+      { provider: { cannonbolt: { options: { strict: true } }, kilo: { options: { strict: true } } } },
+    ])
+    expect(seen).toEqual([1])
+  })
+
+  it("leaves a signed-in Kilo route, a failed switch and other requests alone", async () => {
+    const config = { provider: { cannonbolt: {}, kilo: { name: "Kilo" } } }
+    const ok = { type: "gateway.result", id: "s2", ok: true, data: { strictModel: false } }
+    const signedIn = client({ config })
+    await handleCannonBoltMessage(signedIn.client, strictHost(true, ok), request("s2", "strict.set"), () => {})
+    expect(signedIn.updates).toEqual([{ provider: { cannonbolt: { options: { strict: false } } } }])
+    for (const [action, answer] of [
+      ["strict.set", { ...ok, ok: false }],
+      ["strict.get", ok],
+    ] as const) {
+      const c = client({ config })
+      const posted: unknown[] = []
+      await handleCannonBoltMessage(c.client, strictHost(true, answer), request("s2", action), (m) => posted.push(m))
+      expect(c.updates).toEqual([])
+      expect(posted).toEqual([answer])
+    }
+  })
+
+  it("still answers the switch when the engine's config can't be written", async () => {
+    const result = { type: "gateway.result", id: "s3", ok: true, data: { strictModel: true } }
+    const c = client({ config: { provider: { cannonbolt: {} } } })
+    c.client.global.config.update = (async () => Promise.reject(new Error("disk full"))) as never
+    const posted: unknown[] = []
+    await handleCannonBoltMessage(c.client, strictHost(true, result), request("s3", "strict.set"), (m) =>
+      posted.push(m),
+    )
+    expect(posted).toEqual([result])
+  })
+})
+
 describe("relayGatewayRequest", () => {
   it("passes the request to the core extension and posts its answer", async () => {
     const h = host()

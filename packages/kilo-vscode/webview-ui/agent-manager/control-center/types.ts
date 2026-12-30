@@ -229,6 +229,11 @@ export interface PrivacySettings {
   maskSecrets: boolean
 }
 
+/** `GET /admin/strict` (IQ-018). */
+export interface StrictSettings {
+  strictModel: boolean
+}
+
 export interface GatewayAccount {
   id: string
   label: string

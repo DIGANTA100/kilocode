@@ -37,8 +37,11 @@ type ListedModel = {
   max_output_tokens?: unknown
   vision?: unknown
 }
-/** `auto_max`: what the agent's default model takes (AG-026). It is not a listed model, so pickers don't show it. */
-type ModelList = { data?: Array<ListedModel>; auto_max?: Pick<ListedModel, "vision"> }
+/**
+ * `auto_max`: what the agent's default model takes (AG-026). It is not a listed model, so pickers don't show it.
+ * `strict`: whether Gateway-Lite takes only an exact model now (IQ-018).
+ */
+type ModelList = { data?: Array<ListedModel>; auto_max?: Pick<ListedModel, "vision">; strict?: unknown }
 type GatewayClient = Pick<KiloClient, "global" | "config" | "kilo" | "experimental">
 type SnapshotSettings = Parameters<typeof fetchSnapshot>[2]
 
@@ -115,7 +118,7 @@ export async function fetchGatewayModels(
 async function fetchGatewayList(
   host: GatewayHost,
   options: { toolCall?: boolean } = {},
-): Promise<{ models: GatewayModels; auto: GatewayModel }> {
+): Promise<{ models: GatewayModels; auto: GatewayModel; strict?: boolean }> {
   const key = await fetchGatewayKey((command) => host.runCommand(command))
   const request = host.fetch ?? fetch
   const list = await request(`${trimSlash(host.baseUrl())}/models`, {
@@ -147,12 +150,18 @@ async function fetchGatewayList(
   return {
     models,
     auto: { name: "auto-max", ...(list.data ? { ...capabilityFields(auto), ...routeImages(auto) } : {}) },
+    ...(typeof list.strict === "boolean" ? { strict: list.strict } : {}),
   }
 }
 
-/** The "cannonbolt" provider entry. The config keeps the key's {env:...} reference, never the key. */
-export function gatewayProviderConfig(baseURL: string, models: GatewayModels) {
-  return { npm: PROVIDER_SDK, name: GATEWAY_PROVIDER_NAME, options: { baseURL, apiKey: GATEWAY_KEY_REF }, models }
+/**
+ * The "cannonbolt" provider entry. The config keeps the key's {env:...} reference, never the key.
+ * `strict` (IQ-018) keeps the engine's own requests, such as titles, on the picked model; an unknown
+ * value is left out, so an earlier one stays.
+ */
+export function gatewayProviderConfig(baseURL: string, models: GatewayModels, strict?: boolean) {
+  const options = { baseURL, apiKey: GATEWAY_KEY_REF, ...(strict === undefined ? {} : { strict }) }
+  return { npm: PROVIDER_SDK, name: GATEWAY_PROVIDER_NAME, options, models }
 }
 
 /**
@@ -187,7 +196,7 @@ export class GatewayProviderSync {
       .profile()
       .then((r) => r.data ?? null)
       .catch(() => null)
-    const { models, auto } = await fetchGatewayList(this.host)
+    const { models, auto, strict } = await fetchGatewayList(this.host)
     // The address changed while this ran (AG-007): the run for the new address writes instead.
     if (this.host.baseUrl() !== baseURL) return
     if (profile) {
@@ -196,7 +205,7 @@ export class GatewayProviderSync {
       // unauthenticated fallback, so remove it if an earlier run wrote it.
       if (current?.name === LEGACY_KILO_ROUTE_NAME) await removeLegacyKiloRoute(client, directory, settings)
       await client.global.config.update(
-        { config: { provider: { [GATEWAY_PROVIDER_ID]: gatewayProviderConfig(baseURL, models) } } },
+        { config: { provider: { [GATEWAY_PROVIDER_ID]: gatewayProviderConfig(baseURL, models, strict) } } },
         { throwOnError: true },
       )
       return
@@ -205,9 +214,9 @@ export class GatewayProviderSync {
       {
         config: {
           provider: {
-            [GATEWAY_PROVIDER_ID]: gatewayProviderConfig(baseURL, models),
+            [GATEWAY_PROVIDER_ID]: gatewayProviderConfig(baseURL, models, strict),
             kilo: {
-              ...gatewayProviderConfig(baseURL, { "auto-max": auto, ...models }),
+              ...gatewayProviderConfig(baseURL, { "auto-max": auto, ...models }, strict),
               name: LEGACY_KILO_ROUTE_NAME,
             },
           },
@@ -284,7 +293,7 @@ export async function registerGatewayModel(
   const baseURL = trimSlash(host.baseUrl())
   const current = await client.global.config.get({ throwOnError: true })
   const existing = ((current.data ?? {}) as Record<string, any>).provider?.[GATEWAY_PROVIDER_ID] ?? {}
-  const models = await fetchGatewayModels(host, { toolCall: true })
+  const { models, strict } = await fetchGatewayList(host, { toolCall: true })
   models[modelID] = { ...(models[modelID] ?? {}), name, tool_call: true }
   await client.global.config.update(
     {
@@ -294,7 +303,12 @@ export async function registerGatewayModel(
             npm: existing.npm ?? PROVIDER_SDK,
             name: existing.name ?? GATEWAY_PROVIDER_NAME,
             // The loaded config has {env:...} already resolved; always store the reference, not the key.
-            options: { ...(existing.options ?? {}), baseURL, apiKey: GATEWAY_KEY_REF },
+            options: {
+              ...(existing.options ?? {}),
+              baseURL,
+              apiKey: GATEWAY_KEY_REF,
+              ...(strict === undefined ? {} : { strict }),
+            },
             models: { ...(existing.models ?? {}), ...models },
           },
         },
@@ -342,10 +356,40 @@ export async function handleRegisterProviderModel(
 
 type GatewayResult = { type: "gateway.result"; id: string; ok: boolean; data?: unknown; error?: string }
 
+/**
+ * IQ-018: tells the engine that strict mode was switched, so its own requests (titles, commit
+ * messages) follow at once. Gateway-Lite enforces the switch either way.
+ */
+async function applyStrict(client: GatewayClient | null, strict: boolean): Promise<void> {
+  if (!client) return
+  const { data } = await client.global.config.get({ throwOnError: true })
+  const providers = ((data ?? {}) as { provider?: Record<string, { name?: string } | undefined> }).provider ?? {}
+  // The engine merges the options, so the address and the key reference stay as they are.
+  const ids = [
+    ...(providers[GATEWAY_PROVIDER_ID] ? [GATEWAY_PROVIDER_ID] : []),
+    ...(providers.kilo?.name === LEGACY_KILO_ROUTE_NAME ? ["kilo"] : []),
+  ]
+  if (!ids.length) return
+  await client.global.config.update(
+    { config: { provider: Object.fromEntries(ids.map((id) => [id, { options: { strict } }])) } },
+    { throwOnError: true },
+  )
+}
+
 /** Relays a Control Center "gateway.request" to the core extension and posts its answer. */
-export async function relayGatewayRequest(host: GatewayHost, message: { id?: unknown }, post: Post): Promise<void> {
+export async function relayGatewayRequest(
+  host: GatewayHost,
+  message: { id?: unknown; action?: unknown },
+  post: Post,
+  client: GatewayClient | null = null,
+): Promise<void> {
   try {
     const result = await host.runCommand<GatewayResult | undefined>(PROVIDERS_REQUEST_COMMAND, message)
+    const strict = (result?.data as { strictModel?: unknown } | undefined)?.strictModel
+    if (message.action === "strict.set" && result?.ok && typeof strict === "boolean")
+      await applyStrict(client, strict).catch((error) =>
+        console.warn("[CannonBolt] The agent's config did not take the strict mode switch:", String(error)),
+      )
     if (result) post(result)
   } catch (error) {
     post({ type: "gateway.result", id: message.id, ok: false, error: String(error) })
@@ -368,7 +412,7 @@ export async function handleCannonBoltMessage(
     return true
   }
   if (message.type === "gateway.request") {
-    await relayGatewayRequest(host, message, post)
+    await relayGatewayRequest(host, message, post, client)
     return true
   }
   return false

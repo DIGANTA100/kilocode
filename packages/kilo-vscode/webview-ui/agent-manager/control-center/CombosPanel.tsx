@@ -25,6 +25,7 @@ import {
 } from "./combo-draft"
 import { comboModelId, formatCount, formatLatency, formatPercent, formatRelative, rateTone, strategyLabel } from "./format"
 import type { GatewayClient } from "./gateway-client"
+import { StrictCard } from "./StrictCard" // kilocode_change - CannonBolt IQ-018
 import { ConfirmDialog, EmptyState, NoticeBar, PanelHeader, RangeTabs, Skeleton, Toggle, ToneDot, copyText, createNotice } from "./parts"
 import type { Combo, ComboStats, ComboTestResult, GatewayProvider, UsageRange } from "./types"
 
@@ -58,6 +59,7 @@ export const CombosPanel: Component<{
   const [importing, setImporting] = createSignal(false)
   const [pending, setPending] = createSignal<Record<string, boolean>>({})
   const [notice, showNotice] = createNotice()
+  const [strict, setStrict] = createSignal(false) // kilocode_change - CannonBolt IQ-018
   let disposed = false
   onCleanup(() => (disposed = true))
 
@@ -253,6 +255,8 @@ export const CombosPanel: Component<{
       </PanelHeader>
       <NoticeBar notice={notice()} onDismiss={() => showNotice(undefined)} />
       <div class="am-cc-scroll">
+        {/* kilocode_change - CannonBolt IQ-018 */}
+        <StrictCard client={props.client} onChange={setStrict} />
         <Show when={loaded()} fallback={<Skeleton rows={3} />}>
           <Show
             when={!loadError()}
@@ -275,6 +279,7 @@ export const CombosPanel: Component<{
                       last={index() === combos().length - 1}
                       busy={pending()[combo.id] === true || pending().order === true}
                       using={pending()[`use:${combo.id}`] === true}
+                      strict={strict()}
                       test={tests()[combo.id]}
                       onToggle={(enabled) => toggle(combo, enabled)}
                       onMove={(direction) => move(combo, direction)}
@@ -394,6 +399,8 @@ function ComboCard(props: {
   last: boolean
   busy: boolean
   using: boolean
+  /** Strict mode is on: a combo can't be used until it is off (IQ-018). */
+  strict: boolean
   test?: TestState
   onToggle: (enabled: boolean) => void
   onMove: (direction: -1 | 1) => void
@@ -487,8 +494,14 @@ function ComboCard(props: {
         <button
           type="button"
           class="am-cc-btn"
-          disabled={!enabled() || props.using}
-          title={enabled() ? "Select this combo for the current session" : "Turn the combo on to use it"}
+          disabled={!enabled() || props.using || props.strict}
+          title={
+            props.strict
+              ? "Turn strict mode off to use a combo"
+              : enabled()
+                ? "Select this combo for the current session"
+                : "Turn the combo on to use it"
+          }
           onClick={props.onUse}
         >
           <Icon name="arrow-right" size="small" />

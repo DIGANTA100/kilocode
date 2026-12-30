@@ -2181,13 +2181,20 @@
 }
 
 /* kilocode_change start - CannonBolt SC-009: a card that is only its heading and a switch */
-.am-cc-privacy .am-cc-card-head {
+.am-cc-privacy .am-cc-card-head,
+.am-cc-strict .am-cc-card-head {
   flex-wrap: nowrap;
   margin-bottom: 0;
 }
 
-.am-cc-privacy .am-cc-notice {
+.am-cc-privacy .am-cc-notice,
+.am-cc-strict .am-cc-notice {
   margin-top: 12px;
+}
+
+/* CannonBolt IQ-018: with the list's own 4px, the same gap as between two combos */
+.am-cc-strict {
+  margin-bottom: 8px;
 }
 /* kilocode_change end */
 
