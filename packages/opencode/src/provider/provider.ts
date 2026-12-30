@@ -52,6 +52,7 @@ import {
   vertexAuthFetch,
 } from "@/kilocode/provider/provider"
 import * as ModelsRefresh from "@/kilocode/provider/models-refresh"
+import { isExactModel, isStrictGateway } from "@/kilocode/cannonbolt-gateway" // CannonBolt IQ-018
 import { bedrockAuth, providerKey, vertexAuth, vertexCredentials, vertexOptions } from "@/kilocode/provider/cloud-auth"
 import {
   EndpointConfigError,
@@ -2066,6 +2067,12 @@ const layer = Layer.effect(
 
     const getSmallModel = Effect.fn("Provider.getSmallModel")(function* (providerID: ProviderV2.ID) {
       const cfg = yield* config.get()
+
+      // kilocode_change start - CannonBolt IQ-018: in strict mode titles and commit messages use the picked model too
+      const picked = (yield* InstanceState.get(state)).providers[providerID]
+      if (isStrictGateway(providerID, picked?.options) && !(cfg.small_model && isExactModel(cfg.small_model)))
+        return undefined
+      // kilocode_change end
 
       if (cfg.small_model) {
         const parsed = parseModel(cfg.small_model)

@@ -1,8 +1,9 @@
-import { afterEach, expect } from "bun:test"
+import { afterEach, expect, test } from "bun:test"
 import { LayerNode } from "@opencode-ai/core/effect/layer-node"
 import { ProviderV2 } from "@opencode-ai/core/provider"
 import { Effect } from "effect"
 import { Env } from "@/env"
+import { isExactModel, isStrictGateway } from "@/kilocode/cannonbolt-gateway"
 import { Plugin } from "@/plugin/index"
 import { Provider } from "@/provider/provider"
 import { disposeAllInstances } from "../../fixture/fixture"
@@ -82,3 +83,76 @@ it.instance(
     },
   },
 )
+
+// kilocode_change start - CannonBolt IQ-018: strict mode keeps titles and commit messages on the picked model
+const gateway = (strict: boolean, small_model?: string) => ({
+  config: {
+    ...(small_model ? { small_model } : {}),
+    provider: {
+      cannonbolt: {
+        name: "CannonBolt Gateway-Lite",
+        npm: "@ai-sdk/openai-compatible",
+        models: { "gemini/picked": {}, "groq/small": {}, "cannonbolt/auto/fast": {} },
+        options: { baseURL: "http://127.0.0.1:20128/v1", apiKey: "gateway-key", strict },
+      },
+      // The agent's route without an account: Gateway-Lite again, whose auto model is several models.
+      kilo: { options: { baseURL: "http://127.0.0.1:20128/v1", apiKey: "gateway-key", strict } },
+    },
+  },
+})
+const small = (providerID: string) => Provider.use.getSmallModel(ProviderV2.ID.make(providerID))
+
+it.instance(
+  "getSmallModel stays on the picked model in Gateway-Lite's strict mode",
+  Effect.gen(function* () {
+    expect(yield* small("cannonbolt")).toBeUndefined()
+    expect(yield* small("kilo")).toBeUndefined()
+  }),
+  gateway(true),
+)
+
+it.instance(
+  "getSmallModel still uses an automatic model when strict mode is off",
+  Effect.gen(function* () {
+    expect(yield* small("cannonbolt")).toMatchObject({ providerID: "kilo", id: "kilo-auto/small" })
+  }),
+  gateway(false),
+)
+
+it.instance(
+  "getSmallModel keeps an exact small model you set, in strict mode too",
+  Effect.gen(function* () {
+    expect(yield* small("cannonbolt")).toMatchObject({ providerID: "cannonbolt", id: "groq/small" })
+  }),
+  gateway(true, "cannonbolt/groq/small"),
+)
+
+it.instance(
+  "getSmallModel skips a small model that is an auto model in strict mode",
+  Effect.gen(function* () {
+    expect(yield* small("cannonbolt")).toBeUndefined()
+  }),
+  gateway(true, "cannonbolt/cannonbolt/auto/fast"),
+)
+
+test("strict mode is Gateway-Lite's alone, and an exact model names one model", () => {
+  const local = { strict: true, baseURL: "http://127.0.0.1:20128/v1" }
+  expect(isStrictGateway("cannonbolt", local)).toBe(true)
+  expect(isStrictGateway("kilo", local)).toBe(true)
+  expect(isStrictGateway("kilo", { ...local, baseURL: "https://api.kilo.ai" })).toBe(false)
+  expect(isStrictGateway("anthropic", local)).toBe(false)
+  for (const options of [undefined, {}, { ...local, strict: "true" }])
+    expect(isStrictGateway("cannonbolt", options)).toBe(false)
+  for (const model of ["cannonbolt/gemini/x", "anthropic/claude", "kilo/anthropic/claude"])
+    expect(isExactModel(model)).toBe(true)
+  for (const model of [
+    "cannonbolt/cannonbolt/mine",
+    "kilo/auto-max",
+    "kilo/kilo-auto/small",
+    "kilo/cannonbolt/auto",
+    "cannonbolt",
+    "",
+  ])
+    expect(isExactModel(model)).toBe(false)
+})
+// kilocode_change end

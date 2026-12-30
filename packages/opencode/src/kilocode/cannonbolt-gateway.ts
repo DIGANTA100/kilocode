@@ -50,6 +50,26 @@ export function isCannonboltGateway(providerID: string, baseURL: unknown): boole
   return providerID === "kilo" && onThisMachine(baseURL)
 }
 
+/**
+ * IQ-018: whether a provider goes to Gateway-Lite while its strict mode is on ("only the model I
+ * pick"). The extension writes the switch into the provider's options as `strict`.
+ */
+export function isStrictGateway(providerID: string, options: Record<string, unknown> | undefined): boolean {
+  return options?.strict === true && isCannonboltGateway(providerID, options.baseURL)
+}
+
+/**
+ * IQ-018: whether a `small_model` setting names one exact model. Gateway-Lite's combos and auto
+ * models can go to several, and strict mode refuses them.
+ */
+export function isExactModel(model: string): boolean {
+  const [provider, ...rest] = model.split("/")
+  const id = rest.join("/")
+  if (!id) return false
+  if (provider === CANNONBOLT_GATEWAY_PROVIDER) return !id.startsWith(`${CANNONBOLT_GATEWAY_PROVIDER}/`)
+  return provider !== "kilo" || !/^(?:auto-max$|kilo-auto\/|cannonbolt\/)/.test(id)
+}
+
 /** The title request runs as `KiloSessionPrompt.titleID(session)`; it is part of that session's work. */
 const TITLE_PREFIX = "title-"
 

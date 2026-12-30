@@ -7,6 +7,8 @@ export const CONTROL_CENTER_EVENT = "cannonbolt:control-center:open"
 export const PROVIDERS_EVENT = "cannonbolt:providers:open"
 /** The Providers window read the providers again: the sidebar shows the change at once. */
 export const PROVIDERS_CHANGED_EVENT = "cannonbolt:providers:changed" // kilocode_change (CannonBolt PV-021)
+/** Strict mode was switched: the composer's model menu follows at once. */
+export const STRICT_EVENT = "cannonbolt:strict" // kilocode_change (CannonBolt IQ-018)
 /** Set on the document element while a Control Center host is mounted. */
 export const CONTROL_CENTER_FLAG = "cbControlCenter"
 
