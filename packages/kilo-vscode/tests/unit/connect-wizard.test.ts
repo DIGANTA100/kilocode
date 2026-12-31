@@ -1,7 +1,10 @@
 // kilocode_change - new file (CannonBolt PV-014): the connect wizard's guide, steps and test-and-add choices
 import { describe, expect, it } from "bun:test"
+import { fixture } from "../fixtures/run"
 import {
+  accountsAdded,
   accountsWithKey,
+  answeredInAgent,
   connectedSince,
   connectGuide,
   countText,
@@ -12,6 +15,7 @@ import {
   testableModels,
   WIZARD_STEPS,
   WIZARD_TEST_LIMIT,
+  wizardResultText,
   wizardTestModels,
   type WizardModel,
 } from "../../webview-ui/agent-manager/connect-wizard"
@@ -186,4 +190,45 @@ describe("test and add", () => {
       "verified-before",
     ])
   })
+
+  it("does not call a working key a failure when its models are already in Agent (GW-038)", () => {
+    const provider = {
+      models: [
+        { id: "a", agentEnabled: true, verified: true },
+        { id: "b", agentEnabled: true, verified: true },
+        { id: "embed", agentEnabled: true, chatEligible: false },
+        { id: "new" },
+      ],
+    }
+    const tested = provider.models.map((item) => item.id)
+    const by =
+      (...accounts: string[]) =>
+      () => ({ ok: true, accounts })
+    expect(answeredInAgent(provider, tested, by("old", "new"), ["new"])).toBe(2)
+    expect(answeredInAgent(provider, ["a"], by("new"), ["new"])).toBe(1)
+    // Only the key that was here before works: the new one is refused, and that must not be hidden.
+    expect(answeredInAgent(provider, tested, by("old"), ["new"])).toBe(0)
+    expect(answeredInAgent(provider, tested, () => ({ ok: false }), ["new"])).toBe(0)
+    expect(answeredInAgent(provider, tested, () => undefined, ["new"])).toBe(0)
+    // A runtime on this PC has no account.
+    expect(answeredInAgent(provider, tested, () => ({ ok: true }), [])).toBe(2)
+    const accounts = [
+      { id: "old", hasKey: true },
+      { id: "waiting", hasKey: false },
+      { id: "new", hasKey: true },
+    ]
+    expect(accountsAdded(["old"], { accounts })).toEqual(["new"])
+    expect(accountsAdded([], undefined)).toEqual([])
+    expect(wizardResultText(2, 0, 2)).toBe("2 of 2 tested models answered. They are already in Agent.")
+    expect(wizardResultText(2, 0, 1)).toBe("1 of 2 tested models answered. It is already in Agent.")
+    expect(wizardResultText(4, 2, 1)).toBe("3 of 4 tested models answered. 1 is already in Agent. Add the rest:")
+    expect(wizardResultText(4, 2, 0)).toBe("2 of 4 tested models answered. Add them to Agent:")
+    expect(wizardResultText(1, 0, 0)).toStartWith("None of the 1 tested model answered. Check the credential")
+  })
+
+  it(
+    "says so in the Providers window, and still names a refused key (GW-038)",
+    () => fixture("connect-wizard-in-agent"),
+    60_000,
+  )
 })

@@ -5,7 +5,7 @@ import { attentionText } from "../../webview-ui/agent-manager/provider-health"
 import { needsReconnect, reconnectTarget, signInRequest } from "../../webview-ui/agent-manager/reconnect"
 import { fixture } from "../fixtures/run"
 
-const account = (waitsForUser?: "expired" | "banned" | "out-of-credit" | "retired", enabled = true) => ({
+const account = (waitsForUser?: "expired" | "banned" | "out-of-credit" | "retired" | "no-key", enabled = true) => ({
   id: "a",
   label: "A",
   enabled,
@@ -36,6 +36,7 @@ describe("Reconnect", () => {
   it("is offered when a new sign-in or key helps", () => {
     expect(needsReconnect(account("expired"))).toBe(true)
     expect(needsReconnect(account("banned"))).toBe(true)
+    expect(needsReconnect(account("no-key"))).toBe(true) // imported without its key (GW-038)
     expect(needsReconnect(account("out-of-credit"))).toBe(false)
     expect(needsReconnect(account("retired"))).toBe(false)
     expect(needsReconnect(account())).toBe(false)

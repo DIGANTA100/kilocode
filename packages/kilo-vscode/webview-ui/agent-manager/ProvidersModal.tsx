@@ -10,7 +10,7 @@ import { useVSCode } from "../src/context/vscode"
 import { CodexConnect } from "./codex-connect" // kilocode_change (CannonBolt PV-033)
 import { needsReconnect, reconnectTarget, signInRequest, type ReconnectTarget } from "./reconnect" // kilocode_change (CannonBolt PV-021)
 import { PROVIDERS_CHANGED_EVENT } from "./control-center/open" // kilocode_change (CannonBolt PV-021)
-import { accountsWithKey, connectedSince, connectGuide, countText, keyFormProblem, methodText, modelsToAdd, stepLabels, testableModels, WIZARD_STEPS, wizardTestModels, type WizardStep } from "./connect-wizard" // kilocode_change (CannonBolt PV-014)
+import { accountsAdded, accountsWithKey, answeredInAgent, connectedSince, connectGuide, countText, keyFormProblem, methodText, modelsToAdd, stepLabels, testableModels, WIZARD_STEPS, wizardResultText, wizardTestModels, type WizardStep } from "./connect-wizard" // kilocode_change (CannonBolt PV-014)
 import { attentionText, accountMatchesFilter, accountQuotaLabel, accountStatus, CODEX_WINDOWS, codexWindowLabel, breakerNotice, modelLockLabel, modelLockTitle, type AccountQuota, type AttentionReason, type ModelLock, type ProviderBreaker } from "./provider-health"
 
 type Account = {
@@ -111,6 +111,7 @@ const supportsAccountSync = (providerId: string) => ["antigravity", "github-copi
 const modelTestDisplay = (result?: ModelTestResult, provider?: Provider) => ({
   text: result?.ok ? `✓ Working${result.accountIds?.length ? ` · ${result.accountIds.map((id) => provider?.accounts.find((account) => account.id === id)?.label ?? id).join(", ")}` : ""}` : provider?.id === "openai-codex" ? "Test completed" : testStatusText(result),
   ok: result?.ok === true,
+  accounts: result?.accountIds, // kilocode_change (CannonBolt GW-038): the accounts that answered
   neutral: !result?.ok && (provider?.id === "openai-codex" || testStatusTone(result) === "neutral"),
 })
 
@@ -169,11 +170,11 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
   const [displayName, setDisplayName] = createSignal("")
   const [notice, setNotice] = createSignal("")
   const [busy, setBusy] = createSignal(false)
-  const [testResults, setTestResults] = createSignal<Record<string, { text: string; ok: boolean; neutral?: boolean }>>({})
+  const [testResults, setTestResults] = createSignal<Record<string, { text: string; ok: boolean; neutral?: boolean; accounts?: string[] }>>({})
   const [testingModels, setTestingModels] = createSignal<Record<string, boolean>>({})
   const [batchState, setBatchState] = createSignal<{ running: boolean; total: number; done: number }>({ running: false, total: 0, done: 0 })
   // kilocode_change start (CannonBolt PV-014): the connect wizard: its step, the keyed accounts before it, what it tested and added
-  type Wizard = { providerId: string; step: WizardStep; accountsBefore: number; tested: string[]; testing: boolean; skip: Record<string, boolean>; added?: number }
+  type Wizard = { providerId: string; step: WizardStep; accountsBefore: number; keysBefore: string[]; tested: string[]; testing: boolean; skip: Record<string, boolean>; added?: number }
   const [wizard, setWizard] = createSignal<Wizard>()
   // kilocode_change end
   // kilocode_change start (CannonBolt PV-020): the local runtimes Gateway-Lite found on this PC
@@ -706,7 +707,7 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
   const openWizard = (provider: Provider, step: WizardStep = "about") => {
     setAccountForm(false); setSecret(""); setLabel(""); setIdentifier(""); setPriority(""); setNotice("")
     setReconnect(undefined) // kilocode_change (CannonBolt PV-021): this adds an account
-    setWizard({ providerId: provider.id, step, accountsBefore: accountsWithKey(provider), tested: [], testing: false, skip: {} })
+    setWizard({ providerId: provider.id, step, accountsBefore: accountsWithKey(provider), keysBefore: accountsAdded([], provider), tested: [], testing: false, skip: {} })
   }
   const addAccount = (provider: Provider) => openWizard(provider)
   const closeSignIns = () => {
@@ -855,6 +856,13 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
     if (!current || !provider || current.testing) return []
     return modelsToAdd(provider, current.tested, (id) => testResults()[`${provider.id}:model:${id}`]?.ok === true)
   }
+  // kilocode_change start (CannonBolt GW-038): a second key for models already in Agent is no failure
+  const wizardResult = () => {
+    const current = wizard()!; const provider = wizardProvider()!
+    const inAgent = answeredInAgent(provider, current.tested, (id) => testResults()[`${provider.id}:model:${id}`], accountsAdded(current.keysBefore, provider))
+    return wizardResultText(current.tested.length, wizardOffer().length, inAgent)
+  }
+  // kilocode_change end
   const wizardChosen = () => wizardOffer().filter((model) => !wizard()?.skip[model.id])
   const addWizardModels = async () => {
     const provider = wizardProvider()
@@ -923,8 +931,8 @@ export const ProvidersModal: Component<{ onClose: () => void; embedded?: boolean
   )
   const wizardTotal = () => testableModels(wizardProvider()!).length
   const wizardOfferList = () => (
-    <Show when={wizardOffer().length} fallback={<p>None of the {countText(wizard()!.tested.length, "tested model")} answered. Check the credential, or test models from the provider's model list.</p>}>
-      <p>{wizardOffer().length} of {countText(wizard()!.tested.length, "tested model")} answered. Add them to Agent:</p>
+    <Show when={wizardOffer().length} fallback={<p>{wizardResult()}</p>}>{/* kilocode_change (CannonBolt GW-038) */}
+      <p>{wizardResult()}</p>{/* kilocode_change (CannonBolt GW-038) */}
       <ul class="am-wizard-models"><For each={wizardOffer()}>{(model) => <li><label><input type="checkbox" checked={!wizard()!.skip[model.id]} onChange={(event) => { const checked = event.currentTarget.checked; setWizard((now) => now && { ...now, skip: { ...now.skip, [model.id]: !checked } }) }}/>{model.name ?? model.id}</label></li>}</For></ul>
     </Show>
   )

@@ -18,7 +18,7 @@ export interface ProviderBreaker {
   sharedLimit?: { reason: string; secondsLeft: number }
 }
 
-export type AttentionReason = "banned" | "expired" | "out-of-credit" | "retired" // kilocode_change (CannonBolt PV-021): retired
+export type AttentionReason = "banned" | "expired" | "out-of-credit" | "retired" | "no-key" // kilocode_change (CannonBolt PV-021, GW-038): retired, no-key
 
 export interface AccountHealth {
   enabled?: boolean
@@ -103,6 +103,7 @@ const attentionLabels: Record<AttentionReason, string> = {
   expired: "Signed out",
   "out-of-credit": "Out of credit",
   retired: "Provider closed", // kilocode_change (CannonBolt PV-021)
+  "no-key": "Not signed in here", // kilocode_change (CannonBolt GW-038): imported without its key
 }
 
 // kilocode_change start (CannonBolt PV-021)

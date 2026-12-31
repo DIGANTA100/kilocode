@@ -25,6 +25,8 @@ export type GatewayAction =
   | "privacy.set"
   | "strict.get"
   | "strict.set"
+  | "settings.export" // kilocode_change (CannonBolt GW-038)
+  | "settings.import" // kilocode_change (CannonBolt GW-038)
 
 export interface GatewayRequestMessage {
   type: "gateway.request"
