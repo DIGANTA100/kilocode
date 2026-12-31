@@ -64,10 +64,12 @@ void Log.init({ print: false })
 // kilocode_change start (CannonBolt QA-023): a model turn in these tests takes engine snapshots, about 100 git
 // commands run one after another. Starting git costs about 90 ms on Windows, so a delegated write measured
 // 11.6 s on a quiet machine and went past its 15 s wait under load. The waits that cross such a turn get
-// TURN_LIMIT, about 3 times the slowest seen. Their tests get TURN_TEST_TIMEOUT, so two such waits in a row
-// still fit and the wait's own message, not a bare test timeout, says what didn't finish.
-const TURN_LIMIT = "45 seconds"
-const TURN_TEST_TIMEOUT = 90_000
+// TURN_LIMIT. Their tests get TURN_TEST_TIMEOUT, so two such waits in a row still fit and the wait's own
+// message, not a bare test timeout, says what didn't finish.
+// CannonBolt GW-035: on 2026-12-31 the same tests took 10 to 22 s alone, and past 45 s beside other programs:
+// starting git had become slower. The limits only bound a hang, so they are far above any real turn.
+const TURN_LIMIT = "150 seconds"
+const TURN_TEST_TIMEOUT = 330_000
 // kilocode_change end
 
 const waitFor = <A, E, R>(label: string, run: Effect.Effect<A | undefined, E, R>) =>
@@ -317,7 +319,7 @@ it.live(
             return requests.find((request) => request.sessionID === session.id && request.permission === "read")
           }),
           "file mention read permission was never requested",
-          "15 seconds",
+          TURN_LIMIT, // kilocode_change (CannonBolt GW-035)
         )
 
         expect(pending.patterns).toEqual(["ask.txt"])
@@ -372,7 +374,7 @@ it.live(
             return requests.find((request) => request.sessionID === session.id && request.permission === "read")
           }),
           "approved file read permission was never requested",
-          "15 seconds",
+          TURN_LIMIT, // kilocode_change (CannonBolt GW-035)
         )
 
         yield* permission.reply({ requestID: pending.id, reply: "once" })
@@ -422,7 +424,7 @@ it.live(
             return requests.find((request) => request.sessionID === session.id && request.permission === "read")
           }),
           "attachment read permission was never requested",
-          "15 seconds",
+          TURN_LIMIT, // kilocode_change (CannonBolt GW-035)
         )
 
         yield* prompt.cancel(session.id)
@@ -432,7 +434,7 @@ it.live(
             return requests.some((request) => request.sessionID === session.id) ? undefined : true
           }),
           "attachment read permission remained after cancellation",
-          "15 seconds",
+          TURN_LIMIT, // kilocode_change (CannonBolt GW-035)
         )
         const messages = yield* sessions.messages({ sessionID: session.id })
         expect(
@@ -484,7 +486,7 @@ it.live(
             return requests.find((request) => request.sessionID === session.id && request.permission === "read")
           }),
           "command attachment permission was never requested",
-          "15 seconds",
+          TURN_LIMIT, // kilocode_change (CannonBolt GW-035)
         )
 
         yield* prompt.cancel(session.id)
@@ -540,7 +542,7 @@ it.live(
             return requests.find((request) => request.sessionID === session.id && request.permission === "read")
           }),
           "binary attachment read permission was never requested",
-          "15 seconds",
+          TURN_LIMIT, // kilocode_change (CannonBolt GW-035)
         )
 
         yield* Effect.promise(() => rename(replacement, file))
@@ -872,7 +874,7 @@ symlinkIt(
             return requests.find((request) => request.sessionID === session.id && request.permission === "read")
           }),
           "directory read permission was never requested",
-          "15 seconds",
+          TURN_LIMIT, // kilocode_change (CannonBolt GW-035)
         )
 
         yield* Effect.promise(async () => {
@@ -935,7 +937,7 @@ symlinkIt(
             return requests.find((request) => request.sessionID === session.id && request.permission === "read")
           }),
           "directory read permission was never requested",
-          "15 seconds",
+          TURN_LIMIT, // kilocode_change (CannonBolt GW-035)
         )
 
         yield* Effect.promise(async () => {
@@ -1140,7 +1142,7 @@ it.live(
         yield* permission.reply({ requestID: pending.id, reply: "always" })
         expect(
           Exit.isSuccess(
-            yield* awaitWithTimeout(Fiber.await(first), "first global skill run did not finish", "15 seconds"),
+            yield* awaitWithTimeout(Fiber.await(first), "first global skill run did not finish", TURN_LIMIT), // kilocode_change (CannonBolt GW-035)
           ),
         ).toBe(true)
 
@@ -1157,7 +1159,7 @@ it.live(
             yield* awaitWithTimeout(
               Fiber.await(second),
               "trusted global skill prompted a second time",
-              "15 seconds",
+              TURN_LIMIT, // kilocode_change (CannonBolt GW-035)
             ),
           ),
         ).toBe(true)
@@ -1269,7 +1271,7 @@ for (const [background, wildcard] of [
             const result = yield* awaitWithTimeout(
               jobs.wait({ id: child.id }),
               "background writer did not finish",
-              "15 seconds",
+              TURN_LIMIT, // kilocode_change (CannonBolt GW-035)
             )
             expect(result.info?.status).toBe("completed")
           }
@@ -1424,7 +1426,7 @@ for (const continued of [false, true]) {
             TURN_LIMIT, // kilocode_change (CannonBolt QA-023)
           )
           yield* permission.reply({ requestID: pending.id, reply: "reject" })
-          const result = yield* awaitWithTimeout(Fiber.join(fiber), "root did not finish", "15 seconds")
+          const result = yield* awaitWithTimeout(Fiber.join(fiber), "root did not finish", TURN_LIMIT) // kilocode_change (CannonBolt GW-035)
           expect(result.parts.some((part) => part.type === "text" && part.text === "Skipped the denied read.")).toBe(
             continued,
           )
