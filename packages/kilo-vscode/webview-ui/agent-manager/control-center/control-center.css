@@ -2529,6 +2529,122 @@
   font-size: var(--kilo-font-size-12); /* kilocode_change */
 }
 
+/* kilocode_change start (CannonBolt GW-038): settings to a file and back */
+.am-cc-settings-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--cb-text);
+  font: inherit;
+  font-size: var(--kilo-font-size-12);
+  cursor: pointer;
+}
+
+.am-cc-settings-open:hover {
+  background: var(--cb-elevated);
+  color: var(--cb-text-strong);
+}
+
+.am-cc-settings-open:focus-visible {
+  outline: 2px solid var(--cb-gold);
+  outline-offset: -2px;
+}
+
+.am-cc-settings-file {
+  width: min(640px, 100%);
+  max-height: 100%;
+  outline: none;
+}
+
+.am-cc-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--cb-border);
+  border-radius: 10px;
+}
+
+.am-cc-settings-row strong {
+  color: var(--cb-text-strong);
+  font-size: var(--kilo-font-size-13);
+  font-weight: 600;
+}
+
+.am-cc-settings-row .am-cc-btn {
+  flex: none;
+}
+
+.am-cc-settings-file .am-cc-notice {
+  margin: 0;
+}
+
+.am-cc-settings-file .am-cc-notice > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.am-cc-settings-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 60px;
+  max-height: 340px;
+  overflow: auto;
+}
+
+.am-cc-settings-preview h4 {
+  margin: 0 0 4px;
+  color: var(--cb-text-strong);
+  font-size: var(--kilo-font-size-12);
+  font-weight: 600;
+}
+
+.am-cc-settings-preview h4 span {
+  color: var(--cb-text-muted);
+  font-weight: 400;
+}
+
+.am-cc-settings-preview ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.am-cc-settings-preview li {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  padding: 5px 0;
+  border-top: 1px solid var(--cb-sep);
+  font-size: var(--kilo-font-size-12);
+}
+
+.am-cc-settings-preview li small,
+.am-cc-settings-preview li span {
+  color: var(--cb-text-muted);
+}
+
+.am-cc-settings-preview li strong,
+.am-cc-settings-preview li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.am-cc-settings-preview li strong {
+  color: var(--cb-text-strong);
+  font-weight: 550;
+}
+/* kilocode_change end */
+
 /* ── Narrow windows ───────────────────────────────────────────────────── */
 
 @media (max-width: 920px) {
@@ -2558,6 +2674,16 @@
     justify-content: center;
     font-size: 0;
   }
+
+  /* kilocode_change start (CannonBolt GW-038) */
+  .am-cc-settings-open {
+    justify-content: center;
+  }
+
+  .am-cc-settings-open span {
+    display: none;
+  }
+  /* kilocode_change end */
 
   .am-cc-editor {
     grid-template-columns: minmax(0, 1fr);

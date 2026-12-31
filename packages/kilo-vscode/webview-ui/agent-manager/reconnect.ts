@@ -22,7 +22,7 @@ export interface ReconnectTarget {
 
 /** Whether a new sign-in or key is what the account waits for. More credit is bought at the provider. */
 export const needsReconnect = (account: ReconnectAccount): boolean =>
-  account.waitsForUser === "expired" || account.waitsForUser === "banned"
+  account.waitsForUser === "expired" || account.waitsForUser === "banned" || account.waitsForUser === "no-key"
 
 export function reconnectTarget(providerId: string, account: ReconnectAccount, name: string): ReconnectTarget {
   const how = SIGN_INS.has(providerId) && !account.apiKey ? "sign-in" : "key"

@@ -10,6 +10,7 @@ import { useVSCode } from "../../src/context/vscode"
 import { ProvidersModal } from "../ProvidersModal"
 import { CombosPanel } from "./CombosPanel"
 import { UsagePanel } from "./UsagePanel"
+import { SettingsFileDialog } from "./SettingsFileDialog" // kilocode_change (CannonBolt GW-038)
 import { createGatewayClient } from "./gateway-client"
 import { connectedAccounts } from "./combo-draft"
 import { PanelHeader } from "./parts"
@@ -34,6 +35,10 @@ export const ControlCenter: Component<{ tab: ControlCenterTab; onTab: (tab: Cont
   const [providers, setProviders] = createSignal<GatewayProvider[]>([])
   const [combos, setCombos] = createSignal<Combo[]>([])
   const [online, setOnline] = createSignal<boolean>()
+  // kilocode_change start (CannonBolt GW-038): the settings file; an import shows the open tab anew
+  const [settingsOpen, setSettingsOpen] = createSignal(false)
+  const [imports, setImports] = createSignal(1)
+  // kilocode_change end
   let dialog: HTMLElement | undefined
 
   const loadProviders = async () => {
@@ -84,6 +89,14 @@ export const ControlCenter: Component<{ tab: ControlCenterTab; onTab: (tab: Cont
     void loadCombos()
   }
 
+  // kilocode_change start (CannonBolt GW-038)
+  const imported = () => {
+    setImports((count) => count + 1)
+    void loadProviders()
+    void loadCombos()
+  }
+  // kilocode_change end
+
   return (
     <div class="am-cc-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) props.onClose() }}>
       <section ref={dialog} class="am-cc" role="dialog" aria-modal="true" aria-label="Control Center" tabIndex={-1}>
@@ -116,6 +129,18 @@ export const ControlCenter: Component<{ tab: ControlCenterTab; onTab: (tab: Cont
             </For>
           </div>
           <div class="am-cc-rail-foot">
+            {/* kilocode_change start (CannonBolt GW-038) */}
+            <button
+              type="button"
+              class="am-cc-settings-open"
+              title="Back up or restore settings"
+              aria-label="Back up or restore settings"
+              onClick={() => setSettingsOpen(true)}
+            >
+              <Icon name="arrow-down-to-line" size="small" />
+              <span>Back up or restore</span>
+            </button>
+            {/* kilocode_change end */}
             <span
               class="am-cc-status"
               classList={{ "am-cc-status-on": online() === true, "am-cc-status-off": online() === false }}
@@ -128,6 +153,8 @@ export const ControlCenter: Component<{ tab: ControlCenterTab; onTab: (tab: Cont
           </div>
         </nav>
         <div class="am-cc-main">
+          {/* kilocode_change (CannonBolt GW-038): keyed, so an import mounts the open tab again */}
+          <Show when={imports()} keyed>
           <Switch>
             <Match when={props.tab === "providers"}>
               <div class="am-cc-panel am-cc-panel-providers">
@@ -142,7 +169,21 @@ export const ControlCenter: Component<{ tab: ControlCenterTab; onTab: (tab: Cont
               <UsagePanel client={client} combos={combos()} providers={providers()} />
             </Match>
           </Switch>
+          </Show>
         </div>
+        {/* kilocode_change start (CannonBolt GW-038) */}
+        <Show when={settingsOpen()}>
+          <SettingsFileDialog
+            client={client}
+            onImported={imported}
+            openProviders={() => {
+              setSettingsOpen(false)
+              select("providers")
+            }}
+            onClose={() => setSettingsOpen(false)}
+          />
+        </Show>
+        {/* kilocode_change end */}
         <button type="button" class="am-cc-icon-btn am-cc-close" aria-label="Close Control Center" title="Close (Esc)" onClick={props.onClose}>
           <Icon name="close" size="small" />
         </button>
