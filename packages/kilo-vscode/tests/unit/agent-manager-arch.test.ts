@@ -37,6 +37,7 @@ const TSX_FILES = [
   path.join(ROOT, "webview-ui/agent-manager/control-center/PrivacyCard.tsx"), // kilocode_change (CannonBolt SC-009)
   path.join(ROOT, "webview-ui/agent-manager/control-center/StrictCard.tsx"), // kilocode_change (CannonBolt IQ-018)
   path.join(ROOT, "webview-ui/agent-manager/control-center/SettingsFileDialog.tsx"), // kilocode_change (CannonBolt GW-038)
+  path.join(ROOT, "webview-ui/agent-manager/control-center/BudgetCard.tsx"), // kilocode_change (CannonBolt GW-026)
   path.join(ROOT, "webview-ui/agent-manager/control-center/parts.tsx"),
   path.join(ROOT, "webview-ui/agent-manager/control-center/empty-art.tsx"), // kilocode_change (CannonBolt UX-010)
   path.join(ROOT, "webview-ui/agent-manager/control-center/GatewayStatus.tsx"),

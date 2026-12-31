@@ -17,6 +17,8 @@ import {
   rowParts,
   type Tone,
 } from "./format"
+import { formatUsd, spendText, unpricedNote } from "./budget" // kilocode_change (CannonBolt GW-026)
+import { BudgetCard } from "./BudgetCard" // kilocode_change (CannonBolt GW-026)
 import type { GatewayClient } from "./gateway-client"
 import { PrivacyCard } from "./PrivacyCard"
 import { ConfirmDialog, EmptyState, NoticeBar, PanelHeader, RangeTabs, Skeleton, createNotice } from "./parts"
@@ -24,7 +26,7 @@ import type { Combo, GatewayProvider, UsageEvent, UsagePoint, UsageRange, UsageR
 
 type Breakdown = "provider" | "model" | "combo" | "account"
 type StatusFilter = "all" | "ok" | "error"
-type ChartMetric = "requests" | "tokens"
+type ChartMetric = "requests" | "tokens" | "spend" // kilocode_change (CannonBolt GW-026): spend
 
 const REFRESH_MS = 30_000
 const LOG_LIMIT = 100
@@ -174,6 +176,19 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
                     value={`${data().totals.estimatedShare > 0 ? "≈ " : ""}${formatCount(data().totals.tokensIn + data().totals.tokensOut)}`}
                     detail={`${formatCount(data().totals.tokensIn)} in · ${formatCount(data().totals.tokensOut)} out`}
                   />
+                  {/* kilocode_change start (CannonBolt GW-026) */}
+                  <Show when={data().totals.costUsd !== undefined}>
+                    <Kpi
+                      label="Spend"
+                      value={spendText(data().totals.costUsd ?? 0, data().totals.unpriced ?? 0)}
+                      detail={
+                        (data().totals.unpriced ?? 0) > 0
+                          ? `${formatCount(data().totals.unpriced ?? 0)} with no known price`
+                          : "estimated from list prices"
+                      }
+                    />
+                  </Show>
+                  {/* kilocode_change end */}
                   <Kpi
                     label="Failed over"
                     value={data().totals.requests ? formatPercent(data().totals.failoverRate) : "—"}
@@ -216,13 +231,13 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
                 <section class="am-cc-card">
                   <header class="am-cc-card-head">
                     <div>
-                      <h3>{metric() === "requests" ? "Requests" : "Tokens"}</h3>
+                      <h3>{metric() === "requests" ? "Requests" : metric() === "spend" ? "Spend" : "Tokens"}</h3>
                       <p>{rangeTitle(data().range)}</p>
                     </div>
                     <div class="am-cc-legend">
                       <Show
                         when={metric() === "requests"}
-                        fallback={<><span><i class="am-cc-swatch-in" />Input</span><span><i class="am-cc-swatch-out" />Output</span></>}
+                        fallback={metric() === "spend" ? undefined : <><span><i class="am-cc-swatch-in" />Input</span><span><i class="am-cc-swatch-out" />Output</span></>}
                       >
                         <span><i class="am-cc-swatch-ok" />Answered</span>
                         <span><i class="am-cc-swatch-fail" />Failed</span>
@@ -235,6 +250,13 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
                       <button type="button" role="radio" aria-checked={metric() === "tokens"} classList={{ "am-cc-segment-on": metric() === "tokens" }} onClick={() => setMetric("tokens")}>
                         Tokens
                       </button>
+                      {/* kilocode_change start (CannonBolt GW-026) */}
+                      <Show when={data().totals.costUsd !== undefined}>
+                        <button type="button" role="radio" aria-checked={metric() === "spend"} classList={{ "am-cc-segment-on": metric() === "spend" }} onClick={() => setMetric("spend")}>
+                          Spend
+                        </button>
+                      </Show>
+                      {/* kilocode_change end */}
                     </div>
                   </header>
                   <UsageChart series={data().series} metric={metric()} />
@@ -266,6 +288,7 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
                               <th class="am-cc-num">Success</th>
                               <th class="am-cc-num">Avg latency</th>
                               <th class="am-cc-num">Tokens</th>
+                              <Show when={data().totals.costUsd !== undefined}><th class="am-cc-num">Spend</th></Show>{/* kilocode_change (CannonBolt GW-026) */}
                               <th class="am-cc-num">Failed over</th>
                             </tr>
                           </thead>
@@ -295,6 +318,11 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
                                       {(share) => <span class="am-cc-muted"> · {formatPercent(share())} cached</span>}
                                     </Show>
                                   </td>
+                                  {/* kilocode_change start (CannonBolt GW-026) */}
+                                  <Show when={data().totals.costUsd !== undefined}>
+                                    <td class="am-cc-num" title={unpricedNote(row.unpriced ?? 0)}>{spendText(row.costUsd ?? 0, row.unpriced ?? 0)}</td>
+                                  </Show>
+                                  {/* kilocode_change end */}
                                   <td class="am-cc-num">{row.failoverRate > 0 ? formatPercent(row.failoverRate) : "—"}</td>
                                 </tr>
                               )}
@@ -306,6 +334,7 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
                   </section>
                 </Show>
 
+                <BudgetCard client={props.client} providers={props.providers} refreshed={data()} />{/* kilocode_change (CannonBolt GW-026) */}
                 <PrivacyCard client={props.client} />
 
                 <section class="am-cc-card">
@@ -422,6 +451,11 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
                                       </span>
                                     )}
                                   </Show>
+                                  {/* kilocode_change start (CannonBolt GW-026) */}
+                                  <Show when={(event.costUsd ?? 0) > 0}>
+                                    <span class="am-cc-muted" title="What this answer cost, estimated"> · {formatUsd(event.costUsd ?? 0)}</span>
+                                  </Show>
+                                  {/* kilocode_change end */}
                                 </td>
                               </tr>
                             )}
@@ -466,8 +500,13 @@ function UsageChart(props: { series: UsagePoint[]; metric: ChartMetric }) {
   const HEIGHT = 140
   const SLOT = 10
   const parts = (point: UsagePoint): [number, number] =>
-    props.metric === "requests" ? [Math.max(0, point.requests - point.failures), point.failures] : [point.tokensIn, point.tokensOut]
-  const peak = createMemo(() => Math.max(1, ...props.series.map((point) => parts(point)[0] + parts(point)[1])))
+    // kilocode_change start (CannonBolt GW-026): spend, whose days are often far below one dollar
+    props.metric === "requests"
+      ? [Math.max(0, point.requests - point.failures), point.failures]
+      : props.metric === "spend"
+        ? [point.costUsd ?? 0, 0]
+        : [point.tokensIn, point.tokensOut]
+  const peak = createMemo(() => Math.max(props.metric === "spend" ? 0.01 : 1, ...props.series.map((point) => parts(point)[0] + parts(point)[1])))
   const labels = createMemo(() => {
     const count = props.series.length
     if (!count) return []
@@ -477,12 +516,15 @@ function UsageChart(props: { series: UsagePoint[]; metric: ChartMetric }) {
   const describe = (point: UsagePoint) =>
     props.metric === "requests"
       ? `${pointLabel(point.at)}: ${formatCount(point.requests)} requests${point.failures ? `, ${formatCount(point.failures)} failed` : ""}`
-      : `${pointLabel(point.at)}: ${formatCount(point.tokensIn)} tokens in, ${formatCount(point.tokensOut)} out`
+      : props.metric === "spend"
+        ? `${pointLabel(point.at)}: ${formatUsd(point.costUsd ?? 0)}`
+        : `${pointLabel(point.at)}: ${formatCount(point.tokensIn)} tokens in, ${formatCount(point.tokensOut)} out`
+  // kilocode_change end
   return (
     <div class="am-cc-chart">
       <div class="am-cc-chart-plot">
-        <span class="am-cc-chart-peak">{formatCount(peak())}</span>
-        <svg viewBox={`0 0 ${Math.max(1, props.series.length) * SLOT} ${HEIGHT}`} preserveAspectRatio="none" role="img" aria-label={props.metric === "requests" ? "Requests over time" : "Tokens over time"}>
+        <span class="am-cc-chart-peak">{props.metric === "spend" ? formatUsd(peak()) : formatCount(peak())}</span>
+        <svg viewBox={`0 0 ${Math.max(1, props.series.length) * SLOT} ${HEIGHT}`} preserveAspectRatio="none" role="img" aria-label={props.metric === "requests" ? "Requests over time" : props.metric === "spend" ? "Spend over time" : "Tokens over time"}>
           <line class="am-cc-chart-grid" x1="0" x2={props.series.length * SLOT} y1={HEIGHT / 2} y2={HEIGHT / 2} />
           <For each={props.series}>
             {(point, index) => {
@@ -493,7 +535,7 @@ function UsageChart(props: { series: UsagePoint[]; metric: ChartMetric }) {
                   <title>{describe(point)}</title>
                   <rect class="am-cc-bar-hit" x={index() * SLOT} y="0" width={SLOT} height={HEIGHT} />
                   <rect
-                    classList={{ "am-cc-bar-ok": props.metric === "requests", "am-cc-bar-in": props.metric === "tokens" }}
+                    classList={{ "am-cc-bar-ok": props.metric === "requests", "am-cc-bar-in": props.metric !== "requests" }}
                     x={index() * SLOT + 1.5}
                     y={HEIGHT - lower()}
                     width={SLOT - 3}

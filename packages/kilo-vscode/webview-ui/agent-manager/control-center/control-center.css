@@ -2082,6 +2082,97 @@
   margin: 0 0 12px;
 }
 
+/* kilocode_change start - CannonBolt GW-026: the budget card */
+.am-cc-budget-meters,
+.am-cc-budget-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px 16px;
+  align-items: end;
+}
+
+.am-cc-budget-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-self: start;
+  color: var(--cb-text-muted);
+  font-size: var(--kilo-font-size-12);
+  font-variant-numeric: tabular-nums;
+}
+
+.am-cc-budget-meter strong {
+  color: var(--cb-text-strong);
+  font-size: var(--kilo-font-size-16);
+  font-weight: 650;
+}
+
+.am-cc-budget-label {
+  font-size: var(--kilo-font-size-11);
+  font-weight: 650;
+}
+
+.am-cc-budget-bar {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--cb-elevated);
+  box-shadow: inset 0 0 0 1px var(--cb-sep);
+}
+
+.am-cc-budget-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--cb-gold);
+}
+
+.am-cc-budget-near > span {
+  background: var(--cb-warn);
+}
+
+.am-cc-budget-reached > span {
+  background: var(--cb-bad);
+}
+
+.am-cc-budget-form {
+  margin-top: 14px;
+}
+
+.am-cc-budget-form .am-cc-segment,
+.am-cc-budget-form .am-cc-btn {
+  width: fit-content;
+}
+
+.am-cc-budget-free {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--cb-sep);
+  color: var(--cb-text);
+  font-size: var(--kilo-font-size-12);
+}
+
+.am-cc-budget-free p {
+  flex: 1 1 100%;
+  margin: 0;
+  color: var(--cb-text-muted);
+}
+
+.am-cc-budget-free strong {
+  color: var(--cb-text-strong);
+}
+
+.am-cc-budget-key {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+/* kilocode_change end */
+
 .am-cc-kpis {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
