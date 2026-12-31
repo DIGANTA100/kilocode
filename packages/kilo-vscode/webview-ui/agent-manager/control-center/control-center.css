@@ -2634,9 +2634,7 @@
 
 .am-cc-settings-preview li strong,
 .am-cc-settings-preview li span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .am-cc-settings-preview li strong {

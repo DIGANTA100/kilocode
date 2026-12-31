@@ -23,7 +23,7 @@ export type WizardProvider = {
   type?: string
   authStyle?: string
   baseUrl?: string
-  accounts: Array<{ hasKey: boolean }>
+  accounts: Array<{ id?: string; hasKey: boolean }>
   models: WizardModel[]
 }
 export type WizardModel = {
@@ -217,4 +217,41 @@ export function modelsToAdd<M extends WizardModel>(
       model.agentEnabled !== true &&
       (model.verified === true || passed(model.id)),
   )
+}
+
+/** The accounts the wizard added: those with a key now that had none when it opened. */
+export function accountsAdded(before: string[], provider: Pick<WizardProvider, "accounts"> | undefined): string[] {
+  return (provider?.accounts ?? []).flatMap((account) =>
+    account.hasKey && account.id && !before.includes(account.id) ? [account.id] : [],
+  )
+}
+
+/**
+ * Tested models already in Agent that answered just now (GW-038): nothing to add, but no failure either.
+ * A test tries every account, so the answer must come from an account the wizard `added`: another key's
+ * success says nothing about the new one. A provider without accounts has none to compare.
+ */
+export function answeredInAgent(
+  provider: { models: WizardModel[] },
+  tested: string[],
+  result: (modelId: string) => { ok: boolean; accounts?: string[] } | undefined,
+  added: string[],
+): number {
+  const ids = new Set(tested)
+  return provider.models.filter((model) => {
+    if (!ids.has(model.id) || model.chatEligible === false || model.agentEnabled !== true) return false
+    const found = result(model.id)
+    if (!found?.ok) return false
+    return !added.length || !found.accounts || found.accounts.some((id) => added.includes(id))
+  }).length
+}
+
+/** The last step's result in words: `offer` models can be added, `inAgent` more answered and are in Agent already. */
+export function wizardResultText(tested: number, offer: number, inAgent: number): string {
+  if (!offer && !inAgent)
+    return `None of the ${countText(tested, "tested model")} answered. Check the credential, or test models from the provider's model list.`
+  const answered = `${offer + inAgent} of ${countText(tested, "tested model")} answered.`
+  if (!offer) return `${answered} ${inAgent === 1 ? "It is" : "They are"} already in Agent.`
+  if (!inAgent) return `${answered} Add them to Agent:`
+  return `${answered} ${inAgent} ${inAgent === 1 ? "is" : "are"} already in Agent. Add the rest:`
 }

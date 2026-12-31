@@ -200,8 +200,8 @@ export function SettingsFileDialog(props: {
                         {(item) => (
                           <li>
                             <small>{areaLabel(item)}</small>
-                            <strong title={item.name}>{item.name}</strong>
-                            <span title={item.detail}>{item.detail}</span>
+                            <strong>{item.name}</strong>
+                            <span>{item.detail}</span>
                           </li>
                         )}
                       </For>
