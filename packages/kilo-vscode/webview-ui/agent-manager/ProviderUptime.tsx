@@ -40,9 +40,18 @@ export function createProviderUptime(vscode: ReturnType<typeof useVSCode>) {
     "health",
   )
   const [report, setReport] = createSignal<UptimeReport>()
+  // Breakers newer than the provider list's, until the next list.
+  const [newer, setNewer] = createSignal<UptimeReport["providers"]>({})
   const load = async () => {
     const next = await client.request<UptimeReport>("usage.health").catch(() => undefined)
-    if (next?.providers) setReport(next)
+    if (!next?.providers) return
+    setReport(next)
+    setNewer(next.providers)
+  }
+  /** A new provider list came: its breakers count until the next answer, also if there is none. */
+  const relist = () => {
+    setNewer({})
+    void load()
   }
   onMount(() => void load())
   const timer = setInterval(() => {
@@ -52,7 +61,10 @@ export function createProviderUptime(vscode: ReturnType<typeof useVSCode>) {
     clearInterval(timer)
     client.dispose()
   })
-  return { report, load }
+  /** The provider's breaker as last heard, so everything on the page says the same. */
+  const breakerOf = (provider: { id: string; breaker?: ProviderBreaker }) =>
+    newer()[provider.id]?.breaker ?? provider.breaker
+  return { report, relist, breakerOf }
 }
 
 interface UptimeProps {
@@ -63,8 +75,7 @@ interface UptimeProps {
 
 /** The line on a provider's card. */
 export const UptimeLine: Component<UptimeProps & { usable: boolean }> = (props) => {
-  const line = () =>
-    props.report?.recording ? uptimeLine(props.uptime, props.uptime?.breaker ?? props.breaker, props.usable) : undefined
+  const line = () => (props.report?.recording ? uptimeLine(props.uptime, props.breaker, props.usable) : undefined)
   return (
     <Show when={line()}>
       {(value) => (
@@ -79,7 +90,7 @@ export const UptimeLine: Component<UptimeProps & { usable: boolean }> = (props) 
 
 /** The section on a provider's page: rate, times, breaker and the 24 hours. */
 export const UptimeCard: Component<UptimeProps> = (props) => {
-  const state = () => uptimeState(props.uptime?.breaker ?? props.breaker)
+  const state = () => uptimeState(props.breaker)
   const summary = () => {
     if (!props.report?.recording) return "Usage recording is off, so Gateway-Lite counts nothing here."
     return props.uptime?.attempts ? answeredNote(props.uptime) : "No request went to this provider yet."

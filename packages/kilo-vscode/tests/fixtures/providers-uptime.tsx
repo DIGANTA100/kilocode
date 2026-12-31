@@ -124,13 +124,17 @@ try {
 
   // Its page: the four figures and an hour each.
   card("GROQ").click()
-  await until("the page has the section", section)
+  // The list was read before the last failure; the answer that comes after it knows better.
+  await until("the section has the newest state", () => section()?.textContent?.includes("1 of 3 failures in a row"))
   assert.deepEqual(
     [...section()!.querySelectorAll("dl > div")].map((item) => item.textContent),
     ["Answered90%", "Typical time (p50)1.20 s", "Slow answers (p95)4.10 s", "State1 of 3 failures in a row"],
   )
   assert.equal(section()!.querySelectorAll(".am-providers-uptime-strip i").length, 24)
   assert.equal(section()!.querySelector("p")?.textContent, "9 of 10 requests answered in the last 24 hours.")
+
+  // The notice above the section goes by the same answer.
+  assert.equal(root.querySelector(".am-providers-breaker strong")?.textContent, "1 of 3 failures in a row")
 
   // A new list asks again, and the breaker that comes with it shows at once.
   report.providers.groq = {
@@ -141,13 +145,13 @@ try {
   press("↻ Refresh")
   await until("the card says it rests", () => line("GROQ")?.startsWith("Resting · back in 40 s · 90% answered"))
 
-  // Gateway-Lite can't say: the last answer stays, and no error is shown for it.
+  // Gateway-Lite can't say: the last figures stay with the new list's breaker, and no error is shown for it.
   state.health = { ok: false, error: "nope" }
   const asked = requests.filter((action) => action === "usage.health").length
   press("↻ Refresh")
   await until("it asked again", () => requests.filter((action) => action === "usage.health").length > asked)
   await new Promise((resolve) => setTimeout(resolve, 30))
-  assert(line("GROQ")?.startsWith("Resting"))
+  assert.equal(line("GROQ"), "90% answered · p50 1.20 s · p95 4.10 s")
   assert(!text().includes("nope"))
 
   // The usage ledger is off: nothing on the cards, and the page says why.
