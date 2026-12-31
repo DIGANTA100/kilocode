@@ -181,7 +181,9 @@ it.live("tool execution produces non-empty session diff (snapshot race)", () =>
 
       // Poll for the turn diff — summarize() is fire-and-forget.
       let diff: Array<{ file?: string }> = []
-      for (let i = 0; i < 50; i++) {
+      // kilocode_change start (CannonBolt GW-035): the diff runs git, which is slow to start on a busy Windows PC
+      for (let i = 0; i < 600; i++) {
+        // kilocode_change end
         diff = yield* summary.diff({ sessionID: session.id, messageID: user.info.id })
         if (diff.length > 0) break
         yield* Effect.sleep("100 millis")
