@@ -46,6 +46,7 @@ const { VSCodeProvider } = await import("../../webview-ui/src/context/vscode")
 const { post } = await import("../../webview-ui/src/utils/webview-message")
 const { STRICT_EVENT } = await import("../../webview-ui/agent-manager/control-center/open")
 const { ProviderModelsSelector } = await import("../../webview-ui/src/components/chat/ProviderModelsSelector")
+const { answerNames } = await import("../../webview-ui/src/utils/answer-details")
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 10))
 const answers: Record<string, unknown> = {
@@ -136,5 +137,11 @@ window.dispatchEvent(new window.Event("focus"))
 await answer()
 assert.deepEqual(names(), ["Auto", "My combo", "Flash"])
 assert.equal(label(), "Combos & models")
+
+// CannonBolt IQ-020: the line under an answer names the provider as this menu does.
+assert.deepEqual(answerNames({ providerID: "cannonbolt", modelID: "gemini/flash" }, undefined), {
+  model: "flash",
+  provider: "Google AI Studio",
+})
 
 process.exit(0)

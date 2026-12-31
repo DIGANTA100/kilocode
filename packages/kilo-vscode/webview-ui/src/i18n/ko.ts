@@ -1368,6 +1368,12 @@ export const dict = {
   "chat.throughput.tooltip.missing": "Throughput metrics unavailable for this turn.",
   "chat.answeredBy": "답변: {{models}}",
   "chat.answeredBy.tooltip": "{{picked}}을(를) 선택했지만 이 답변은 {{models}}에서 왔습니다.",
+  "settings.display.answerDetails.title": "답변 세부 정보 표시",
+  "settings.display.answerDetails.description":
+    "각 답변 아래에 답변한 모델, 제공자, 토큰 수, 시간을 한 줄로 표시합니다.",
+  "chat.answerDetails.tokens": "보낸 토큰 {{input}}개, 받은 토큰 {{output}}개",
+  "chat.answerDetails.tokensCached": "보낸 토큰 {{input}}개(캐시 {{cached}}개), 받은 토큰 {{output}}개",
+  "chat.answerDetails.time": "도구 실행과 대기를 뺀 모델 작업 시간",
 
   "settings.providers.defaultModel.title": "기본 모델",
   "settings.providers.defaultModel.description": "대화의 기본 모델",

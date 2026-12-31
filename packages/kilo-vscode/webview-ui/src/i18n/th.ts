@@ -1367,6 +1367,12 @@ export const dict = {
   "chat.throughput.tooltip.missing": "Throughput metrics unavailable for this turn.",
   "chat.answeredBy": "ตอบโดย {{models}}",
   "chat.answeredBy.tooltip": "คุณเลือก {{picked}} แต่คำตอบนี้มาจาก {{models}}",
+  "settings.display.answerDetails.title": "แสดงรายละเอียดคำตอบ",
+  "settings.display.answerDetails.description":
+    "แสดงบรรทัดใต้แต่ละคำตอบที่บอกโมเดลที่ตอบ ผู้ให้บริการ จำนวนโทเค็น และเวลา",
+  "chat.answerDetails.tokens": "ส่ง {{input}} โทเค็น รับ {{output}} โทเค็น",
+  "chat.answerDetails.tokensCached": "ส่ง {{input}} โทเค็น (จากแคช {{cached}}) รับ {{output}} โทเค็น",
+  "chat.answerDetails.time": "เวลาที่โมเดลทำงาน ไม่รวมเครื่องมือและการรอ",
 
   "settings.providers.defaultModel.title": "โมเดลเริ่มต้น",
   "settings.providers.defaultModel.description": "โมเดลหลักสำหรับบทสนทนา",

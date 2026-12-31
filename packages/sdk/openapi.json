@@ -34241,6 +34241,9 @@
             "required": ["providerID", "modelID"],
             "additionalProperties": false
           },
+          "route": {
+            "type": "string"
+          },
           "generationID": {
             "type": "string"
           },

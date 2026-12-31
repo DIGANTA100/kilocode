@@ -20,6 +20,7 @@ import {
   type PickerCombo,
   type PickerOption,
 } from "../../../../src/shared/gateway-picker"
+import { rememberProviderNames } from "../../utils/answer-details" // kilocode_change (CannonBolt IQ-020)
 import { KILO_AUTO } from "../../../../src/shared/provider-model"
 import { STRICT_EVENT, controlCenterAvailable, openControlCenter } from "../../../agent-manager/control-center/open"
 
@@ -130,6 +131,7 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
       setLoaded(true)
       if (message.ok && Array.isArray(message.data)) {
         setProviders(message.data as ProviderEntry[])
+        rememberProviderNames(message.data as ProviderEntry[]) // kilocode_change (CannonBolt IQ-020)
         setLoadError("")
         attempts = 0
       } else if (!message.ok) {

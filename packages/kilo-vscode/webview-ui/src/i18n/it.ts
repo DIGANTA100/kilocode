@@ -1255,6 +1255,12 @@ export const dict = {
   "chat.throughput.tooltip.missing": "Throughput metrics unavailable for this turn.",
   "chat.answeredBy": "Risposta di {{models}}",
   "chat.answeredBy.tooltip": "Hai scelto {{picked}}. Questa risposta è arrivata da {{models}}.",
+  "settings.display.answerDetails.title": "Mostra i dettagli della risposta",
+  "settings.display.answerDetails.description":
+    "Mostra sotto ogni risposta una riga con il modello che ha risposto, il suo provider, i token e il tempo.",
+  "chat.answerDetails.tokens": "{{input}} token inviati, {{output}} ricevuti",
+  "chat.answerDetails.tokensCached": "{{input}} token inviati ({{cached}} dalla cache), {{output}} ricevuti",
+  "chat.answerDetails.time": "Tempo di lavoro del modello, senza strumenti e attese",
 
   "settings.providers.defaultModel.title": "Modello predefinito",
   "settings.providers.defaultModel.description": "Modello principale per le conversazioni",

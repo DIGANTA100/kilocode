@@ -1358,6 +1358,13 @@ export const dict = {
   "chat.throughput.tooltip.missing": "Throughput metrics unavailable for this turn.",
   "chat.answeredBy": "أجاب: {{models}}",
   "chat.answeredBy.tooltip": "اخترت {{picked}}. جاءت هذه الإجابة من {{models}}.",
+  "settings.display.answerDetails.title": "إظهار تفاصيل الإجابة",
+  "settings.display.answerDetails.description":
+    "إظهار سطر أسفل كل إجابة يذكر النموذج الذي أجاب ومزوّده وعدد الرموز والوقت.",
+  "chat.answerDetails.tokens": "أُرسل {{input}} رمزًا واستُلم {{output}}",
+  "chat.answerDetails.tokensCached":
+    "أُرسل {{input}} رمزًا (منها {{cached}} من ذاكرة التخزين المؤقت) واستُلم {{output}}",
+  "chat.answerDetails.time": "الوقت الذي عمل فيه النموذج، دون الأدوات والانتظار",
 
   "settings.providers.defaultModel.title": "النموذج الافتراضي",
   "settings.providers.defaultModel.description": "النموذج الأساسي للمحادثات",

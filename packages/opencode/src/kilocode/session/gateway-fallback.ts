@@ -3,7 +3,10 @@
 // When a CannonBolt Gateway combo falls back to another model, the gateway names the model it
 // meant to use in X-CB-Fallback-From and the model that answered in X-CB-Route. The step records
 // the model that answered (the step-finish part's `model`), so the chat can show it next to the
-// one the user picked. Answers without the header record nothing.
+// one the user picked.
+//
+// IQ-020: the route is recorded on every step the gateway answered (the step-finish part's `route`), because
+// "Auto" or a combo doesn't say which model answered. It is kept apart from `model`, which means a fallback.
 import type { ProviderMetadata } from "@opencode-ai/llm"
 import { ProviderV2 } from "@opencode-ai/core/provider"
 import { ModelV2 } from "@opencode-ai/core/model"
@@ -29,9 +32,16 @@ export namespace CannonBoltFallback {
   export function write(metadata: ProviderMetadata | undefined, headers: Record<string, string> | undefined) {
     const fallbackFrom = id(header(headers, FALLBACK_HEADER))
     const route = id(header(headers, ROUTE_HEADER))
-    if (!fallbackFrom || !route) return metadata
+    if (!route) return metadata
     const current = isRecord(metadata?.[ns]) ? metadata[ns] : {}
-    return { ...metadata, [ns]: { ...current, route, fallbackFrom } } satisfies ProviderMetadata
+    const next = { ...current, route, ...(fallbackFrom ? { fallbackFrom } : {}) }
+    return { ...metadata, [ns]: next } satisfies ProviderMetadata
+  }
+
+  /** IQ-020: the model that answered the step (provider/model), as the gateway named it. */
+  export function route(metadata: ProviderMetadata | undefined) {
+    const current = metadata?.[ns]
+    return isRecord(current) ? id(current.route) : undefined
   }
 
   /** The model that answered a fallen-back step, under the gateway provider the step used. */

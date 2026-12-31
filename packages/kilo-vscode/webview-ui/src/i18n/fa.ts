@@ -1376,6 +1376,12 @@ export const dict = {
   "chat.throughput.tooltip.missing": "معیارهای توان عملیاتی برای این نوبت در دسترس نیست.",
   "chat.answeredBy": "پاسخ از {{models}}",
   "chat.answeredBy.tooltip": "شما {{picked}} را انتخاب کردید. این پاسخ از {{models}} آمد.",
+  "settings.display.answerDetails.title": "نمایش جزئیات پاسخ",
+  "settings.display.answerDetails.description":
+    "زیر هر پاسخ یک خط با مدلی که پاسخ داده، ارائه‌دهندهٔ آن، توکن‌ها و زمان نشان داده شود.",
+  "chat.answerDetails.tokens": "{{input}} توکن ارسال و {{output}} دریافت شد",
+  "chat.answerDetails.tokensCached": "{{input}} توکن ارسال شد ({{cached}} از حافظهٔ نهان) و {{output}} دریافت شد",
+  "chat.answerDetails.time": "زمان کار مدل، بدون ابزارها و انتظار",
 
   "settings.providers.defaultModel.title": "مدل پیش‌فرض",
   "settings.providers.defaultModel.description": "مدل اصلی برای مکالمات",

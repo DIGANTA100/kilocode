@@ -240,6 +240,7 @@ function loadedSettings(message: ExtensionMessage): Record<string, unknown> | un
     }
   }
   if (message.type === "throughputSettingLoaded") return { showTokenThroughput: message.visible }
+  if (message.type === "answerDetailsSettingLoaded") return { showAnswerDetails: message.visible } // kilocode_change (CannonBolt IQ-020)
   if (message.type === "autoApprovalReasonSettingLoaded") return { showAutoApprovalReason: message.visible }
   if (message.type === "pushFixesSettingLoaded") return { "agentManager.pushFixes": message.enabled }
   if (message.type === "shortcutHintsSettingLoaded") return { showShortcutHints: message.visible }

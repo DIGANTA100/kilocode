@@ -1397,6 +1397,12 @@ export const dict = {
   "chat.throughput.tooltip.missing": "Throughput metrics unavailable for this turn.",
   "chat.answeredBy": "Ответ: {{models}}",
   "chat.answeredBy.tooltip": "Вы выбрали {{picked}}. Этот ответ дала модель {{models}}.",
+  "settings.display.answerDetails.title": "Показывать сведения об ответе",
+  "settings.display.answerDetails.description":
+    "Показывать под каждым ответом строку с ответившей моделью, её провайдером, токенами и временем.",
+  "chat.answerDetails.tokens": "Отправлено токенов: {{input}}, получено: {{output}}",
+  "chat.answerDetails.tokensCached": "Отправлено токенов: {{input}} (из кэша: {{cached}}), получено: {{output}}",
+  "chat.answerDetails.time": "Время работы модели без инструментов и ожидания",
 
   "settings.providers.defaultModel.title": "Модель по умолчанию",
   "settings.providers.defaultModel.description": "Основная модель для разговоров",

@@ -534,12 +534,45 @@
 }
 /* kilocode_change end */
 
+/* kilocode_change start - CannonBolt IQ-020: what really answered, one quiet line under each answer. The small
+ * font is on the texts: the lane's width is in ch, so a smaller font on the line itself would narrow it. */
+[data-component="answer-details"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* The answer's own actions, hidden until hovered, already leave room above. */
+  margin-top: -8px;
+  color: var(--vscode-descriptionForeground);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+[data-component="answer-details"] > span {
+  font-family: var(--font-family-sans);
+  font-size: var(--kilo-font-size-11);
+  line-height: var(--line-height-normal);
+}
+
+[data-slot="answer-details-models"] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-slot="answer-details-tokens"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+/* kilocode_change end */
+
 /* Treat every chat host as a readable document. User messages, assistant
    prose, tool calls, diffs, and the composer all share one centered lane. */
 .chat-view .vscode-session-turn-user,
 .chat-view .vscode-session-turn-diffs,
 .chat-view .error-card,
 .chat-view [data-component="assistant-answered-by"],
+.chat-view [data-component="answer-details"],
 .chat-view [data-component="tool-part-wrapper"] {
   width: 100%;
   max-width: var(--chat-readable-width);

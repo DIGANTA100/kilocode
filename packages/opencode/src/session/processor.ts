@@ -713,6 +713,7 @@ const layer = Layer.effect(
                 modelID: ctx.model.id,
                 selected: ctx.assistantMessage.modelID,
               }) ?? CannonBoltFallback.read(value.providerMetadata, ctx.model.providerID)
+            const route = CannonBoltFallback.route(value.providerMetadata) // CannonBolt IQ-020
             const generationID = KiloSessionProcessor.generationID(value.providerMetadata)
             const vercelID = KiloResponseMetadata.read(value.providerMetadata)
             // kilocode_change end
@@ -751,6 +752,7 @@ const layer = Layer.effect(
               type: "step-finish",
               time: { start: startDate, end: endDate, elapsed: elapsedMs }, // kilocode_change
               ...(model ? { model } : {}), // kilocode_change
+              ...(route ? { route } : {}), // kilocode_change - CannonBolt IQ-020
               ...(generationID ? { generationID } : {}), // kilocode_change
               ...(vercelID ? { vercelID } : {}), // kilocode_change
               ...(metrics ? { metrics } : {}), // kilocode_change

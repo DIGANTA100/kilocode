@@ -26,6 +26,8 @@ interface DisplayContextValue {
   // every AssistantMessage and the aggregated row in TaskHeader, so flipping
   // the setting once updates both surfaces without round-trips.
   throughputVisible: Accessor<boolean>
+  // kilocode_change - CannonBolt IQ-020: the line under each answer that says which model answered.
+  answerDetailsVisible: Accessor<boolean>
   // Whether the "why was this tool call approved" line renders on tool calls.
   autoApprovalReasonVisible: Accessor<boolean>
 }
@@ -38,12 +40,14 @@ export const DisplayProvider: ParentComponent = (props) => {
   const reasoningDisplay = createMemo(() => resolveReasoningDisplay(config()))
   const [fontSize, setFontSizeSignal] = createSignal(readFontSize())
   const [throughputVisible, setThroughputVisible] = createSignal(true)
+  const [answerDetailsVisible, setAnswerDetailsVisible] = createSignal(true) // kilocode_change (CannonBolt IQ-020)
   const [autoApprovalReasonVisible, setAutoApprovalReasonVisible] = createSignal(true)
 
-  // Request both toggles once on mount; the extension posts back
+  // Request the toggles once on mount; the extension posts back
   // (and onDidChangeConfiguration forwards subsequent edits).
   onMount(() => {
     vscode.postMessage({ type: "requestThroughputSetting" })
+    vscode.postMessage({ type: "requestAnswerDetailsSetting" }) // kilocode_change (CannonBolt IQ-020)
     vscode.postMessage({ type: "requestAutoApprovalReasonSetting" })
   })
 
@@ -51,6 +55,7 @@ export const DisplayProvider: ParentComponent = (props) => {
     if (message.type === "ready" && message.fontSize !== undefined) setFontSizeSignal(clampFontSize(message.fontSize))
     if (message.type === "fontSizeChanged") setFontSizeSignal(clampFontSize(message.fontSize))
     if (message.type === "throughputSettingLoaded") setThroughputVisible(Boolean(message.visible))
+    if (message.type === "answerDetailsSettingLoaded") setAnswerDetailsVisible(message.visible) // kilocode_change (CannonBolt IQ-020)
     if (message.type === "autoApprovalReasonSettingLoaded") setAutoApprovalReasonVisible(Boolean(message.visible))
   })
 
@@ -72,6 +77,7 @@ export const DisplayProvider: ParentComponent = (props) => {
           vscode.postMessage({ type: "updateSetting", key: "fontSize", value: next })
         },
         throughputVisible,
+        answerDetailsVisible, // kilocode_change (CannonBolt IQ-020)
         autoApprovalReasonVisible,
       }}
     >

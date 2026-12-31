@@ -1340,6 +1340,11 @@
           "default": true,
           "description": "Show tokens-per-second (prompt-processing / text-generation) badges on assistant messages and the task header"
         },
+        "cannonbolt.agent.showAnswerDetails": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a line under each answer with the model that answered, its provider, the tokens and the time"
+        },
         "cannonbolt.agent.showAutoApprovalReason": {
           "type": "boolean",
           "default": true,

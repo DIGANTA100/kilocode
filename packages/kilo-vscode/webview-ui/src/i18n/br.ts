@@ -1410,6 +1410,12 @@ export const dict = {
   "chat.throughput.tooltip.missing": "Métricas de taxa de tokens indisponíveis para este turno.",
   "chat.answeredBy": "Respondido por {{models}}",
   "chat.answeredBy.tooltip": "Você escolheu {{picked}}. Esta resposta veio de {{models}}.",
+  "settings.display.answerDetails.title": "Mostrar detalhes da resposta",
+  "settings.display.answerDetails.description":
+    "Mostrar uma linha abaixo de cada resposta com o modelo que respondeu, o provedor, os tokens e o tempo.",
+  "chat.answerDetails.tokens": "{{input}} tokens enviados, {{output}} recebidos",
+  "chat.answerDetails.tokensCached": "{{input}} tokens enviados ({{cached}} deles do cache), {{output}} recebidos",
+  "chat.answerDetails.time": "Tempo em que o modelo trabalhou, sem ferramentas nem espera",
 
   "settings.providers.defaultModel.title": "Modelo padrão",
   "settings.providers.defaultModel.description": "Modelo principal para conversas",

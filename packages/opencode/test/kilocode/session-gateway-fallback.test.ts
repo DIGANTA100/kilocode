@@ -192,11 +192,21 @@ describe("CannonBolt IQ-009: the gateway's fallback headers", () => {
     expect(CannonBoltFallback.read(metadata, ref.providerID)).toEqual({ providerID: ref.providerID, modelID: served })
   })
 
-  test("record nothing without a fallback: the planned model answered", () => {
-    expect(CannonBoltFallback.write(undefined, { "x-cb-route": "a/big" })).toBeUndefined()
+  test("name no other model without a fallback: the planned model answered", () => {
+    const planned = CannonBoltFallback.write(undefined, { "x-cb-route": "a/big" })
+    expect(CannonBoltFallback.read(planned, ref.providerID)).toBeUndefined()
     expect(CannonBoltFallback.write(undefined, { "x-cb-fallback-from": "a/big" })).toBeUndefined()
     expect(CannonBoltFallback.read(undefined, ref.providerID)).toBeUndefined()
     expect(CannonBoltFallback.read({ cannonbolt: { route: "b/small" } }, ref.providerID)).toBeUndefined()
+  })
+
+  // CannonBolt IQ-020: "Auto" or a combo doesn't say which model answered, so the route is kept either way.
+  test("keep the route of every answer, with or without a fallback", () => {
+    expect(CannonBoltFallback.route(CannonBoltFallback.write(undefined, { "X-CB-Route": "a/big" }))).toBe("a/big")
+    expect(CannonBoltFallback.route(fellBack)).toBe("b/small")
+    expect(CannonBoltFallback.write(undefined, { "x-cb-route": "a big" })).toBeUndefined()
+    expect(CannonBoltFallback.route({ cannonbolt: { route: "a/big\nsecret" } })).toBeUndefined()
+    expect(CannonBoltFallback.route(undefined)).toBeUndefined()
   })
 
   test("refuse values a header cannot carry", () => {
@@ -252,7 +262,14 @@ describe("CannonBolt IQ-009: the gateway's fallback headers", () => {
               LLMEvent.stepStart({ index: 0 }),
               LLMEvent.stepFinish({ index: 0, reason: "tool-calls", usage: usage(), providerMetadata: fellBack }),
               LLMEvent.stepStart({ index: 1 }),
-              LLMEvent.stepFinish({ index: 1, reason: "stop", usage: usage() }),
+              LLMEvent.stepFinish({
+                index: 1,
+                reason: "tool-calls",
+                usage: usage(),
+                providerMetadata: { cannonbolt: { route: "a/big" } },
+              }),
+              LLMEvent.stepStart({ index: 2 }),
+              LLMEvent.stepFinish({ index: 2, reason: "stop", usage: usage() }),
               LLMEvent.finish({ reason: "stop", usage: usage() }),
             )
             const { msg, handle, input } = yield* setup(dir)
@@ -261,7 +278,10 @@ describe("CannonBolt IQ-009: the gateway's fallback headers", () => {
             expect(steps.map((part) => part.model)).toEqual([
               { providerID: ref.providerID, modelID: served },
               undefined,
+              undefined,
             ])
+            // CannonBolt IQ-020: the route is kept on every step the gateway answered.
+            expect(steps.map((part) => part.route)).toEqual(["b/small", "a/big", undefined])
           }),
         { git: true },
       ),
