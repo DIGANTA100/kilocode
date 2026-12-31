@@ -18,7 +18,13 @@ import {
 } from "./provider-uptime"
 
 const REFRESH_MS = 30_000
-const toneClass = (tone: Tone) => `am-cc-tone-${tone}`
+const TONES: Record<Tone, string> = {
+  good: "am-cc-tone-good",
+  warn: "am-cc-tone-warn",
+  bad: "am-cc-tone-bad",
+  muted: "am-cc-tone-muted",
+}
+const toneClass = (tone: Tone) => TONES[tone]
 
 /**
  * Asks Gateway-Lite how the providers did, now and every 30 seconds while the page is visible. A failed
