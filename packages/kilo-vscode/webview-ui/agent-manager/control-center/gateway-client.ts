@@ -17,6 +17,7 @@ export type GatewayAction =
   | "combos.test"
   | "combos.stats"
   | "usage.summary"
+  | "usage.health" // kilocode_change (CannonBolt GW-035)
   | "usage.requests"
   | "usage.task"
   | "usage.reset"

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "bun:test"
+import { afterEach, describe, expect, it, setDefaultTimeout } from "bun:test" // kilocode_change (CannonBolt GW-035)
 import { readFileSync } from "node:fs"
 import * as fs from "node:fs/promises"
 import * as path from "node:path"
@@ -7,6 +7,9 @@ import { Project } from "ts-morph"
 import type { Host } from "../../src/agent-manager/host"
 import { repoName, validateCloneUrl } from "../../src/agent-manager/project/clone"
 import { samePath } from "../../src/agent-manager/project/paths"
+
+// kilocode_change (CannonBolt GW-035): each test starts several git processes, which takes seconds on a busy PC
+setDefaultTimeout(90_000)
 
 // Compile the actual adapter methods without loading its unrelated panel/provider imports.
 const source = new Project().addSourceFileAtPath(path.join(import.meta.dir, "../../src/agent-manager/vscode-host.ts"))
