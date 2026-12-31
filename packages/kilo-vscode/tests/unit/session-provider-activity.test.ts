@@ -49,5 +49,5 @@ describe("SessionProvider activity", () => {
     } finally {
       unlinkSync(file)
     }
-  }, 15_000)
+  }, 90_000) // kilocode_change - CannonBolt IQ-020: it bundles the whole chat (7 to 9 s), and a busy PC takes several times that
 })
