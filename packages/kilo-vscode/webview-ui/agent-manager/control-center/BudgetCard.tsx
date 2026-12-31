@@ -123,7 +123,7 @@ export function BudgetCard(props: { client: GatewayClient; providers: Connected[
   return (
     <Show when={budget()}>
       {(saved) => (
-        <section class="am-cc-card am-cc-budget">
+        <section class="am-cc-card">
           <header class="am-cc-card-head">
             <div>
               <h3>Budget</h3>
