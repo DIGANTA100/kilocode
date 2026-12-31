@@ -1314,6 +1314,11 @@ export const dict = {
   "chat.throughput.tooltip.missing": "Throughput metrics unavailable for this turn.",
   "chat.answeredBy": "回答模型：{{models}}",
   "chat.answeredBy.tooltip": "你选择了 {{picked}}，此回答来自 {{models}}。",
+  "settings.display.answerDetails.title": "显示回答详情",
+  "settings.display.answerDetails.description": "在每个回答下方用一行显示作答的模型、提供商、令牌数和用时。",
+  "chat.answerDetails.tokens": "已发送 {{input}} 个令牌，已接收 {{output}} 个",
+  "chat.answerDetails.tokensCached": "已发送 {{input}} 个令牌（其中 {{cached}} 个来自缓存），已接收 {{output}} 个",
+  "chat.answerDetails.time": "模型工作的时间，不含工具和等待",
 
   "settings.providers.defaultModel.title": "默认模型",
   "settings.providers.defaultModel.description": "对话的主要模型",

@@ -1393,6 +1393,12 @@ export const dict = {
   "chat.throughput.tooltip.missing": "Throughput metrics unavailable for this turn.",
   "chat.answeredBy": "回答: {{models}}",
   "chat.answeredBy.tooltip": "{{picked}} を選択しましたが、この回答は {{models}} によるものです。",
+  "settings.display.answerDetails.title": "回答の詳細を表示",
+  "settings.display.answerDetails.description":
+    "各回答の下に、回答したモデル、プロバイダー、トークン数、時間を 1 行で表示します。",
+  "chat.answerDetails.tokens": "送信 {{input}} トークン、受信 {{output}} トークン",
+  "chat.answerDetails.tokensCached": "送信 {{input}} トークン（うちキャッシュ {{cached}}）、受信 {{output}} トークン",
+  "chat.answerDetails.time": "モデルが動作した時間（ツールの実行と待ち時間を除く）",
 
   "settings.providers.defaultModel.title": "デフォルトモデル",
   "settings.providers.defaultModel.description": "会話のプライマリモデル",

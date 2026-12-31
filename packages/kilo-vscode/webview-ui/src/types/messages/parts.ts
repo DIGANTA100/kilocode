@@ -98,6 +98,8 @@ export interface StepFinishPart extends BasePart {
     providerID: string
     modelID: string
   }
+  /** The model Gateway-Lite answered with (provider/model), also without a fallback (CannonBolt IQ-020). */
+  route?: string
   generationID?: string
   vercelID?: string
   cost?: number

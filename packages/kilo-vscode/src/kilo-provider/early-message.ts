@@ -6,6 +6,7 @@ import type { SuggestionContext } from "./handlers/suggestion"
 import type { KiloClient } from "@kilocode/sdk/v2/client"
 import { buildChatSettingsMessage } from "./chat-settings"
 import { buildThroughputSettingMessage } from "./throughput-settings"
+import { buildAnswerDetailsSettingMessage } from "./answer-details-settings" // kilocode_change (CannonBolt IQ-020)
 import { buildAutoApprovalReasonSettingMessage } from "./auto-approval-reason-settings"
 import type { ModelUsageMessage } from "./model-usage"
 
@@ -144,6 +145,12 @@ export async function routeEarlyMessage(
     ctx.post(buildThroughputSettingMessage())
     return true
   }
+  // kilocode_change start (CannonBolt IQ-020)
+  if (message.type === "requestAnswerDetailsSetting") {
+    ctx.post(buildAnswerDetailsSettingMessage())
+    return true
+  }
+  // kilocode_change end
   if (message.type === "requestAutoApprovalReasonSetting") {
     ctx.post(buildAutoApprovalReasonSettingMessage())
     return true

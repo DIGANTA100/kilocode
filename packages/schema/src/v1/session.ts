@@ -250,6 +250,8 @@ export const StepFinishPart = Schema.Struct({
       modelID: Model.ID,
     }),
   ),
+  // CannonBolt IQ-020: the model Gateway-Lite answered with (provider/model), also without a fallback.
+  route: Schema.optional(Schema.String),
   generationID: Schema.optional(Schema.String),
   vercelID: Schema.optional(Schema.String),
   metrics: Schema.optional(

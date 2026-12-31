@@ -934,6 +934,13 @@ export interface ThroughputSettingLoadedMessage {
   visible: boolean
 }
 
+// kilocode_change start (CannonBolt IQ-020)
+export interface AnswerDetailsSettingLoadedMessage {
+  type: "answerDetailsSettingLoaded"
+  visible: boolean
+}
+// kilocode_change end
+
 export interface AutoApprovalReasonSettingLoadedMessage {
   type: "autoApprovalReasonSettingLoaded"
   visible: boolean
@@ -2013,6 +2020,7 @@ export type ExtensionMessage =
   | TimelineSettingLoadedMessage
   | AutoCleanupStateLoadedMessage
   | ThroughputSettingLoadedMessage
+  | AnswerDetailsSettingLoadedMessage // kilocode_change (CannonBolt IQ-020)
   | AutoApprovalReasonSettingLoadedMessage
   | PushFixesSettingLoadedMessage
   | ShortcutHintsSettingLoadedMessage

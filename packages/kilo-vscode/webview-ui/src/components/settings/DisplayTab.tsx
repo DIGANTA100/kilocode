@@ -146,6 +146,21 @@ const DisplayTab: Component = () => {
           </Switch>
         </SettingsRow>
 
+        {/* kilocode_change start - CannonBolt IQ-020 */}
+        <SettingsRow
+          title={language.t("settings.display.answerDetails.title")}
+          description={language.t("settings.display.answerDetails.description")}
+        >
+          <Switch
+            checked={settings()["showAnswerDetails"] !== false}
+            onChange={(checked: boolean) => updateSetting("showAnswerDetails", checked)}
+            hideLabel
+          >
+            {language.t("settings.display.answerDetails.title")}
+          </Switch>
+        </SettingsRow>
+        {/* kilocode_change end */}
+
         <div class="settings-display-presets" role="group" aria-label={language.t("settings.display.presets.title")}>
           <span class="settings-display-presets-title">{language.t("settings.display.presets.title")}</span>
           <div class="settings-display-presets-actions">

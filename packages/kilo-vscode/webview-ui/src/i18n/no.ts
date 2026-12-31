@@ -1394,6 +1394,13 @@ export const dict = {
   "chat.throughput.tooltip.missing": "Throughput metrics unavailable for this turn.",
   "chat.answeredBy": "Besvart av {{models}}",
   "chat.answeredBy.tooltip": "Du valgte {{picked}}. Dette svaret kom fra {{models}}.",
+  "settings.display.answerDetails.title": "Vis svardetaljer",
+  "settings.display.answerDetails.description":
+    "Vis en linje under hvert svar med modellen som svarte, leverandøren, tokenene og tiden.",
+  "chat.answerDetails.tokens": "{{input}} tokener sendt, {{output}} mottatt",
+  "chat.answerDetails.tokensCached":
+    "{{input}} tokener sendt ({{cached}} av dem fra hurtigbufferen), {{output}} mottatt",
+  "chat.answerDetails.time": "Tiden modellen arbeidet, uten verktøy og venting",
 
   "settings.providers.defaultModel.title": "Standardmodell",
   "settings.providers.defaultModel.description": "Primær modell for samtaler",

@@ -1400,6 +1400,12 @@ export const dict = {
   "chat.throughput.tooltip.missing": "Throughput metrics unavailable for this turn.",
   "chat.answeredBy": "Odgovorio: {{models}}",
   "chat.answeredBy.tooltip": "Odabrali ste {{picked}}. Ovaj odgovor je stigao od {{models}}.",
+  "settings.display.answerDetails.title": "Prikaži detalje odgovora",
+  "settings.display.answerDetails.description":
+    "Prikaži red ispod svakog odgovora s modelom koji je odgovorio, njegovim provajderom, tokenima i vremenom.",
+  "chat.answerDetails.tokens": "Poslano tokena: {{input}}, primljeno: {{output}}",
+  "chat.answerDetails.tokensCached": "Poslano tokena: {{input}} (iz keša: {{cached}}), primljeno: {{output}}",
+  "chat.answerDetails.time": "Vrijeme rada modela, bez alata i čekanja",
 
   "settings.providers.defaultModel.title": "Zadani model",
   "settings.providers.defaultModel.description": "Primarni model za razgovore",

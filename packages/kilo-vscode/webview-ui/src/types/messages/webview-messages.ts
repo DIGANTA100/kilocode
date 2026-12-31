@@ -599,6 +599,12 @@ export interface StopAutoCleanupNowMessage {
   requestID: string
 }
 
+// kilocode_change start (CannonBolt IQ-020)
+export interface RequestAnswerDetailsSettingMessage {
+  type: "requestAnswerDetailsSetting"
+}
+// kilocode_change end
+
 export interface RequestThroughputSettingMessage {
   type: "requestThroughputSetting"
 }
@@ -1942,6 +1948,7 @@ export type WebviewMessage =
   | RunAutoCleanupNowMessage
   | StopAutoCleanupNowMessage
   | RequestThroughputSettingMessage
+  | RequestAnswerDetailsSettingMessage // kilocode_change (CannonBolt IQ-020)
   | RequestAutoApprovalReasonSettingMessage
   | RequestWorkStyleMessage
   | SetWorkStyleMessage

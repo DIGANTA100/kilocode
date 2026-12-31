@@ -214,6 +214,7 @@ import { buildTimelineSettingMessage, validChatSetting, watchChatConfig } from "
 import { retention } from "./services/task-cleanup/retention"
 import { failure } from "./services/task-cleanup/failure"
 import { buildThroughputSettingMessage, watchThroughputConfig } from "./kilo-provider/throughput-settings"
+import { buildAnswerDetailsSettingMessage, watchAnswerDetailsConfig } from "./kilo-provider/answer-details-settings" // kilocode_change (CannonBolt IQ-020)
 import {
   buildAutoApprovalReasonSettingMessage,
   watchAutoApprovalReasonConfig,
@@ -605,6 +606,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
   private indexingConfigDisposable: vscode.Disposable | null = null
   private chatConfigDisposable: vscode.Disposable | null = null
   private throughputConfigDisposable: vscode.Disposable | null = null
+  private answerDetailsConfigDisposable: vscode.Disposable | null = null // kilocode_change (CannonBolt IQ-020)
   private autoApprovalReasonConfigDisposable: vscode.Disposable | null = null
   private pushFixesConfigDisposable: vscode.Disposable | null = null
   private shortcutHintsConfigDisposable: vscode.Disposable | null = null
@@ -1301,6 +1303,10 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     this.chatConfigDisposable = watchChatConfig((msg) => this.postMessage(msg))
     this.throughputConfigDisposable?.dispose()
     this.throughputConfigDisposable = watchThroughputConfig((msg) => this.postMessage(msg))
+    // kilocode_change start (CannonBolt IQ-020)
+    this.answerDetailsConfigDisposable?.dispose()
+    this.answerDetailsConfigDisposable = watchAnswerDetailsConfig((msg) => this.postMessage(msg))
+    // kilocode_change end
     this.autoApprovalReasonConfigDisposable?.dispose()
     this.autoApprovalReasonConfigDisposable = watchAutoApprovalReasonConfig((msg) => this.postMessage(msg))
     this.pushFixesConfigDisposable?.dispose()
@@ -2294,6 +2300,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       this.sendNotificationSettings()
       this.sendTimelineSetting()
       this.postMessage(buildThroughputSettingMessage())
+      this.postMessage(buildAnswerDetailsSettingMessage()) // kilocode_change (CannonBolt IQ-020)
       this.postMessage(buildAutoApprovalReasonSettingMessage())
       this.postMessage(buildShortcutContextMessage(this.extensionContext))
       this.postMessage({ type: "extensionDataReady" })
@@ -5549,6 +5556,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     this.sendNotificationSettings()
     this.sendTimelineSetting()
     this.postMessage(buildThroughputSettingMessage())
+    this.postMessage(buildAnswerDetailsSettingMessage()) // kilocode_change (CannonBolt IQ-020)
     this.postMessage(buildAutoApprovalReasonSettingMessage())
     this.postMessage(buildPushFixesSettingMessage())
     this.postMessage(buildShortcutHintsSettingMessage())
@@ -6696,6 +6704,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
     this.indexingConfigDisposable?.dispose()
     this.chatConfigDisposable?.dispose()
     this.throughputConfigDisposable?.dispose()
+    this.answerDetailsConfigDisposable?.dispose() // kilocode_change (CannonBolt IQ-020)
     this.autoApprovalReasonConfigDisposable?.dispose()
     this.pushFixesConfigDisposable?.dispose()
     this.shortcutHintsConfigDisposable?.dispose()

@@ -8,6 +8,8 @@ import { useConfig } from "../../context/config"
 import { DisplayContext, useDisplay } from "../../context/display"
 import { useLanguage } from "../../context/language"
 import { resolveReasoningDisplay } from "../../utils/reasoning-display"
+import type { Message as ChatMessage, Part as ChatPart } from "../../types/messages" // kilocode_change (CannonBolt IQ-020)
+import { AnswerDetails } from "../chat/AnswerDetails" // kilocode_change (CannonBolt IQ-020)
 import { AssistantMessage } from "../chat/AssistantMessage"
 import { previewDuration, previewFrame } from "./session-preview-playback"
 
@@ -17,6 +19,7 @@ const SessionPreview: Component = () => {
   const language = useLanguage()
   const reasoning = () => resolveReasoningDisplay(config())
   const throughput = () => Boolean(settings().showTokenThroughput ?? true)
+  const details = () => settings().showAnswerDetails !== false // kilocode_change (CannonBolt IQ-020)
   const approval = () => Boolean(settings().showAutoApprovalReason ?? true)
   const defaults = createMemo(
     () => `${config().terminal_command_display}:${config().code_edit_display}:${config().mcp_tool_display}`,
@@ -215,6 +218,20 @@ const SessionPreview: Component = () => {
                   interactivePrompts={false}
                 />
               </div>
+              {/* kilocode_change start - CannonBolt IQ-020 */}
+              <Show when={state.message.time.completed}>
+                <AnswerDetails
+                  messages={[
+                    {
+                      ...state.message,
+                      modelID: "sample-model",
+                      providerID: "sample-provider",
+                    } as unknown as ChatMessage,
+                  ]}
+                  parts={() => state.parts as unknown as ChatPart[]}
+                />
+              </Show>
+              {/* kilocode_change end */}
             </div>
           </div>
         </div>
@@ -232,6 +249,7 @@ const SessionPreview: Component = () => {
           ...display,
           reasoningDisplay: reasoning,
           throughputVisible: throughput,
+          answerDetailsVisible: details, // kilocode_change (CannonBolt IQ-020)
           autoApprovalReasonVisible: approval,
         }}
       >

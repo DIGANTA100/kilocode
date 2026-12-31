@@ -1357,6 +1357,12 @@ export const dict = {
   "chat.throughput.tooltip.missing": "Throughput metrics unavailable for this turn.",
   "chat.answeredBy": "Yanıtlayan: {{models}}",
   "chat.answeredBy.tooltip": "{{picked}} seçtiniz. Bu yanıt {{models}} tarafından verildi.",
+  "settings.display.answerDetails.title": "Yanıt ayrıntılarını göster",
+  "settings.display.answerDetails.description":
+    "Her yanıtın altında yanıtlayan modeli, sağlayıcısını, token sayısını ve süreyi gösteren bir satır göster.",
+  "chat.answerDetails.tokens": "{{input}} token gönderildi, {{output}} alındı",
+  "chat.answerDetails.tokensCached": "{{input}} token gönderildi ({{cached}} tanesi önbellekten), {{output}} alındı",
+  "chat.answerDetails.time": "Araçlar ve bekleme hariç modelin çalıştığı süre",
 
   "settings.providers.defaultModel.title": "Varsayılan Model",
   "settings.providers.defaultModel.description": "Sohbetler için birincil model",

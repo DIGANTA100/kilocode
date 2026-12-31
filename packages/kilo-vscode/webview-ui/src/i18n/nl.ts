@@ -1373,6 +1373,13 @@ export const dict = {
   "chat.throughput.tooltip.missing": "Throughput metrics unavailable for this turn.",
   "chat.answeredBy": "Beantwoord door {{models}}",
   "chat.answeredBy.tooltip": "Je koos {{picked}}. Dit antwoord kwam van {{models}}.",
+  "settings.display.answerDetails.title": "Antwoorddetails tonen",
+  "settings.display.answerDetails.description":
+    "Toon onder elk antwoord een regel met het model dat antwoordde, de provider, de tokens en de tijd.",
+  "chat.answerDetails.tokens": "{{input}} tokens verzonden, {{output}} ontvangen",
+  "chat.answerDetails.tokensCached":
+    "{{input}} tokens verzonden (waarvan {{cached}} uit de cache), {{output}} ontvangen",
+  "chat.answerDetails.time": "Tijd dat het model werkte, zonder tools en wachten",
 
   "settings.providers.defaultModel.title": "Standaard Model",
   "settings.providers.defaultModel.description": "Primair model voor gesprekken",

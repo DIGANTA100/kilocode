@@ -33,6 +33,8 @@ export interface TranscriptAssistantRow extends TranscriptMeta {
   parts: Part[]
   copy?: string
   timing?: TurnTiming
+  /** CannonBolt IQ-020: the messages behind the whole answer, on the last row of a settled turn. */
+  answer?: Message[]
 }
 
 export interface TranscriptDiffRow extends TranscriptMeta {
@@ -98,6 +100,11 @@ function sameTiming(a?: TurnTiming, b?: TurnTiming) {
   return a?.completedAt === b?.completedAt && a?.durationMs === b?.durationMs
 }
 
+// kilocode_change - CannonBolt IQ-020: the time and the line under the answer.
+function sameFooter(a: TranscriptAssistantRow, b: TranscriptAssistantRow) {
+  return sameTiming(a.timing, b.timing) && same(a.answer ?? [], b.answer ?? [])
+}
+
 function equal(a: TranscriptRow, b: TranscriptRow) {
   if (a.type !== b.type || !meta(a, b)) return false
   if (a.type === "user" && b.type === "user") {
@@ -106,7 +113,7 @@ function equal(a: TranscriptRow, b: TranscriptRow) {
     )
   }
   if (a.type === "assistant" && b.type === "assistant") {
-    return a.message === b.message && same(a.parts, b.parts) && a.copy === b.copy && sameTiming(a.timing, b.timing)
+    return a.message === b.message && same(a.parts, b.parts) && a.copy === b.copy && sameFooter(a, b)
   }
   if (a.type === "diff" && b.type === "diff") {
     return a.message === b.message && same(a.diffs, b.diffs)
@@ -153,6 +160,12 @@ function attachTiming(rows: TranscriptAssistantRow[], copied: string | undefined
   if (!timing || !copied) return
   const owner = rows.find((row) => row.parts.some((part) => part.id === copied))
   if (owner) owner.timing = timing
+}
+
+// kilocode_change - CannonBolt IQ-020: a settled answer's last row says what answered. A partial turn misses
+// its first steps, so its sums would be too low.
+function attachAnswer(row: TranscriptAssistantRow | undefined, messages: Message[]) {
+  if (row && !row.live && !row.queued && !row.partial) row.answer = messages
 }
 
 function content(parts: Part[]) {
@@ -213,17 +226,19 @@ export function transcriptRows(
     }
 
     const assistant: TranscriptAssistantRow[] = []
+    let last: TranscriptAssistantRow | undefined // kilocode_change (CannonBolt IQ-020)
     for (const msg of turn.assistant) {
       const visible = parts(msg.id)
       if (visible.length === 0) {
-        rows.push({
+        last = {
           ...meta,
           type: "assistant",
           key: `${turn.id}:assistant:${msg.id}:empty`,
           message: msg,
           parts: visible,
           copy: copied,
-        })
+        }
+        rows.push(last)
         continue
       }
       for (let start = 0; start < visible.length; start += size) {
@@ -238,10 +253,12 @@ export function transcriptRows(
         }
         assistant.push(row)
         rows.push(row)
+        last = row
       }
     }
 
     attachTiming(assistant, copied, turnTiming(turn))
+    attachAnswer(last, turn.assistant) // kilocode_change (CannonBolt IQ-020)
 
     const changes = diffs(turn.user)
     if (changes.length > 0) {

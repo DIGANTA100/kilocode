@@ -894,6 +894,7 @@ export type StepFinishPart = {
     providerID: string
     modelID: string
   }
+  route?: string
   generationID?: string
   vercelID?: string
   metrics?: {

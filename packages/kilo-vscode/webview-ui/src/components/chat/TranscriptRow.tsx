@@ -10,6 +10,7 @@ import { useServer } from "../../context/server"
 import { useLanguage } from "../../context/language"
 import { useVSCode } from "../../context/vscode"
 import { useFeedback } from "../../context/feedback"
+import { AnswerDetails } from "./AnswerDetails" // kilocode_change - CannonBolt IQ-020
 import { AssistantMessage } from "./AssistantMessage"
 import { ErrorDisplay, type ErrorDisplayProps } from "./ErrorDisplay"
 import { VscodeUserMessage } from "./VscodeUserMessage"
@@ -125,6 +126,12 @@ export const TranscriptRowView: Component<TranscriptRowViewProps> = (props) => {
           </div>
         )}
       </Show>
+
+      {/* kilocode_change start - CannonBolt IQ-020 */}
+      <Show when={props.row.type === "assistant" ? props.row.answer : undefined}>
+        {(answer) => <AnswerDetails messages={answer()} parts={session.getParts} />}
+      </Show>
+      {/* kilocode_change end */}
 
       <Show when={props.row.type === "diff" ? props.row : undefined}>
         {(row) => (
