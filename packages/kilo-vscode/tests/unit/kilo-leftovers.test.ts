@@ -15,6 +15,16 @@ describe("what the agent shows and says is CannonBolt's", () => {
     expect(read("kilo-vscode/webview-ui/agent-manager/agent-manager.css")).not.toContain("kiloman")
   })
 
+  it("ships neither Kilo's animated mascot nor the player for it", () => {
+    const files = (dir: string) =>
+      readdirSync(join(packages, dir), { recursive: true, encoding: "utf8" }).filter(
+        (file) => !/node_modules/.test(file),
+      )
+    const all = ["kilo-vscode/assets", "kilo-vscode/webview-ui", "kilo-vscode/src"].flatMap(files)
+    expect(all.filter((file) => /lottie|AnimatedKiloLogo/i.test(file))).toEqual([])
+    expect(read("kilo-vscode/package.json")).not.toContain("lottie")
+  })
+
   it("names CannonBolt in the skill about its settings, which the agent quotes", () => {
     const skills = read("opencode/src/kilocode/skills/builtin.ts")
     const guide = read("opencode/src/kilocode/skills/kilo-config.md")

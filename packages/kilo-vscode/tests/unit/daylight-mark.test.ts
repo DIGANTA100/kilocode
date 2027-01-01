@@ -55,6 +55,17 @@ describe("the CannonBolt mark in light and dark themes", () => {
     )
   })
 
+  it("the activity bar gets the mark, not a filled square: it uses only the icon's transparency", () => {
+    const root = path.resolve(import.meta.dir, "../..")
+    const bar = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")).contributes.viewsContainers
+      .activitybar
+    expect(bar.map((item: { icon: string }) => item.icon)).toEqual(["assets/icons/agent-activity.svg"])
+    const svg = read("agent-activity.svg")
+    const paths = (text: string) => [...text.matchAll(/<path d="([^"]*)"/g)].map((m) => m[1])
+    expect(paths(svg)).toEqual(paths(read("kilo-dark.svg")))
+    expect(svg).not.toMatch(/<(rect|image)\b/)
+  })
+
   it("the light mark is the same drawing as the dark one", () => {
     const paths = (svg: string) => [...svg.matchAll(/<path d="([^"]*)"/g)].map((m) => m[1])
     expect(paths(read("kilo-light.svg"))).toEqual(paths(read("kilo-dark.svg")))
