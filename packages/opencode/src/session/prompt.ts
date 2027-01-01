@@ -1827,7 +1827,7 @@ export const layer = Layer.effect(
             sys.skills(agent),
             sys.environment(model, lastUser.editorContext), // kilocode_change
             KiloSessionPrompt.memoryInject({ ctx, sessionID, record: step === 1, cache: memoryCache }), // kilocode_change
-            instruction.system().pipe(Effect.orDie),
+            instruction.system(agent.name).pipe(Effect.orDie), // kilocode_change - the rules of this mode only
             sys.mcp(agent, session.permission),
           ])
           let modelMsgs = yield* MessageV2.toModelMessagesEffect(msgs, model).pipe(
@@ -2403,6 +2403,7 @@ export const layer = Layer.effect(
         const results = yield* CommandTimeout.texts(
           shellMatches.map(([, cmd]) => cmd),
           sh,
+          yield* InstanceState.directory,
         ).pipe(Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner))
         // kilocode_change end
         let index = 0

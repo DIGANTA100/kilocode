@@ -12,6 +12,7 @@ import { FSUtil } from "@opencode-ai/core/fs-util"
 import { withTransientReadRetry } from "@/util/effect-http-client"
 import { Global } from "@opencode-ai/core/global"
 import { KilocodeInstruction } from "@/kilocode/session/instruction" // kilocode_change
+import { RulesMigrator } from "@/kilocode/rules-migrator" // kilocode_change
 import { ClaudeMigration } from "@/kilocode/config/claude-migration" // kilocode_change
 import type { KilocodeMarkdown } from "@/kilocode/config/markdown" // kilocode_change
 import type { MessageV2 } from "./message-v2"
@@ -37,7 +38,7 @@ function extract(messages: SessionV1.WithParts[]) {
 export interface Interface {
   readonly clear: (messageID: MessageID) => Effect.Effect<void>
   readonly systemPaths: () => Effect.Effect<Set<string>, FSUtil.Error>
-  readonly system: () => Effect.Effect<string[], FSUtil.Error>
+  readonly system: (agent?: string) => Effect.Effect<string[], FSUtil.Error>
   readonly find: (dir: string) => Effect.Effect<string | undefined, FSUtil.Error>
   readonly resolve: (
     messages: SessionV1.WithParts[],
@@ -190,9 +191,13 @@ const layer: Layer.Layer<
     })
     // kilocode_change end
 
-    const system = Effect.fn("Instruction.system")(function* () {
+    const system = Effect.fn("Instruction.system")(function* (agent?: string) { // kilocode_change
       const config = yield* cfg.get()
-      const sources = yield* systemSources() // kilocode_change
+      // kilocode_change start - CannonBolt: a rule in rules-{mode} reached every mode
+      const sources = new Map(
+        [...(yield* systemSources())].filter(([file]) => agent === undefined || RulesMigrator.appliesTo(file, agent)),
+      )
+      // kilocode_change end
       const paths = Array.from(sources.keys()) // kilocode_change
       const urls = (config.instructions ?? []).filter(
         (item) => item.startsWith("https://") || item.startsWith("http://"),

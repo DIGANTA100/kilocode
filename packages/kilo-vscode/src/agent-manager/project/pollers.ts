@@ -86,6 +86,7 @@ function createPollerPair(ctx: ProjectContext, deps: PollerDeps): PollerPair {
     dirtyFiles: deps.dirtyFiles,
     getWorktrees: () => state()?.getWorktrees() ?? [],
     getWorkspaceRoot: () => ctx.root,
+    usesGitHub: () => deps.git.usesGitHub(ctx.root), // kilocode_change
     postToWebview: (m) => deps.post({ ...m, projectId: ctx.id } as StatsOutMessage),
     updateWorktreePR: (id, n, u, s) => state()?.updateWorktreePR(id, n, u, s),
     hasPersistedPR: (id) => !!state()?.getWorktree(id)?.prNumber,
@@ -229,6 +230,12 @@ export function createPollers(opts: {
     dirtyFiles: opts.dirtyFiles,
     getWorktrees: () => opts.state()?.getWorktrees() ?? [],
     getWorkspaceRoot: opts.root,
+    // kilocode_change start
+    usesGitHub: async () => {
+      const root = opts.root()
+      return root ? opts.git.usesGitHub(root) : false
+    },
+    // kilocode_change end
     postToWebview: (m) => opts.post(m.type === "agentManager.prStatus" ? { ...m, projectId: opts.activeId() } : m),
     updateWorktreePR: (id, n, u, s) => opts.state()?.updateWorktreePR(id, n, u, s),
     hasPersistedPR: (id) => !!opts.state()?.getWorktree(id)?.prNumber,

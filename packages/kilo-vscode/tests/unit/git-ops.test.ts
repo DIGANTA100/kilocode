@@ -30,6 +30,36 @@ function runGit(cwd: string, args: string[]): string {
   return Buffer.from(result.stdout).toString("utf8").trim()
 }
 
+// kilocode_change start - CannonBolt
+describe("GitOps.usesGitHub", () => {
+  const has = (remotes: string) => ops(async () => remotes).usesGitHub("/repo")
+
+  it("reads the server's name of each remote", async () => {
+    const host = process.env.GH_HOST
+    delete process.env.GH_HOST
+    try {
+      expect(await has("origin\thttps://github.com/a/b.git (fetch)")).toBe(true)
+      expect(await has("origin\tgit@github.com:a/b.git (push)")).toBe(true)
+      expect(await has("up\tssh://git@gitlab.com/a/b (fetch)\nwork\thttps://me@github.example.org/a/b (fetch)")).toBe(
+        true,
+      )
+      expect(await has("")).toBe(false)
+      expect(await has("origin\thttps://gitlab.com/github-tools/github.git (fetch)")).toBe(false)
+      expect(await has("origin\tC:/github/b (fetch)")).toBe(false)
+      const broken = ops(async () => {
+        throw new Error("not a git repository")
+      })
+      expect(await broken.usesGitHub("/nowhere")).toBe(false)
+      process.env.GH_HOST = "code.example.org"
+      expect(await has("origin\thttps://code.example.org/a/b (fetch)")).toBe(true)
+    } finally {
+      if (host === undefined) delete process.env.GH_HOST
+      else process.env.GH_HOST = host
+    }
+  })
+})
+// kilocode_change end
+
 async function withRepo(run: (cwd: string) => Promise<void>): Promise<void> {
   const cwd = await fs.mkdtemp(nodePath.join(os.tmpdir(), "kilo-gitops-test-"))
   try {
