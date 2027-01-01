@@ -2,7 +2,7 @@
 
 [data-component="model-info-card"] {
   border: 1px solid var(--border-weak-base);
-  border-radius: 2px;
+  border-radius: var(--radius-md);
   padding: 12px;
   background-color: var(--surface-raised-base);
 
@@ -50,7 +50,7 @@
 [data-component="pricing-badge"] {
   background-color: var(--surface-inset-base);
   padding: 2px 4px;
-  border-radius: 2px;
+  border-radius: var(--radius-md);
   font-size: var(--kilo-font-size-11);
   font-weight: 500;
   color: var(--text-base);

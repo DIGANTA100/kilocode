@@ -27,7 +27,7 @@
   padding: 0 2px 0 8px;
   background: var(--surface-inset-base);
   border: 1px solid var(--border-weak-base);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 .am-browser-address:focus-within {

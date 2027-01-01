@@ -2,7 +2,7 @@
 .startup-error-banner {
   margin: 8px 12px;
   border: 1px solid var(--vscode-inputValidation-errorBorder, #f14c4c);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: var(--vscode-inputValidation-errorBackground, rgba(241, 76, 76, 0.1));
   font-size: var(--kilo-font-size-12);
 }
@@ -75,7 +75,7 @@
 .revert-banner {
   margin: 8px 12px;
   padding: 8px 12px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: var(--surface-secondary, var(--vscode-editorWidget-background, #252526));
   border: 1px solid var(--border-base, var(--vscode-editorWidget-border, #454545));
   font-size: var(--kilo-font-size-12);
@@ -331,7 +331,7 @@
 .diff-viewer-notice {
   margin: 8px 12px;
   padding: 8px 12px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   display: flex;
   align-items: flex-start;
   gap: 8px;

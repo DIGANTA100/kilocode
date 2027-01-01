@@ -10,7 +10,7 @@
 
   [data-slot="tabs-trigger-wrapper"] {
     padding: 8px;
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
 
     &:has([data-selected]) {
       background-color: var(--input-base);
@@ -26,7 +26,7 @@
   /* Pill variant: closest to legacy tab style */
   &[data-variant="pill"] [data-slot="tabs-list"] {
     background: var(--input-base);
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
     padding: 4px;
   }
 

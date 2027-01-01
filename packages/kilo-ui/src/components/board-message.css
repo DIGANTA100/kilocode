@@ -90,7 +90,7 @@
   }
 
   &:focus-visible {
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     outline: 1px solid var(--border-focus, var(--vscode-focusBorder, #007fd4));
     outline-offset: 1px;
   }

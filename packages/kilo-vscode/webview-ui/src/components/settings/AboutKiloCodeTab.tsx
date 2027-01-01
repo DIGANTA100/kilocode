@@ -157,7 +157,7 @@ const AboutKiloCodeTab: Component<AboutKiloCodeTabProps> = (props) => {
   const sectionStyle = {
     background: "var(--vscode-editor-background)",
     border: "1px solid var(--vscode-panel-border)",
-    "border-radius": "4px",
+    "border-radius": "var(--radius-xs)",
     padding: "16px",
     "margin-bottom": "16px",
   } as const

@@ -3,7 +3,7 @@
 /* Form wrapper: VS Code native input look instead of pill shape */
 [data-component="prompt-input-form"],
 .prompt-input-container {
-  border-radius: 0.25rem;
+  border-radius: var(--radius-xs);
   background-color: var(--input-base, var(--vscode-input-background, #3c3c3c));
   border: 1px solid var(--border-weak-base, var(--vscode-input-border, #3c3c3c));
   box-shadow: none;
@@ -58,7 +58,7 @@
     padding: 4px 6px !important;
     font-size: var(--kilo-font-size-12);
     line-height: normal;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: var(--surface-base);
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: none;

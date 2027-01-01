@@ -310,7 +310,7 @@ html[data-theme="kilo-vscode"] [data-component="tool-part-wrapper"][data-part-ty
     }
 
     [data-slot="collapsible-trigger"]:has([data-slot="collapsible-arrow"]) {
-      border-radius: 4px;
+      border-radius: var(--radius-xs);
       cursor: pointer;
       transition:
         background-color 0.15s ease,

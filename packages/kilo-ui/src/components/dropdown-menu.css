@@ -2,7 +2,7 @@
 
 [data-component="dropdown-menu-content"],
 [data-component="dropdown-menu-sub-content"] {
-  border-radius: 2px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border-base);
 
   [data-slot="dropdown-menu-item"],

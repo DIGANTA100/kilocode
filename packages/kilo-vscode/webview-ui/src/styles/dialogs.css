@@ -44,7 +44,7 @@
   font-family: monospace;
   padding: 8px 10px;
   border: 1px solid var(--border-weak-base);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   margin-top: 6px;
 }
 

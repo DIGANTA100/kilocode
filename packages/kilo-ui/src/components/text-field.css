@@ -9,7 +9,7 @@
   }
 
   &[data-variant="normal"] [data-slot="input-wrapper"] {
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--border-base);
     background: var(--background-weak);
     padding-right: 0;

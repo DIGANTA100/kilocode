@@ -6,7 +6,7 @@
 
 [data-component="dialog"] {
   [data-slot="dialog-content"] {
-    border-radius: 2px;
+    border-radius: var(--radius-md);
     max-width: 512px;
     background-color: var(--background-base);
     border: 1px solid var(--border-weak-base);

@@ -3,7 +3,7 @@
 [data-component="auto-approve-bar"] {
   background-color: var(--surface-raised-base);
   padding: 8px 12px;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -24,7 +24,7 @@
 
     &:hover {
       background-color: var(--surface-interactive-weak);
-      border-radius: 2px;
+      border-radius: var(--radius-sm);
     }
   }
 }

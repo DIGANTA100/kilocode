@@ -493,7 +493,7 @@ const AgentBehaviourTab: Component<Props> = (props) => {
                       "justify-content": "space-between",
                       padding: "8px 4px",
                       "border-bottom": index() < agentNames().length - 1 ? "1px solid var(--border-weak-base)" : "none",
-                      "border-radius": "4px",
+                      "border-radius": "var(--radius-xs)",
                       cursor: "pointer",
                       opacity: disabled() ? "0.5" : "1",
                     }}
@@ -513,7 +513,7 @@ const AgentBehaviourTab: Component<Props> = (props) => {
                             style={{
                               "font-size": "var(--kilo-font-size-10)",
                               padding: "1px 5px",
-                              "border-radius": "3px",
+                              "border-radius": "var(--radius-xs)",
                               background: "var(--bg-subtle-base, var(--vscode-badge-background))",
                               color: "var(--text-weak-base, var(--vscode-badge-foreground))",
                             }}
@@ -526,7 +526,7 @@ const AgentBehaviourTab: Component<Props> = (props) => {
                             style={{
                               "font-size": "var(--kilo-font-size-10)",
                               padding: "1px 5px",
-                              "border-radius": "3px",
+                              "border-radius": "var(--radius-xs)",
                               background: "var(--bg-subtle-base, var(--vscode-badge-background))",
                               color: "var(--text-weak-base, var(--vscode-badge-foreground))",
                             }}
@@ -539,7 +539,7 @@ const AgentBehaviourTab: Component<Props> = (props) => {
                             style={{
                               "font-size": "var(--kilo-font-size-10)",
                               padding: "1px 5px",
-                              "border-radius": "3px",
+                              "border-radius": "var(--radius-xs)",
                               background: "var(--bg-subtle-base, var(--vscode-badge-background))",
                               color: "var(--text-weak-base, var(--vscode-badge-foreground))",
                             }}
@@ -552,7 +552,7 @@ const AgentBehaviourTab: Component<Props> = (props) => {
                             style={{
                               "font-size": "var(--kilo-font-size-10)",
                               padding: "1px 5px",
-                              "border-radius": "3px",
+                              "border-radius": "var(--radius-xs)",
                               background: "var(--vscode-errorForeground, #f44)",
                               color: "var(--vscode-errorForeground-foreground, #fff)",
                             }}
@@ -565,7 +565,7 @@ const AgentBehaviourTab: Component<Props> = (props) => {
                             style={{
                               "font-size": "var(--kilo-font-size-10)",
                               padding: "1px 5px",
-                              "border-radius": "3px",
+                              "border-radius": "var(--radius-xs)",
                               background: "var(--vscode-editorWarning-foreground, #cca700)",
                               color: "var(--vscode-editorWarning-foreground-text, #1e1e1e)",
                             }}
