@@ -110,7 +110,8 @@ export namespace WorktreeDiff {
       })
     }
 
-    const untracked = await $`git ls-files --others --exclude-standard`.cwd(dir).quiet().nothrow()
+    // kilocode_change - CannonBolt: -z, or git escapes a name like "ü.txt" and the new file is left out
+    const untracked = await $`git ls-files --others --exclude-standard -z`.cwd(dir).quiet().nothrow()
     if (untracked.exitCode !== 0) {
       log.warn("git ls-files failed", {
         exitCode: untracked.exitCode,
@@ -119,13 +120,13 @@ export namespace WorktreeDiff {
       return result
     }
 
-    const files = untracked.stdout.toString().trim()
-    if (files) {
-      log.info("untracked files found", { count: files.split("\n").length })
+    const files = untracked.stdout.toString().split("\0").filter(Boolean) // kilocode_change
+    if (files.length) {
+      log.info("untracked files found", { count: files.length })
     }
 
-    for (const file of files.split("\n")) {
-      if (!file || seen.has(file)) continue
+    for (const file of files) {
+      if (seen.has(file)) continue
       const after = Bun.file(path.join(dir, file))
       if (!(await after.exists())) continue
       result.push({

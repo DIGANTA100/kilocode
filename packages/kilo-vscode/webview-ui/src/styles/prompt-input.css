@@ -574,7 +574,7 @@
   align-items: stretch;
   flex: 0 1 auto;
   min-width: 0;
-  height: 24px;
+  min-height: 24px; /* kilocode_change - CannonBolt: a fixed height let the buttons hang out of the composer at a large font size */
   border-radius: 5px;
 }
 
@@ -588,6 +588,17 @@
 .prompt-selector:not(:has([data-slot="popover-trigger"])) {
   display: none;
 }
+
+/* kilocode_change start - CannonBolt: "Combos & models" shortens its label in a narrow chat, or it lies over Send */
+.prompt-selector:has(.provider-model-trigger) {
+  flex: 0 1 auto;
+  min-width: 4em;
+}
+
+.provider-model-selector {
+  max-width: 100%;
+}
+/* kilocode_change end */
 
 .prompt-selector[data-part="model"] {
   flex: 0 1 auto;

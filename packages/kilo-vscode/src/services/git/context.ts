@@ -174,7 +174,8 @@ function output(result: Result) {
 function run(args: string[], cwd: string, limit: number): Promise<Result> {
   return new Promise((resolve) => {
     const state = { out: "", err: "", done: false, truncated: false }
-    const child = spawn("git", args, { cwd })
+    // kilocode_change - CannonBolt: names as they are ("ü.txt"), not escaped: the model reads this
+    const child = spawn("git", ["-c", "core.quotepath=false", ...args], { cwd })
     const timer = setTimeout(() => {
       state.truncated = true
       child.kill()

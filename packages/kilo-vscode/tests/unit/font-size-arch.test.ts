@@ -171,5 +171,13 @@ describe("heights grow with the font size", () => {
       )
     expect(fixed).toEqual([])
   })
+
+  it("lets the composer's row grow with its buttons, and its last button shrink in a narrow chat", () => {
+    const css = stripComments(fs.readFileSync(path.join(ROOT, "webview-ui/src/styles/prompt-input.css"), "utf8"))
+    const rule = (name: string) => css.slice(css.indexOf(`\n${name} {`)).split("}")[0]!
+    expect(rule(".prompt-selectors")).toMatch(/\bmin-height: 24px/)
+    expect(rule(".prompt-selectors")).not.toMatch(/(?<![-\w])height:/)
+    expect(rule(".prompt-selector:has(.provider-model-trigger)")).toMatch(/flex: 0 1 auto;\s+min-width: 4em/)
+  })
 })
 // kilocode_change end

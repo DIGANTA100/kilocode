@@ -45,6 +45,13 @@ describe("WorktreeDiff summary", () => {
     expect(generated?.stamp?.length).toBeGreaterThan(0)
   })
 
+  test("has a new file whatever letters its name has", async () => {
+    await using tmp = await setup()
+    await Bun.write(path.join(tmp.path, "日本 ü.txt"), "1\n2\n")
+    const diffs = await WorktreeDiff.summary({ dir: tmp.path, base: "HEAD" })
+    expect(diffs.map((diff) => [diff.file, diff.status, diff.additions])).toEqual([["日本 ü.txt", "added", 2]])
+  })
+
   test("detail loads one file and computes untracked line counts", async () => {
     await using tmp = await setup()
     await fs.mkdir(path.join(tmp.path, "vendor"), { recursive: true })

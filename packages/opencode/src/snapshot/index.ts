@@ -69,7 +69,7 @@ export interface Interface {
     snapshotInitialization?: KiloSnapshotTrack.SnapshotInitialization
   }) => Effect.Effect<string | undefined>
   // kilocode_change end
-  readonly patch: (hash: string) => Effect.Effect<Patch>
+  readonly patch: (hash: string, end?: string) => Effect.Effect<Patch> // kilocode_change - end: see patch below
   readonly restore: (snapshot: string) => Effect.Effect<void>
   readonly revert: (patches: Patch[]) => Effect.Effect<void>
   readonly diff: (hash: string) => Effect.Effect<string>
@@ -239,13 +239,24 @@ export const layer: Layer.Layer<Service, never, Requirements> =
             return (yield* config.get()).snapshot !== false
           })
 
+          // kilocode_change start - CannonBolt: a step starts fewer processes; each holds the engine up on Windows
+          const last = {
+            exclude: undefined as string | undefined,
+            written: undefined as KiloSnapshotMaterialize.Written | undefined,
+          }
+          // kilocode_change end
+
           const excludes = Effect.fnUntraced(function* () {
+            if (last.exclude && (yield* exists(last.exclude))) return last.exclude // kilocode_change - CannonBolt
+            // kilocode_change - CannonBolt: a folder without git has no exclude file to ask for
+            if (state.vcs !== "git" && !(yield* exists(path.join(state.worktree, ".git")))) return
             const result = yield* git(["rev-parse", "--path-format=absolute", "--git-path", "info/exclude"], {
               cwd: state.worktree,
             })
             const file = result.text.trim()
             if (!file) return
             if (!(yield* exists(file))) return
+            last.exclude = file // kilocode_change - CannonBolt: a repository's own exclude file doesn't move
             return file
           })
 
@@ -447,6 +458,17 @@ export const layer: Layer.Layer<Service, never, Requirements> =
                   }))
                 )
                   return
+                const alt = path.join(state.gitdir, "objects", "info", "alternates")
+                // CannonBolt: nothing changed since the last snapshot, so this one is the same
+                const same = seed
+                  ? undefined
+                  : yield* KiloSnapshotMaterialize.same({ gitdir: state.gitdir, git, fs }, last.written)
+                if (same) {
+                  if (yield* exists(alt)) yield* materialize(KiloSnapshotMaterialize.idle())
+                  yield* Effect.logInfo("tracking", { hash: same, cwd: state.directory, git: state.gitdir })
+                  return same
+                }
+                last.written = undefined
                 const result = yield* git(args(["write-tree"]), { cwd: state.directory })
                 const hash = result.text.trim()
                 if (result.code !== 0 || !hash) {
@@ -464,8 +486,9 @@ export const layer: Layer.Layer<Service, never, Requirements> =
                   ))
                 )
                   return
-                if (!(yield* KiloSnapshotMaterialize.pin({ gitdir: state.gitdir, git, fs }, hash))) return
-                const alt = path.join(state.gitdir, "objects", "info", "alternates")
+                const time = Date.now()
+                if (!(yield* KiloSnapshotMaterialize.pin({ gitdir: state.gitdir, git, fs }, hash, time))) return
+                last.written = yield* KiloSnapshotMaterialize.written({ gitdir: state.gitdir, git, fs }, hash, time)
                 if (yield* exists(alt)) yield* materialize(KiloSnapshotMaterialize.idle())
                 // kilocode_change end
                 yield* Effect.logInfo("tracking", { hash, cwd: state.directory, git: state.gitdir })
@@ -474,15 +497,30 @@ export const layer: Layer.Layer<Service, never, Requirements> =
             )
           })
 
-          const patch = Effect.fnUntraced(function* (hash: string) {
+          // kilocode_change start - CannonBolt: with `end`, a snapshot taken just now, the files that differ between the
+          // two. The folder isn't scanned again, and two equal snapshots need no git at all.
+          const patch = Effect.fnUntraced(function* (hash: string, end?: string) {
+            if (end === hash) return { hash, files: [] }
             return yield* locked(
               Effect.gen(function* () {
-                yield* add()
+                if (!end) yield* add()
+                // kilocode_change end
                 const result = yield* git(
                   // kilocode_change start
                   [
                     ...quote,
-                    ...args(["diff", "--cached", "--no-ext-diff", "--no-renames", "--name-only", hash, "--", "."]),
+                    ...args([
+                      "diff",
+                      ...(end ? [] : ["--cached"]),
+                      "--no-ext-diff",
+                      "--no-renames",
+                      "--name-only",
+                      "-z", // names as they are, also with a space at either end
+                      hash,
+                      ...(end ? [end] : []),
+                      "--",
+                      ".",
+                    ]),
                   ],
                   // kilocode_change end
                   {
@@ -493,11 +531,7 @@ export const layer: Layer.Layer<Service, never, Requirements> =
                   yield* Effect.logWarning("failed to get diff", { hash, exitCode: result.code })
                   return { hash, files: [] }
                 }
-                const files = result.text
-                  .trim()
-                  .split("\n")
-                  .map((x) => x.trim())
-                  .filter(Boolean)
+                const files = result.text.split("\0").filter(Boolean) // kilocode_change
 
                 // Hide ignored-file removals from the user-facing patch output.
                 const ignored = yield* ignore(files)
@@ -616,7 +650,12 @@ export const layer: Layer.Layer<Service, never, Requirements> =
                   }
 
                   const tree = yield* git(
-                    [...core, ...args(["ls-tree", "--name-only", first.hash, "--", ...run.map((item) => item.rel)])],
+                    // kilocode_change start - CannonBolt: -z, or git escapes a name like "ü.txt" and undo deletes the file
+                    [
+                      ...core,
+                      ...args(["ls-tree", "--name-only", "-z", first.hash, "--", ...run.map((item) => item.rel)]),
+                    ],
+                    // kilocode_change end
                     {
                       cwd: state.worktree,
                     },
@@ -634,13 +673,7 @@ export const layer: Layer.Layer<Service, never, Requirements> =
                     continue
                   }
 
-                  const have = new Set(
-                    tree.text
-                      .trim()
-                      .split("\n")
-                      .map((item) => item.trim())
-                      .filter(Boolean),
-                  )
+                  const have = new Set(tree.text.split("\0").filter(Boolean)) // kilocode_change
                   const list = run.filter((item) => have.has(item.rel))
                   if (list.length) {
                     yield* Effect.logInfo("reverting", { hash: first.hash, files: list.length })
@@ -1002,12 +1035,12 @@ export const layer: Layer.Layer<Service, never, Requirements> =
             operation: "track",
           })
         }),
-        patch: Effect.fn("Snapshot.patch")(function* (hash: string) {
+        patch: Effect.fn("Snapshot.patch")(function* (hash: string, end?: string) {
           if ((yield* config.get()).snapshot === false) return { hash, files: [] }
           const ctx = yield* InstanceState.context
           const guard = trackState(ctx.worktree)
           return yield* KiloSnapshotTrack.protect({
-            inner: InstanceState.useEffect(state, (s) => s.patch(hash)),
+            inner: InstanceState.useEffect(state, (s) => s.patch(hash, end)),
             state: guard,
             fallback: { hash, files: [] },
             operation: "patch",
