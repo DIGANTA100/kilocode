@@ -45,7 +45,7 @@ describe("reserved command names", () => {
     const message = Reserved.notice("goal")
 
     expect(message).toContain('"goal" command registered by your config or a plugin')
-    expect(message).toContain("reserved for Kilo's own command")
+    expect(message).toContain("reserved for CannonBolt's own command")
     expect(message).toContain("Rename it")
     expect(message).toContain("turn it off in the plugin that registers it")
     // No alias was registered, so there is nothing to point the user at.

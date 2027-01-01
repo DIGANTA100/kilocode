@@ -3,6 +3,52 @@
 /* Same tokens as the docs site. Yellow is a brand fill, not a warning color. */
 /* kilocode_change (CannonBolt UX-006): the brand fill is CannonBolt's accent, not Kilo's yellow. */
 
+/* kilocode_change start (CannonBolt): paths are cut at their start with `direction: rtl`, which also moves a
+   leading or trailing dot or slash to the other end (".env" read "env."). A left-to-right mark on each side
+   keeps it where it is. Every `direction: rtl` in the agent's styles is named here (kilo-leftovers.test.ts). */
+:is(
+  .am-orphan-path,
+  .am-pr-comment-file,
+  .revert-banner-filename,
+  [data-slot="permission-diff-directory"],
+  [data-slot="message-part-directory"],
+  [data-slot="message-part-title-filename"],
+  [data-slot="message-part-directory-inline"],
+  [data-slot="apply-patch-filename"],
+  [data-slot="apply-patch-directory"],
+  [data-slot="session-review-directory"],
+  [data-slot="session-turn-diff-directory"],
+  .truncate-start
+)::before,
+:is(
+  .am-orphan-path,
+  .am-pr-comment-file,
+  .revert-banner-filename,
+  [data-slot="permission-diff-directory"],
+  [data-slot="message-part-directory"],
+  [data-slot="message-part-title-filename"],
+  [data-slot="message-part-directory-inline"],
+  [data-slot="apply-patch-filename"],
+  [data-slot="apply-patch-directory"],
+  [data-slot="session-review-directory"],
+  [data-slot="session-turn-diff-directory"],
+  .truncate-start
+)::after {
+  content: "\200E";
+}
+
+/* A disabled primary button is a quiet grey, not white text on a half faded accent. */
+html[data-theme="kilo-vscode"] [data-component="button"][data-variant="primary"]:disabled {
+  background-color: color-mix(in srgb, var(--text-base) 14%, transparent);
+  color: var(--text-base);
+  opacity: 0.75;
+
+  [data-slot="icon-svg"] {
+    color: inherit;
+  }
+}
+/* kilocode_change end */
+
 html[data-theme="kilo-vscode"] {
   --kilo-yellow: var(--cannonbolt-accent); /* kilocode_change */
   --kilo-yellow-hover: var(--cannonbolt-accent-hover); /* kilocode_change */

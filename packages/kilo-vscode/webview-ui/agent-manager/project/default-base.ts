@@ -4,5 +4,6 @@ type Store = {
 }
 
 export function defaultBase(store: Store, active: boolean, branch: string | undefined) {
-  return store.defaultBaseBranch() ?? store.localStats()?.branch ?? (active ? branch : undefined)
+  // kilocode_change - CannonBolt: a folder without a branch reports an empty one
+  return store.defaultBaseBranch() ?? (store.localStats()?.branch || (active ? branch : undefined))
 }

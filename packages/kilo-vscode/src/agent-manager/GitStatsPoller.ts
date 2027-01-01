@@ -23,6 +23,8 @@ export interface WorktreeStats {
   behind: number
 }
 
+const NO_CHANGES = { files: 0, additions: 0, deletions: 0, ahead: 0, behind: 0 } // kilocode_change - CannonBolt
+
 export interface LocalStats {
   branch: string
   files: number
@@ -408,30 +410,40 @@ export class GitStatsPoller {
 
     try {
       const status = await this.snapshots.status(root)
-      const branch = status.branch
-      if (!branch || branch === "HEAD") return
-      const stats = await this.local(root, branch, status, refs, refresh).catch((err) => {
-        this.options.log("Failed to fetch local diff stats:", err)
-        return undefined
-      })
+      // kilocode_change start - CannonBolt: a folder without a branch or a first commit has an answer too,
+      // or the "local" row waits for it behind grey placeholders
+      const branch = status.branch === "HEAD" ? "" : (status.branch ?? "")
+      const stats = !branch
+        ? { branch, ...NO_CHANGES }
+        : await this.local(root, branch, status, refs, refresh).catch((err) => {
+            this.options.log("Failed to fetch local diff stats:", err)
+            return this.lastLocalStats ? undefined : { branch, ...NO_CHANGES }
+          })
       if (!stats) return
-      if (generation !== this.generation) return
-
-      const hash = `local:${branch}:${stats.files}:${stats.additions}:${stats.deletions}:${stats.ahead}:${stats.behind}`
-      if (hash === this.lastLocalHash) {
-        this.options.log(`Local stats: unchanged (${hash})`)
-        return
-      }
-      this.lastLocalHash = hash
-
-      this.options.log(
-        `Local stats: emitting files=${stats.files} +${stats.additions} -${stats.deletions} ↑${stats.ahead} ↓${stats.behind}`,
-      )
-      this.lastLocalStats = stats
-      this.options.onLocalStats(stats)
+      this.emitLocal(generation, stats)
     } catch (err) {
       this.options.log("Failed to fetch local stats:", err)
+      // Not a git folder, or git failed: say so once. Stats that are already there stay.
+      if (!this.lastLocalStats) this.emitLocal(generation, { branch: "", ...NO_CHANGES })
     }
+  }
+
+  private emitLocal(generation: number, stats: LocalStats) {
+    if (generation !== this.generation) return
+    const branch = stats.branch
+    // kilocode_change end
+    const hash = `local:${branch}:${stats.files}:${stats.additions}:${stats.deletions}:${stats.ahead}:${stats.behind}`
+    if (hash === this.lastLocalHash) {
+      this.options.log(`Local stats: unchanged (${hash})`)
+      return
+    }
+    this.lastLocalHash = hash
+
+    this.options.log(
+      `Local stats: emitting files=${stats.files} +${stats.additions} -${stats.deletions} ↑${stats.ahead} ↓${stats.behind}`,
+    )
+    this.lastLocalStats = stats
+    this.options.onLocalStats(stats)
   }
 
   private async local(

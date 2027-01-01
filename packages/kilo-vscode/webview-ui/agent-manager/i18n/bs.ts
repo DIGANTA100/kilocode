@@ -83,6 +83,7 @@ export const dict = {
   "agentManager.worktree.staleTooltip": "Nedostaje na disku ili ga git worktree više ne prati",
   "agentManager.worktree.removeStale": "Ukloni zastarjeli Worktree",
   "agentManager.worktree.doubleClickRename": "Dvostruki klik za preimenovanje",
+  "agentManager.worktree.version": "1 verzija",
   "agentManager.worktree.versions": "{{count}} verzija",
   "agentManager.worktree.advancedOptions": "Napredne opcije Worktree-a",
   "agentManager.worktree.defaultBaseBranch": "Zadana bazna grana",

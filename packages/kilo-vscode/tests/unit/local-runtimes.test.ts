@@ -70,6 +70,13 @@ describe("the On this PC section", () => {
     expect(modal).toContain(">Look again<")
   })
 
+  it("says in words why it could not look, and Try again also starts Gateway-Lite", () => {
+    expect(modal).toContain("Couldn't look for local runtimes. ${friendlyGatewayError(result.error)}")
+    expect(modal).toContain('const retryList = () => request("providers.list", undefined, undefined, { retry: true })')
+    // The loading and the failed list offer it; an empty list only asks again.
+    expect(modal.match(/onClick=\{retryList\}>Try again/g)?.length).toBe(2)
+  })
+
   it("connects a runtime at the address it was found on, then tests its models", () => {
     expect(modal).toContain('request("local.connect", runtime.providerId, undefined, { baseUrl: runtime.baseUrl })')
     const connect = modal.slice(modal.indexOf("const connectLocal = "), modal.indexOf("const connectLocal = ") + 900)

@@ -84,6 +84,7 @@ export const dict = {
   "agentManager.worktree.staleTooltip": "Brak na dysku lub nie jest już śledzony przez git worktree",
   "agentManager.worktree.removeStale": "Usuń nieaktualny Worktree",
   "agentManager.worktree.doubleClickRename": "Kliknij dwukrotnie, aby zmienić nazwę",
+  "agentManager.worktree.version": "1 wersja",
   "agentManager.worktree.versions": "{{count}} wersji",
   "agentManager.worktree.advancedOptions": "Zaawansowane opcje Worktree",
   "agentManager.worktree.defaultBaseBranch": "Domyślna gałąź bazowa",

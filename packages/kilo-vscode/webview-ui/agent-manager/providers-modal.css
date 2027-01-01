@@ -136,8 +136,8 @@
 .am-providers-model-grid article>span.am-providers-model-neutral{background:color-mix(in srgb, var(--cb-steel) 12%, transparent);color:var(--cb-text)}
 .am-providers-model-grid article>span.am-providers-model-capability{background:color-mix(in srgb, var(--cb-text-strong) 4.5%, transparent);color:var(--cb-text)}
 .am-providers-model-grid article>div{max-width:100%;flex-wrap:wrap;justify-content:flex-end}
-.am-providers-model-grid article>div button[aria-label^="Add to Agent"],.am-providers-model-grid article>div button[aria-label^="Remove from Agent"]{width:auto;height:24px;padding:0 7px;border:1px solid color-mix(in srgb, var(--cb-gold) 22%, transparent);border-radius:6px;color:color-mix(in srgb, var(--cb-gold) 82%, var(--cb-text-strong));font-size:var(--kilo-font-size-10)} /* kilocode_change */
-.am-providers-model-grid article>div button[aria-label^="Test "]{width:auto;min-width:48px;height:24px;padding:0 7px}
+.am-providers-model-grid article>div button[aria-label^="Add to Agent"],.am-providers-model-grid article>div button[aria-label^="Remove from Agent"]{width:auto;height:auto;min-height:24px;padding:0 7px;border:1px solid color-mix(in srgb, var(--cb-gold) 22%, transparent);border-radius:6px;color:color-mix(in srgb, var(--cb-gold) 82%, var(--cb-text-strong));font-size:var(--kilo-font-size-10)} /* kilocode_change */
+.am-providers-model-grid article>div button[aria-label^="Test "]{width:auto;min-width:48px;height:auto;min-height:24px;padding:0 7px} /* kilocode_change */
 .am-providers-model-grid article>div button.am-providers-agent-enabled{border-color:color-mix(in srgb, var(--vscode-testing-iconPassed, #73c991) 25%, transparent);background:color-mix(in srgb, var(--vscode-testing-iconPassed, #73c991) 12%, transparent);color:var(--vscode-testing-iconPassed, #73c991)}
 .am-providers-model-grid article>div button:disabled{opacity:.4;cursor:not-allowed}
 .am-providers-model-grid article{min-height:124px}.am-providers-model-grid article>div{position:static;display:flex;align-items:center;justify-content:flex-start;margin-top:7px}

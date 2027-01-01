@@ -156,6 +156,16 @@ describe("combo drafts", () => {
     expect(stepModelChoices(undefined)).toEqual([])
   })
 
+  it("offers a runtime on this PC once its models are known: it has no accounts", () => {
+    const models = [{ id: "qwen3:8b", verified: true, agentEnabled: true, chatEligible: true }]
+    const ollama = { id: "ollama", friendlyName: "Ollama", type: "local", enabled: true, accounts: [], models }
+    const list = [ollama, { ...ollama, id: "lmstudio", models: [] }, { ...ollama, id: "jan", enabled: false }]
+    expect(usableProviders(list).map((provider) => provider.id)).toEqual(["ollama"])
+    const [template] = comboTemplates(list)
+    expect(template!.steps).toEqual([{ provider: "ollama", model: "qwen3:8b" }])
+    expect(draftProblems(draftFromTemplate(template!, []), list)).toEqual([])
+  })
+
   it("builds templates from tested models, one provider per step", () => {
     const templates = comboTemplates(providers)
     expect(templates.map((template) => template.strategy)).toEqual(["priority", "round-robin", "fastest", "quota-aware"])

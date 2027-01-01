@@ -90,6 +90,7 @@ export const dict = {
   "agentManager.worktree.staleTooltip": "Fehlt auf der Festplatte oder wird nicht mehr von git worktree verfolgt",
   "agentManager.worktree.removeStale": "Veralteten Worktree entfernen",
   "agentManager.worktree.doubleClickRename": "Doppelklick zum Umbenennen",
+  "agentManager.worktree.version": "1 Version",
   "agentManager.worktree.versions": "{{count}} Versionen",
   "agentManager.worktree.advancedOptions": "Erweiterte Worktree-Optionen",
   "agentManager.worktree.defaultBaseBranch": "Standard-Basiszweig",

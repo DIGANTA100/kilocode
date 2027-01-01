@@ -83,6 +83,7 @@ export const dict = {
   "agentManager.worktree.staleTooltip": "ไม่พบบนดิสก์หรือไม่ได้ถูกติดตามโดย git worktree อีกต่อไป",
   "agentManager.worktree.removeStale": "ลบ Worktree ที่ล้าสมัย",
   "agentManager.worktree.doubleClickRename": "ดับเบิลคลิกเพื่อเปลี่ยนชื่อ",
+  "agentManager.worktree.version": "1 เวอร์ชัน",
   "agentManager.worktree.versions": "{{count}} เวอร์ชัน",
   "agentManager.worktree.advancedOptions": "ตัวเลือก Worktree ขั้นสูง",
   "agentManager.worktree.defaultBaseBranch": "สาขาฐานเริ่มต้น",

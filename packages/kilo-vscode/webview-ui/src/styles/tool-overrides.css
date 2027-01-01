@@ -129,6 +129,12 @@
   }
 }
 
+/* kilocode_change start (CannonBolt): a sub-agent that used no tool leaves no empty band */
+[data-component="tool-output"][data-scrollable]:has(> [data-component="task-tools"]:empty) {
+  display: none;
+}
+/* kilocode_change end */
+
 /* ============================================
    Background Process Tool
    ============================================ */

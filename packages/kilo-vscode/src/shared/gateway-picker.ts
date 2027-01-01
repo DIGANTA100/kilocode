@@ -106,7 +106,7 @@ export function gatewayPickerOptions(
     name: modelName(option.model),
     detail: `${option.model.id}${capabilityNote(option.model)}`,
     group: option.providerName,
-    note: `${option.connectedAccounts} connected`,
+    note: option.local ? "On this PC" : `${option.connectedAccounts} connected`,
     providerModel: option.model.id,
   }))
   const addOptions: PickerOption[] = addable.map((option) => ({
@@ -116,7 +116,7 @@ export function gatewayPickerOptions(
     name: modelName(option.model),
     detail: `${option.providerName} · ${option.model.id}${capabilityNote(option.model)}`,
     group: ADD_GROUP,
-    note: "Tested on your accounts",
+    note: option.local ? "Tested on this PC" : "Tested on your accounts",
     providerModel: option.model.id,
   }))
   const all = [...autoOptions, ...comboOptions, ...modelOptions, ...addOptions]

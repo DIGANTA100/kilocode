@@ -83,6 +83,7 @@ export const dict = {
   "agentManager.worktree.staleTooltip": "Mangler på disken eller spores ikke længere af git worktree",
   "agentManager.worktree.removeStale": "Fjern forældet Worktree",
   "agentManager.worktree.doubleClickRename": "Dobbeltklik for at omdøbe",
+  "agentManager.worktree.version": "1 version",
   "agentManager.worktree.versions": "{{count}} versioner",
   "agentManager.worktree.advancedOptions": "Avancerede Worktree-indstillinger",
   "agentManager.worktree.defaultBaseBranch": "Standard basisgren",

@@ -3,6 +3,7 @@
  * `comboFromDraft` turns it into the definition Gateway-Lite stores, and
  * `draftProblems` checks it the way the gateway will, so mistakes show before saving.
  */
+import { isLocalProvider } from "../../../src/shared/provider-models"
 import type { Combo, ComboStep, ComboStrategy, GatewayProvider, ToolGrade } from "./types"
 
 export type ToolNeed = "" | "any" | ToolGrade
@@ -198,9 +199,11 @@ export function stepModelChoices(provider: GatewayProvider | undefined) {
 
 export const connectedAccounts = (provider: GatewayProvider) => provider.accounts.filter((account) => account.enabled && account.hasKey)
 
-/** Providers worth offering in a step: switched on and holding at least one usable account. */
+/** Providers worth offering in a step: switched on, with a usable account or running on this PC. */
 export const usableProviders = (providers: GatewayProvider[]) =>
-  providers.filter((provider) => provider.enabled !== false && connectedAccounts(provider).length > 0)
+  providers.filter(
+    (provider) => provider.enabled !== false && (connectedAccounts(provider).length > 0 || isLocalProvider(provider)),
+  )
 
 export interface ComboTemplate {
   id: string

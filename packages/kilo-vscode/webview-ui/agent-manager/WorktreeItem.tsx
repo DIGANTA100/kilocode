@@ -479,6 +479,12 @@ export const WorktreeItem: Component<WorktreeItemProps> = (props) => {
     props.onOpenPR?.()
   }
 
+  // kilocode_change - CannonBolt: one is "1 version", also while the second is being made
+  const versions = () =>
+    props.groupSize === 1
+      ? t("agentManager.worktree.version")
+      : t("agentManager.worktree.versions", { count: props.groupSize })
+
   /** Worktree directory basename shown in the hover card (e.g. "decorous-taker"). */
   const name = () => {
     const p = props.worktree.path.replace(/[\\/]+$/, "")
@@ -491,7 +497,7 @@ export const WorktreeItem: Component<WorktreeItemProps> = (props) => {
       <Show when={props.groupStart}>
         <div class="am-wt-group-header">
           <Icon name="layers" size="small" />
-          <span class="am-wt-group-label">{t("agentManager.worktree.versions", { count: props.groupSize })}</span>
+          <span class="am-wt-group-label">{versions()}</span>
           {props.marker?.(props.worktree.groupId!)}
         </div>
       </Show>

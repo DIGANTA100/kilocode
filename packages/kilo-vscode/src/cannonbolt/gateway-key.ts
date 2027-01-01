@@ -13,20 +13,34 @@ export const GATEWAY_KEY_REF = `{env:${GATEWAY_KEY_ENV}}`
 
 type CommandRunner = (command: string) => PromiseLike<unknown>
 
+/** The core extension, which holds the key. Without it there is nobody to ask again. */
+export const CORE_EXTENSION_ID = "cannonbolt.cannonbolt-core"
+
+const isKey = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{64}$/.test(value)
+
 /**
  * Asks the core extension for the agent's key. Gives "" when it is missing or slow, so the agent
  * still starts; Gateway-Lite then answers 401 and the Providers panel says so.
+ *
+ * With `askEveryMs` it asks again until the time is up. A call made before the core extension has
+ * registered the command is held by the editor until that extension has wholly started, which takes
+ * longer than a call made a moment later; the first key from any of them counts.
  */
-export async function fetchGatewayKey(run: CommandRunner, timeoutMs = 15_000): Promise<string> {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const timeout = new Promise<undefined>((resolve) => {
-    timer = setTimeout(() => resolve(undefined), timeoutMs)
-  })
+export async function fetchGatewayKey(run: CommandRunner, timeoutMs = 15_000, askEveryMs?: number): Promise<string> {
+  const timers: Array<ReturnType<typeof setTimeout>> = []
   try {
-    const key = await Promise.race([Promise.resolve(run(GATEWAY_KEY_COMMAND)).catch(() => undefined), timeout])
-    return typeof key === "string" && /^[0-9a-f]{64}$/.test(key) ? key : ""
+    return await new Promise<string>((resolve) => {
+      const ask = async () => {
+        const answer = await Promise.resolve(run(GATEWAY_KEY_COMMAND)).catch(() => undefined)
+        if (isKey(answer)) return resolve(answer)
+        if (askEveryMs === undefined) resolve("")
+      }
+      timers.push(setTimeout(() => resolve(""), timeoutMs))
+      if (askEveryMs !== undefined) timers.push(setInterval(() => void ask(), askEveryMs))
+      void ask()
+    })
   } finally {
-    clearTimeout(timer)
+    timers.forEach((timer) => clearTimeout(timer))
   }
 }
 
