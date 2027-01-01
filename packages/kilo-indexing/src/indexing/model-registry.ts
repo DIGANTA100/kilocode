@@ -73,12 +73,22 @@ export function getDefaultModelId(provider: EmbedderProvider): string {
   return defaults[provider] ?? ""
 }
 
+// kilocode_change start - CannonBolt: Ollama lists its models with their tag ("nomic-embed-text:latest"), and the tag
+// does not change the size of the vectors. The question prefix stays with the exact name: an index that was built
+// under a tagged name has none.
+function profile(provider: EmbedderProvider, modelId: string): ModelProfile | undefined {
+  const own = profiles[provider]?.[modelId]
+  if (own || provider !== "ollama") return own
+  return profiles.ollama?.[modelId.split(":")[0]!]
+}
+// kilocode_change end
+
 export function getModelDimension(provider: EmbedderProvider, modelId: string): number | undefined {
-  return profiles[provider]?.[modelId]?.dimension
+  return profile(provider, modelId)?.dimension // kilocode_change
 }
 
 export function getModelScoreThreshold(provider: EmbedderProvider, modelId: string): number | undefined {
-  return profiles[provider]?.[modelId]?.scoreThreshold
+  return profile(provider, modelId)?.scoreThreshold // kilocode_change
 }
 
 export function getModelQueryPrefix(provider: EmbedderProvider, modelId: string): string | undefined {
