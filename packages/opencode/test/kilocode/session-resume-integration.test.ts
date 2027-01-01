@@ -540,7 +540,7 @@ it.instance(
       expect(Exit.isFailure(exit)).toBe(true)
       if (Exit.isFailure(exit)) {
         const msg = JSON.stringify(exit.cause)
-        expect(msg).toContain("new Kilo session")
+        expect(msg).toContain("new CannonBolt session")
       }
     }),
   { config: cfg },
@@ -1149,7 +1149,7 @@ it.instance(
       const exit = yield* Effect.exit(SessionResumeImport.fromContent({ sessionID: chat.id, content, agent: "build" }))
       expect(Exit.isFailure(exit)).toBe(true)
       if (Exit.isFailure(exit)) {
-        expect(JSON.stringify(exit.cause)).toContain("new Kilo session")
+        expect(JSON.stringify(exit.cause)).toContain("new CannonBolt session")
       }
 
       const msgs = yield* sessions.messages({ sessionID: chat.id })

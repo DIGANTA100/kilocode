@@ -74,8 +74,8 @@ function args(platform: NodeJS.Platform, pid: number, shell?: string): string[] 
   if (platform === "linux")
     return [
       "--what=sleep",
-      "--who=Kilo Code",
-      "--why=Kilo agent running",
+      "--who=CannonBolt",
+      "--why=CannonBolt agent running",
       "--mode=block",
       shell ?? "/bin/sh",
       "-c",

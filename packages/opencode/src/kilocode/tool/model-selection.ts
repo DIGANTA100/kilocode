@@ -37,8 +37,9 @@ function suggest(all: Candidate[], value: string) {
 
 function rank(provider: string, preferred?: string) {
   if (provider === preferred) return 0
-  if (provider === "kilo") return 1
-  return 2
+  if (provider === "cannonbolt") return 1 // the user's own gateway, before Kilo's
+  if (provider === "kilo") return 2
+  return 3
 }
 
 export function selectModel(

@@ -1646,7 +1646,7 @@ describe("opencode config migration notice", () => {
       const notice = KilocodeConfig.opencodeConfigNotification({ directory: tmp.path, scanProject: true })
       expect(notice?.id).toBe(KilocodeConfig.OPENCODE_NOTIFICATION_ID)
       expect(notice?.message).toContain(path.join(tmp.path, ".opencode"))
-      expect(notice?.action?.actionURL).toBe(KilocodeConfig.CONFIG_DOCS_URL)
+      expect(JSON.stringify(notice)).not.toMatch(/Kilo|kilo\.ai/)
       expect(notice?.showIn).toEqual(["cli", "extension"])
     })
   })

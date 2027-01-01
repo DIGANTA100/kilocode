@@ -2088,7 +2088,7 @@ export const layer = Layer.effect(
       const msgs = yield* sessions.messages({ sessionID: input.cmdInput.sessionID }).pipe(Effect.orDie)
       if (msgs.length > 0) {
         const error = new NamedError.Unknown({
-          message: "Start a new Kilo session, then run the resume command again.",
+          message: "Start a new CannonBolt session, then run the resume command again.",
         })
         yield* events.publish(Session.Event.Error, { sessionID: input.cmdInput.sessionID, error: error.toObject() })
         return yield* Effect.fail(error)
