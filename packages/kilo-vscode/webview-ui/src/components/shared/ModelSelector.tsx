@@ -152,7 +152,7 @@ export interface ModelSelectorBaseProps {
 }
 
 export const ModelSelectorBase: Component<ModelSelectorBaseProps> = (props) => {
-  const { connected, models, findModel, kiloUnavailable, failures, loadFailed } = useProvider()
+  const { connected, models, findModel, kiloUnavailable, failures, loadFailed, nameWhileLoading } = useProvider() // kilocode_change
   const language = useLanguage()
   const vscode = useVSCode()
   // Session context is optional — ModelSelectorBase is also used in Settings
@@ -828,8 +828,8 @@ export const ModelSelectorBase: Component<ModelSelectorBaseProps> = (props) => {
     // A failed provider read means no selection can be shown as current for this project.
     if (loadFailed()) return language.t("dialog.model.loadFailed")
     return buildTriggerLabel(
-      activeModel()?.name,
-      activeModel()?.providerID,
+      activeModel()?.name ?? nameWhileLoading(props.value), // kilocode_change - not its id for the seconds after a save
+      activeModel()?.providerID ?? props.value?.providerID, // kilocode_change
       props.value,
       props.allowClear ?? false,
       props.clearLabel ?? "",

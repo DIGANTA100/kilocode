@@ -59,6 +59,7 @@ const provider = {
   connected: () => ["cannonbolt"],
   authStates: () => ({}),
   findModel: () => undefined,
+  nameWhileLoading: () => undefined,
   failures: () => [],
   defaults: () => ({}),
   defaultSelection: () => ({ providerID: "cannonbolt", modelID: "auto-max" }),

@@ -22,6 +22,13 @@ describe("model preview data collection line", () => {
     expect(styles).toContain(".model-preview-data-line")
   })
 
+  // kilocode_change start - CannonBolt: it said "131.1K" where Providers and the composer's picker say "128K"
+  it("gives the context window the same figure as Providers and the composer's picker", () => {
+    expect(preview).toContain("{tokenCount(ctx()!)")
+    expect(preview).not.toContain("toFixed")
+  })
+  // kilocode_change end
+
   it("renders prompt training independently from the model badges", () => {
     expect(selector).toContain("isDataCollectedModel(model)")
     expect(preview).toContain("isDataCollectedModel(model())")

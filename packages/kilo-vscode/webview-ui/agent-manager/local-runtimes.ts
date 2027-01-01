@@ -1,5 +1,7 @@
 // kilocode_change - new file (CannonBolt PV-020): what Providers says about the local runtimes on this PC
 
+import { tokenCount } from "../../src/shared/gateway-picker"
+
 /** A model as a local runtime describes it (Gateway-Lite's /admin/local/detect and provider lists). */
 export type LocalModel = { id: string; name?: string; sizeBytes?: number; contextTokens?: number }
 
@@ -25,9 +27,7 @@ export function formatSize(bytes: number | undefined): string | undefined {
 /** A context window: "128K context" for 131072 tokens, "4K context" for 4096, "100K context" for 100000. */
 export function formatContext(tokens: number | undefined): string | undefined {
   if (!tokens || !Number.isFinite(tokens) || tokens <= 0) return undefined
-  if (tokens < 1000) return `${tokens} context`
-  const thousands = tokens % 1024 === 0 ? tokens / 1024 : Math.round(tokens / 1000)
-  return `${thousands}K context`
+  return `${tokenCount(tokens)} context` // kilocode_change - as the model picker says it
 }
 
 /** What is known about a local model, for its card: "4.7 GB · 16K context". */

@@ -67,9 +67,10 @@ export const CombosPanel: Component<{
     setCombos(list)
     props.onCombos(list)
   }
-  const load = async () => {
+  // kilocode_change - CannonBolt: "Try again" also starts a Gateway-Lite that failed to start (core src/gateway.js)
+  const load = async (retry = false) => {
     try {
-      publish(await props.client.request<Combo[]>("combos.list"))
+      publish(await props.client.request<Combo[]>("combos.list", retry ? { payload: { retry } } : {}))
       setLoadError("")
     } catch (error) {
       setLoadError(messageOf(error))
@@ -262,7 +263,7 @@ export const CombosPanel: Component<{
             when={!loadError()}
             fallback={
               <EmptyState art="error" title="Combos could not be loaded" body={loadError()}>
-                <button type="button" class="am-cc-btn" onClick={load}>Try again</button>
+                <button type="button" class="am-cc-btn" onClick={() => void load(true).then(loadStats)}>Try again</button>
               </EmptyState>
             }
           >

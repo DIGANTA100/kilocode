@@ -13,6 +13,7 @@ import {
   isDataCollectedModel,
   sanitizeName,
 } from "./model-selector-utils"
+import { tokenCount } from "../../../../src/shared/gateway-picker" // kilocode_change
 import { avgPrice, fmtAttemptCost, fmtCachedPrice, fmtPrice, fmtTerminalBenchScore } from "./model-preview-utils"
 
 const Markdown = lazy(() => import("./ModelDescription"))
@@ -20,12 +21,6 @@ const Markdown = lazy(() => import("./ModelDescription"))
 interface Props {
   model: EnrichedModel | null
   models?: readonly EnrichedModel[]
-}
-
-function fmtContext(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(n % 1_000_000 === 0 ? 0 : 1)}M`
-  if (n >= 1_000) return `${(n / 1_000).toFixed(n % 1_000 === 0 ? 0 : 1)}K`
-  return String(n)
 }
 
 function fmtDate(s: string): string {
@@ -167,7 +162,7 @@ export const ModelPreview: Component<Props> = (props) => {
                 {/* Context window */}
                 <Show when={ctx()}>
                   <span class="model-preview-label">{language.t("model.preview.label.context")}</span>
-                  <span class="model-preview-value">{fmtContext(ctx()!)}</span>
+                  <span class="model-preview-value">{tokenCount(ctx()!) /* kilocode_change */}</span>
                 </Show>
               </div>
 

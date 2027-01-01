@@ -21,6 +21,8 @@ interface ProviderContextValue {
   defaults: Accessor<Record<string, string>>
   organizationId: Accessor<string | null | undefined>
   ready: Accessor<boolean>
+  /** kilocode_change - CannonBolt: a gateway model's name while the list is read again, as after every save. */
+  nameWhileLoading: (selection: ModelSelection | null) => string | undefined
   defaultSelection: Accessor<ModelSelection>
   models: Accessor<EnrichedModel[]>
   findModel: (selection: ModelSelection | null) => EnrichedModel | undefined
@@ -48,6 +50,7 @@ export const ProviderProvider: ParentComponent = (props) => {
   const [defaults, setDefaults] = createSignal<Record<string, string>>({})
   const [organizationId, setOrganizationId] = createSignal<string | null>()
   const [ready, setReady] = createSignal(false)
+  const [loadingNames, setLoadingNames] = createSignal<Record<string, string>>({}) // kilocode_change
   const [defaultSelection, setDefaultSelection] = createSignal<ModelSelection>(KILO_AUTO)
   const [authMethods, setAuthMethods] = createSignal<Record<string, ProviderAuthMethod[]>>({})
   const [authStates, setAuthStates] = createSignal<Record<string, ProviderAuthState>>({})
@@ -85,6 +88,7 @@ export const ProviderProvider: ParentComponent = (props) => {
       // A different project is shown now, so no row from the previous read may survive.
       batch(() => {
         setReady(false)
+        setLoadingNames({}) // kilocode_change
         setOrganizationId(undefined)
         setProviders({})
         setDefaults({})
@@ -104,6 +108,10 @@ export const ProviderProvider: ParentComponent = (props) => {
     if (message.type === "providersLoading") {
       batch(() => {
         setReady(false)
+        // kilocode_change start - only the names stay: whether a model can be used is known again with the new list
+        const names = Object.entries(providers().kilo?.models ?? {}).map(([id, model]) => [id, model.name])
+        if (names.length > 0) setLoadingNames(Object.fromEntries(names))
+        // kilocode_change end
         setOrganizationId(undefined)
         setProviders((prev) => {
           const next = { ...prev }
@@ -124,6 +132,7 @@ export const ProviderProvider: ParentComponent = (props) => {
     if (message.type !== "providersLoaded") return
 
     batch(() => {
+      setLoadingNames({}) // kilocode_change
       setProviders(message.providers)
       setConnected(message.connected)
       setDefaults(message.defaults)
@@ -170,6 +179,8 @@ export const ProviderProvider: ParentComponent = (props) => {
     defaults,
     organizationId,
     ready,
+    // kilocode_change
+    nameWhileLoading: (selection) => (selection?.providerID === "kilo" ? loadingNames()[selection.modelID] : undefined),
     defaultSelection,
     models,
     findModel,

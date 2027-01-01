@@ -437,12 +437,15 @@ describe("replyOnce", () => {
   }) {
     let attempts = 0
     const lists: string[] = []
+    const replies: unknown[] = []
     return {
       lists,
+      replies,
       attempts: () => attempts,
       client: {
         permission: {
-          reply: async () => {
+          reply: async (input: unknown) => {
+            replies.push(input)
             attempts += 1
             return opts.reply ? opts.reply(attempts) : { data: true }
           },
@@ -515,9 +518,11 @@ describe("replyOnce", () => {
   })
 
   it("confirms a reply the directory no longer holds", async () => {
-    const { client, lists } = fake({})
+    const { client, lists, replies } = fake({})
     expect(await replyOnce(client, "p1", "/workspace")).toBe(true)
     expect(lists).toEqual(["/workspace"])
+    // it is auto-approve's answer, not the user's
+    expect(replies).toEqual([{ requestID: "p1", directory: "/workspace", reply: "once", interactive: false }])
   })
 
   it("reports an unanswered reply the directory still holds", async () => {

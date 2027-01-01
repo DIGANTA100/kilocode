@@ -179,7 +179,54 @@ async function scenario(name: string, value: ModelSelection | null, previousLabe
   return observed
 }
 
+// kilocode_change start - CannonBolt: after every save the pickers showed ids ("cannonbolt/strong") for some seconds
+async function reload() {
+  const host = document.createElement("div")
+  document.body.append(host)
+  const dispose = render(
+    () => (
+      <VSCodeProvider>
+        <DialogProvider>
+          <ProviderProvider>
+            <LanguageContext.Provider value={language as never}>
+              <ModelSelectorBase value={{ providerID: "kilo", modelID: "cannonbolt/strong" }} onSelect={() => {}} />
+            </LanguageContext.Provider>
+          </ProviderProvider>
+        </DialogProvider>
+      </VSCodeProvider>
+    ),
+    host,
+  )
+  const label = () => host.querySelector(".model-selector-trigger-label")?.textContent
+  const loaded = (models: Record<string, { id: string; name: string }>) => ({
+    ...previous,
+    type: "providersLoaded",
+    providers: { kilo: { id: "kilo", name: "CannonBolt", models } },
+    connected: ["kilo"],
+  })
+  const strong = { "cannonbolt/strong": { id: "cannonbolt/strong", name: "Strong" } }
+  try {
+    await settle()
+    await emit(loaded(strong))
+    check("reload: loaded", () => assert.equal(label(), "Strong"))
+    await emit({ type: "providersLoading" })
+    await emit({ type: "providersLoading" })
+    check("reload: the name stays", () => assert.equal(label(), "Strong"))
+    await emit(loaded({}))
+    check("reload: a model that is gone is not named any more", () => assert.equal(label(), "cannonbolt/strong"))
+    await emit(loaded(strong))
+    await emit({ type: "providersLoading" })
+    await emit({ type: "providersReset" })
+    check("reload: another project starts without names", () => assert.equal(label(), "cannonbolt/strong"))
+  } finally {
+    dispose()
+    host.remove()
+  }
+}
+// kilocode_change end
+
 try {
+  await reload() // kilocode_change
   // A project with no saved model for the surface: before the failure it offers the catalog.
   await scenario("no saved selection", null, /Select model/)
   // The surface reports a selection, so the label must still become the failure copy.

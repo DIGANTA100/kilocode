@@ -117,6 +117,7 @@ const MockProviderProvider: ParentComponent<{ kiloAuth?: boolean; training?: boo
     defaultSelection: () => ({ providerID: "kilo", modelID: "anthropic/claude-sonnet-4-6" }),
     models,
     findModel: (sel: any) => _findModel(models(), sel),
+    nameWhileLoading: () => undefined, // kilocode_change
     authMethods: () => ({}),
     authStates: () => (props.kiloAuth ? { kilo: "oauth" } : {}) as Record<string, ProviderAuthState>,
     isModelValid: () => true,

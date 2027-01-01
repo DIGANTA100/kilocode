@@ -52,8 +52,14 @@ const strategyNames: Record<string, string> = {
 
 const modelName = (model: { id: string; name?: string }) => model.name ?? model.id.replace(/^(?:models\/)+/, "")
 
-/** A token count in a few characters: 131072 -> "131K", 1050000 -> "1.05M". */
+/**
+ * A token count in a few characters, as its maker says it: 128000 and 131072 -> "128K", 1048576 -> "1M",
+ * 1050000 -> "1.05M".
+ */
 export function tokenCount(tokens: number): string {
+  if (tokens < 1000) return String(tokens)
+  const binary = tokens % 1000 !== 0 && tokens % 1024 === 0
+  if (binary) return tokens % 1_048_576 === 0 ? `${tokens / 1_048_576}M` : `${tokens / 1024}K`
   if (tokens >= 1_000_000) return `${Number((tokens / 1_000_000).toFixed(2))}M`
   return `${Math.round(tokens / 1000)}K`
 }

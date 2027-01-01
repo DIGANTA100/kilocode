@@ -72,7 +72,11 @@ export async function replyOnce(
   try {
     await retry(() => {
       if (shouldContinue && !shouldContinue()) throw new Error(CANCELLED)
-      return client.permission.reply({ requestID, directory, reply: "once" }, { throwOnError: true })
+      // kilocode_change - interactive: the tool's row said "Approved by you" for what auto-approve allowed
+      return client.permission.reply(
+        { requestID, directory, reply: "once", interactive: false },
+        { throwOnError: true },
+      )
     })
   } catch (error) {
     if (error instanceof Error && error.message === CANCELLED) return false
