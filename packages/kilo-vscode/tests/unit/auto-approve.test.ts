@@ -137,7 +137,7 @@ function connection(client: KiloClient | null, dirs = new Map<string, string>())
 function client(opts: {
   list?: (dir: string) => Promise<{ data: Permission[] }>
   reply?: (
-    args: { requestID: string; directory: string; reply: "once" },
+    args: { requestID: string; directory: string; reply: "once"; interactive: false },
     options?: { throwOnError?: boolean },
   ) => Promise<unknown>
 }) {
@@ -145,7 +145,7 @@ function client(opts: {
     permission: {
       list: async (args: { directory: string }) => opts.list?.(args.directory) ?? { data: [] },
       reply: async (
-        args: { requestID: string; directory: string; reply: "once" },
+        args: { requestID: string; directory: string; reply: "once"; interactive: false },
         options?: { throwOnError?: boolean },
       ) => opts.reply?.(args, options),
     },
@@ -172,7 +172,7 @@ describe("registerToggleAutoApprove", () => {
 
     expect(ctrl.active()).toBe(true)
     expect(await ctrl.approve(asked("perm_1"))).toBe(true)
-    expect(replies).toEqual([{ requestID: "perm_1", directory: "/repo/ses_1", reply: "once" }])
+    expect(replies).toEqual([{ requestID: "perm_1", directory: "/repo/ses_1", reply: "once", interactive: false }])
 
     env.layers.globalValue = false
     env.emit()
@@ -234,7 +234,7 @@ describe("registerToggleAutoApprove", () => {
 
     expect(ctrl.active()).toBe(true)
     expect(await ctrl.approve(asked("perm_1"))).toBe(true)
-    expect(replies).toEqual([{ requestID: "perm_1", directory: "/workspace", reply: "once" }])
+    expect(replies).toEqual([{ requestID: "perm_1", directory: "/workspace", reply: "once", interactive: false }])
   })
 
   // CannonBolt AG-025: the engine refuses such a reply too, but the person must see the card at once.
@@ -313,8 +313,13 @@ describe("registerToggleAutoApprove", () => {
     await ctrl.approve(asked("perm_child", "ses_child"), "/workspace/.kilo/worktrees/feature")
 
     expect(replies).toEqual([
-      { requestID: "perm_worktree", directory: "/workspace/.kilo/worktrees/feature", reply: "once" },
-      { requestID: "perm_child", directory: "/workspace/.kilo/worktrees/feature", reply: "once" },
+      {
+        requestID: "perm_worktree",
+        directory: "/workspace/.kilo/worktrees/feature",
+        reply: "once",
+        interactive: false,
+      },
+      { requestID: "perm_child", directory: "/workspace/.kilo/worktrees/feature", reply: "once", interactive: false },
     ])
   })
 
@@ -335,7 +340,7 @@ describe("registerToggleAutoApprove", () => {
     await ctrl.approve(asked("perm_shared", "ses_child"))
 
     expect(replies).toEqual([
-      { requestID: "perm_shared", directory: "/workspace/.kilo/worktrees/shared", reply: "once" },
+      { requestID: "perm_shared", directory: "/workspace/.kilo/worktrees/shared", reply: "once", interactive: false },
     ])
   })
 
