@@ -1,8 +1,8 @@
-# Kilo CLI Configuration Reference
+# CannonBolt Agent Configuration Reference
 
 All config lives in `kilo.json` (or `kilo.jsonc`). Precedence low-to-high: remote well-known, global (`~/.config/kilo/kilo.json`), env `KILO_CONFIG`, project `./kilo.json`, `.kilo/kilo.json`, `KILO_CONFIG_CONTENT`, managed (see Config File Locations). Deep-merged; later wins.
 
-This also covers where Kilo looks for config files, commands, agents, and skills across project, global, and legacy paths such as `.kilo/`, `.kilocode/`, and `~/.config/kilo/`, plus Agent Manager setup/run scripts in the VS Code extension.
+This also covers where CannonBolt Agent looks for config files, commands, agents, and skills across project, global, and legacy paths such as `.kilo/`, `.kilocode/`, and `~/.config/kilo/`, plus Agent Manager setup/run scripts in CannonBolt.
 
 ## Commands (`.kilo/command/*.md`)
 
@@ -111,9 +111,9 @@ When the project supports it, avoid fixed global resources across worktrees by d
 - If Run opens configuration instead of running, no valid run script exists for the current platform.
 - If a script is ignored, verify the platform-specific filename from the tables above.
 - For port conflicts (`EADDRINUSE`, browser/tests hitting the wrong worktree), inspect the app's dev-server config as well as `.kilo/run-script`. If fixing it requires application changes, ask whether the user wants the app made configurable or only wants a run-script workaround.
-- If commands are missing, inspect how VS Code was launched. Run scripts load the user shell environment, but setup scripts only receive explicit `WORKTREE_PATH` and `REPO_PATH` from the task adapter, so `PATH` can differ.
+- If commands are missing, inspect how CannonBolt was launched. Run scripts load the user shell environment, but setup scripts only receive explicit `WORKTREE_PATH` and `REPO_PATH` from the task adapter, so `PATH` can differ.
 - If setup times out, keep setup under 5 minutes or move long-running work into the run script or manual setup.
-- If output is not visible in the Agent Manager chat terminal, explain that setup/run scripts write to VS Code task terminals. Ask the user for that output if it is needed for debugging.
+- If output is not visible in the Agent Manager chat terminal, explain that setup/run scripts write to the editor's task terminals. Ask the user for that output if it is needed for debugging.
 - If unrelated conflicts appear, check for `git stash` usage. If stash caused it, suggest adding `AGENTS.md`, skill, or prompt guidance to avoid stash-based worktree merge flows.
 
 ### `agent-manager.json`
@@ -218,7 +218,7 @@ Rules are evaluated top-to-bottom — the **last** matching rule wins. Put broad
 
 Use `disabled_providers` to prevent specific providers from loading. This is useful when you want to exclude providers that are built-in, or auto-detected via environment variables, from appearing in the model picker.
 
-For example, this configuration will hide all models from the built-in Kilo Gateway as well as any from the OpenAI provider which may be enabled automatically through environment variables.
+For example, this configuration will hide all models from the built-in `kilo` provider as well as any from the OpenAI provider which may be enabled automatically through environment variables.
 
 ```jsonc
 {

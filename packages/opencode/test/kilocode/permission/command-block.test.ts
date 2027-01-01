@@ -65,6 +65,39 @@ const pending = Effect.gen(function* () {
   }).pipe(Effect.timeout("2 seconds"))
 })
 
+describe("a refusal by a rule", () => {
+  const message = (ruleset: unknown) => new PermissionV1.DeniedError({ ruleset }).message
+
+  it.effect("names the rules in words, because the user reads it in the chat", () =>
+    Effect.sync(() => {
+      const start = "The user has specified a rule which prevents you from using this specific tool call"
+      expect(message({ permission: "edit", pattern: "*", action: "deny" })).toBe(`${start}: edit is not allowed.`)
+      const list = message([
+        // Plan mode's own list: everything, nothing, no edits, then the plans. The last match wins.
+        { permission: "*", pattern: "*", action: "allow" },
+        { permission: "edit", pattern: "*.env", action: "ask" },
+        { permission: "*", pattern: "*", action: "deny" },
+        { permission: "edit", pattern: "*", action: "deny" },
+        { permission: "edit", pattern: "plans/*.md", action: "allow" },
+        { permission: "edit", pattern: ".plans/*.md", action: "ask" },
+      ])
+      expect(list).toBe(`${start}: edit is not allowed, except for “plans/*.md”, “.plans/*.md”.`)
+      expect(
+        message([
+          { permission: "bash", pattern: "*", action: "allow" },
+          { permission: "bash", pattern: "git push *", action: "deny" },
+        ]),
+      ).toBe(`${start}: bash is not allowed for “git push *”.`)
+      expect(message({ permission: "bash", pattern: "rm *", action: "deny" })).toBe(
+        `${start}: bash is not allowed for “rm *”.`,
+      )
+      expect(message({ permission: "*", pattern: "*", action: "deny" })).toBe(`${start}: this tool is not allowed.`)
+      for (const none of [[], undefined, null, "?", [null]]) expect(message(none)).toBe(`${start}.`)
+      expect(list).not.toMatch(/[{}[\]]/)
+    }),
+  )
+})
+
 describe("blocked commands", () => {
   it.instance("are refused with auto-approve on, and the model is told why", () =>
     Effect.gen(function* () {

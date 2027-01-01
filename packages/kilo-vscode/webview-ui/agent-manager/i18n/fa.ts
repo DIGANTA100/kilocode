@@ -84,6 +84,7 @@ export const dict = {
   "agentManager.worktree.staleTooltip": "روی دیسک وجود ندارد یا دیگر توسط git worktree ردیابی نمی‌شود",
   "agentManager.worktree.removeStale": "حذف worktree منسوخ",
   "agentManager.worktree.doubleClickRename": "برای تغییر نام دوبار کلیک کنید",
+  "agentManager.worktree.version": "1 نسخه",
   "agentManager.worktree.versions": "{{count}} نسخه",
   "agentManager.worktree.advancedOptions": "گزینه‌های پیشرفته worktree",
   "agentManager.worktree.defaultBaseBranch": "شاخه پایه پیش‌فرض",

@@ -86,6 +86,7 @@ export const dict = {
   "agentManager.worktree.staleTooltip": "Ontbreekt op schijf of wordt niet meer gevolgd door git worktree",
   "agentManager.worktree.removeStale": "Verouderde worktree verwijderen",
   "agentManager.worktree.doubleClickRename": "Dubbelklik om te hernoemen",
+  "agentManager.worktree.version": "1 versie",
   "agentManager.worktree.versions": "{{count}} versies",
   "agentManager.worktree.advancedOptions": "Geavanceerde worktree opties",
   "agentManager.worktree.defaultBaseBranch": "Standaard basis branch",

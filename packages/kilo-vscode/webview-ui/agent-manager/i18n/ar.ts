@@ -82,6 +82,7 @@ export const dict = {
   "agentManager.worktree.staleTooltip": "مفقود على القرص أو لم يعد git worktree يتتبعه",
   "agentManager.worktree.removeStale": "إزالة Worktree القديم",
   "agentManager.worktree.doubleClickRename": "انقر مرتين لإعادة التسمية",
+  "agentManager.worktree.version": "نسخة واحدة",
   "agentManager.worktree.versions": "{{count}} نسخ",
   "agentManager.worktree.advancedOptions": "خيارات Worktree متقدمة",
   "agentManager.worktree.defaultBaseBranch": "الفرع الأساسي الافتراضي",

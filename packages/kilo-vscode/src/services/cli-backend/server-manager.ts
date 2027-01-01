@@ -7,7 +7,7 @@ import * as vscode from "vscode"
 import { resolveLocalBwrapEnv, resolveTreeSitterEnv } from "./cli-resources"
 import { t } from "./i18n"
 import { ensureServerCwd, scanServerPort } from "./server-utils"
-import { fetchGatewayKey, GATEWAY_KEY_ENV } from "../../cannonbolt/gateway-key" // kilocode_change - CannonBolt SC-003
+import { CORE_EXTENSION_ID, fetchGatewayKey, GATEWAY_KEY_ENV } from "../../cannonbolt/gateway-key" // kilocode_change - CannonBolt SC-003
 
 export interface ServerInstance {
   port: number
@@ -103,7 +103,13 @@ export class ServerManager {
 
     const extraEnv = await this.env?.()
     // kilocode_change - CannonBolt SC-003: the CLI's key for Gateway-Lite's /v1
-    const gatewayKey = await fetchGatewayKey((command) => vscode.commands.executeCommand(command))
+    // kilocode_change start - CannonBolt: the CLI keeps this key for its whole life, so a slow first
+    // start gets a minute to hand it over.
+    const ask = (command: string) => vscode.commands.executeCommand(command)
+    const gatewayKey = await (vscode.extensions.getExtension(CORE_EXTENSION_ID)
+      ? fetchGatewayKey(ask, 60_000, 1_000)
+      : fetchGatewayKey(ask))
+    // kilocode_change end
     return new Promise((resolve, reject) => {
       console.log("[Kilo New] ServerManager: 🎬 Spawning CLI process:", cliPath, ["serve", "--port", "0"])
       const cfg = vscode.workspace.getConfiguration("cannonbolt.agent")

@@ -85,6 +85,7 @@ export const dict = {
   "agentManager.worktree.staleTooltip": "Diskte bulunamıyor veya artık git worktree tarafından izlenmiyor",
   "agentManager.worktree.removeStale": "Eskimiş worktree'yi kaldır",
   "agentManager.worktree.doubleClickRename": "Yeniden adlandırmak için çift tıklayın",
+  "agentManager.worktree.version": "1 sürüm",
   "agentManager.worktree.versions": "{{count}} sürüm",
   "agentManager.worktree.advancedOptions": "Gelişmiş worktree seçenekleri",
   "agentManager.worktree.defaultBaseBranch": "Varsayılan Temel Dal",

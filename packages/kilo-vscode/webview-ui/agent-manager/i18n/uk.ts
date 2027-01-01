@@ -87,6 +87,7 @@ export const dict = {
   "agentManager.worktree.staleTooltip": "Відсутнє на диску або більше не відстежується як робоче дерево Git",
   "agentManager.worktree.removeStale": "Видалити застаріле робоче дерево",
   "agentManager.worktree.doubleClickRename": "Двічі клацніть для перейменування",
+  "agentManager.worktree.version": "1 версія",
   "agentManager.worktree.versions": "{{count}} версій",
   "agentManager.worktree.advancedOptions": "Розширені параметри робочого дерева",
   "agentManager.worktree.defaultBaseBranch": "Гілка за замовчуванням",

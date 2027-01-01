@@ -83,6 +83,7 @@ export const dict = {
   "agentManager.worktree.staleTooltip": "디스크에 없거나 더 이상 git worktree에서 추적되지 않습니다",
   "agentManager.worktree.removeStale": "오래된 Worktree 제거",
   "agentManager.worktree.doubleClickRename": "더블 클릭하여 이름 변경",
+  "agentManager.worktree.version": "1개 버전",
   "agentManager.worktree.versions": "{{count}}개 버전",
   "agentManager.worktree.advancedOptions": "Worktree 고급 옵션",
   "agentManager.worktree.defaultBaseBranch": "기본 베이스 브랜치",

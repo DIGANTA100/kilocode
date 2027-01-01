@@ -81,6 +81,7 @@ export const dict = {
   "agentManager.worktree.staleTooltip": "在磁盘上缺失，或不再由 git worktree 跟踪",
   "agentManager.worktree.removeStale": "移除失效 Worktree",
   "agentManager.worktree.doubleClickRename": "双击重命名",
+  "agentManager.worktree.version": "1 个版本",
   "agentManager.worktree.versions": "{{count}} 个版本",
   "agentManager.worktree.advancedOptions": "Worktree 高级选项",
   "agentManager.worktree.defaultBaseBranch": "默认基础分支",

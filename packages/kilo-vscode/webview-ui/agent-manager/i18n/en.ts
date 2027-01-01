@@ -125,6 +125,7 @@ export const dict = {
   "agentManager.orphans.deleteButton": "Delete {{count}} folders ({{size}})",
   "agentManager.orphans.cancel": "Cancel",
   "agentManager.worktree.doubleClickRename": "Double-click to rename",
+  "agentManager.worktree.version": "1 version",
   "agentManager.worktree.versions": "{{count}} versions",
   "agentManager.worktree.advancedOptions": "Advanced worktree options",
   "agentManager.worktree.defaultBaseBranch": "Default Base Branch",

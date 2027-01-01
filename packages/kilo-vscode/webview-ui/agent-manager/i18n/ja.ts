@@ -83,6 +83,7 @@ export const dict = {
   "agentManager.worktree.staleTooltip": "ディスク上に存在しないか、git worktree で追跡されていません",
   "agentManager.worktree.removeStale": "無効な Worktree を削除",
   "agentManager.worktree.doubleClickRename": "ダブルクリックで名前を変更",
+  "agentManager.worktree.version": "1バージョン",
   "agentManager.worktree.versions": "{{count}}バージョン",
   "agentManager.worktree.advancedOptions": "Worktreeの詳細オプション",
   "agentManager.worktree.defaultBaseBranch": "デフォルトベースブランチ",

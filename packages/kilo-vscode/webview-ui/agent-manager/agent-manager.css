@@ -7,8 +7,10 @@
    with a little of the text colour, so they stay neutral on every theme (zinc on
    Obsidian and Daylight, navy on Mirage). The accent (amber on Obsidian and
    Daylight) marks focus and the primary action, exactly like the active editor tab.
-   The fallbacks are the design tokens (kilocode_change, CannonBolt UX-006). */
-:root {
+   The fallbacks are the design tokens (kilocode_change, CannonBolt UX-006). The light tokens are set on the
+   body, so the palette is worked out there too: on the root alone it kept the dark theme's ink (kilocode_change). */
+:root,
+body {
   --cb-steel: var(--vscode-button-background, var(--cannonbolt-accent-strong));
   --cb-steel-hover: var(--vscode-button-hoverBackground, var(--cannonbolt-accent-hover));
   --cb-gold: var(--vscode-tab-activeBorderTop, var(--cannonbolt-accent));
@@ -1433,11 +1435,21 @@ body.am-project-dragging-active * {
   bottom: 0;
 }
 
-.am-worktree-item:hover .am-worktree-branch,
-.am-show-shortcuts .am-worktree-item:has(.am-shortcut-badge) .am-worktree-branch {
-  mask-image: linear-gradient(to right, black calc(100% - 48px), transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, black calc(100% - 48px), transparent 100%);
+/* kilocode_change start (CannonBolt): the badge and up to three buttons are wider than any fixed fade, so
+   while they show they take their real width from the title. Zero height keeps the row as tall as before. */
+.am-worktree-item:hover .am-wt-hover-actions,
+.am-worktree-item:focus-within .am-wt-hover-actions,
+.am-show-shortcuts .am-worktree-item .am-wt-hover-actions:has(.am-shortcut-badge) {
+  position: static;
+  height: 0;
 }
+.am-worktree-item:hover .am-wt-actions-cell > .am-worktree-stats,
+.am-worktree-item:focus-within .am-wt-actions-cell > .am-worktree-stats,
+.am-show-shortcuts .am-worktree-item .am-wt-actions-cell:has(.am-shortcut-badge) > .am-worktree-stats {
+  position: absolute;
+  right: 0;
+}
+/* kilocode_change end */
 
 /* Row 2: always present for consistent height; PR badge right-aligned */
 .am-wt-row2 {
@@ -3218,53 +3230,27 @@ body.am-wt-dragging-active * {
 }
 
 .am-diff-end-marker {
+  /* kilocode_change start (CannonBolt): a line on each side of the words, in the theme's colours */
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 28px 16px 34px;
-  color: var(--text-weaker);
+  gap: 12px;
+  padding: 24px 16px 28px;
   pointer-events: none;
   user-select: none;
 }
 
-.am-diff-end-mascot-wrap {
-  filter: drop-shadow(0 6px 12px color-mix(in oklab, var(--surface-base) 45%, black));
+.am-diff-end-marker::before,
+.am-diff-end-marker::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--border-weak-base);
 }
-
-.am-diff-end-mascot {
-  image-rendering: pixelated;
-}
-
-.am-kiloman-upper {
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  animation: am-kiloman-idle 520ms linear infinite;
-}
+/* kilocode_change end */
 
 .am-diff-end-text {
   margin: 0;
   font-size: var(--font-size-base);
   color: var(--text-weak);
-}
-
-@keyframes am-kiloman-idle {
-  0% {
-    transform: translateY(0px);
-  }
-  25% {
-    transform: translateY(1px);
-  }
-  50% {
-    transform: translateY(0px);
-  }
-  75% {
-    transform: translateY(-1px);
-  }
-  100% {
-    transform: translateY(0px);
-  }
 }
 
 .am-diff-content {
@@ -5150,6 +5136,20 @@ body.am-wt-dragging-active * {
   background: var(--text-base);
   animation: am-skeleton-pulse 1.5s ease-in-out infinite;
 }
+
+/* kilocode_change start (CannonBolt): placeholders stand still when motion is reduced */
+@media (prefers-reduced-motion: reduce) {
+  .am-local-branch-skeleton,
+  .am-worktree-stats-skeleton-row,
+  .am-pr-badge-skeleton,
+  .am-skeleton-wt-icon,
+  .am-skeleton-wt-text,
+  .am-skeleton-wt-sub {
+    animation: none;
+    opacity: 0.12;
+  }
+}
+/* kilocode_change end */
 
 /* Worktree origin: project and base branch as one segmented control that
    reads as "project / branch". It spans the dialog and splits it in fixed

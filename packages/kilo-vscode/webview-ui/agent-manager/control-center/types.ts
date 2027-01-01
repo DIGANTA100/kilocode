@@ -275,6 +275,8 @@ export interface GatewayModel {
 export interface GatewayProvider {
   id: string
   friendlyName: string
+  /** "local" for a model runtime on this PC, which needs no account. */
+  type?: string
   enabled: boolean
   accounts: GatewayAccount[]
   models: GatewayModel[]
