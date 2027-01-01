@@ -87,7 +87,7 @@
 
 .prompt-review-comments-header [data-component="button"] {
   min-height: 20px;
-  height: 20px;
+  height: max(20px, 2em);
   padding: 0 6px;
   font-size: var(--kilo-font-size-10);
 }
@@ -636,7 +636,7 @@
   flex: 1 1 auto;
   min-width: 0;
   max-width: 100%;
-  height: 24px;
+  height: max(24px, 2em);
   min-height: 24px;
   padding: 0 7px;
   gap: 4px;
@@ -1216,7 +1216,7 @@ body.vscode-reduce-motion .prompt-issues-menu {
 /* Gateway-Lite picker: combos and tested provider models. The cb- tokens exist in the Agent
    Manager; the fallbacks keep it right in the sidebar chat too. */
 .provider-model-selector{--pm-gold:var(--cb-gold,var(--vscode-tab-activeBorderTop,#e3b341));--pm-ink:var(--cb-gold-ink,#14110a);--pm-text:var(--cb-text,var(--vscode-foreground));--pm-strong:var(--cb-text-strong,var(--vscode-editor-foreground));--pm-muted:var(--cb-text-muted,var(--vscode-descriptionForeground));--pm-border:var(--cb-border,color-mix(in srgb,var(--vscode-foreground) 13%,transparent));--pm-sep:var(--cb-sep,color-mix(in srgb,var(--vscode-foreground) 8%,transparent));--pm-hover:var(--cb-hover-bg,color-mix(in srgb,var(--vscode-foreground) 6%,transparent));--pm-surface:var(--cb-elevated,var(--vscode-editorWidget-background,#151518));--pm-warn:var(--vscode-editorWarning-foreground,#d29922);position:relative;display:flex;align-items:center;flex:0 1 auto;min-width:0}
-.provider-model-trigger{height:24px;max-width:240px;min-width:0;display:inline-flex;align-items:center;gap:5px;padding:0 7px 0 6px;border:1px solid var(--pm-sep);border-radius:7px;background:color-mix(in srgb,var(--pm-strong) 3.5%,transparent);color:var(--pm-muted);font:inherit;font-size:var(--kilo-font-size-11);white-space:nowrap;cursor:pointer;transition:background 120ms ease,border-color 120ms ease,color 120ms ease} /* kilocode_change */
+.provider-model-trigger{height:max(24px, 2em);max-width:240px;min-width:0;display:inline-flex;align-items:center;gap:5px;padding:0 7px 0 6px;border:1px solid var(--pm-sep);border-radius:7px;background:color-mix(in srgb,var(--pm-strong) 3.5%,transparent);color:var(--pm-muted);font:inherit;font-size:var(--kilo-font-size-11);white-space:nowrap;cursor:pointer;transition:background 120ms ease,border-color 120ms ease,color 120ms ease} /* kilocode_change */
 .provider-model-trigger:hover{border-color:var(--pm-border);background:var(--pm-hover);color:var(--pm-strong)}
 .provider-model-selector.is-active .provider-model-trigger{border-color:color-mix(in srgb,var(--pm-gold) 42%,transparent);background:color-mix(in srgb,var(--pm-gold) 10%,transparent);color:var(--pm-strong)}
 .provider-model-trigger:focus-visible{outline:1px solid var(--vscode-focusBorder);outline-offset:1px}
@@ -1265,10 +1265,10 @@ body.vscode-reduce-motion .prompt-issues-menu {
 .provider-model-strict strong{color:var(--pm-strong);font-weight:600}
 .provider-model-stale [data-component="icon"]{flex:none;margin-top:1px;color:var(--pm-warn)}
 .provider-model-stale strong{color:var(--pm-strong);font-weight:600}
-.provider-model-option-add{display:inline-flex;flex:none;align-items:center;gap:1px;height:20px;padding:0 8px 0 4px;border:1px solid color-mix(in srgb,var(--pm-gold) 40%,transparent);border-radius:999px;color:var(--pm-gold);font-size:var(--kilo-font-size-11);font-weight:600} /* kilocode_change */
+.provider-model-option-add{display:inline-flex;flex:none;align-items:center;gap:1px;height:max(20px, 1.8em);padding:0 8px 0 4px;border:1px solid color-mix(in srgb,var(--pm-gold) 40%,transparent);border-radius:999px;color:var(--pm-gold);font-size:var(--kilo-font-size-11);font-weight:600} /* kilocode_change */
 .provider-model-option.active .provider-model-option-add{background:color-mix(in srgb,var(--pm-gold) 12%,transparent)}
 .provider-model-popover>footer{display:flex;align-items:center;gap:4px;padding:6px 8px;border-top:1px solid var(--pm-sep)}
-.provider-model-popover>footer button{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--pm-text);font:inherit;font-size:var(--kilo-font-size-11);cursor:pointer} /* kilocode_change */
+.provider-model-popover>footer button{display:inline-flex;align-items:center;gap:5px;height:max(24px, 2em);padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--pm-text);font:inherit;font-size:var(--kilo-font-size-11);cursor:pointer} /* kilocode_change */
 .provider-model-popover>footer button:hover{background:var(--pm-hover);color:var(--pm-strong)}
 .provider-model-keys{margin-left:auto;color:var(--pm-muted);font-size:var(--kilo-font-size-10);white-space:nowrap} /* kilocode_change */
 .provider-model-keys kbd{padding:0 4px;border:1px solid var(--pm-border);border-radius:4px;font-family:inherit;font-size:var(--kilo-font-size-10)} /* kilocode_change */

@@ -187,7 +187,7 @@
   align-items: center;
   gap: 6px;
   flex: 1;
-  height: 16px;
+  height: max(16px, 1.4em);
   white-space: nowrap;
   font-size: var(--kilo-font-size-11);
   color: var(--vscode-descriptionForeground);
@@ -314,7 +314,7 @@
 [data-slot="transcript-search-input"] {
   box-sizing: border-box;
   width: 100%;
-  height: 26px;
+  height: max(26px, 2em);
   padding: 0 82px 0 8px;
   border: 1px solid var(--vscode-input-border, var(--border-weak-base));
   border-radius: 3px;

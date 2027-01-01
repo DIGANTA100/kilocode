@@ -153,3 +153,23 @@ describe("webview font-size architecture", () => {
     ).toEqual([])
   })
 })
+
+// kilocode_change start - CannonBolt: at the largest font size (24) "Test" and other labels were cut off at the bottom
+describe("heights grow with the font size", () => {
+  it("has no text box or button whose height stays fixed while its text grows", () => {
+    const fixed = collect(path.join(ROOT, "webview-ui"))
+      .filter((file) => file.endsWith(".css"))
+      .flatMap((file) =>
+        [...stripComments(fs.readFileSync(file, "utf8")).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+          .filter(([, , body]) => /(?<![-\w])font-size:\s*var\(--kilo-font-size-/.test(body))
+          .filter(([, , body]) => {
+            const height = Number(/(?<![-\w])height:\s*(\d+)px/.exec(body)?.[1] ?? 0)
+            return height >= 16 && height < 100 // from one line of text up; taller ones are scrolling areas
+          })
+          .filter(([, , body]) => !/(?<![-\w])width:\s*\d+px/.test(body)) // a square holds an icon
+          .map(([, name]) => `${path.basename(file)}: ${name.trim()}`),
+      )
+    expect(fixed).toEqual([])
+  })
+})
+// kilocode_change end

@@ -419,7 +419,7 @@ body {
 
 /* Compact neutral pills make the agent/model selectors read as controls. */
 .am-layout .prompt-selectors .prompt-selector [data-slot="popover-trigger"] {
-  height: 26px;
+  height: max(26px, 2em);
   min-height: 26px;
   padding: 3px 8px;
   border: 1px solid var(--cb-sep);
@@ -871,7 +871,7 @@ html[data-theme="kilo-vscode"]
   justify-content: flex-start;
   gap: 9px;
   min-width: 0;
-  height: 30px;
+  height: max(30px, 2em);
   padding: 0 10px;
   overflow: hidden;
   border: none;
@@ -915,7 +915,7 @@ html[data-theme="kilo-vscode"]
   justify-content: space-between;
   box-sizing: border-box;
   width: 100%;
-  height: 38px;
+  height: max(38px, 2em);
   min-height: 38px;
   padding: 0 16px;
   border-bottom: 1px solid var(--cb-sep);
@@ -970,7 +970,7 @@ html[data-theme="kilo-vscode"]
   display: flex;
   align-items: center;
   gap: 9px;
-  height: 32px;
+  height: max(32px, 2em);
   padding: 0 10px;
   border: none;
   border-radius: 6px;
@@ -1019,7 +1019,7 @@ html[data-theme="kilo-vscode"]
 .am-sidebar-footer-row > .am-sidebar-nav-row {
   flex: 1;
   min-width: 0;
-  height: 28px;
+  height: max(28px, 2em);
   font-size: var(--kilo-font-size-12); /* kilocode_change */
 }
 
@@ -3790,7 +3790,7 @@ body.am-wt-dragging-active * {
   align-items: center;
   justify-content: center;
   min-width: 18px;
-  height: 18px;
+  height: max(18px, 1.6em);
   padding: 0 5px;
   font-size: var(--kilo-font-size-11);
   font-weight: 600;
@@ -3805,7 +3805,7 @@ body.am-wt-dragging-active * {
   display: inline-flex;
   align-items: center;
   padding: 0 6px;
-  height: 18px;
+  height: max(18px, 1.6em);
   border-radius: 9px;
   font-size: var(--kilo-font-size-11);
   font-weight: 600;
@@ -3820,7 +3820,7 @@ body.am-wt-dragging-active * {
   display: inline-flex;
   align-items: center;
   padding: 0 6px;
-  height: 18px;
+  height: max(18px, 1.6em);
   border-radius: 9px;
   font-size: var(--kilo-font-size-11);
   font-weight: 600;
@@ -4299,7 +4299,7 @@ body.am-wt-dragging-active * {
 
 .am-nv-name-input {
   width: 100%;
-  height: 32px;
+  height: max(32px, 2em);
   padding: 0 10px;
   border: 1px solid var(--border-base);
   border-radius: var(--radius-sm);
@@ -4806,7 +4806,7 @@ body.am-wt-dragging-active * {
   align-items: center;
   justify-content: center;
   min-width: 18px;
-  height: 18px;
+  height: max(18px, 1.8em);
   padding: 0 4px;
   border-radius: 3px;
   background: var(--surface-raised-stronger-non-alpha);
@@ -4885,7 +4885,7 @@ body.am-wt-dragging-active * {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 20px;
+  height: max(20px, 1.8em);
   padding: 0 6px;
   border-radius: 3px;
   background: var(--surface-inset-base);
@@ -5033,7 +5033,7 @@ body.am-wt-dragging-active * {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 22px;
+  height: max(22px, 2em);
   min-width: 22px;
   padding: 0 6px;
   border-radius: 4px;
@@ -5306,7 +5306,7 @@ body.am-wt-dragging-active * {
 
 .am-pr-input {
   width: 100%;
-  height: 32px;
+  height: max(32px, 2em);
   padding: 0 12px 0 32px;
   border: 1px solid var(--border-weak-base);
   border-radius: var(--radius-sm);
@@ -5343,7 +5343,7 @@ body.am-wt-dragging-active * {
   justify-content: space-between;
   gap: 8px;
   width: 100%;
-  height: 32px;
+  height: max(32px, 2em);
   padding: 0 10px;
   border: 1px solid var(--border-weak-base);
   border-radius: var(--radius-sm);
@@ -6153,7 +6153,7 @@ body.am-wt-dragging-active * {
   align-items: center;
   justify-content: center;
   min-width: 16px;
-  height: 16px;
+  height: max(16px, 1.6em);
   padding: 0 4px;
   border-radius: 8px;
   background: var(--surface-interactive-strong);
