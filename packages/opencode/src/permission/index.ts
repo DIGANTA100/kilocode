@@ -17,6 +17,7 @@ import { SessionID } from "@/session/schema" // kilocode_change - used by AllowE
 import { ConfigProtection } from "@/kilocode/permission/config-paths"
 import { KiloHeadless } from "@/kilocode/permission/headless"
 import { drainCovered } from "@/kilocode/permission/drain"
+import { PermissionProvenance } from "@/kilocode/permission/provenance" // kilocode_change
 import { ReadPermission } from "@/kilocode/permission/read"
 import { AgentManagerPermission } from "@/kilocode/permission/agent-manager" // kilocode_change
 import { ExternalDirectoryPermission } from "@/kilocode/permission/external-directory"
@@ -95,6 +96,7 @@ interface PendingEntry {
   ruleset: Ruleset
   hardRuleset?: Ruleset
   saved?: boolean
+  auto?: boolean // CannonBolt: auto-approve answered, nobody was asked
   // kilocode_change end
   deferred: Deferred.Deferred<void, RejectedError | CorrectedError>
 }
@@ -299,7 +301,10 @@ const layer = Layer.effect(
       yield* Effect.logInfo("asking", { id, permission: info.permission, patterns: info.patterns })
 
       const deferred = yield* Deferred.make<void, RejectedError | CorrectedError>()
-      pending.set(id, { info, ruleset, hardRuleset, deferred }) // kilocode_change
+      // kilocode_change start
+      const entry: PendingEntry = { info, ruleset, hardRuleset, deferred }
+      pending.set(id, entry)
+      // kilocode_change end
       yield* events.publish(Event.Asked, info) // kilocode_change - was bus.publish
       // kilocode_change start - was `return yield* Effect.ensuring(...)`; report the manual decision to callers
       yield* Effect.ensuring(
@@ -308,6 +313,7 @@ const layer = Layer.effect(
           pending.delete(id)
         }),
       )
+      if (entry.auto) return { manual: false, rule: PermissionProvenance.AUTO_APPROVE } // CannonBolt
       return { manual: true } // the user was prompted and replied
       // kilocode_change end
     })
@@ -357,6 +363,7 @@ const layer = Layer.effect(
         return
       }
 
+      existing.auto = input.interactive === false // kilocode_change - CannonBolt: an omitted flag still counts as the user
       yield* Deferred.succeed(existing.deferred, undefined)
       if (input.reply === "once") return
 

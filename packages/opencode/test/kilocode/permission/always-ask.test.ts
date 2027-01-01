@@ -57,6 +57,31 @@ const waiting = Effect.gen(function* () {
   return (yield* (yield* Permission.Service).list()).length
 })
 
+describe("who answered", () => {
+  const question = ask({
+    command: "git status",
+    always: [],
+    ruleset: [{ permission: "*", pattern: "*", action: "ask" }],
+  })
+  const answered = (interactive?: boolean) =>
+    Effect.gen(function* () {
+      const fiber = yield* question.pipe(Effect.forkScoped)
+      const request = yield* pending
+      const answer = { requestID: request.id, reply: "once" as const }
+      yield* (yield* Permission.Service).reply(interactive === undefined ? answer : { ...answer, interactive })
+      return yield* Fiber.join(fiber)
+    })
+
+  it.instance("the editor's auto-approve is not taken for the user", () =>
+    Effect.gen(function* () {
+      expect(yield* answered(false)).toMatchObject({ manual: false, rule: { source: "yolo" } })
+      expect(yield* answered(true)).toEqual({ manual: true })
+      // An older client doesn't say.
+      expect(yield* answered()).toEqual({ manual: true })
+    }),
+  )
+})
+
 describe("a dangerous command", () => {
   it.instance("asks when every rule allows it, and says so on the request", () =>
     Effect.gen(function* () {

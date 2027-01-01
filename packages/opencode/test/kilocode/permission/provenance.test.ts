@@ -233,6 +233,12 @@ describe("askPermission returns provenance", () => {
     expect(await run({ manual: true })).toEqual({ source: "manual" })
   })
 
+  // kilocode_change start - CannonBolt
+  test("an answer auto-approve gave reports auto-approve, not the user", async () => {
+    expect((await run({ manual: false, rule: PermissionProvenance.AUTO_APPROVE })).source).toBe("yolo")
+  })
+  // kilocode_change end
+
   test("agent-default rule classifies as agent with its name", async () => {
     const rule = { permission: "edit", pattern: "*", action: "allow" as const, source: "agent" as const }
     expect(await run({ manual: false, rule })).toEqual({

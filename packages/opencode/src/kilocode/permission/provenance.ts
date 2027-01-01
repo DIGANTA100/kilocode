@@ -15,6 +15,9 @@ export namespace PermissionProvenance {
   /** A rule optionally carrying its origin. `source` is runtime-only, never persisted. */
   export type SourcedRule = Permission.Rule & { source?: Source }
 
+  /** What allowed a call that the editor's auto-approve answered by itself (CannonBolt). */
+  export const AUTO_APPROVE: SourcedRule = { permission: "*", pattern: "*", action: "allow", source: "yolo" }
+
   /** True for the broad allow rule that auto-approve (YOLO) mode installs. */
   function isYolo(rule: Permission.Rule) {
     return rule.permission === "*" && rule.pattern === "*" && rule.action === "allow"
