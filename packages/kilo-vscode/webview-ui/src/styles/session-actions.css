@@ -960,7 +960,7 @@
 
 .am-layout .session-actions-row > [data-component="tooltip-trigger"] > .session-move-action,
 .am-layout .session-actions-row > [data-component="tooltip-trigger"] > .session-move-changes {
-  height: 24px;
+  height: max(24px, 2em);
   min-height: 24px;
   padding: 0 9px !important;
   border: 1px solid var(--cb-sep);

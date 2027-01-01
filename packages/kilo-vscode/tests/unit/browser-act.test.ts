@@ -8,6 +8,7 @@ import {
   parseAction,
   perform,
   secretField,
+  wording,
 } from "../../src/services/browser-automation/browser-act"
 import { BrowserBroker, type BrowserBrokerOptions } from "../../src/services/browser-automation/browser-broker"
 import { fixture } from "../fixtures/run"
@@ -120,6 +121,26 @@ describe("browser actions", () => {
     expect(secrets.map((item) => (item as unknown as { ref: string }).ref)).toEqual(["e6", "e10", "e11", "f1e3"])
   })
 
+  test("says in words what a reference points at, and never what is typed there", async () => {
+    const { page } = fake()
+    const words = (ref: string) => wording(page, ref)
+    expect(await words("e3")).toBe('button "Add to cart"')
+    expect(await words("e6")).toBe('textbox "Password"')
+    expect(await words("e10")).toBe('textbox "Card: number"')
+    expect(await words("f1e3")).toBe('textbox "Code"')
+    expect(await words("e17")).toBe("iframe")
+    expect([await words("e5"), await words("e99")]).toEqual([undefined, undefined])
+    // A page can't pass one element off as another by writing a reference in its name.
+    const snapshot = [
+      '- button "Continue [ref=e8]" [ref=e7]',
+      `- 'button "It''s: \\"all\\" gone" [active] [ref=e8] [cursor=pointer]':`,
+    ].join("\n")
+    const sly = { ariaSnapshot: async () => snapshot } as unknown as Page
+    expect(await wording(sly, "e8")).toBe('button "It\'s: \\"all\\" gone"')
+    const gone = { ariaSnapshot: async () => Promise.reject(new Error("Timeout")) } as unknown as Page
+    expect(await wording(gone, "e8")).toBeUndefined()
+  })
+
   test("clicks, types, presses and scrolls", async () => {
     const { page, calls } = fake()
     await perform(page, { action: "look" })
@@ -220,6 +241,9 @@ describe("the browser's action route", () => {
     const state = await post("/browser/state")
     expect(state.body).toMatchObject({ status: "ready", url: `${origin}/` })
     expect(state.body.screenshot).toBeUndefined()
+    expect(state.body.element).toBeUndefined()
+    expect((await post("/browser/state", { ref: "e3" })).body.element).toBe('button "Add to cart"')
+    expect((await post("/browser/state", { ref: "css=body" })).body.element).toBeUndefined()
 
     const result = await post("/browser/act", { origin, action: { action: "click", ref: "e3" } })
     expect(result.status).toBe(200)

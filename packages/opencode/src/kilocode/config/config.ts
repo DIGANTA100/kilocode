@@ -704,9 +704,6 @@ export namespace KilocodeConfig {
 
   // ── Opencode config migration notice ─────────────────────────────────
 
-  /** Client-neutral docs page describing where Kilo reads configuration from. */
-  export const CONFIG_DOCS_URL = "https://kilo.ai/docs/getting-started/settings"
-
   /** Stable id for the synthetic "move your opencode config" notification (used for client-side dismissal). */
   export const OPENCODE_NOTIFICATION_ID = "kilo.local.opencode-config-detected"
 
@@ -756,10 +753,9 @@ export namespace KilocodeConfig {
       id: OPENCODE_NOTIFICATION_ID,
       title: "Move your opencode configuration",
       message:
-        `Kilo no longer falls back to opencode configuration. ` +
+        `CannonBolt no longer falls back to opencode configuration. ` +
         `Found opencode config at ${found[0]}${suffix}. ` +
         `Move it into a .kilo directory (project) or ${Global.Path.config} (global).`,
-      action: { actionText: "Learn more", actionURL: CONFIG_DOCS_URL },
       showIn: ["cli", "extension"],
     }
   }

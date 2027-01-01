@@ -10,6 +10,12 @@ export function Select<T>(props: SelectProps<T> & Omit<ButtonProps, "children">)
   return (
     <Base
       {...props}
+      // kilocode_change start - CannonBolt: an option with an empty value ("Default") counts as nothing chosen, and the box was blank
+      placeholder={
+        props.placeholder ??
+        (props.current !== undefined && key(props.current) === "" ? props.label?.(props.current) : undefined)
+      }
+      // kilocode_change end
       onSelect={(next) => {
         if (!changed(props.current, next, key)) return
         props.onSelect?.(next)

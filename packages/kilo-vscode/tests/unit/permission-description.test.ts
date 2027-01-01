@@ -197,6 +197,24 @@ describe("describePatterns", () => {
     })
     expect(ask("act", { operation: "click" })).toEqual({ kind: "single", text: `${site}: Click` })
     expect(ask("act", { operation: "press", key: "Enter" })).toEqual({ kind: "single", text: `${site}: Press Enter` })
+    // The prompt names what is clicked or typed in, in the page's own words.
+    const element = 'button "Delete account"'
+    expect(ask("act", { operation: "click", element })).toEqual({
+      kind: "single",
+      text: `${site}: Click button "Delete account"`,
+    })
+    expect(ask("act", { operation: "type", text: "hi", element: 'textbox "Name"' })).toEqual({
+      kind: "single",
+      text: `${site}: Type "hi" in textbox "Name"`,
+    })
+    expect(ask("act", { operation: "press", key: "Enter", element: 'textbox "Name"' })).toEqual({
+      kind: "single",
+      text: `${site}: Press Enter in textbox "Name"`,
+    })
+    expect(ask("act", { operation: "click", element: `button "${"a".repeat(300)}"` })).toEqual({
+      kind: "single",
+      text: `${site}: Click button "${"a".repeat(112)}…`,
+    })
     // What the model wants to type is shown as it is: a line break or an invisible character can't hide.
     expect(ask("act", { operation: "type", text: "a\nb\u200b" })).toEqual({
       kind: "single",

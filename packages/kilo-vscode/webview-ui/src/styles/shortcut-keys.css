@@ -21,7 +21,7 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  height: 17px;
+  height: max(17px, 1.5em);
   min-width: 19px;
   /* The extra bottom space offsets the inset shadow, so the glyph looks centered. */
   padding: 0 5px 1px;

@@ -475,7 +475,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 30px;
+  height: max(30px, 2em);
   padding: 0 12px;
   border: 1px solid var(--cb-border);
   border-radius: 8px;
@@ -606,7 +606,7 @@
 }
 
 .am-cc-segment button {
-  height: 24px;
+  height: max(24px, 2em);
   padding: 0 10px;
   border: 0;
   border-radius: 7px;
@@ -700,7 +700,7 @@
 .am-cc-chip {
   display: inline-flex;
   align-items: center;
-  height: 19px;
+  height: max(19px, 1.7em);
   padding: 0 7px;
   border: 1px solid var(--cb-sep);
   border-radius: 999px;
@@ -1083,7 +1083,7 @@
 .am-cc-hop-index {
   display: grid;
   flex: 0 0 20px;
-  height: 20px;
+  height: max(20px, 1.8em);
   place-items: center;
   border: 1px solid color-mix(in srgb, var(--cb-gold) 40%, transparent);
   border-radius: 6px;
@@ -1505,7 +1505,7 @@
 .am-cc-textarea {
   width: 100%;
   min-width: 0;
-  height: 32px;
+  height: max(32px, 2em);
   padding: 0 10px;
   border: 1px solid var(--cb-border);
   border-radius: 8px;
@@ -1521,7 +1521,7 @@
 
 .am-cc-select {
   width: auto;
-  height: 28px;
+  height: max(28px, 2em);
   font-size: var(--kilo-font-size-12); /* kilocode_change */
 }
 
@@ -1587,7 +1587,7 @@
 
 .am-cc-field .am-cc-affix input,
 .am-cc-field .am-cc-affix input:focus {
-  height: 30px;
+  height: max(30px, 2em);
   padding-left: 0;
   border: 0;
   border-radius: 0;
@@ -1745,7 +1745,7 @@
 }
 
 .am-cc-field-mode .am-cc-segment button {
-  height: 26px;
+  height: max(26px, 2em);
 }
 
 .am-cc-field-grow {
@@ -1805,7 +1805,7 @@
 }
 
 .am-cc-chip-toggle {
-  height: 26px;
+  height: max(26px, 2em);
   padding: 0 11px;
   border: 1px solid var(--cb-border);
   border-radius: 999px;
@@ -1838,7 +1838,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 32px;
+  height: max(32px, 2em);
   color: var(--cb-text);
   font-size: var(--kilo-font-size-12); /* kilocode_change */
   cursor: pointer;
@@ -1865,7 +1865,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 38px;
+  height: max(38px, 2em);
   border: 1px dashed var(--cb-border-strong);
   border-radius: 11px;
   background: transparent;
@@ -2056,7 +2056,7 @@
 .am-cc-order-n {
   display: grid;
   flex: 0 0 18px;
-  height: 18px;
+  height: max(18px, 1.8em);
   place-items: center;
   border-radius: 5px;
   background: color-mix(in srgb, var(--cb-text-strong) 9%, transparent);
@@ -2149,7 +2149,7 @@
 .am-cc-budget-form .am-cc-segment,
 .am-cc-budget-form .am-cc-btn {
   box-sizing: border-box;
-  height: 32px;
+  height: max(32px, 2em);
 }
 
 .am-cc-budget-form .am-cc-affix > span {
@@ -2557,7 +2557,7 @@
 .am-cc-pill {
   display: inline-flex;
   align-items: center;
-  height: 20px;
+  height: max(20px, 1.8em);
   padding: 0 8px;
   border-radius: 999px;
   background: color-mix(in srgb, currentColor 13%, transparent);
@@ -2646,8 +2646,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 30px;
+  min-height: max(30px, 2em); /* kilocode_change - at a large font size the label takes two lines */
   padding: 0 8px;
+  text-align: left;
   border: 0;
   border-radius: 8px;
   background: transparent;

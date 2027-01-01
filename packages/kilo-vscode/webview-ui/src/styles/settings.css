@@ -83,6 +83,34 @@
   gap: 12px;
 }
 
+/* kilocode_change start - CannonBolt: in a narrow editor column these wrap; the last tab and button were cut off */
+.settings-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--vscode-panel-border);
+  margin-bottom: 16px;
+}
+
+.settings-subtabs > button {
+  white-space: nowrap;
+}
+
+.settings-list-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin: 16px 0 8px;
+}
+
+.settings-list-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* kilocode_change end */
+
 /* Settings save bar */
 .settings-save-bar-wrap {
   display: flex;

@@ -13,7 +13,7 @@ import {
   type Page,
 } from "playwright-core"
 import { BrowserDevtools } from "./browser-devtools"
-import { covers, outline, parseAction, perform, type BrowserAction } from "./browser-act" // kilocode_change - CannonBolt AG-022
+import { covers, isRef, outline, parseAction, perform, wording, type BrowserAction } from "./browser-act" // kilocode_change - CannonBolt AG-022
 import { capture as element, locate } from "./browser-element"
 import { options } from "./browser-runtime"
 import { BrowserStream } from "./browser-stream"
@@ -164,6 +164,7 @@ type RequestBody = {
   url?: unknown
   origin?: unknown // kilocode_change - CannonBolt AG-022
   action?: unknown // kilocode_change - CannonBolt AG-022
+  ref?: unknown // kilocode_change - CannonBolt
 }
 
 const MAX_BODY = 32 * 1024
@@ -1217,7 +1218,12 @@ export class BrowserBroker {
     const scope = this.resolve({ projectId: project, sessionId: body.sessionID, directory: body.directory })?.scope
     if (!scope) throw new Error("Browser session does not belong to the requested project or directory")
     const entry = this.require(scope.sessionId, scope.directory, scope.projectId)
-    if (path === "/browser/state") return { ...this.copy(entry.state), screenshot: undefined }
+    if (path === "/browser/state") {
+      // With a reference, also what it points at, for the approval prompt.
+      const ref = !entry.dead && entry.state.status === "ready" && isRef(body.ref) ? body.ref : undefined
+      const target = ref && (await wording(entry.page, ref))
+      return { ...this.copy(entry.state), screenshot: undefined, element: target }
+    }
     if (path === "/browser/act") {
       if (typeof body.origin !== "string") throw new Error("The approved origin is required")
       return this.act(entry.route.sessionId, entry.route.projectId, body.origin, parseAction(body.action))

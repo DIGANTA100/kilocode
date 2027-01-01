@@ -28,6 +28,7 @@ export const KEYS = [
   "PageDown",
 ]
 const REF = /^(?:f\d+)?e\d+$/
+export const isRef = (value: unknown): value is string => typeof value === "string" && REF.test(value)
 // A form field that has a value or children: `- textbox "Name" [ref=e4]: Ann`, quoted when the name has a colon.
 const FIELD = /^(\s*- '?(?:textbox|searchbox|spinbutton|combobox)\b.*\[ref=((?:f\d+)?e\d+)\][^:]*):/
 const MAX_TEXT = 10_000
@@ -37,7 +38,7 @@ const HIDDEN = "(hidden)"
 /** Checks what came over HTTP. Throws a sentence the agent can act on. */
 export function parseAction(value: unknown): BrowserAction {
   const input = (value && typeof value === "object" ? value : {}) as Record<string, unknown>
-  const ref = typeof input.ref === "string" && REF.test(input.ref) ? input.ref : undefined
+  const ref = isRef(input.ref) ? input.ref : undefined
   if (input.ref !== undefined && !ref) throw new Error("`ref` must be a reference from the page outline, such as e12.")
   if (input.action === "look") return { action: "look" }
   if (input.action === "scroll") return { action: "scroll", direction: input.direction === "up" ? "up" : "down" }
@@ -102,6 +103,27 @@ export async function outline(page: ActionPage): Promise<{ text: string; secrets
   if (text.length <= MAX_OUTLINE) return { text, secrets }
   const cut = text.slice(0, text.lastIndexOf("\n", MAX_OUTLINE))
   return { text: `${cut}\n(The outline is cut here: the page has more.)`, secrets }
+}
+
+/**
+ * What a reference points at, in words: `button "Delete account"`. Never what is typed in a field. An element gets a
+ * new reference when its name changes, so the words belong to the element that the action would reach. Undefined when
+ * the page can't be read, has no such element, or the element says nothing about itself.
+ */
+export async function wording(page: Pick<Page, "ariaSnapshot">, ref: string): Promise<string | undefined> {
+  const text = await page.ariaSnapshot({ mode: "ai", timeout: 5_000 }).catch(() => "")
+  for (const line of text.split("\n")) {
+    const item = /^\s*- (.*)$/.exec(line)?.[1]
+    if (!item) continue
+    // A key with a colon in it is in single quotes, and a quote inside them is doubled.
+    const key = item.startsWith("'") ? item.slice(1).replace(/''/g, "'") : item
+    // The name is read as one quoted string: a page can write "[ref=e3]" in a button's name.
+    const node = /^([a-z]+)(?: ("(?:[^"\\]|\\.)*"))?((?: \[[^\]]*\])+)/.exec(key)
+    if (!node?.[3].includes(` [ref=${ref}]`)) continue
+    if (node[2]) return `${node[1]} ${node[2]}`
+    return node[1] === "generic" ? undefined : node[1]
+  }
+  return undefined
 }
 
 /**

@@ -56,6 +56,7 @@ const browser = Effect.fn(function* (url: string | undefined, act: (state: objec
           const path = new URL(request.url).pathname
           seen.push({ path, body: (await request.json()) as Record<string, unknown> })
           if (path === "/browser/act") return act(state)
+          if (url && seen.at(-1)?.body.ref === "e4") return Response.json({ ...state, element: 'textbox "Name"' })
           return url ? Response.json(state) : Response.json({ error: "Browser session not found" }, { status: 400 })
         },
       }),
@@ -125,7 +126,7 @@ describe("browser_act", () => {
       const exit = yield* Effect.exit(page.call({ action: "type", ref: "e4", text: "hello" }, false))
       expect(Exit.isFailure(exit)).toBe(true)
       expect(page.asked.at(-1)?.patterns).toEqual(["act:https://example.com"])
-      expect(page.steps.at(-1)).toMatchObject({ operation: "type", text: "hello" })
+      expect(page.steps.at(-1)).toMatchObject({ operation: "type", text: "hello", element: 'textbox "Name"' })
       expect(page.seen.slice(before).map((item) => item.path)).toEqual(["/browser/state"])
     }).pipe(Effect.scoped),
   )
