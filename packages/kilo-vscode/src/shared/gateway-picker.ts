@@ -57,6 +57,7 @@ const modelName = (model: { id: string; name?: string }) => model.name ?? model.
  * 1050000 -> "1.05M".
  */
 export function tokenCount(tokens: number): string {
+  if (tokens < 1000) return String(tokens)
   const binary = tokens % 1000 !== 0 && tokens % 1024 === 0
   if (binary) return tokens % 1_048_576 === 0 ? `${tokens / 1_048_576}M` : `${tokens / 1024}K`
   if (tokens >= 1_000_000) return `${Number((tokens / 1_000_000).toFixed(2))}M`

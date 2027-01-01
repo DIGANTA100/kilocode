@@ -160,6 +160,7 @@ describe("gateway model picker options", () => {
     expect(tokenCount(1050000)).toBe("1.05M")
     expect(tokenCount(2000000)).toBe("2M")
     expect(tokenCount(400000)).toBe("400K")
+    expect(tokenCount(512)).toBe("512")
     // binary sizes as their makers say them, the same as in Providers
     expect([128000, 131072, 200000, 262144, 1048576, 2097152].map(tokenCount)).toEqual([
       "128K",

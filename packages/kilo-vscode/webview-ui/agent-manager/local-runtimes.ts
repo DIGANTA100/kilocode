@@ -27,7 +27,6 @@ export function formatSize(bytes: number | undefined): string | undefined {
 /** A context window: "128K context" for 131072 tokens, "4K context" for 4096, "100K context" for 100000. */
 export function formatContext(tokens: number | undefined): string | undefined {
   if (!tokens || !Number.isFinite(tokens) || tokens <= 0) return undefined
-  if (tokens < 1000) return `${tokens} context`
   return `${tokenCount(tokens)} context` // kilocode_change - as the model picker says it
 }
 
