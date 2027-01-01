@@ -1649,6 +1649,7 @@ const usageProvider = {
   defaultSelection: () => ({ providerID: "kilo", modelID: "qwen/qwen3.7-plus" }),
   models: () => [],
   findModel: () => undefined,
+  nameWhileLoading: () => undefined, // kilocode_change
   authMethods: () => ({}),
   authStates: () => ({}),
   isModelValid: () => true,
