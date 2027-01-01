@@ -20,7 +20,11 @@ const Parameters = Schema.Struct({
   direction: Schema.optional(Schema.Literals(["up", "down"])).annotate({ description: "Where to scroll." }),
 })
 
-const Result = Schema.Struct({ ...State.fields, outline: Schema.optional(Schema.String) })
+const Result = Schema.Struct({
+  ...State.fields,
+  outline: Schema.optional(Schema.String),
+  element: Schema.optional(Schema.String),
+})
 
 type Meta = { action: string; status: string; url?: string; title?: string; errors: number }
 
@@ -81,7 +85,7 @@ export const BrowserActTool = Tool.define<typeof Parameters, Meta, HttpClient.Ht
 
           // The editor can be too busy to answer for a moment. Finding the page changes nothing, so it is tried again;
           // an action never is: it may have been done.
-          const open = yield* call("/browser/state").pipe(
+          const open = yield* call("/browser/state", { ref: params.ref }).pipe(
             Effect.repeat({
               while: (result) => result.silent && !ctx.abort.aborted,
               times: 3,
@@ -106,6 +110,7 @@ export const BrowserActTool = Tool.define<typeof Parameters, Meta, HttpClient.Ht
               text,
               key,
               direction,
+              element: open.state?.element,
               url: url.href,
               rules: [`${rule}:${url.origin}`, `${rule}:*`],
             },
