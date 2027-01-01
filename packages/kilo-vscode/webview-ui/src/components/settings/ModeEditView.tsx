@@ -456,7 +456,7 @@ const PermissionRuleset: Component<RulesetProps> = (props) => {
                       style={{
                         "font-size": "var(--kilo-font-size-11)",
                         padding: "2px 6px",
-                        "border-radius": "3px",
+                        "border-radius": "var(--radius-xs)",
                         background: colors.bg,
                         color: colors.fg,
                         "font-family": "var(--vscode-editor-font-family, monospace)",
@@ -480,7 +480,7 @@ const PermissionRuleset: Component<RulesetProps> = (props) => {
             "max-height": "300px",
             "overflow-y": "auto",
             border: "1px solid var(--border-weak-base, var(--vscode-panel-border))",
-            "border-radius": "4px",
+            "border-radius": "var(--radius-xs)",
           }}
         >
           <table style={{ width: "100%", "border-collapse": "collapse" }}>
@@ -520,7 +520,7 @@ const PermissionRuleset: Component<RulesetProps> = (props) => {
                         <span
                           style={{
                             padding: "1px 4px",
-                            "border-radius": "2px",
+                            "border-radius": "var(--radius-xs)",
                             background: colors.bg,
                             color: colors.fg,
                           }}

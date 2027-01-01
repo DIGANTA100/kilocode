@@ -126,7 +126,7 @@ const DeviceAuthCard: Component<DeviceAuthCardProps> = (props) => {
               background: "var(--vscode-textCodeBlock-background, var(--vscode-editorWidget-background))",
               color: "var(--vscode-foreground)",
               border: "1px solid var(--border-weak-base, var(--vscode-panel-border))",
-              "border-radius": "6px",
+              "border-radius": "var(--radius-sm)",
               "font-size": "var(--kilo-font-size-12)",
               "line-height": "1.5",
               "white-space": "pre-wrap",
@@ -203,7 +203,7 @@ const DeviceAuthCard: Component<DeviceAuthCardProps> = (props) => {
                   flex: "1",
                   background: "var(--vscode-input-background)",
                   border: "1px solid var(--vscode-input-border, var(--vscode-panel-border))",
-                  "border-radius": "3px",
+                  "border-radius": "var(--radius-xs)",
                   padding: "6px 8px",
                   "font-size": "var(--kilo-font-size-12)",
                   color: "var(--vscode-input-foreground)",
@@ -243,7 +243,7 @@ const DeviceAuthCard: Component<DeviceAuthCardProps> = (props) => {
                 style={{
                   width: "160px",
                   height: "160px",
-                  "border-radius": "4px",
+                  "border-radius": "var(--radius-xs)",
                 }}
               />
             </div>
@@ -269,7 +269,7 @@ const DeviceAuthCard: Component<DeviceAuthCardProps> = (props) => {
                 style={{
                   background: "var(--vscode-input-background)",
                   border: "2px solid var(--vscode-focusBorder, var(--vscode-panel-border))",
-                  "border-radius": "4px",
+                  "border-radius": "var(--radius-xs)",
                   padding: "12px",
                   "text-align": "center",
                   cursor: "pointer",

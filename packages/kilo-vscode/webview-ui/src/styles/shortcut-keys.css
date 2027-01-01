@@ -25,7 +25,7 @@
   min-width: 19px;
   /* The extra bottom space offsets the inset shadow, so the glyph looks centered. */
   padding: 0 5px 1px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   border: 1px solid var(--vscode-keybindingLabel-border, var(--border-weak-base, rgba(127, 127, 127, 0.3)));
   border-bottom-color: var(
     --vscode-keybindingLabel-bottomBorder,

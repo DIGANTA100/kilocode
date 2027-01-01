@@ -515,7 +515,7 @@ const GranularToolRow: Component<{
               "min-width": 0,
               background: "var(--surface-strong-base, #252526)",
               border: "1px solid var(--border-base, #434443)",
-              "border-radius": "2px",
+              "border-radius": "var(--radius-xs)",
               color: "var(--text-base, #ccc)",
               "font-size": "var(--kilo-font-size-13)",
               "font-family": "var(--vscode-editor-font-family, monospace)",

@@ -29,12 +29,16 @@
   --font-size-base: var(--kilo-font-size-13);
   --font-size-large: var(--kilo-font-size-16);
 
-  /* Tight border radius (~2px) */
-  --radius-xs: 2px;
-  --radius-sm: 2px;
-  --radius-md: 2px;
-  --radius-lg: 4px;
-  --radius-xl: 6px;
+  /* kilocode_change start (CannonBolt): one corner scale, from the design tokens. xs: tags and code, sm: buttons and
+     fields, md: cards and menus, lg and up: panels and dialogs. The kit had 2 px beside the agent's 4 to 14 px. */
+  --radius-xs: var(--cannonbolt-radius-xs, 4px);
+  --radius-sm: var(--cannonbolt-radius-sm, 6px);
+  --radius-md: var(--cannonbolt-radius-md, 8px);
+  --radius-lg: var(--cannonbolt-radius-lg, 10px);
+  --radius-xl: var(--cannonbolt-radius-xl, 12px);
+  --radius-2xl: var(--cannonbolt-radius-2xl, 16px);
+  --radius-pill: var(--cannonbolt-radius-pill, 999px);
+  /* kilocode_change end */
 }
 
 /* ===== Interactive cursors ===== */

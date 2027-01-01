@@ -74,7 +74,7 @@
 .migration-wizard__card {
   background: var(--vscode-editor-background);
   border: 1px solid var(--vscode-panel-border);
-  border-radius: 14px;
+  border-radius: var(--radius-2xl);
   overflow: hidden;
 }
 
@@ -122,7 +122,7 @@
 .migration-wizard__checkmark {
   width: 20px;
   height: 20px;
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
   border: 2px solid color-mix(in srgb, var(--vscode-foreground) 15%, transparent);
   background: transparent;
   display: flex;
@@ -151,7 +151,7 @@
 .migration-wizard__status-icon {
   width: 20px;
   height: 20px;
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -213,7 +213,7 @@
   margin-top: 12px;
   padding: 12px;
   border: 1px solid var(--vscode-panel-border);
-  border-radius: 12px;
+  border-radius: var(--radius-xl);
   background: color-mix(in srgb, var(--vscode-editor-background) 94%, var(--vscode-button-background) 6%);
 }
 
@@ -244,7 +244,7 @@
   overflow: auto;
   padding-right: 2px;
   border: 1px solid var(--vscode-panel-border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--vscode-editor-background) 96%, white 4%);
   padding: 0;
 }
@@ -314,7 +314,7 @@
 .migration-session-summary__pick-mark {
   width: 16px;
   height: 16px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   border: 1px solid color-mix(in srgb, var(--vscode-foreground) 34%, transparent);
   background: color-mix(in srgb, var(--vscode-editor-background) 88%, white 12%);
   display: inline-flex;
@@ -466,7 +466,7 @@
 .migration-session-progress__dot {
   width: 9px;
   height: 9px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   flex-shrink: 0;
   background: color-mix(in srgb, var(--vscode-foreground) 16%, transparent);
 }
@@ -501,7 +501,7 @@
   border: 1px solid var(--vscode-panel-border);
   background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
   color: var(--vscode-foreground);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: 5px 10px;
   min-height: 28px;
   font-family: var(--vscode-font-family);
@@ -560,7 +560,7 @@
   font-size: var(--kilo-font-size-13);
   font-weight: 500;
   padding: 9px 20px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: none;
   cursor: pointer;
   transition: all 0.15s;

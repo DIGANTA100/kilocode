@@ -240,7 +240,7 @@
   height: auto;
   padding: calc(var(--spacing) * 1.25) calc(var(--spacing) * 2.25);
   border: 1px solid var(--border-weak-base);
-  border-radius: var(--radius-full, 999px);
+  border-radius: var(--radius-pill);
   background: var(--surface-base);
   color: var(--text-weak);
   font-size: var(--kilo-font-size-12);
@@ -356,7 +356,7 @@
   flex: none;
   width: 16px;
   height: 16px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--am-splash-tone);
   color: var(--background-base);
   font-size: var(--kilo-font-size-10);

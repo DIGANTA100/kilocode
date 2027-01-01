@@ -1,7 +1,7 @@
 /* Kilo Popover overrides */
 
 [data-component="popover-content"] {
-  border-radius: 2px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border-base);
   overflow: hidden;
 

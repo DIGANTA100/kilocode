@@ -16,3 +16,12 @@ it("the sub-tabs and the agents' buttons wrap instead of being cut off", () => {
     expect(css.split(`.${name} {`)[1]?.split("}")[0]).toContain("flex-wrap: wrap")
   }
 })
+
+it("the agents' tags take their colours from variables that exist, so they read well in both themes", () => {
+  const tab = read("components/settings/AgentBehaviourTab.tsx")
+  const tag = (name: string) => tab.split(`<Show when={${name}()}>`)[1]!.split("</Show>")[0]!
+  expect(tag("deprecated")).toContain('color: "var(--text-warning)"')
+  expect(tag("disabled")).toContain('color: "var(--vscode-errorForeground)"')
+  // Their text colour was a variable that nothing defines, so its fixed fallback always showed.
+  expect(tab).not.toMatch(/foreground-text|errorForeground-foreground/i)
+})

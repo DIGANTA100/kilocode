@@ -4,7 +4,7 @@
 [data-component="select"] [data-slot="select-select-trigger"] {
   height: auto;
   min-height: 32px;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   font-size: var(--kilo-font-size-13);
   line-height: var(--kilo-font-size-16);
   padding: 6px 12px !important;
@@ -65,7 +65,7 @@
 /* Select dropdown content */
 [data-component="select-content"] {
   min-width: 200px !important;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border-focus, var(--vscode-focusBorder, #007fd4));
   padding: 0;
   overflow: hidden;

@@ -5,7 +5,7 @@
 [data-component="question-dock"] {
   margin: 0 8px;
   background-color: var(--surface-base);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   overflow: hidden;
 
   &[data-tone="warning"] {
@@ -176,7 +176,7 @@
     padding: 5px 8px;
     background-color: transparent;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     text-align: start;
     width: 100%;
     cursor: pointer;
@@ -228,13 +228,13 @@
     }
 
     &[data-type="radio"] {
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
     }
 
     [data-slot="question-option-radio-dot"] {
       width: 6px;
       height: 6px;
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
       background-color: var(--vscode-button-foreground);
       opacity: 0;
     }
@@ -298,7 +298,7 @@
     margin: 0 4px;
     background-color: var(--surface-raised-stronger-non-alpha);
     border: none;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
   }
 
   [data-slot="custom-input"] {

@@ -4,7 +4,7 @@
 [data-component="textarea"][data-variant="chat"] {
   [data-slot="input-wrapper"] {
     border: 1px solid var(--border-focus);
-    border-radius: 2px;
+    border-radius: var(--radius-md);
     background-color: var(--input-base);
 
     &:focus-within {

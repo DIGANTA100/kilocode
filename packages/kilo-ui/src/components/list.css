@@ -7,7 +7,7 @@
   /* Search area */
   [data-slot="list-search"] {
     padding: 6px 8px;
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
 
     [data-slot="list-search-container"] {
       gap: 6px;

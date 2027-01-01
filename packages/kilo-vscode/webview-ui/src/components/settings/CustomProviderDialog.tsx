@@ -765,7 +765,7 @@ const CustomProviderDialog = (props: CustomProviderDialogProps) => {
                 <div
                   style={{
                     border: "1px solid var(--border-weak-base, var(--vscode-panel-border))",
-                    "border-radius": "6px",
+                    "border-radius": "var(--radius-sm)",
                     padding: "12px",
                     display: "flex",
                     "flex-direction": "column",

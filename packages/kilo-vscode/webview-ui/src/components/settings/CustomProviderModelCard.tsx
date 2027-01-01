@@ -62,7 +62,7 @@ export function ModelCard(props: ModelCardProps) {
         gap: "8px",
         padding: "8px",
         border: "1px solid var(--border-weak-base, var(--vscode-panel-border))",
-        "border-radius": "6px",
+        "border-radius": "var(--radius-sm)",
       }}
     >
       {/* Model id + name + remove */}

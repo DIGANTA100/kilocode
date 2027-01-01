@@ -18,7 +18,7 @@
   min-height: var(--permission-card-min-height, 11em);
   border: 1px solid
     color-mix(in srgb, var(--vscode-editorWarning-foreground, #cca700) 40%, var(--vscode-panel-border, transparent));
-  border-radius: 0.25rem;
+  border-radius: var(--radius-xs);
   overflow: clip;
 
   [data-dock-surface="shell"] {
@@ -70,7 +70,7 @@
     margin: 4px 0;
     padding: 8px 34px 8px 10px;
     border: 1px solid var(--vscode-editorWidget-border, var(--vscode-panel-border, transparent));
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     background: var(--vscode-textCodeBlock-background, var(--vscode-editor-background));
   }
 
@@ -129,7 +129,7 @@
     max-height: 150px;
     overflow: auto;
     border: 1px solid var(--vscode-editorWidget-border, var(--vscode-panel-border, transparent));
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     background: var(--vscode-textCodeBlock-background, var(--vscode-editor-background));
 
     code {
@@ -240,7 +240,7 @@
     flex-shrink: 0;
     margin: 8px 0;
     border: 1px solid var(--border-weak-base);
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     overflow: hidden;
     /* kilocode_change: GitHub green/red removed (CannonBolt UX-011); the theme's --syntax-diff-* apply */
   }
@@ -345,7 +345,7 @@
     justify-content: flex-start;
     gap: 6px;
     padding: 6px 8px;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     cursor: pointer;
     color: var(--text-weak, var(--vscode-descriptionForeground));
     transition: background-color 0.15s ease;
@@ -510,7 +510,7 @@
     resize: vertical;
     padding: 6px 8px;
     border: 1px solid var(--vscode-input-border, var(--vscode-panel-border, transparent));
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     background: var(--vscode-input-background);
     color: var(--vscode-input-foreground);
     font-family: var(--vscode-font-family, inherit);

@@ -7,7 +7,7 @@
   height: 24px;
   padding: 0;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   appearance: none;
   background: transparent;
   cursor: pointer;
@@ -73,7 +73,7 @@
   }
 
   &[data-shape="circle"] {
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
   }
 
   &:disabled,

@@ -9,7 +9,7 @@
   [data-slot="checkbox-checkbox-control"] {
     width: 18px;
     height: 18px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     background-color: var(--vscode-checkbox-background, transparent);
     border-color: var(--vscode-checkbox-border, var(--text-weak));
   }

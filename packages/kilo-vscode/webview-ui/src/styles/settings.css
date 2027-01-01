@@ -48,7 +48,7 @@
 .settings-session-preview {
   min-width: 0;
   border: 1px solid var(--border-weak-base);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--background-base);
 }
@@ -148,7 +148,7 @@
 /* Save error — mirrors the startup-error-banner style */
 .settings-save-bar-error {
   border: 1px solid var(--vscode-inputValidation-errorBorder, #f14c4c);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: var(--vscode-inputValidation-errorBackground, rgba(241, 76, 76, 0.1));
   margin: 8px 16px 0 16px;
   font-size: var(--font-size-small);
@@ -317,7 +317,7 @@
   padding: 3px 8px;
   min-height: 28px;
   border: 1px solid var(--vscode-input-border, var(--border-weak-base));
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: var(--vscode-input-background, var(--background-base));
   color: var(--vscode-input-foreground, var(--text-base));
 
@@ -375,7 +375,7 @@
   flex-direction: column;
   gap: 2px;
   padding: 6px 8px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   cursor: pointer;
 
   &:hover {
@@ -433,7 +433,7 @@
 }
 
 .settings-search-flash {
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   outline: 2px solid transparent;
   outline-offset: 3px;
   animation: settings-search-flash-ring 1.4s ease-out;
@@ -515,7 +515,7 @@
   margin-bottom: 8px;
   padding: 12px;
   border: 1px solid var(--border-weak-base);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--surface-base);
   font-size: var(--font-size-small);
 

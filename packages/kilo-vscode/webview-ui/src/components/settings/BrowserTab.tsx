@@ -64,7 +64,7 @@ const BrowserTab: Component = () => {
         style={{
           background: "var(--vscode-textBlockQuote-background)",
           border: "1px solid var(--vscode-panel-border)",
-          "border-radius": "4px",
+          "border-radius": "var(--radius-xs)",
           padding: "12px 16px",
         }}
       >

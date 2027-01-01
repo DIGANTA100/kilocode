@@ -343,7 +343,7 @@ const ProfileView: Component<ProfileViewProps> = (props) => {
                     width: "48px",
                     height: "48px",
                     "flex-shrink": 0,
-                    "border-radius": "12px",
+                    "border-radius": "var(--radius-xl)",
                     background: "var(--vscode-button-background, #c28a27)",
                     color: "var(--vscode-button-foreground, #10151d)",
                     "font-size": "var(--kilo-font-size-15)" /* kilocode_change */,
