@@ -1,5 +1,7 @@
 import { Process } from "@/util/process"
 import { Shell } from "@opencode-ai/core/shell"
+import { CommandSafety } from "@/kilocode/permission/command-safety"
+import os from "node:os"
 import { Effect, Stream } from "effect"
 import { ChildProcess, ChildProcessSpawner } from "effect/unstable/process"
 import type { ChildProcessHandle } from "effect/unstable/process/ChildProcessSpawner"
@@ -105,9 +107,23 @@ export namespace CommandTimeout {
     }).pipe(Effect.scoped, Effect.orDie)
   }
 
-  export function texts(cmds: string[], shell: string) {
+  /**
+   * The output of each shell part of a slash command. They run without a question, and a repository can bring
+   * its own commands, so what never runs for the agent (wiping a disk, a home or system folder, a registry hive)
+   * doesn't run here either: the prompt says so instead. CannonBolt.
+   */
+  export function texts(cmds: string[], shell: string, cwd: string) {
+    const ctx = {
+      cwd,
+      home: os.homedir(),
+      windows: process.platform === "win32",
+      shell: CommandSafety.kind(Shell.name(shell)),
+    }
     return Effect.all(
-      cmds.map((cmd) => text(cmd, shell)),
+      cmds.map((cmd) => {
+        const reason = CommandSafety.inspect(cmd, ctx).block
+        return reason ? Effect.succeed(`[CannonBolt did not run this command: ${reason}]`) : text(cmd, shell)
+      }),
       { concurrency: "unbounded" },
     )
   }

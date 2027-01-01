@@ -61,7 +61,8 @@ function page(nodes: unknown[], total = nodes.length, cursor?: string, revision 
   }
 }
 
-function harness(opts: { hasPersisted?: boolean; projectId?: string } = {}) {
+// kilocode_change - usesGitHub
+function harness(opts: { hasPersisted?: boolean; projectId?: string; usesGitHub?: () => Promise<boolean> } = {}) {
   const sent: AgentManagerOutMessage[] = []
   const opened: string[] = []
   const reads: (string | undefined)[] = []
@@ -84,6 +85,7 @@ function harness(opts: { hasPersisted?: boolean; projectId?: string } = {}) {
       reads.push(opts.projectId)
       return opts.projectId
     },
+    usesGitHub: opts.usesGitHub, // kilocode_change
   })
   const onStatus = (bridge.poller as unknown as { options: { onStatus: (...a: unknown[]) => void } }).options.onStatus
   return { bridge, sent, opened, onStatus, worktrees, reads, done: done.promise }
@@ -1005,6 +1007,24 @@ describe("PRStatusBridge.notifyError", () => {
     bridge.notifyError("gh_auth")
     expect(sent).toHaveLength(1)
   })
+
+  // kilocode_change start - CannonBolt
+  it("asks nobody to sign in to GitHub in a folder that isn't on GitHub", async () => {
+    const opts = { github: false }
+    const { bridge, sent } = harness({ usesGitHub: async () => opts.github })
+    bridge.notifyError("gh_auth")
+    await Promise.resolve()
+    bridge.replay()
+    expect(sent).toEqual([])
+
+    opts.github = true
+    bridge.notifyError("gh_missing")
+    await Promise.resolve()
+    expect(sent).toEqual([expect.objectContaining({ type: "agentManager.prError", error: "gh_missing" })])
+    bridge.replay()
+    expect(sent).toHaveLength(2)
+  })
+  // kilocode_change end
 
   it("sends again when error type changes", () => {
     const { bridge, sent } = harness()

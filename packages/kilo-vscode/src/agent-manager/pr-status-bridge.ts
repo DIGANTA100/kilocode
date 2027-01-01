@@ -40,6 +40,8 @@ interface PRBridgeHost {
   savePRMergeMethod?: (repo: string, method: PRMergeMethod) => Promise<void>
   /** Worktrees the health reconcile says cannot answer; skipped instead of polled. */
   isUnhealthy?: (worktreeId: string) => boolean
+  /** kilocode_change - CannonBolt: without a GitHub repository nobody needs to sign in to GitHub. */
+  usesGitHub?: () => Promise<boolean>
 }
 
 /** Minimal panel surface needed by the bridge (subset of PanelContext). */
@@ -82,6 +84,7 @@ export class PRStatusBridge {
   private readonly host: PRBridgeHost
   private readonly actionHost: PRReviewHost
   private lastErrorNotified: "gh_missing" | "gh_auth" | "fetch_failed" | undefined
+  private told = false // kilocode_change - whether that error was shown
 
   constructor(host: PRBridgeHost) {
     this.host = host
@@ -119,6 +122,7 @@ export class PRStatusBridge {
     getPRMergeMethod?: (repo: string) => PRMergeMethod | undefined
     savePRMergeMethod?: (repo: string, method: PRMergeMethod) => Promise<void>
     isUnhealthy?: (worktreeId: string) => boolean
+    usesGitHub?: () => Promise<boolean> // kilocode_change
   }): PRStatusBridge {
     return new PRStatusBridge(opts)
   }
@@ -134,7 +138,8 @@ export class PRStatusBridge {
   /** Replay cached PR statuses to a freshly-connected webview. */
   replay(): void {
     this.cache.forEach((msg) => this.host.postToWebview(msg))
-    if (this.lastErrorNotified === "gh_auth" || this.lastErrorNotified === "gh_missing")
+    // kilocode_change - only what was shown before
+    if (this.told && (this.lastErrorNotified === "gh_auth" || this.lastErrorNotified === "gh_missing"))
       this.error(this.lastErrorNotified)
   }
 
@@ -338,7 +343,15 @@ export class PRStatusBridge {
   notifyError(err: "gh_missing" | "gh_auth" | "fetch_failed"): void {
     if (this.lastErrorNotified === err) return
     this.lastErrorNotified = err
-    this.error(err)
+    // kilocode_change start - CannonBolt: "GitHub authentication required" came up in folders that aren't on GitHub
+    this.told = !this.host.usesGitHub
+    if (this.told) return this.error(err)
+    void this.host.usesGitHub?.().then((yes) => {
+      if (this.lastErrorNotified !== err) return
+      this.told = yes
+      if (yes) this.error(err)
+    })
+    // kilocode_change end
   }
 
   private error(err: "gh_missing" | "gh_auth" | "fetch_failed"): void {

@@ -1,5 +1,5 @@
 import { AppNodeBuilder } from "@opencode-ai/core/effect/app-node-builder"
-import { afterEach, describe, expect, test } from "bun:test"
+import { afterEach, describe, expect, spyOn, test } from "bun:test"
 import { Deferred, Effect, Fiber, Layer, Stream } from "effect"
 import * as Sink from "effect/Sink"
 import * as TestClock from "effect/testing/TestClock"
@@ -7,6 +7,7 @@ import { ChildProcessSpawner } from "effect/unstable/process"
 import { CrossSpawnSpawner } from "@opencode-ai/core/cross-spawn-spawner"
 import { FSUtil } from "@opencode-ai/core/fs-util"
 import { CommandTimeout } from "@/kilocode/command-timeout"
+import { CommandSafety } from "@/kilocode/permission/command-safety" // kilocode_change
 import { ShellTool } from "@/tool/shell"
 import { Plugin } from "@/plugin"
 import { Truncate } from "@/tool/truncate"
@@ -125,7 +126,7 @@ describe("CommandTimeout", () => {
           })
         }),
       )
-      const fiber = yield* CommandTimeout.texts(["one", "two"], "sh").pipe(
+      const fiber = yield* CommandTimeout.texts(["one", "two"], "sh", process.cwd()).pipe(
         Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
         Effect.forkChild,
       )
@@ -136,6 +137,40 @@ describe("CommandTimeout", () => {
       expect(yield* Fiber.join(fiber)).toEqual(["first", "second"])
     }),
   )
+
+  // kilocode_change start - CannonBolt: only harmless commands here, and the verdict is made up. What is refused is
+  // tested on text alone, in permission/command-safety.test.ts.
+  it.effect("a shell part of a slash command that must never run is left out, and the rest still run", () =>
+    Effect.gen(function* () {
+      process.env.KILO_COMMAND_TIMEOUT_MAX_MS = "500"
+      const inspect = spyOn(CommandSafety, "inspect").mockImplementation((command) => ({
+        ...(command === "echo refused" ? { block: "it is a test" } : {}),
+        risks: [],
+      }))
+      yield* Effect.addFinalizer(() => Effect.sync(() => inspect.mockRestore()))
+      const state = { started: 0 }
+      const spawner = ChildProcessSpawner.make(() =>
+        Effect.sync(() => {
+          state.started++
+          return handle({
+            exit: Effect.succeed(ChildProcessSpawner.ExitCode(0)),
+            stdout: Stream.make(encoder.encode("ran")),
+            stderr: Stream.empty,
+          })
+        }),
+      )
+      const out = yield* CommandTimeout.texts(
+        ["echo refused", "echo fine"],
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "/work",
+      ).pipe(Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner))
+      expect(out).toEqual(["[CannonBolt did not run this command: it is a test]", "ran"])
+      expect(state.started).toBe(1)
+      // Read as the shell that would run it reads it, from the folder the chat works in.
+      expect(inspect.mock.calls[0]![1]).toMatchObject({ shell: "powershell", cwd: "/work" })
+    }),
+  )
+  // kilocode_change end
 })
 
 // This is the only real process and wall-clock timeout in this suite.

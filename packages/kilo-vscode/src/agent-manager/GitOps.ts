@@ -268,6 +268,17 @@ export class GitOps {
   }
 
   /** Resolve the upstream tracking ref for `branch`, or `undefined` if none is set. Note: the `@{upstream}` check uses the current HEAD, not `branch`. */
+  /**
+   * kilocode_change - CannonBolt: whether the folder has a repository on GitHub, so pull requests can be looked up.
+   * An enterprise server of another name counts when GH_HOST names it, as for the GitHub CLI itself.
+   */
+  async usesGitHub(cwd: string): Promise<boolean> {
+    if (process.env.GH_HOST) return true
+    const remotes = await this.raw(["remote", "-v"], cwd).catch(() => "")
+    // "origin https://user@github.com/a/b (fetch)" or "origin git@github.com:a/b (fetch)": the server's name only
+    return /^\S+\s+(?:\w+:\/\/)?(?:[^@/\s]+@)?[^/:\s]*github[^/:\s]*[/:]/im.test(remotes)
+  }
+
   async resolveTrackingBranch(cwd: string, branch: string): Promise<string | undefined> {
     const cacheKey = `tracking:${cwd}:${branch}`
     const cached = this.getCached(cacheKey)
