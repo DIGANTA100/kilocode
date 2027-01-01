@@ -56,9 +56,11 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
   const providerName = (id: string) => props.providers.find((provider) => provider.id === id)?.friendlyName ?? id
   const comboName = (id: string) => props.combos.find((combo) => combo.id === id)?.name
 
-  const loadSummary = async () => {
+  // kilocode_change - CannonBolt: "Try again" also starts a Gateway-Lite that failed to start (core src/gateway.js)
+  const loadSummary = async (retry = false) => {
     try {
-      setSummary(await props.client.request<UsageSummary>("usage.summary", { payload: { range: range() } }))
+      const payload = { range: range(), ...(retry ? { retry } : {}) }
+      setSummary(await props.client.request<UsageSummary>("usage.summary", { payload }))
       setLoadError("")
     } catch (error) {
       setLoadError(messageOf(error))
@@ -78,6 +80,13 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
   const refresh = async () => {
     setLoading(true)
     await Promise.all([loadSummary(), loadEvents()])
+    setLoading(false)
+  }
+  // The log waits for the start that the summary asks for.
+  const retry = async () => {
+    setLoading(true)
+    await loadSummary(true)
+    await loadEvents()
     setLoading(false)
   }
   onMount(() => void refresh())
@@ -147,7 +156,7 @@ export const UsagePanel: Component<{ client: GatewayClient; combos: Combo[]; pro
             when={summary()}
             fallback={
               <EmptyState art="error" title="Usage could not be loaded" body={loadError()}>
-                <button type="button" class="am-cc-btn" onClick={refresh}>Try again</button>
+                <button type="button" class="am-cc-btn" onClick={() => void retry()}>Try again</button>
               </EmptyState>
             }
           >
