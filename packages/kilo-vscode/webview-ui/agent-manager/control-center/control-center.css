@@ -2088,14 +2088,13 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 12px 16px;
-  align-items: end;
+  align-items: start;
 }
 
 .am-cc-budget-meter {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  align-self: start;
   color: var(--cb-text-muted);
   font-size: var(--kilo-font-size-12);
   font-variant-numeric: tabular-nums;
@@ -2145,6 +2144,22 @@
   width: fit-content;
 }
 
+/* One height, so the labels above them stand on one line. */
+.am-cc-budget-form .am-cc-affix,
+.am-cc-budget-form .am-cc-segment,
+.am-cc-budget-form .am-cc-btn {
+  box-sizing: border-box;
+  height: 32px;
+}
+
+.am-cc-budget-form .am-cc-affix > span {
+  padding-right: 4px;
+}
+
+.am-cc-budget-free + .am-cc-footnote {
+  margin-inline: 0;
+}
+
 .am-cc-budget-free {
   display: flex;
   flex-wrap: wrap;
@@ -2178,6 +2193,12 @@
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 10px;
 }
+
+/* kilocode_change start - CannonBolt GW-026: with Spend there are six, in full rows of three or two */
+.am-cc-kpis:has(> :nth-child(6)) {
+  grid-template-columns: repeat(auto-fit, minmax(max(150px, calc((100% - 20px) / 3)), 1fr));
+}
+/* kilocode_change end */
 
 .am-cc-kpi {
   display: flex;

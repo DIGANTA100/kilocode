@@ -162,15 +162,19 @@ export function BudgetCard(props: { client: GatewayClient; providers: Connected[
                 </For>
               </div>
             </div>
-            <button
-              type="submit"
-              class="am-cc-btn am-cc-btn-primary"
-              disabled={
-                saving() || !edited() || parseLimit(daily()) === undefined || parseLimit(monthly()) === undefined
-              }
-            >
-              Save budget
-            </button>
+            {/* The empty label keeps the button level with the fields, also while one of them shows an error. */}
+            <div class="am-cc-field">
+              <span aria-hidden="true">&nbsp;</span>
+              <button
+                type="submit"
+                class="am-cc-btn am-cc-btn-primary"
+                disabled={
+                  saving() || !edited() || parseLimit(daily()) === undefined || parseLimit(monthly()) === undefined
+                }
+              >
+                Save budget
+              </button>
+            </div>
           </form>
           <Show when={keyed().length > 0}>
             <div class="am-cc-budget-free">

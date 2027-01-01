@@ -1,5 +1,7 @@
 // kilocode_change - new file (CannonBolt GW-026)
 import { describe, expect, it } from "bun:test"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import {
   budgetText,
   formatUsd,
@@ -42,6 +44,20 @@ describe("spend and budgets in words", () => {
     expect(budgetText(base)).toContain("only free and local models answer")
     expect(budgetText({ ...base, state: "reached" })).toBe("Used up: only free and local models answer now.")
     expect(budgetText({ ...base, action: "warn", state: "reached" })).toContain("Paid models still answer")
+  })
+
+  it("keeps the tiles in full rows, and the form level when a field shows an error", () => {
+    const at = join(import.meta.dir, "../../webview-ui/agent-manager/control-center")
+    const css = readFileSync(join(at, "control-center.css"), "utf8")
+    // Six tiles with Spend: a third of the row each, or two to a row when that is too narrow.
+    const tiles = css.slice(css.indexOf(".am-cc-kpis:has(> :nth-child(6)) {"))
+    expect(tiles.slice(0, tiles.indexOf("}"))).toContain("minmax(max(150px, calc((100% - 20px) / 3)), 1fr)")
+    const form = css.slice(css.indexOf(".am-cc-budget-form {"))
+    expect(form.slice(0, form.indexOf("}"))).toContain("align-items: start")
+    // The button stands in a field of its own, under an empty label.
+    expect(readFileSync(join(at, "BudgetCard.tsx"), "utf8")).toMatch(
+      /<span aria-hidden="true">&nbsp;<\/span>\s*<button\s+type="submit"/,
+    )
   })
 
   it("the budget card shows, saves and keeps what you type", () => fixture("budget-card"), 30_000)
