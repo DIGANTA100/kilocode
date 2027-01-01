@@ -27,6 +27,10 @@ export type GatewayAction =
   | "strict.set"
   | "settings.export" // kilocode_change (CannonBolt GW-038)
   | "settings.import" // kilocode_change (CannonBolt GW-038)
+  // kilocode_change start (CannonBolt GW-026)
+  | "budget.get"
+  | "budget.set"
+  // kilocode_change end
 
 export interface GatewayRequestMessage {
   type: "gateway.request"

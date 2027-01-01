@@ -144,6 +144,11 @@ export interface UsageRow {
   failoverRate: number
   avgLatencyMs: number
   share: number
+  // kilocode_change start (CannonBolt GW-026)
+  /** USD spent, and the answers whose price is not known (GW-026; older gateways leave them out). */
+  costUsd?: number
+  unpriced?: number
+  // kilocode_change end
 }
 
 export interface UsagePoint {
@@ -153,6 +158,7 @@ export interface UsagePoint {
   failures: number
   tokensIn: number
   tokensOut: number
+  costUsd?: number // kilocode_change (CannonBolt GW-026): USD
 }
 
 export interface UsageSummary {
@@ -178,6 +184,11 @@ export interface UsageSummary {
     cacheSavedTokens?: number
     /** Of tokensIn, the prompt tokens providers read from their prompt caches (IQ-011; older gateways leave it out). */
     cachedTokensIn?: number
+    // kilocode_change start (CannonBolt GW-026)
+    /** USD spent, and the answers whose price is not known (GW-026; older gateways leave them out). */
+    costUsd?: number
+    unpriced?: number
+    // kilocode_change end
   }
   series: UsagePoint[]
   byProvider: UsageRow[]
@@ -217,6 +228,11 @@ export interface UsageEvent {
   cacheSavedTokens?: number
   /** The kinds of secrets kept out of this prompt and how many different ones there were (SC-009). */
   masked?: MaskedSecret[]
+  // kilocode_change start (CannonBolt GW-026)
+  /** What the answer cost in USD; `unpriced` when it may have cost money and the price is not known. */
+  costUsd?: number
+  unpriced?: boolean
+  // kilocode_change end
 }
 
 export interface MaskedSecret {
