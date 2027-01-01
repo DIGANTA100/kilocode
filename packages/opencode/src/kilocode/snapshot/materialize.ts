@@ -1,4 +1,4 @@
-import { Effect } from "effect"
+import { Effect, Option } from "effect"
 import path from "path"
 import { FSUtil } from "@opencode-ai/core/fs-util"
 import * as Log from "@opencode-ai/core/util/log"
@@ -47,11 +47,47 @@ export namespace KiloSnapshotMaterialize {
     return false
   })
 
-  export const pin = Effect.fnUntraced(function* (input: Input, hash: string) {
-    const result = yield* input.git(["--git-dir", input.gitdir, "update-ref", snapshotRef(hash), hash])
+  export const pin = Effect.fnUntraced(function* (input: Input, hash: string, time = Date.now()) {
+    const result = yield* input.git(["--git-dir", input.gitdir, "update-ref", snapshotRef(hash, time), hash])
     if (result.code === 0) return true
     log.warn("failed to pin snapshot", { hash, stderr: result.stderr })
     return false
+  })
+
+  /** The snapshot a repository's index was last written as. */
+  export interface Written {
+    readonly hash: string
+    readonly time: number
+    readonly index: string
+  }
+
+  // Pins are kept for seven days from their time, so one that is this old is made again.
+  const REPIN = 60 * 60 * 1000
+
+  // Git replaces the index file whenever it changes it, so the file's identity tells whether it did.
+  const index = (input: Input) =>
+    input.fs.stat(path.join(input.gitdir, "index")).pipe(
+      Effect.map((stat) =>
+        [Option.getOrUndefined(stat.ino), Option.getOrUndefined(stat.mtime)?.getTime(), stat.size].join(":"),
+      ),
+      Effect.catch(() => Effect.succeed(undefined)),
+    )
+
+  /** Remembers which snapshot the index is now. Call it under the snapshot lock, after the pin. */
+  export const written = Effect.fnUntraced(function* (input: Input, hash: string, time: number) {
+    const stamp = yield* index(input)
+    return stamp === undefined ? undefined : ({ hash, time, index: stamp } satisfies Written)
+  })
+
+  /**
+   * The last snapshot, when the index is still the one it was written from and its pin is still there. Writing the
+   * tree and pinning it again would give the same hash, and each costs a process (about 0.1 s on Windows, where
+   * starting one also holds up everything else the engine does).
+   */
+  export const same = Effect.fnUntraced(function* (input: Input, last: Written | undefined) {
+    if (!last || Date.now() - last.time > REPIN) return undefined
+    if (!(yield* input.fs.existsSafe(path.join(input.gitdir, snapshotRef(last.hash, last.time))))) return undefined
+    return (yield* index(input)) === last.index ? last.hash : undefined
   })
 
   export const localize = Effect.fnUntraced(function* (
