@@ -553,8 +553,9 @@ const AgentBehaviourTab: Component<Props> = (props) => {
                               "font-size": "var(--kilo-font-size-10)",
                               padding: "1px 5px",
                               "border-radius": "var(--radius-xs)",
-                              background: "var(--vscode-errorForeground, #f44)",
-                              color: "var(--vscode-errorForeground-foreground, #fff)",
+                              // kilocode_change (CannonBolt): readable in both themes; nothing defined the old text colour
+                              background: "color-mix(in srgb, var(--vscode-errorForeground) 12%, transparent)",
+                              color: "var(--vscode-errorForeground)",
                             }}
                           >
                             {language.t("settings.agentBehaviour.badge.disabled")}
@@ -566,8 +567,9 @@ const AgentBehaviourTab: Component<Props> = (props) => {
                               "font-size": "var(--kilo-font-size-10)",
                               padding: "1px 5px",
                               "border-radius": "var(--radius-xs)",
-                              background: "var(--vscode-editorWarning-foreground, #cca700)",
-                              color: "var(--vscode-editorWarning-foreground-text, #1e1e1e)",
+                              // kilocode_change (CannonBolt): as in the mode switcher, readable in both themes
+                              background: "color-mix(in srgb, var(--text-warning) 12%, transparent)",
+                              color: "var(--text-warning)",
                             }}
                           >
                             {language.t("settings.agentBehaviour.badge.deprecated")}
