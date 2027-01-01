@@ -1,7 +1,7 @@
 import * as nodePath from "path"
 import * as os from "os"
 import * as fs from "fs/promises"
-import { spawn } from "../util/process"
+import { spawn } from "../util/spawn-off-thread" // kilocode_change - CannonBolt: git must not hold up the extension host
 import type { GitExecutable } from "../util/git-executable"
 import { simpleGit } from "simple-git"
 import {
@@ -734,12 +734,16 @@ export class GitOps {
       const err: Buffer[] = []
       let failure: string | undefined
       const abort = () => child.kill("SIGTERM")
-      const timeout = options?.timeout
-        ? setTimeout(() => {
-            failure = `Git command timed out after ${options.timeout}ms`
-            child.kill("SIGTERM")
-          }, options.timeout)
-        : undefined
+      // kilocode_change start - CannonBolt: the time counts from when git runs, not from the request for it
+      let timeout: NodeJS.Timeout | undefined
+      child.once("spawn", () => {
+        if (!options?.timeout) return
+        timeout = setTimeout(() => {
+          failure = `Git command timed out after ${options.timeout}ms`
+          child.kill("SIGTERM")
+        }, options.timeout)
+      })
+      // kilocode_change end
 
       this.controller.signal.addEventListener("abort", abort, { once: true })
       options?.signal?.addEventListener("abort", abort, { once: true })

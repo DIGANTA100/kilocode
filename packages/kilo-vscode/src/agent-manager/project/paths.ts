@@ -68,6 +68,16 @@ export function projectIdFor(root: string): string {
   return `prj-${createHash("sha1").update(root).digest("hex").slice(0, 12)}`
 }
 
+// kilocode_change start - CannonBolt: one git process for the three answers, a line each. Anything else (an older Git
+// that echoes a flag, a line break in a path) is asked one by one.
+async function locate(run: (args: string[]) => Promise<string | undefined>) {
+  const flags = ["--show-toplevel", "--git-dir", "--git-common-dir"]
+  const all = (await run(["rev-parse", ...flags]))?.trimEnd().split(/\r?\n/)
+  if (all?.length !== flags.length || !path.isAbsolute(all[0]!)) return undefined
+  return all.every((line) => line && !line.startsWith("--")) ? all : undefined
+}
+// kilocode_change end
+
 /** Resolve linked worktrees to the primary checkout so project-local state is shared by the repository. */
 export async function resolveProjectRoot(
   dir: string,
@@ -80,10 +90,13 @@ export async function resolveProjectRoot(
   const revparse = async (arg: string) => (await run(["rev-parse", arg]))?.trimEnd()
   // Older Git echoes unsupported rev-parse flags into stdout with exit code zero.
   // --show-toplevel is already absolute; never resolve an option line as a path.
-  const top = await revparse("--show-toplevel")
+  const all = await locate(run) // kilocode_change
+  const top = all ? all[0] : await revparse("--show-toplevel") // kilocode_change
   if (!top || !path.isAbsolute(top)) return undefined
   const root = canonicalizePath(top)
-  const [gitdir, common] = await Promise.all([revparse("--git-dir"), revparse("--git-common-dir")])
+  // kilocode_change start
+  const [gitdir, common] = all ? all.slice(1) : await Promise.all([revparse("--git-dir"), revparse("--git-common-dir")])
+  // kilocode_change end
   if (!gitdir || !common || gitdir.startsWith("--") || common.startsWith("--")) return root
   // Git metadata paths can be relative to the command's cwd, not the extension host's cwd.
   if (samePath(canonicalizePath(path.resolve(dir, gitdir)), canonicalizePath(path.resolve(dir, common)))) {

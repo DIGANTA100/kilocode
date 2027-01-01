@@ -109,8 +109,33 @@ describe("project-paths", () => {
       return calls.get(args.join(" ")) ?? ""
     })
     expect(result).toBe(canonicalizePath(root))
-    expect(commands).toEqual([...calls.keys()])
+    // kilocode_change - CannonBolt: one by one only after the combined question gave no three lines
+    expect(commands).toEqual(["rev-parse --show-toplevel --git-dir --git-common-dir", ...calls.keys()])
   })
+
+  // kilocode_change start - CannonBolt
+  it("asks git once for a checkout, and once more for a linked worktree", async () => {
+    const all = "rev-parse --show-toplevel --git-dir --git-common-dir"
+    const dir = path.join(os.tmpdir(), "pp-once")
+    const main = path.join(os.tmpdir(), "pp-main")
+    const ask = async (output: string) => {
+      const commands: string[] = []
+      const root = await resolveProjectRoot(dir, async (_cwd, args) => {
+        commands.push(args.join(" "))
+        return args[0] === "worktree" ? `worktree ${main}\0` : output
+      })
+      return { root, commands }
+    }
+    for (const end of ["\n", "\r\n"]) {
+      expect(await ask([dir, ".git", ".git", ""].join(end))).toEqual({ root: canonicalizePath(dir), commands: [all] })
+    }
+    const linked = [dir, path.join(main, ".git", "worktrees", "x"), path.join(main, ".git"), ""]
+    expect(await ask(linked.join("\n"))).toEqual({
+      root: canonicalizePath(main),
+      commands: [all, "worktree list --porcelain -z"],
+    })
+  })
+  // kilocode_change end
 
   it.each([undefined, "worktree --path-format=absolute\ninvalid\0"])(
     "falls back to the valid checkout when worktree listing is unavailable or malformed (%s)",
