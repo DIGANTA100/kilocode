@@ -28,27 +28,30 @@ async function stage(dir: string, files: Record<string, string>) {
 describe("commit-message.git-context", () => {
   describe("parseNameStatus", () => {
     test("parses added file", () => {
-      const result = parseNameStatus("A\tsrc/new-file.ts")
+      const result = parseNameStatus("A\0src/new-file.ts\0")
       expect(result).toEqual([{ status: "A", path: "src/new-file.ts" }])
     })
 
     test("parses modified file", () => {
-      const result = parseNameStatus("M\tsrc/existing.ts")
+      const result = parseNameStatus("M\0src/existing.ts\0")
       expect(result).toEqual([{ status: "M", path: "src/existing.ts" }])
     })
 
     test("parses deleted file", () => {
-      const result = parseNameStatus("D\tsrc/removed.ts")
+      const result = parseNameStatus("D\0src/removed.ts\0")
       expect(result).toEqual([{ status: "D", path: "src/removed.ts" }])
     })
 
     test("parses renamed file using new path", () => {
-      const result = parseNameStatus("R100\told-name.ts\tnew-name.ts")
-      expect(result).toEqual([{ status: "R100", path: "new-name.ts" }])
+      const result = parseNameStatus("R100\0old-name.ts\0new-name.ts\0M\0next.ts\0")
+      expect(result).toEqual([
+        { status: "R100", path: "new-name.ts" },
+        { status: "M", path: "next.ts" },
+      ])
     })
 
     test("parses multiple entries", () => {
-      const result = parseNameStatus("M\tsrc/a.ts\nA\tsrc/b.ts")
+      const result = parseNameStatus("M\0src/a.ts\0A\0src/b.ts\0")
       expect(result).toHaveLength(2)
       expect(result[0]!.path).toBe("src/a.ts")
       expect(result[1]!.path).toBe("src/b.ts")
@@ -61,12 +64,12 @@ describe("commit-message.git-context", () => {
 
   describe("parsePorcelain", () => {
     test("parses untracked file", () => {
-      const result = parsePorcelain("?? src/brand-new.ts")
+      const result = parsePorcelain("?? src/brand-new.ts\0")
       expect(result).toEqual([{ status: "??", path: "src/brand-new.ts" }])
     })
 
     test("parses modified file", () => {
-      const result = parsePorcelain(" M src/changed.ts")
+      const result = parsePorcelain(" M src/changed.ts\0")
       expect(result).toEqual([{ status: "M", path: "src/changed.ts" }])
     })
 
@@ -74,10 +77,29 @@ describe("commit-message.git-context", () => {
       expect(parsePorcelain("")).toEqual([])
     })
 
-    test("filters blank lines", () => {
-      const result = parsePorcelain("?? a.ts\n\n?? b.ts")
-      expect(result).toHaveLength(2)
+    test("parses a renamed file using its new path, and the one after it", () => {
+      const result = parsePorcelain("R  new.ts\0old.ts\0?? b.ts\0")
+      expect(result).toEqual([
+        { status: "R", path: "new.ts" },
+        { status: "??", path: "b.ts" },
+      ])
     })
+  })
+
+  // CannonBolt: git escapes the first name and quotes the second, and their changes never reached the model.
+  test("has the change of a file whatever its name", async () => {
+    await using tmp = await tmpdir({ git: true })
+    const names = ["ü.txt", "my file.txt"]
+    await stage(tmp.path, Object.fromEntries(names.map((name) => [name, "before\n"])))
+    const staged = await getGitContext(tmp.path)
+    expect(staged.files.map((file) => file.path).toSorted()).toEqual(names.toSorted())
+    for (const file of staged.files) expect(file.diff).toContain("+before")
+
+    await $`git commit -m "names"`.cwd(tmp.path).quiet()
+    for (const name of names) await Bun.write(path.join(tmp.path, name), "after\n")
+    const unstaged = await getGitContext(tmp.path)
+    expect(unstaged.files.map((file) => file.path).toSorted()).toEqual(names.toSorted())
+    for (const file of unstaged.files) expect(file.diff).toContain("+after")
   })
 
   describe("mapStatus", () => {

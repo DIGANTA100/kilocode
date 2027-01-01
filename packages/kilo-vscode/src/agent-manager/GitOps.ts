@@ -375,7 +375,8 @@ export class GitOps {
     // Single diff against HEAD captures both staged and unstaged changes.
     const [numstat, untracked] = await Promise.all([
       this.raw(["diff", "HEAD", "--numstat"], cwd).catch(() => ""),
-      this.raw(["ls-files", "--others", "--exclude-standard"], cwd).catch(() => ""),
+      // kilocode_change - CannonBolt: -z, or git escapes a name like "ü.txt" and the file isn't found
+      this.raw(["ls-files", "--others", "--exclude-standard", "-z"], cwd).catch(() => ""),
     ])
 
     const tracked = numstat
@@ -397,7 +398,7 @@ export class GitOps {
     // reading large binary files into memory.
     if (!untracked) return tracked
 
-    const paths = untracked.split("\n").filter((line) => line.trim())
+    const paths = untracked.split("\0").filter(Boolean) // kilocode_change
     const counts = await Promise.all(paths.map((file) => lines(nodePath.resolve(cwd, file))))
 
     return {
