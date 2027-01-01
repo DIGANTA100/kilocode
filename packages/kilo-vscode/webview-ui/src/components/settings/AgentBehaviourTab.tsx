@@ -431,17 +431,10 @@ const AgentBehaviourTab: Component<Props> = (props) => {
         </Card>
 
         {/* Available agents list header + create button */}
-        <div
-          style={{
-            display: "flex",
-            "align-items": "center",
-            "justify-content": "space-between",
-            "margin-bottom": "8px",
-            "margin-top": "16px",
-          }}
-        >
+        {/* kilocode_change - wraps in a narrow editor column, where "Create New" was cut off */}
+        <div class="settings-list-header">
           <div data-slot="settings-row-label-title">{language.t("settings.agentBehaviour.availableAgents")}</div>
-          <div style={{ display: "flex", gap: "8px" }}>
+          <div class="settings-list-header-actions">
             <Button variant="ghost" size="small" onClick={triggerImport}>
               {language.t("settings.agentBehaviour.importMode")}
             </Button>
@@ -1361,14 +1354,7 @@ const AgentBehaviourTab: Component<Props> = (props) => {
   return (
     <div>
       {/* Horizontal subtab bar */}
-      <div
-        style={{
-          display: "flex",
-          gap: "0",
-          "border-bottom": "1px solid var(--vscode-panel-border)",
-          "margin-bottom": "16px",
-        }}
-      >
+      <div class="settings-subtabs">
         <For each={subtabs}>
           {(subtab) => (
             <button
