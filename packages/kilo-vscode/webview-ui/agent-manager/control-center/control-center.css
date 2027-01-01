@@ -2646,8 +2646,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: max(30px, 2em);
+  min-height: max(30px, 2em); /* kilocode_change - at a large font size the label takes two lines */
   padding: 0 8px;
+  text-align: left;
   border: 0;
   border-radius: 8px;
   background: transparent;
