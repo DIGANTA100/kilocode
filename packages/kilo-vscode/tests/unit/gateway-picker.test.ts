@@ -152,7 +152,7 @@ describe("gateway model picker options", () => {
       "hy4-preview · 256K context · images",
       "gpt-6-astra · 1M context",
       "unknown",
-      "CodeBuddy Intl · tested · 131K context",
+      "CodeBuddy Intl · tested · 128K context",
     ])
     expect(gatewayPickerOptions(gatewayAgentModelOptions(known), [], "images").map((o) => o.modelID)).toEqual([
       "codebuddy-intl/hy4-preview",
@@ -160,6 +160,15 @@ describe("gateway model picker options", () => {
     expect(tokenCount(1050000)).toBe("1.05M")
     expect(tokenCount(2000000)).toBe("2M")
     expect(tokenCount(400000)).toBe("400K")
+    // binary sizes as their makers say them, the same as in Providers
+    expect([128000, 131072, 200000, 262144, 1048576, 2097152].map(tokenCount)).toEqual([
+      "128K",
+      "128K",
+      "200K",
+      "256K",
+      "1M",
+      "2M",
+    ])
     expect(capabilityNote({ id: "x", known: { vision: false, tools: true } })).toBe("")
   })
 

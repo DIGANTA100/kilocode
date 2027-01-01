@@ -29,6 +29,9 @@ describe("local runtime facts", () => {
 
   it("writes context windows the way runtimes name them", () => {
     expect(formatContext(131072)).toBe("128K context")
+    // 128000 is a multiple of 1024 too: it was called "125K"
+    expect(formatContext(128000)).toBe("128K context")
+    expect(formatContext(1048576)).toBe("1M context")
     expect(formatContext(4096)).toBe("4K context")
     expect(formatContext(40960)).toBe("40K context")
     expect(formatContext(100000)).toBe("100K context")
