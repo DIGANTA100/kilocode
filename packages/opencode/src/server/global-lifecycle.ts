@@ -14,12 +14,14 @@ export const emitGlobalDisposed = Effect.sync(() =>
 )
 
 export const disposeAllInstancesAndEmitGlobalDisposed = Effect.fn("Server.disposeAllInstancesAndEmitGlobalDisposed")(
-  function* (options?: { swallowErrors?: boolean }) {
+  // kilocode_change - `keepRunning`: projects with agents at work start again when they are done
+  function* (options?: { swallowErrors?: boolean; keepRunning?: boolean }) {
     const store = yield* InstanceStore.Service
+    const disposeAll = options?.keepRunning ? store.disposeIdle : store.disposeAll // kilocode_change
     yield* Effect.gen(function* () {
       yield* options?.swallowErrors
-        ? store.disposeAll().pipe(Effect.catchCause((cause) => Effect.logWarning("global disposal failed", { cause })))
-        : store.disposeAll()
+        ? disposeAll().pipe(Effect.catchCause((cause) => Effect.logWarning("global disposal failed", { cause })))
+        : disposeAll()
       yield* emitGlobalDisposed
     }).pipe(Effect.uninterruptible)
   },

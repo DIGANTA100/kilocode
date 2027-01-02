@@ -66,6 +66,7 @@ interface ConfigProbe {
   globalConfig: () => Record<string, unknown>
   projectConfig: () => Record<string, unknown>
   isDirty: () => boolean
+  saveInterrupts: () => boolean
   saving: () => boolean
   saveError: () => ProbeSaveError | null
   clearSaveError: () => void
@@ -366,11 +367,32 @@ try {
       saveBound.ms = realBound
     }
   })
+
+  // kilocode_change (CannonBolt): the warning before a save must match what the engine does
+  await check("a save interrupts running agents only when it may limit them", async () => {
+    post({ type: "configUpdated", config: { mcp: { old: { type: "local", command: ["old"] } } }, features })
+    await settle()
+    const cases: Array<[Record<string, unknown>, boolean]> = [
+      [{ model: "other" }, false],
+      [{ agent: { code: { temperature: 0.2 } } }, false],
+      [{ mcp: { added: { type: "local", command: ["new"] } } }, false],
+      [{ mcp: { old: { enabled: false } } }, true],
+      [{ permission: { bash: "deny" } }, true],
+    ]
+    for (const [partial, expected] of cases) {
+      probe().discardConfig()
+      assert.equal(probe().saveInterrupts(), false, "nothing to save interrupts nobody")
+      probe().updateConfig(partial)
+      await settle()
+      assert.equal(probe().saveInterrupts(), expected, JSON.stringify(partial))
+    }
+    probe().discardConfig()
+  })
 } finally {
   dispose()
 }
 
 if (failures.length > 0) console.error(failures.join("\n"))
 // A fixture that reached no case would exit 0 without proving anything.
-if (checked !== 10) failures.push(`ran ${checked} of 10 cases`)
+if (checked !== 11) failures.push(`ran ${checked} of 11 cases`)
 process.exit(failures.length === 0 ? 0 : 1)

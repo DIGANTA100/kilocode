@@ -6,6 +6,8 @@ import { Option } from "effect"
 import { ProviderV2 } from "@opencode-ai/core/provider"
 import { ModelV2 } from "@opencode-ai/core/model"
 import { filterPromptTrainingModels, nonEmptyProviders } from "@/kilocode/provider/model-filter"
+import { harmless } from "@/kilocode/project/harmless-settings"
+import { KeepRunning } from "@/kilocode/project/keep-running"
 // kilocode_change end
 import { Provider } from "@/provider/provider"
 import * as InstanceState from "@/effect/instance-state"
@@ -25,8 +27,12 @@ export const configHandlers = HttpApiBuilder.group(InstanceHttpApi, "config", (h
     })
 
     const update = Effect.fn("ConfigHttpApi.update")(function* (ctx) {
+      // kilocode_change start - agents at work finish with the settings they have
+      const instance = yield* InstanceState.context
+      const keep = harmless(ctx.payload, yield* configSvc.get())
       yield* configSvc.update(ctx.payload)
-      yield* markInstanceForDisposal(yield* InstanceState.context)
+      if (!keep || !KeepRunning.defer(instance.directory)) yield* markInstanceForDisposal(instance)
+      // kilocode_change end
       return ctx.payload
     })
 

@@ -10,6 +10,7 @@ import { Context, Deferred, Duration, Effect, Exit, Layer, Scope } from "effect"
 import { context as instanceContext, type InstanceContext } from "./instance-context" // kilocode_change
 import { InstanceBootstrap } from "./bootstrap-service"
 import * as Project from "./project"
+import { KeepRunning } from "@/kilocode/project/keep-running" // kilocode_change
 
 export interface LoadInput {
   directory: string
@@ -23,6 +24,7 @@ export interface Interface {
   readonly dispose: (ctx: InstanceContext) => Effect.Effect<void>
   readonly disposeDirectory: (directory: string) => Effect.Effect<void>
   readonly disposeAll: () => Effect.Effect<void>
+  readonly disposeIdle: () => Effect.Effect<void> // kilocode_change - projects with agents at work start again later
   readonly provide: <A, E, R>(input: LoadInput, effect: Effect.Effect<A, E, R>) => Effect.Effect<A, E, R>
   // kilocode_change start
   readonly list: () => Effect.Effect<InstanceContext[]>
@@ -130,6 +132,9 @@ const layer: Layer.Layer<Service, never, Project.Service | InstanceBootstrap.Ser
       return Effect.uninterruptibleMask((restore) =>
         Effect.gen(function* () {
           const existing = cache.get(directory)
+          // kilocode_change start - a setting was saved while agents were at work here, and they are done
+          if (existing && KeepRunning.due(directory)) return yield* restore(reload(input))
+          // kilocode_change end
           if (existing) return yield* restore(Deferred.await(existing.deferred))
 
           const entry: Entry = { deferred: Deferred.makeUnsafe<InstanceContext>() }
@@ -189,10 +194,11 @@ const layer: Layer.Layer<Service, never, Project.Service | InstanceBootstrap.Ser
       yield* disposeEntry(directory, entry, exit.value).pipe(Effect.asVoid)
     })
 
-    const disposeAllOnce = Effect.fnUntraced(function* () {
-      yield* Effect.logInfo("disposing all instances")
-      // kilocode_change start - dispose independent worktrees concurrently without interrupting siblings
-      const entries = [...cache.entries()]
+    // kilocode_change start - `idle`: only projects without agents at work
+    const disposeAllOnce = Effect.fnUntraced(function* (idle = false) {
+      yield* Effect.logInfo(idle ? "disposing idle instances" : "disposing all instances")
+      // dispose independent worktrees concurrently without interrupting siblings
+      const entries = [...cache.entries()].filter(([directory]) => !idle || !KeepRunning.defer(directory))
       const exits = yield* Effect.forEach(
         entries,
         (item) =>
@@ -222,6 +228,7 @@ const layer: Layer.Layer<Service, never, Project.Service | InstanceBootstrap.Ser
     const disposeAll = Effect.fn("InstanceStore.disposeAll")(function* () {
       return yield* cachedDisposeAll
     })
+    const disposeIdle = Effect.fn("InstanceStore.disposeIdle")(() => disposeAllOnce(true)) // kilocode_change
 
     const provide = <A, E, R>(input: LoadInput, effect: Effect.Effect<A, E, R>): Effect.Effect<A, E, R> =>
       load(input).pipe(Effect.flatMap((ctx) => effect.pipe(Effect.provideService(InstanceRef, ctx))))
@@ -251,6 +258,7 @@ const layer: Layer.Layer<Service, never, Project.Service | InstanceBootstrap.Ser
       dispose,
       disposeDirectory,
       disposeAll,
+      disposeIdle, // kilocode_change
       provide,
     })
   }),

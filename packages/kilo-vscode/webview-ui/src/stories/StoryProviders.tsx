@@ -405,6 +405,7 @@ const ConfigWrapper: ParentComponent<{
       features,
       loading: () => false,
       isDirty: dirty,
+      saveInterrupts: () => false, // kilocode_change (CannonBolt)
       saving: () => false,
       saveError: () => null,
       clearSaveError: noop,

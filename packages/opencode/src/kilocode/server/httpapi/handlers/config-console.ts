@@ -13,6 +13,8 @@ import path from "path" // kilocode_change - CannonBolt AG-013
 import { KilocodeKeybinds } from "@/kilocode/tui/keybinds"
 import { KilocodeTuiConfig } from "@/kilocode/tui/config"
 import { disposeAllInstancesAndEmitGlobalDisposed } from "@/server/global-lifecycle"
+import { harmless } from "@/kilocode/project/harmless-settings"
+import { KeepRunning } from "@/kilocode/project/keep-running"
 import { Event } from "@/server/event"
 import { InstanceHttpApi } from "@/server/routes/instance/httpapi/api"
 import { markInstanceForDisposal } from "@/server/routes/instance/httpapi/lifecycle"
@@ -101,6 +103,8 @@ export const configConsoleHandlers = HttpApiBuilder.group(InstanceHttpApi, "conf
       const expected = body.expected ? { ...body.expected } : undefined
       const instance = yield* InstanceState.context
       const patch = KilocodeConfigOverlay.patch(body)
+      // Agents at work finish with the settings they have, unless this save limits them
+      const keepRunning = harmless(patch, yield* config.get())
       // A later config file can already define the value, so a write would silently not apply.
       const shadow = yield* Effect.promise(() =>
         KilocodeConfigOverlay.shadow({
@@ -186,11 +190,11 @@ export const configConsoleHandlers = HttpApiBuilder.group(InstanceHttpApi, "conf
             }),
           ).pipe(Effect.catchCause(() => Effect.void))
         }
-        yield* markInstanceForDisposal(instance)
+        if (!keepRunning || !KeepRunning.defer(instance.directory)) yield* markInstanceForDisposal(instance)
       }
       const output = yield* overlay({ query: { scope: body.scope } })
       if (body.scope === "global" && result.changed && !hot) {
-        yield* disposeAllInstancesAndEmitGlobalDisposed({ swallowErrors: true }).pipe(
+        yield* disposeAllInstancesAndEmitGlobalDisposed({ swallowErrors: true, keepRunning }).pipe(
           Effect.catchCause(() => Effect.void),
         )
       }

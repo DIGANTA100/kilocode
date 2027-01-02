@@ -11,6 +11,7 @@
 import { createContext, useContext, createSignal, createMemo, onCleanup } from "solid-js"
 import type { ParentComponent, Accessor } from "solid-js"
 import { useVSCode } from "./vscode"
+import { harmless } from "../../../../opencode/src/kilocode/project/harmless-settings" // kilocode_change (CannonBolt)
 import type {
   Config,
   ConfigCollections,
@@ -202,6 +203,8 @@ interface ConfigContextValue {
   features: Accessor<FeatureFlags>
   loading: Accessor<boolean>
   isDirty: Accessor<boolean>
+  /** Whether saving the draft stops the agents at work. They finish with their settings otherwise. */
+  saveInterrupts: Accessor<boolean> // kilocode_change (CannonBolt)
   saving: Accessor<boolean>
   saveError: Accessor<SaveError | null>
   /** Dismiss the reported save or settings-write error. */
@@ -286,6 +289,11 @@ export const ConfigProvider: ParentComponent = (props) => {
   const [savedGlobal, setSavedGlobal] = createSignal<Config>({})
   const [savedProject, setSavedProject] = createSignal<Config>({})
   const [savedSettings, setSavedSettings] = createSignal<Record<string, unknown>>(initial)
+  // kilocode_change start (CannonBolt) - the engine's own rule, so the warning says what will happen
+  const saveInterrupts = createMemo(() =>
+    [draft(), globalDraft(), projectDraft()].some((changes) => !harmless(changes, saved())),
+  )
+  // kilocode_change end
   // True while a saveConfig() write is in-flight — used to clear draft on success
   // and to guard against stale configLoaded messages overwriting optimistic state.
   const [saving, setSaving] = createSignal(false)
@@ -978,6 +986,7 @@ export const ConfigProvider: ParentComponent = (props) => {
     updateProjectConfig,
     updateSetting,
     applySetting,
+    saveInterrupts, // kilocode_change (CannonBolt)
     saveConfig,
     discardConfig,
   }
