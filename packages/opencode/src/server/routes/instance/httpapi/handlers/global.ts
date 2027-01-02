@@ -6,6 +6,7 @@ import { Installation } from "@/installation"
 import { disconnect } from "@/kilocode/server/sse" // kilocode_change
 import { copied } from "@/kilocode/event-wire" // kilocode_change
 import { disposeAllInstancesAndEmitGlobalDisposed } from "@/server/global-lifecycle"
+import { harmless } from "@/kilocode/project/harmless-settings" // kilocode_change
 import { InstallationVersion } from "@opencode-ai/core/installation/version"
 import { Effect, Queue } from "effect"
 import * as Stream from "effect/Stream"
@@ -91,11 +92,14 @@ export const globalHandlers = HttpApiBuilder.group(RootHttpApi, "global", (handl
     })
 
     const configUpdate = Effect.fn("GlobalHttpApi.configUpdate")(function* (ctx) {
+      const keepRunning = harmless(ctx.payload, yield* config.getGlobal()) // kilocode_change
       const result = yield* config.updateGlobal(ctx.payload)
       // kilocode_change start
       if (result.changed && !result.live) {
         yield* bridge.run(
-          disposeAllInstancesAndEmitGlobalDisposed({ swallowErrors: true }).pipe(Effect.catchCause(() => Effect.void)),
+          disposeAllInstancesAndEmitGlobalDisposed({ swallowErrors: true, keepRunning }).pipe(
+            Effect.catchCause(() => Effect.void),
+          ),
         )
       }
       // kilocode_change end

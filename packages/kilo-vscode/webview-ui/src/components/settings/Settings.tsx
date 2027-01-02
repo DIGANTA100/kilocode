@@ -275,7 +275,8 @@ const Settings: Component<SettingsProps> = (props) => {
   const server = useServer()
   const language = useLanguage()
   const vscode = useVSCode()
-  const { loading, isDirty, saving, saveError, saveConfig, discardConfig, clearSaveError, features } = useConfig()
+  const { loading, isDirty, saving, saveError, saveConfig, saveInterrupts, discardConfig, clearSaveError, features } =
+    useConfig() // kilocode_change (CannonBolt)
   const session = useSession()
   const [active, setActive] = createSignal(props.tab ?? "models")
   const [errorExpanded, setErrorExpanded] = createSignal(false)
@@ -291,7 +292,8 @@ const Settings: Component<SettingsProps> = (props) => {
 
   const handleSave = () => {
     const busy = busyCount()
-    if (busy === 0) {
+    if (busy === 0 || !saveInterrupts()) {
+      // kilocode_change (CannonBolt) - most settings wait for the agents to finish
       saveConfig()
       return
     }

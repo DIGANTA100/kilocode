@@ -1,6 +1,7 @@
 import { LayerNode } from "@opencode-ai/core/effect/layer-node"
 import { InstanceState } from "@/effect/instance-state"
 import { registerDisposer } from "@/effect/instance-registry" // kilocode_change
+import { KeepRunning } from "@/kilocode/project/keep-running" // kilocode_change
 import { SessionID } from "./schema"
 import { Effect, Layer, Context } from "effect"
 import { EventV2Bridge } from "@/event-v2-bridge"
@@ -81,6 +82,7 @@ export const layer = Layer.effect(
       // kilocode_change start - mirror writes into the project-scoped store
       const ctx = yield* InstanceState.context
       const projectID = String(ctx.project.id)
+      KeepRunning.track(ctx.directory, sessionID, status.type !== "idle")
       // kilocode_change end
       // kilocode_change start - clear a stopped session before publishing, so a
       // listener failure cannot leave it busy and block a later reload
@@ -116,6 +118,7 @@ export const layer = Layer.effect(
     // kilocode_change start - drop this instance's sessions from the project store
     // on dispose, so a busy status set here does not outlive the instance.
     const off = registerDisposer(async (directory) => {
+      KeepRunning.forget(directory)
       const dir = byDirectory.get(directory)
       if (!dir) return
       for (const [sessionID, projectID] of dir) {
