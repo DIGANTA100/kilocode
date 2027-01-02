@@ -39,7 +39,7 @@
 }
 
 .am-pr-panel-badge.am-pr-badge-pending {
-  animation: am-pr-panel-pulse 1.5s ease-in-out infinite;
+  animation: am-pr-panel-pulse var(--cannonbolt-motion-loop) ease-in-out infinite;
 }
 
 @keyframes am-pr-panel-pulse {

@@ -3,6 +3,48 @@
 /* Same tokens as the docs site. Yellow is a brand fill, not a warning color. */
 /* kilocode_change (CannonBolt UX-006): the brand fill is CannonBolt's accent, not Kilo's yellow. */
 
+/* kilocode_change start (CannonBolt): with reduced motion, in the system or in the editor's own setting, every
+   transition and loop reaches its end at once. Not `animation: none`: code waits for some of them to end. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+body.vscode-reduce-motion,
+body.vscode-reduce-motion *,
+body.vscode-reduce-motion *::before,
+body.vscode-reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* These loops end faint or invisible. Their own files handle the system setting; this is the editor's. */
+body.vscode-reduce-motion {
+  --tool-motion-step: 0ms;
+  --tool-motion-breathe: none;
+  --tool-motion-pop: none;
+  --tool-motion-draw: none;
+}
+
+body.vscode-reduce-motion [data-component="agent-avatar"] circle,
+body.vscode-reduce-motion [data-component="board-route"] [data-slot="board-route-arrow"] > [data-component="icon"] {
+  animation: none !important;
+}
+
+body.vscode-reduce-motion [data-component="agent-avatar"][data-status="running"] circle:not([data-lit]),
+body.vscode-reduce-motion [data-slot="task-agent-avatar"] [data-component="agent-avatar"]:not([data-color]) circle {
+  opacity: 0.4;
+}
+/* kilocode_change end */
+
 /* kilocode_change start (CannonBolt): paths are cut at their start with `direction: rtl`, which also moves a
    leading or trailing dot or slash to the other end (".env" read "env."). A left-to-right mark on each side
    keeps it where it is. Every `direction: rtl` in the agent's styles is named here (kilo-leftovers.test.ts). */

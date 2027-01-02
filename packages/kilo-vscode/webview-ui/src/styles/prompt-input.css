@@ -1266,7 +1266,7 @@ body.vscode-reduce-motion .prompt-issues-menu {
 .provider-model-option-text{display:flex;flex:1;flex-direction:column;min-width:0}
 .provider-model-option-name{overflow:hidden;font-size:var(--kilo-font-size-12);font-weight:560;text-overflow:ellipsis;white-space:nowrap} /* kilocode_change */
 .provider-model-option small{overflow:hidden;color:var(--pm-muted);font-family:var(--vscode-editor-font-family,monospace);font-size:var(--kilo-font-size-11);text-overflow:ellipsis;white-space:nowrap} /* kilocode_change */
-.provider-model-spinner{display:inline-block;width:11px;height:11px;border:2px solid color-mix(in srgb,currentColor 25%,transparent);border-top-color:currentColor;border-radius:50%;animation:provider-model-spin .7s linear infinite}
+.provider-model-spinner{display:inline-block;width:11px;height:11px;border:2px solid color-mix(in srgb,currentColor 25%,transparent);border-top-color:currentColor;border-radius:50%;animation:provider-model-spin var(--cannonbolt-motion-loop) linear infinite}
 @keyframes provider-model-spin{to{transform:rotate(360deg)}}
 .provider-model-empty{margin:0;padding:22px 12px;color:var(--pm-muted);font-size:var(--kilo-font-size-12);line-height:1.55;text-align:center} /* kilocode_change */
 .provider-model-error{margin:0 8px 8px;padding:7px 9px;border:1px solid color-mix(in srgb,var(--vscode-errorForeground,#f48771) 40%,transparent);border-radius:var(--radius-md);background:color-mix(in srgb,var(--vscode-errorForeground,#f48771) 9%,transparent);color:var(--pm-strong);font-size:var(--kilo-font-size-11);line-height:1.5} /* kilocode_change */
