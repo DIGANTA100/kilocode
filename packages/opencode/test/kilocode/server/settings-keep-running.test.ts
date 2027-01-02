@@ -53,19 +53,20 @@ function model() {
   return { requests, url: `http://127.0.0.1:${server.port}/v1`, stop: () => server.stop(true) }
 }
 
-async function until<T>(read: () => T | Promise<T>, what: string) {
+async function until<T>(read: () => T | Promise<T>, what: string, state?: () => Promise<unknown>) {
   for (const end = Date.now() + 30_000; Date.now() < end; await Bun.sleep(20)) {
     const value = await read()
     if (value) return value
   }
-  throw new Error(`timed out: ${what}`)
+  throw new Error(`timed out: ${what} ${state ? JSON.stringify(await state()) : ""}`)
 }
 
 /** Two projects on one server: an agent is at work in the first, nobody in the second. */
 async function setup() {
   const llm = model()
   const global = await tmpdir()
-  const plain = { config: { formatter: false, lsp: false } } as const
+  // A snapshot that takes long asks the user and waits for the answer, which no one gives here.
+  const plain = { config: { formatter: false, lsp: false, snapshot: false } } as const
   const [first, second] = [await tmpdir({ ...plain, git: true }), await tmpdir({ ...plain, git: true })]
   ;(Global.Path as { config: string }).config = global.path
   await disposeAllInstances()
@@ -120,7 +121,17 @@ async function setup() {
       return { error: last?.info.error, text: last?.parts.flatMap((part) => part.text ?? []).join("") }
     },
     /** Reads the status without a request to the project, which would start it again. */
-    done: () => until(() => !KeepRunning.working(first.path), "the agent to finish"),
+    done: () =>
+      until(
+        () => !KeepRunning.working(first.path),
+        "the agent to finish",
+        async () => ({
+          requests: llm.requests.length,
+          status: await call(busy, "/session/status"),
+          questions: await call(busy, "/question"),
+          messages: await call(busy, `/session/${session.id}/message`),
+        }),
+      ),
     [Symbol.asyncDispose]: async () => {
       off()
       llm.stop()
