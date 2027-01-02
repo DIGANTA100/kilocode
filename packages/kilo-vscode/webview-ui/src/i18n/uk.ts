@@ -748,11 +748,10 @@ export const dict = {
   "settings.indexing.showButton.title": "Показувати кнопку, коли індексування вимкнено",
   "settings.indexing.showButton.description":
     "Показувати кнопку індексування під полем введення, поки індексування вимкнено. Якщо кнопку приховано, відкрийте «Налаштування > Індексування», щоб увімкнути індексування.",
-  "settings.indexing.globalEnable.title": "Увімкнути глобально",
-  "settings.indexing.globalEnable.description": "Увімкнути індексування для кожного робочого простору.",
-  "settings.indexing.projectEnable.title": "Увімкнути для цього проєкту",
-  "settings.indexing.projectEnable.description":
-    "Увімкнути індексування для цього робочого простору, коли глобальне індексування вимкнено.",
+  "settings.indexing.scope.title": "Зберігати ці налаштування для",
+  "settings.indexing.scope.global": "Налаштування нижче діють для всіх проєктів.",
+  "settings.indexing.scope.project":
+    "Налаштування нижче діють лише для цього проєкту й мають перевагу над глобальними.",
   "settings.indexing.provider.title": "Провайдер ембедингів",
   "settings.indexing.provider.description": "Виберіть провайдера для генерації ембедингів для семантичного пошуку.",
   "settings.indexing.model.title": "Модель ембедингів",

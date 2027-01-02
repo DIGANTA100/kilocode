@@ -17,6 +17,12 @@ it("the sub-tabs and the agents' buttons wrap instead of being cut off", () => {
   }
 })
 
+it("a long path under a setting's name wraps instead of running under its control", () => {
+  const css = read("styles/settings.css")
+  const rule = css.split('[data-slot="settings-row-label-subtitle"] {')[1]?.split("}")[0]
+  expect(rule).toContain("overflow-wrap: anywhere")
+})
+
 it("the agents' tags take their colours from variables that exist, so they read well in both themes", () => {
   const tab = read("components/settings/AgentBehaviourTab.tsx")
   const tag = (name: string) => tab.split(`<Show when={${name}()}>`)[1]!.split("</Show>")[0]!

@@ -107,6 +107,7 @@ const EXCLUDED_KEYS = new Set([
   "settings.autoCleanup.defaultRetention.title",
   "settings.webTools.webSearch.title",
   "agentManager.browser.title",
+  "settings.aboutKiloCode.telemetry.title", // kilocode_change - CannonBolt has no telemetry switch
 ])
 
 /** Searchable rows whose title key does not end in `.title`, or that need a description override. */

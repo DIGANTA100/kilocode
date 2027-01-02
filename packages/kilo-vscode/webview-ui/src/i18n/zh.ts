@@ -458,10 +458,9 @@ export const dict = {
   "settings.indexing.showButton.title": "索引关闭时显示按钮",
   "settings.indexing.showButton.description":
     "索引关闭时，在提示词下方显示索引按钮。如果该按钮已隐藏，请打开“设置 > 索引”以启用索引。",
-  "settings.indexing.globalEnable.title": "全局启用",
-  "settings.indexing.globalEnable.description": "为每个工作区启用索引。",
-  "settings.indexing.projectEnable.title": "为此项目启用",
-  "settings.indexing.projectEnable.description": "当全局索引关闭时，为此工作区启用索引。",
+  "settings.indexing.scope.title": "将这些设置保存到",
+  "settings.indexing.scope.global": "以下设置适用于所有项目。",
+  "settings.indexing.scope.project": "以下设置仅适用于此项目，并优先于全局设置。",
   "settings.indexing.provider.title": "嵌入提供商",
   "settings.indexing.provider.description": "选择用于生成语义搜索嵌入的提供商。",
   "settings.indexing.kiloModel.title": "CannonBolt 模型预设",

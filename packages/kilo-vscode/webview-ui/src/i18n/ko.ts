@@ -754,11 +754,9 @@ export const dict = {
   "settings.indexing.showButton.description":
     "인덱싱이 꺼져 있는 동안 프롬프트 아래에 인덱싱 버튼을 표시합니다. 버튼이 숨겨져 있는 경우 설정 > 인덱싱을 열어 인덱싱을 활성화하세요.",
   "settings.indexing.enable.title": "인덱싱 활성화",
-  "settings.indexing.globalEnable.title": "전역으로 활성화",
-  "settings.indexing.globalEnable.description": "모든 작업 영역에 대해 인덱싱을 활성화합니다.",
-  "settings.indexing.projectEnable.title": "이 프로젝트에 대해 활성화",
-  "settings.indexing.projectEnable.description":
-    "전역 인덱싱이 꺼져 있을 때 이 작업 영역에 대해 인덱싱을 활성화합니다.",
+  "settings.indexing.scope.title": "이 설정을 저장할 위치",
+  "settings.indexing.scope.global": "아래 설정은 모든 프로젝트에 적용됩니다.",
+  "settings.indexing.scope.project": "아래 설정은 이 프로젝트에만 적용되며 전역 설정보다 우선합니다.",
   "settings.indexing.lancedbDirectory.description": "로컬 LanceDB 저장소의 선택적 디렉터리입니다.",
   "settings.indexing.lancedbDirectory.placeholder": "기본값 사용을 위해 비워두세요",
   "settings.indexing.lancedbDirectory.title": "LanceDB 디렉터리",

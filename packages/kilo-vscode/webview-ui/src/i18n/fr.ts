@@ -441,11 +441,10 @@ export const dict = {
   "settings.indexing.showButton.description":
     "Affichez le bouton d’indexation sous le champ de saisie lorsque l’indexation est désactivée. S’il est masqué, ouvrez Paramètres > Indexation pour activer l’indexation.",
   "settings.indexing.enable.title": "Activer l'indexation",
-  "settings.indexing.globalEnable.title": "Activer globalement",
-  "settings.indexing.globalEnable.description": "Activer l'indexation pour chaque espace de travail.",
-  "settings.indexing.projectEnable.title": "Activer pour ce projet",
-  "settings.indexing.projectEnable.description":
-    "Activer l'indexation pour cet espace de travail lorsque l'indexation globale est désactivée.",
+  "settings.indexing.scope.title": "Enregistrer ces réglages pour",
+  "settings.indexing.scope.global": "Les réglages ci-dessous s'appliquent à tous les projets.",
+  "settings.indexing.scope.project":
+    "Les réglages ci-dessous ne s'appliquent qu'à ce projet et passent avant les réglages globaux.",
   "settings.indexing.lancedbDirectory.description": "Répertoire optionnel pour le stockage local LanceDB.",
   "settings.indexing.lancedbDirectory.placeholder": "Laissez vide pour la valeur par défaut",
   "settings.indexing.lancedbDirectory.title": "Répertoire LanceDB",

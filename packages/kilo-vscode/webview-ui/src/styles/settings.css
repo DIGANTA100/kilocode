@@ -223,6 +223,7 @@
       font-size: var(--font-size-small);
       min-height: var(--kilo-font-size-14);
       color: var(--text-weak-base, var(--vscode-descriptionForeground));
+      overflow-wrap: anywhere; /* kilocode_change - CannonBolt: a long path stays beside its control */
     }
   }
 

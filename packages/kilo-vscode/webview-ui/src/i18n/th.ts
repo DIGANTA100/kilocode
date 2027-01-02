@@ -473,11 +473,9 @@ export const dict = {
   "settings.indexing.showButton.title": "แสดงปุ่มเมื่อปิดการสร้างดัชนี",
   "settings.indexing.showButton.description":
     "แสดงปุ่มการสร้างดัชนีใต้ช่องพรอมต์ขณะปิดการสร้างดัชนี หากซ่อนปุ่มไว้ ให้เปิด การตั้งค่า > การสร้างดัชนี เพื่อเปิดใช้การสร้างดัชนี",
-  "settings.indexing.globalEnable.title": "เปิดใช้งานแบบโกลบอล",
-  "settings.indexing.globalEnable.description": "เปิดใช้งานการทำดัชนีสำหรับทุกพื้นที่ทำงาน",
-  "settings.indexing.projectEnable.title": "เปิดใช้งานสำหรับโปรเจกต์นี้",
-  "settings.indexing.projectEnable.description":
-    "เปิดใช้งานการทำดัชนีสำหรับพื้นที่ทำงานนี้เมื่อการทำดัชนีแบบโกลบอลถูกปิดใช้งาน",
+  "settings.indexing.scope.title": "บันทึกการตั้งค่าเหล่านี้สำหรับ",
+  "settings.indexing.scope.global": "การตั้งค่าด้านล่างใช้กับทุกโปรเจกต์",
+  "settings.indexing.scope.project": "การตั้งค่าด้านล่างใช้กับโปรเจกต์นี้เท่านั้นและมีผลก่อนการตั้งค่าส่วนกลาง",
   "settings.indexing.provider.title": "ผู้ให้บริการการฝัง",
   "settings.indexing.provider.description": "เลือกผู้ให้บริการที่ใช้สร้างการฝังสำหรับการค้นหาเชิงความหมาย",
   "settings.indexing.kiloModel.title": "พรีเซ็ตโมเดล CannonBolt",

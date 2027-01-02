@@ -752,11 +752,10 @@ export const dict = {
   "settings.indexing.showButton.title": "Knop weergeven wanneer indexering is uitgeschakeld",
   "settings.indexing.showButton.description":
     "Geef de indexeringsknop onder de prompt weer wanneer indexering is uitgeschakeld. Als de knop verborgen is, opent u Instellingen > Indexering om indexering in te schakelen.",
-  "settings.indexing.globalEnable.title": "Globaal inschakelen",
-  "settings.indexing.globalEnable.description": "Indexering inschakelen voor elke werkruimte.",
-  "settings.indexing.projectEnable.title": "Inschakelen voor dit project",
-  "settings.indexing.projectEnable.description":
-    "Indexering inschakelen voor deze werkruimte wanneer globale indexering is uitgeschakeld.",
+  "settings.indexing.scope.title": "Deze instellingen opslaan voor",
+  "settings.indexing.scope.global": "De instellingen hieronder gelden voor elk project.",
+  "settings.indexing.scope.project":
+    "De instellingen hieronder gelden alleen voor dit project en gaan voor de globale.",
   "settings.indexing.provider.title": "Embedding-provider",
   "settings.indexing.provider.description":
     "Kies de provider die wordt gebruikt om embeddings te genereren voor semantisch zoeken.",

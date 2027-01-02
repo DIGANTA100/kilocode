@@ -1470,11 +1470,10 @@ export const dict = {
     "Per scegliere quale modello usare per l'autocompletamento, vedi le impostazioni Modelli.",
 
   // Indexing
-  "settings.indexing.globalEnable.title": "Abilita globalmente",
-  "settings.indexing.globalEnable.description": "Abilita l'indicizzazione per ogni workspace.",
-  "settings.indexing.projectEnable.title": "Abilita per questo progetto",
-  "settings.indexing.projectEnable.description":
-    "Abilita l'indicizzazione per questo workspace quando l'indicizzazione globale è disattivata.",
+  "settings.indexing.scope.title": "Salva queste impostazioni per",
+  "settings.indexing.scope.global": "Le impostazioni qui sotto valgono per tutti i progetti.",
+  "settings.indexing.scope.project":
+    "Le impostazioni qui sotto valgono solo per questo progetto e hanno la precedenza su quelle globali.",
   "settings.indexing.kiloModel.title": "Preset modello CannonBolt",
   "settings.indexing.kiloModel.description": "Scegli un modello embedding ospitato da CannonBolt.",
   "settings.indexing.kiloSignIn.title": "Accesso CannonBolt richiesto",

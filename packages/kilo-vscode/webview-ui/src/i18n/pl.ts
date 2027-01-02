@@ -994,11 +994,10 @@ export const dict = {
   "settings.indexing.showButton.description":
     "Pokazuj przycisk indeksowania pod monitem, gdy indeksowanie jest wyłączone. Jeśli przycisk jest ukryty, otwórz Ustawienia > Indeksowanie, aby włączyć indeksowanie.",
   "settings.indexing.enable.title": "Włącz indeksowanie",
-  "settings.indexing.globalEnable.title": "Włącz globalnie",
-  "settings.indexing.globalEnable.description": "Włącz indeksowanie dla każdego obszaru roboczego.",
-  "settings.indexing.projectEnable.title": "Włącz dla tego projektu",
-  "settings.indexing.projectEnable.description":
-    "Włącz indeksowanie dla tego obszaru roboczego, gdy globalne indeksowanie jest wyłączone.",
+  "settings.indexing.scope.title": "Zapisz te ustawienia dla",
+  "settings.indexing.scope.global": "Poniższe ustawienia obowiązują we wszystkich projektach.",
+  "settings.indexing.scope.project":
+    "Poniższe ustawienia obowiązują tylko w tym projekcie i mają pierwszeństwo przed globalnymi.",
   "settings.indexing.lancedbDirectory.description": "Opcjonalny katalog dla lokalnego magazynu LanceDB.",
   "settings.indexing.lancedbDirectory.placeholder": "Pozostaw puste dla domyślnego",
   "settings.indexing.lancedbDirectory.title": "Katalog LanceDB",

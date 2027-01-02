@@ -1309,10 +1309,9 @@ export const dict = {
   "settings.indexing.showButton.description":
     "索引關閉時，在提示詞下方顯示索引按鈕。如果該按鈕已隱藏，請開啟「設定 > 索引」以啟用索引。",
   "settings.indexing.enable.title": "啟用索引",
-  "settings.indexing.globalEnable.title": "全域啟用",
-  "settings.indexing.globalEnable.description": "為每個工作區啟用索引。",
-  "settings.indexing.projectEnable.title": "為此專案啟用",
-  "settings.indexing.projectEnable.description": "當全域索引關閉時，為此工作區啟用索引。",
+  "settings.indexing.scope.title": "將這些設定儲存至",
+  "settings.indexing.scope.global": "以下設定適用於所有專案。",
+  "settings.indexing.scope.project": "以下設定僅適用於此專案，並優先於全域設定。",
   "settings.indexing.lancedbDirectory.description": "本機 LanceDB 儲存的可選目錄。",
   "settings.indexing.lancedbDirectory.placeholder": "留空使用預設值",
   "settings.indexing.lancedbDirectory.title": "LanceDB 目錄",

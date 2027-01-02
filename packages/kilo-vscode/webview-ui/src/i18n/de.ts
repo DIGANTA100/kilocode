@@ -491,11 +491,10 @@ export const dict = {
   "settings.indexing.showButton.description":
     "Zeigt die Schaltfläche für die Indizierung unter dem Eingabefeld an, solange die Indizierung deaktiviert ist. Wenn die Schaltfläche ausgeblendet ist, öffnen Sie Einstellungen > Indizierung, um die Indizierung zu aktivieren.",
   "settings.indexing.enable.title": "Indizierung aktivieren",
-  "settings.indexing.globalEnable.title": "Global aktivieren",
-  "settings.indexing.globalEnable.description": "Indizierung für jeden Workspace aktivieren.",
-  "settings.indexing.projectEnable.title": "Für dieses Projekt aktivieren",
-  "settings.indexing.projectEnable.description":
-    "Indizierung für diesen Workspace aktivieren, wenn die globale Indizierung deaktiviert ist.",
+  "settings.indexing.scope.title": "Diese Einstellungen speichern für",
+  "settings.indexing.scope.global": "Die Einstellungen unten gelten für jedes Projekt.",
+  "settings.indexing.scope.project":
+    "Die Einstellungen unten gelten nur für dieses Projekt und haben Vorrang vor den globalen.",
   "settings.indexing.lancedbDirectory.description": "Optionaler Ordner für den lokalen LanceDB-Speicher.",
   "settings.indexing.lancedbDirectory.placeholder": "Leer lassen für Standard",
   "settings.indexing.lancedbDirectory.title": "LanceDB-Ordner",

@@ -708,11 +708,9 @@ export const dict = {
   "settings.indexing.showButton.title": "نمایش دکمه هنگامی که ایندکس‌گذاری خاموش است",
   "settings.indexing.showButton.description":
     "دکمه ایندکس‌گذاری را در زیر پرامپت هنگامی که ایندکس‌گذاری خاموش است نشان دهید. در صورت پنهان بودن، برای فعال‌سازی ایندکس‌گذاری به تنظیمات > ایندکس‌گذاری بروید.",
-  "settings.indexing.globalEnable.title": "فعال‌سازی سراسری",
-  "settings.indexing.globalEnable.description": "فهرست‌سازی را برای همه فضاهای کاری فعال کنید.",
-  "settings.indexing.projectEnable.title": "فعال‌سازی برای این پروژه",
-  "settings.indexing.projectEnable.description":
-    "هنگامی که فهرست‌سازی سراسری غیرفعال است، فهرست‌سازی را برای این فضای کاری فعال کنید.",
+  "settings.indexing.scope.title": "ذخیرهٔ این تنظیمات برای",
+  "settings.indexing.scope.global": "تنظیمات زیر برای همهٔ پروژه‌ها اعمال می‌شود.",
+  "settings.indexing.scope.project": "تنظیمات زیر فقط برای این پروژه اعمال می‌شود و بر تنظیمات سراسری مقدم است.",
   "settings.indexing.provider.title": "ارائه‌دهنده جاسازی",
   "settings.indexing.provider.description":
     "ارائه‌دهنده مورد استفاده برای تولید جاسازی‌ها در جستجوی معنایی را انتخاب کنید.",

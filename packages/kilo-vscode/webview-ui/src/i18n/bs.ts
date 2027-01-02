@@ -479,11 +479,9 @@ export const dict = {
   "settings.indexing.showButton.description":
     "Prikaži dugme za indeksiranje ispod polja za unos dok je indeksiranje isključeno. Ako je dugme skriveno, otvorite Postavke > Indeksiranje da biste omogućili indeksiranje.",
   "settings.indexing.enable.title": "Omogući indeksiranje",
-  "settings.indexing.globalEnable.title": "Omogući globalno",
-  "settings.indexing.globalEnable.description": "Omogući indeksiranje za svaki radni prostor.",
-  "settings.indexing.projectEnable.title": "Omogući za ovaj projekat",
-  "settings.indexing.projectEnable.description":
-    "Omogući indeksiranje za ovaj radni prostor kada je globalno indeksiranje isključeno.",
+  "settings.indexing.scope.title": "Sačuvaj ove postavke za",
+  "settings.indexing.scope.global": "Postavke ispod važe za svaki projekat.",
+  "settings.indexing.scope.project": "Postavke ispod važe samo za ovaj projekat i imaju prednost nad globalnim.",
   "settings.indexing.lancedbDirectory.description": "Opcionalni direktorij za lokalno LanceDB skladište.",
   "settings.indexing.lancedbDirectory.placeholder": "Ostavite prazno za zadano",
   "settings.indexing.lancedbDirectory.title": "LanceDB direktorij",

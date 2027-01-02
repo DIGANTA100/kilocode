@@ -700,10 +700,10 @@ export const dict = {
   "settings.indexing.showButton.title": "Show button when indexing is off",
   "settings.indexing.showButton.description":
     "Show the indexing button below the prompt while indexing is off. If hidden, open Settings > Indexing to enable indexing.",
-  "settings.indexing.globalEnable.title": "Enable globally",
-  "settings.indexing.globalEnable.description": "Enable indexing for every workspace.",
-  "settings.indexing.projectEnable.title": "Enable for this project",
-  "settings.indexing.projectEnable.description": "Enable indexing for this workspace when global indexing is off.",
+  // CannonBolt: what Global and Local mean for indexing
+  "settings.indexing.scope.title": "Save these settings for",
+  "settings.indexing.scope.global": "The settings below count for every project.",
+  "settings.indexing.scope.project": "The settings below count only for this project and come before the global ones.",
   "settings.indexing.provider.title": "Embedding provider",
   "settings.indexing.provider.description": "Choose the provider used to generate embeddings for semantic search.",
   "settings.indexing.kiloModel.title": "CannonBolt model preset",
