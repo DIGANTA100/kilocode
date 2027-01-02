@@ -18,7 +18,6 @@ import { KiloSnapshotCleanup } from "../../src/kilocode/snapshot/cleanup"
 import { KiloSnapshotPrepare } from "../../src/kilocode/snapshot/prepare"
 import { tmpdirScoped, testInstanceStoreLayer } from "../fixture/fixture"
 import { testEffect } from "../lib/effect"
-import { whenSymlinks } from "../lib/symlink" // kilocode_change (CannonBolt QA-022)
 import path from "path"
 import { eq } from "drizzle-orm"
 
@@ -29,8 +28,6 @@ const env = Layer.mergeAll(
   testInstanceStoreLayer,
 )
 const it = testEffect(env)
-// kilocode_change (CannonBolt QA-022): tests that create a symlink are skipped where Windows refuses one
-const linked = whenSymlinks(it.live, it.live.skip, import.meta.path)
 
 const git = (args: string[], opts?: { cwd?: string; env?: Record<string, string> }) =>
   Effect.gen(function* () {
@@ -53,7 +50,8 @@ const exist = (file: string) => FSUtil.Service.use((fs) => fs.existsSafe(file))
 const drop = (file: string) =>
   FSUtil.Service.use((fs) => fs.remove(file, { recursive: true, force: true }).pipe(Effect.orDie))
 
-const link = (target: string, file: string) => Effect.promise(() => nativeFs.symlink(target, file))
+// kilocode_change - CannonBolt: a junction, which Windows lets any process make. Elsewhere the type is ignored.
+const link = (target: string, file: string) => Effect.promise(() => nativeFs.symlink(target, file, "junction"))
 
 const tree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
@@ -277,7 +275,7 @@ it.live("preserves a pending quarantine and completes cleanup after materializat
   }),
 )
 
-linked("rejects a symlinked cleanup quarantine during a retry", () =>
+it.live("rejects a symlinked cleanup quarantine during a retry", () =>
   Effect.gen(function* () {
     const base = yield* tmpdirScoped()
     const input = item(base, "project", "retry-symlink")
@@ -423,7 +421,7 @@ it.live("rechecks worktree absence after waiting for the lock", () =>
   }),
 )
 
-linked("rejects a symlinked snapshot root", () =>
+it.live("rejects a symlinked snapshot root", () =>
   Effect.gen(function* () {
     const base = yield* tmpdirScoped()
     const outside = path.join(base, "outside-root")
@@ -436,7 +434,7 @@ linked("rejects a symlinked snapshot root", () =>
   }),
 )
 
-linked("rejects symlinks in ancestors of the workspace and snapshot root", () =>
+it.live("rejects symlinks in ancestors of the workspace and snapshot root", () =>
   Effect.gen(function* () {
     const base = yield* tmpdirScoped()
     const ancestor = path.join(base, "ancestor")
@@ -453,7 +451,7 @@ linked("rejects symlinks in ancestors of the workspace and snapshot root", () =>
   }),
 )
 
-linked("rejects a symlinked snapshot project", () =>
+it.live("rejects a symlinked snapshot project", () =>
   Effect.gen(function* () {
     const base = yield* tmpdirScoped()
     const outside = path.join(base, "outside-project")
@@ -467,7 +465,7 @@ linked("rejects a symlinked snapshot project", () =>
   }),
 )
 
-linked("rejects a symlinked snapshot repository", () =>
+it.live("rejects a symlinked snapshot repository", () =>
   Effect.gen(function* () {
     const base = yield* tmpdirScoped()
     const outside = path.join(base, "outside-repository")
@@ -483,7 +481,7 @@ linked("rejects a symlinked snapshot repository", () =>
   }),
 )
 
-linked("rejects a dangling managed worktree symlink", () =>
+it.live("rejects a dangling managed worktree symlink", () =>
   Effect.gen(function* () {
     const base = yield* tmpdirScoped()
     const input = item(base, "dangling-worktree", "dangling-worktree")
@@ -499,19 +497,25 @@ linked("rejects a dangling managed worktree symlink", () =>
   }),
 )
 
-for (const name of [".kilo", "worktrees"]) {
-  linked(`rejects a symlinked managed ${name} directory`, () =>
+// kilocode_change start - CannonBolt: in the new folder and in the one older versions used
+for (const [folder, name] of [
+  [".cannonbolt", ".cannonbolt"],
+  [".cannonbolt", "worktrees"],
+  [".kilo", ".kilo"],
+  [".kilo", "worktrees"],
+] as const) {
+  it.live(`rejects a symlinked managed ${name} directory in ${folder}`, () =>
     Effect.gen(function* () {
       const base = yield* tmpdirScoped()
-      const input = item(base, `managed-${name}`, `managed-${name}`)
+      const input = item(base, `managed-${name}`, `managed-${name}`, path.join(base, "project"), folder)
       const outside = path.join(base, `outside-${name}`)
       yield* write(path.join(outside, "sentinel"), "keep")
-      if (name === ".kilo") {
+      if (name === folder) {
         yield* write(path.join(input.directory, "placeholder"), "")
         yield* link(outside, path.join(input.directory, name))
       } else {
-        yield* write(path.join(input.directory, ".kilo", "placeholder"), "")
-        yield* link(outside, path.join(input.directory, ".kilo", name))
+        yield* write(path.join(input.directory, folder, "placeholder"), "")
+        yield* link(outside, path.join(input.directory, folder, name))
       }
 
       expect(Exit.isFailure(yield* remove(input).pipe(Effect.exit))).toBe(true)
@@ -519,6 +523,7 @@ for (const name of [".kilo", "worktrees"]) {
     }),
   )
 }
+// kilocode_change end
 
 for (const marker of [
   "objects/info/alternates",
