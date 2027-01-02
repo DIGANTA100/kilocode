@@ -3,7 +3,7 @@
  *
  * Ported from kilocode/src/core/kilocode/agent-manager/WorktreeManager.ts.
  * Handles creation, discovery, and cleanup of worktrees stored in
- * {projectRoot}/.kilo/worktrees/
+ * {projectRoot}/.cannonbolt/worktrees/ (or .kilo/worktrees/, see `projectDir`)
  */
 
 import * as path from "path"
@@ -122,7 +122,7 @@ function stripRemotePrefix(ref: string): { branch: string; remote?: string } {
   return { branch: ref }
 }
 
-import { KILO_DIR, LEGACY_DIR, migrateAgentManagerData, resolveGitDir } from "./constants"
+import { KILO_DIR, LEGACY_DIR, PROJECT_DIR, migrateAgentManagerData, projectDir, resolveGitDir } from "./constants"
 
 const SESSION_ID_FILE = "session-id"
 const METADATA_FILE = "metadata.json"
@@ -160,7 +160,7 @@ export class WorktreeManager {
     home?: string,
   ) {
     this.root = root
-    this.dir = path.join(root, KILO_DIR, "worktrees")
+    this.dir = path.join(root, projectDir(root), "worktrees") // kilocode_change
     this.ops = ops
     this.binary = binary ?? ops?.path ?? "git"
     this.git = this.client(root)
@@ -1044,6 +1044,20 @@ export class WorktreeManager {
 
   async ensureGitExclude(): Promise<void> {
     const target = await this.excludeTarget()
+    // kilocode_change start - CannonBolt's own folder, and the ones older projects keep
+    const own = [
+      ["worktrees/", "CannonBolt AI agent worktrees"],
+      ["agent-manager.json", "CannonBolt Agent Manager state"],
+      ["setup-script", "CannonBolt AI worktree setup script"],
+      ["setup-script.sh", "CannonBolt AI worktree setup script"],
+      ["setup-script.ps1", "CannonBolt AI worktree setup script"],
+      ["setup-script.cmd", "CannonBolt AI worktree setup script"],
+      ["setup-script.bat", "CannonBolt AI worktree setup script"],
+    ] as const
+    for (const [entry, comment] of own) {
+      await this.addExcludeEntry(target.file, `${target.prefix}${PROJECT_DIR}/${entry}`, comment)
+    }
+    // kilocode_change end
     const items = [
       [".kilo/worktrees/", "CannonBolt AI agent worktrees"],
       [".kilo/agent-manager.json", "CannonBolt Agent Manager state"],

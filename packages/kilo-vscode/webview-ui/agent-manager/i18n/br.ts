@@ -580,7 +580,7 @@ export const dict = {
   "agentManager.orphans.sizeUnknown": "desconhecido",
   "agentManager.orphans.dialogTitle": "Pastas de worktree remanescentes",
   "agentManager.orphans.helpIntro":
-    "O CannonBolt mantém cada worktree que cria dentro da pasta .kilo/worktrees deste repositório. As pastas abaixo estão nessa pasta, mas o git não lista nenhuma delas como worktree, portanto nada mais as usa.",
+    "O CannonBolt mantém cada worktree que cria dentro da pasta {{folder}} deste repositório. As pastas abaixo estão nessa pasta, mas o git não lista nenhuma delas como worktree, portanto nada mais as usa.",
   "agentManager.orphans.helpCheckout":
     "Uma pasta sinalizada como contendo um checkout do git ainda tem uma entrada .git dentro dela e pode guardar trabalho sem commit. Essas pastas ficam desmarcadas, então abra uma e verifique-a antes de excluí-la.",
   "agentManager.orphans.helpCauses":

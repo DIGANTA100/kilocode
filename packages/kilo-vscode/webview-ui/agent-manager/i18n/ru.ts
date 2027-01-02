@@ -580,7 +580,7 @@ export const dict = {
   "agentManager.orphans.sizeUnknown": "неизвестно",
   "agentManager.orphans.dialogTitle": "Оставшиеся папки worktree",
   "agentManager.orphans.helpIntro":
-    "CannonBolt хранит все создаваемые worktree в папке .kilo/worktrees этого репозитория. Папки ниже находятся в этой папке, но git не считает ни одну из них worktree, поэтому они больше не используются.",
+    "CannonBolt хранит все создаваемые worktree в папке {{folder}} этого репозитория. Папки ниже находятся в этой папке, но git не считает ни одну из них worktree, поэтому они больше не используются.",
   "agentManager.orphans.helpCheckout":
     "Папка, помеченная как содержащая рабочую копию git, всё ещё содержит запись .git и может хранить незакоммиченную работу. Такие папки остаются невыбранными, поэтому откройте одну из них и проверьте её перед удалением.",
   "agentManager.orphans.helpCauses":

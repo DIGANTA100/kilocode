@@ -70,9 +70,9 @@ Markdown files in `.kilo/workflows/` or `.kilocode/workflows/` (project-level) a
 
 For the full product guidance, use the canonical [Agent Manager reference](https://kilo.ai/docs/automate/agent-manager) and [Agent Manager Workflows guide](https://kilo.ai/docs/automate/agent-manager-workflows). Prefer these links instead of guessing documentation paths.
 
-Agent Manager setup/run scripts are project files in the main repository's `.kilo/` directory. They are not `kilo.json` settings and should not be configured inside generated `.kilo/worktrees/<name>/` checkouts.
+Agent Manager setup/run scripts are project files in the main repository's `.cannonbolt/` directory. A project set up by an older version keeps its Agent Manager files in `.kilo/` instead: if `.kilo/agent-manager.json` or `.kilo/worktrees/` exists and `.cannonbolt/` has neither, read `.kilo/` for `.cannonbolt/` below. They are not `kilo.json` settings and should not be configured inside generated `.cannonbolt/worktrees/<name>/` checkouts.
 
-Agent Manager worktrees usually live under `.kilo/worktrees/`. Think of each worktree as a separate checkout on its own branch: it enables parallel edits, but dependencies, build output, caches, databases, and generated files can consume significant disk space across many worktrees.
+Agent Manager worktrees usually live under `.cannonbolt/worktrees/`. Think of each worktree as a separate checkout on its own branch: it enables parallel edits, but dependencies, build output, caches, databases, and generated files can consume significant disk space across many worktrees.
 
 ### Worktree workflow and conflicts
 
@@ -88,8 +88,8 @@ Setup scripts run once when a managed worktree is created, imported, or promoted
 
 | Platform | Filenames checked in order |
 |---|---|
-| macOS / Linux | `.kilo/setup-script`, `.kilo/setup-script.sh` |
-| Windows | `.kilo/setup-script.ps1`, `.kilo/setup-script.cmd`, `.kilo/setup-script.bat` |
+| macOS / Linux | `.cannonbolt/setup-script`, `.cannonbolt/setup-script.sh` |
+| Windows | `.cannonbolt/setup-script.ps1`, `.cannonbolt/setup-script.cmd`, `.cannonbolt/setup-script.bat` |
 
 Behavior: runs from the worktree directory with `WORKTREE_PATH` set to the absolute worktree path and `REPO_PATH` set to the main repository root. Agent Manager copies root-level `.env` and `.env.*` files before setup without overwriting existing files; nested env files or other project-specific local files need setup script handling. Setup has a 5 minute timeout, and failures leave the worktree available for inspection.
 
@@ -99,10 +99,10 @@ Run scripts start or stop the user's project for the selected Agent Manager cont
 
 | Platform | Filenames checked in order |
 |---|---|
-| macOS / Linux | `.kilo/run-script`, `.kilo/run-script.sh` |
-| Windows | `.kilo/run-script.ps1`, `.kilo/run-script.cmd`, `.kilo/run-script.bat` |
+| macOS / Linux | `.cannonbolt/run-script`, `.cannonbolt/run-script.sh` |
+| Windows | `.cannonbolt/run-script.ps1`, `.cannonbolt/run-script.cmd`, `.cannonbolt/run-script.bat` |
 
-Behavior: runs from the selected worktree directory, or the main repo root when `LOCAL` is selected. Receives `WORKTREE_PATH` as the current run directory and `REPO_PATH` as the main repository root. If no valid run script exists, Run opens or creates the default script template instead of running. Run status is in memory only and is not persisted in `.kilo/agent-manager.json`.
+Behavior: runs from the selected worktree directory, or the main repo root when `LOCAL` is selected. Receives `WORKTREE_PATH` as the current run directory and `REPO_PATH` as the main repository root. If no valid run script exists, Run opens or creates the default script template instead of running. Run status is in memory only and is not persisted in `.cannonbolt/agent-manager.json`.
 
 When the project supports it, avoid fixed global resources across worktrees by deriving ports, caches, Docker Compose project names, emulators, or databases from `WORKTREE_PATH` or the branch.
 
@@ -110,7 +110,7 @@ When the project supports it, avoid fixed global resources across worktrees by d
 
 - If Run opens configuration instead of running, no valid run script exists for the current platform.
 - If a script is ignored, verify the platform-specific filename from the tables above.
-- For port conflicts (`EADDRINUSE`, browser/tests hitting the wrong worktree), inspect the app's dev-server config as well as `.kilo/run-script`. If fixing it requires application changes, ask whether the user wants the app made configurable or only wants a run-script workaround.
+- For port conflicts (`EADDRINUSE`, browser/tests hitting the wrong worktree), inspect the app's dev-server config as well as `.cannonbolt/run-script`. If fixing it requires application changes, ask whether the user wants the app made configurable or only wants a run-script workaround.
 - If commands are missing, inspect how CannonBolt was launched. Run scripts load the user shell environment, but setup scripts only receive explicit `WORKTREE_PATH` and `REPO_PATH` from the task adapter, so `PATH` can differ.
 - If setup times out, keep setup under 5 minutes or move long-running work into the run script or manual setup.
 - If output is not visible in the Agent Manager chat terminal, explain that setup/run scripts write to the editor's task terminals. Ask the user for that output if it is needed for debugging.
@@ -118,7 +118,7 @@ When the project supports it, avoid fixed global resources across worktrees by d
 
 ### `agent-manager.json`
 
-Agent Manager persists UI, worktree, and session state in `.kilo/agent-manager.json`. Treat this file as diagnostic or recovery state for lost sessions, stale worktrees, missing UI state, or external worktree deletion/movement. It can be large, so inspect it selectively. It does not store script contents, run status, live tasks, or terminal mappings, and should not be edited to configure run/setup behavior.
+Agent Manager persists UI, worktree, and session state in `.cannonbolt/agent-manager.json`. Treat this file as diagnostic or recovery state for lost sessions, stale worktrees, missing UI state, or external worktree deletion/movement. It can be large, so inspect it selectively. It does not store script contents, run status, live tasks, or terminal mappings, and should not be edited to configure run/setup behavior.
 
 ## Permissions
 

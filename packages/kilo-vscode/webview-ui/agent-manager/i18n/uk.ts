@@ -586,7 +586,7 @@ export const dict = {
   "agentManager.orphans.sizeUnknown": "невідомо",
   "agentManager.orphans.dialogTitle": "Залишені теки worktree",
   "agentManager.orphans.helpIntro":
-    "CannonBolt зберігає всі створені worktree у теці .kilo/worktrees цього репозиторію. Теки нижче містяться в цій теці, але git не вважає жодну з них worktree, тому ними більше ніщо не користується.",
+    "CannonBolt зберігає всі створені worktree у теці {{folder}} цього репозиторію. Теки нижче містяться в цій теці, але git не вважає жодну з них worktree, тому ними більше ніщо не користується.",
   "agentManager.orphans.helpCheckout":
     "Тека, позначена як така, що містить робочу копію git, усе ще має всередині запис .git і може зберігати незакомічену роботу. Такі теки лишаються невибраними, тому відкрийте одну з них і перевірте перед видаленням.",
   "agentManager.orphans.helpCauses":

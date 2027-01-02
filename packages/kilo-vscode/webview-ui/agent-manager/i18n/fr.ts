@@ -588,7 +588,7 @@ export const dict = {
   "agentManager.orphans.sizeUnknown": "inconnue",
   "agentManager.orphans.dialogTitle": "Dossiers de worktree résiduels",
   "agentManager.orphans.helpIntro":
-    "CannonBolt place chaque worktree qu'il crée dans le dossier .kilo/worktrees de ce dépôt. Les dossiers ci-dessous se trouvent dans ce dossier, mais git n'en répertorie aucun comme worktree : plus rien ne les utilise.",
+    "CannonBolt place chaque worktree qu'il crée dans le dossier {{folder}} de ce dépôt. Les dossiers ci-dessous se trouvent dans ce dossier, mais git n'en répertorie aucun comme worktree : plus rien ne les utilise.",
   "agentManager.orphans.helpCheckout":
     "Un dossier signalé comme contenant un checkout git possède encore une entrée .git et peut renfermer du travail non commité. Ces dossiers restent désélectionnés : ouvrez-en un et vérifiez-le avant de le supprimer.",
   "agentManager.orphans.helpCauses":

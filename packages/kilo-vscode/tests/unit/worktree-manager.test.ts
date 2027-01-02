@@ -273,7 +273,7 @@ describe("WorktreeManager.createWorktree", () => {
     const result = await createManager(root).createWorktree({ branchName: branch })
     expect(result.branch).toBe(branch)
     expect((await simpleGit(result.path).raw(["symbolic-ref", "--short", "HEAD"])).trim()).toBe(branch)
-    expect(path.dirname(result.path)).toBe(path.join(root, ".kilo", "worktrees"))
+    expect(path.dirname(result.path)).toBe(path.join(root, ".cannonbolt", "worktrees"))
     expect(path.basename(result.path)).toMatch(/^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$/)
     expect(path.basename(result.path)).not.toBe("CON")
   })
@@ -283,7 +283,7 @@ describe("WorktreeManager.createWorktree", () => {
     async (branchName) => {
       const root = await createTempRepo()
       await expect(createManager(root).createWorktree({ branchName })).rejects.toThrow()
-      expect(existsSync(path.join(root, ".kilo", "worktrees"))).toBe(false)
+      expect(existsSync(path.join(root, ".cannonbolt", "worktrees"))).toBe(false)
     },
   )
 
@@ -385,7 +385,7 @@ describe("WorktreeManager.createWorktree", () => {
     const stderr = child.stderr.toString("utf8")
 
     expect(child.exitCode, stderr).toBe(0)
-    expect(existsSync(path.join(root, ".kilo", "worktrees", "configured-git", ".git"))).toBe(true)
+    expect(existsSync(path.join(root, ".cannonbolt", "worktrees", "configured-git", ".git"))).toBe(true)
   }, 120_000)
 
   it("creates a worktree with a new branch", async () => {
@@ -458,13 +458,13 @@ describe("WorktreeManager.createWorktree", () => {
     await expect(mgr.createWorktree({ prompt: "test" })).rejects.toThrow("not a git repository")
   })
 
-  it("creates worktrees directory under .kilo/worktrees/", async () => {
+  it("creates worktrees directory under .cannonbolt/worktrees/", async () => {
     const root = await createTempRepo()
     const mgr = createManager(root)
 
     const result = await mgr.createWorktree({ prompt: "test" })
 
-    expect(result.path).toContain(path.join(".kilo", "worktrees"))
+    expect(result.path).toContain(path.join(".cannonbolt", "worktrees"))
   })
 
   it("records parentBranch as default branch", async () => {
@@ -615,7 +615,7 @@ describe("WorktreeManager.removeWorktree", () => {
     const mgr = createManager(root)
 
     // Should not throw
-    await mgr.removeWorktree(path.join(root, ".kilo", "worktrees", "nonexistent"))
+    await mgr.removeWorktree(path.join(root, ".cannonbolt", "worktrees", "nonexistent"))
   })
 
   it("removes orphaned directory that git does not know about", async () => {
@@ -623,7 +623,7 @@ describe("WorktreeManager.removeWorktree", () => {
     const mgr = createManager(root)
 
     // Create an orphaned directory (not a real worktree)
-    const orphanPath = path.join(root, ".kilo", "worktrees", "orphan")
+    const orphanPath = path.join(root, ".cannonbolt", "worktrees", "orphan")
     await fs.mkdir(orphanPath, { recursive: true })
     await fs.writeFile(path.join(orphanPath, "file.txt"), "orphan")
 
@@ -791,7 +791,7 @@ describe("WorktreeManager.removeWorktree", () => {
       await mgr.removeWorktree(result.path)
 
       // Poll until background rm finishes (up to 5s)
-      const worktreesDir = path.join(root, ".kilo", "worktrees")
+      const worktreesDir = path.join(root, ".cannonbolt", "worktrees")
       const deadline = Date.now() + 5000
       while (Date.now() < deadline) {
         const entries = await fs.readdir(worktreesDir)
@@ -821,7 +821,7 @@ describe("WorktreeManager.discoverWorktrees orphan cleanup", () => {
     const wt = await mgr.createWorktree({ prompt: "real-wt" })
 
     // Simulate an orphaned temp dir from an interrupted deletion
-    const orphan = path.join(root, ".kilo", "worktrees", ".kilo-delete-fake-uuid")
+    const orphan = path.join(root, ".cannonbolt", "worktrees", ".kilo-delete-fake-uuid")
     await fs.mkdir(orphan, { recursive: true })
     await fs.writeFile(path.join(orphan, "leftover.txt"), "stale")
 
@@ -1024,7 +1024,7 @@ describe("WorktreeManager.scanWorktrees", () => {
     const mgr = createManager(root)
 
     const live = await mgr.createWorktree({ prompt: "live" })
-    const leftover = path.join(root, ".kilo", "worktrees", "leftover")
+    const leftover = path.join(root, ".cannonbolt", "worktrees", "leftover")
     await fs.mkdir(path.join(leftover, ".kilo-dev"), { recursive: true })
     const broken = await mgr.createWorktree({ prompt: "broken" })
     // Hand-deleted registration: directory intact, git metadata gone.
@@ -1114,7 +1114,7 @@ describe("WorktreeManager.detachOrphanDirectory", () => {
   it("removes an untracked leftover directory", async () => {
     const root = await createTempRepo()
     const mgr = createManager(root)
-    const leftover = path.join(root, ".kilo", "worktrees", "leftover")
+    const leftover = path.join(root, ".cannonbolt", "worktrees", "leftover")
     await fs.mkdir(path.join(leftover, ".kilo-dev"), { recursive: true })
 
     const { done } = await mgr.detachOrphanDirectory(leftover)
@@ -1126,7 +1126,7 @@ describe("WorktreeManager.detachOrphanDirectory", () => {
   it("stages the directory instantly, before the background reap finishes", async () => {
     const root = await createTempRepo()
     const mgr = createManager(root)
-    const leftover = path.join(root, ".kilo", "worktrees", "leftover")
+    const leftover = path.join(root, ".cannonbolt", "worktrees", "leftover")
     await fs.mkdir(leftover, { recursive: true })
 
     const { done } = await mgr.detachOrphanDirectory(leftover)
@@ -1161,7 +1161,7 @@ describe("WorktreeManager.detachOrphanDirectory", () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "kilo-wt-nogit-"))
     tempDirs.push(root)
     const mgr = createManager(root)
-    const leftover = path.join(root, ".kilo", "worktrees", "leftover")
+    const leftover = path.join(root, ".cannonbolt", "worktrees", "leftover")
     await fs.mkdir(leftover, { recursive: true })
 
     await expect(mgr.detachOrphanDirectory(leftover)).rejects.toThrow(/cannot list worktrees/)
@@ -1174,9 +1174,9 @@ describe("WorktreeManager.detachOrphanDirectory", () => {
   it("retries once when the original path reappears after the reap", async () => {
     const root = await createTempRepo()
     const mgr = createManager(root)
-    const leftover = path.join(root, ".kilo", "worktrees", "leftover")
+    const leftover = path.join(root, ".cannonbolt", "worktrees", "leftover")
     await fs.mkdir(leftover, { recursive: true })
-    const temp = path.join(root, ".kilo", "worktrees", ".kilo-delete-test")
+    const temp = path.join(root, ".cannonbolt", "worktrees", ".kilo-delete-test")
     await fs.rename(leftover, temp)
     // Simulate a dev backend or the worktree pool recreating the directory while the reap of `temp`
     // was still in flight.
@@ -1202,8 +1202,10 @@ describe("WorktreeManager.ensureGitExclude", () => {
     await mgr.ensureGitExclude()
 
     const content = await fs.readFile(path.join(root, ".git", "info", "exclude"), "utf-8")
-    expect(content).toContain(".kilo/worktrees/")
-    expect(content).toContain(".kilo/agent-manager.json")
+    for (const dir of [".cannonbolt", ".kilo"]) {
+      expect(content).toContain(`\n${dir}/worktrees/\n`)
+      expect(content).toContain(`\n${dir}/agent-manager.json\n`)
+    }
   })
 
   it("adds only specific legacy Agent Manager paths", async () => {
@@ -1228,7 +1230,7 @@ describe("WorktreeManager.ensureGitExclude", () => {
     await mgr.ensureGitExclude()
 
     const content = await fs.readFile(path.join(root, ".git", "info", "exclude"), "utf-8")
-    const count = content.split(".kilo/worktrees/").length - 1
+    const count = content.split(".cannonbolt/worktrees/").length - 1
     expect(count).toBe(1)
   })
 
@@ -1241,8 +1243,8 @@ describe("WorktreeManager.ensureGitExclude", () => {
     await mgr.ensureGitExclude()
 
     const content = await fs.readFile(path.join(root, ".git", "info", "exclude"), "utf-8")
-    expect(content).toContain("packages/app/.kilo/worktrees/")
-    expect(content).toContain("packages/app/.kilo/agent-manager.json")
+    expect(content).toContain("packages/app/.cannonbolt/worktrees/")
+    expect(content).toContain("packages/app/.cannonbolt/agent-manager.json")
   })
 
   it("keeps a subdirectory workspace clean after pool reconcile", async () => {
@@ -1255,7 +1257,7 @@ describe("WorktreeManager.ensureGitExclude", () => {
 
     const status = await simpleGit(root).raw(["status", "--porcelain", "--untracked-files=all"])
     expect(status.trim()).toBe("")
-    expect(existsSync(path.join(sub, ".kilo", "worktrees"))).toBe(false)
+    expect(existsSync(path.join(sub, ".cannonbolt", "worktrees"))).toBe(false)
   })
 })
 
@@ -1383,7 +1385,7 @@ describe("WorktreeManager.removeWorktree safety", () => {
     const root = await createTempRepo()
     const mgr = createManager(root)
 
-    // Create a directory outside .kilo/worktrees/
+    // Create a directory outside .cannonbolt/worktrees/
     const outside = path.join(root, "important-data")
     await fs.mkdir(outside, { recursive: true })
     await fs.writeFile(path.join(outside, "file.txt"), "precious")
@@ -1906,7 +1908,7 @@ describe("WorktreeManager.createWorktree advanced", () => {
     await expect(manager.createFromPR("https://github.com/org/repo/pull/1")).rejects.toThrow(
       'Could not resolve start point for branch "missing"',
     )
-    expect(existsSync(path.join(clone, ".kilo", "worktrees"))).toBe(false)
+    expect(existsSync(path.join(clone, ".cannonbolt", "worktrees"))).toBe(false)
   })
 })
 

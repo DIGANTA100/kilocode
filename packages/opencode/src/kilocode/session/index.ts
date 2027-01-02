@@ -3,6 +3,7 @@ import z from "zod"
 import { Cause, Effect, Schema } from "effect"
 import { Bus } from "@/bus"
 import { Instance, type InstanceContext } from "@/kilocode/instance"
+import { ProjectFolder } from "@/kilocode/project-folder"
 import { EffectBridge } from "@/effect/bridge"
 import { InstanceRef } from "@/effect/instance-ref"
 import { InstanceState } from "@/effect/instance-state"
@@ -442,7 +443,7 @@ export namespace KiloSession {
           if (!Filesystem.contains(root, dir) || nested(root, dir)) continue
           const rel = path.relative(root, dir)
           const parts = rel.split(path.sep)
-          if ((parts[0] === ".kilo" || parts[0] === ".kilocode") && parts[1] === "worktrees" && parts[2]) {
+          if (ProjectFolder.ALL.includes(parts[0]) && parts[1] === "worktrees" && parts[2]) {
             return path.join(root, parts[0], parts[1], parts[2])
           }
           return root

@@ -5,6 +5,7 @@ import * as Log from "@opencode-ai/core/util/log"
 import { Effect } from "effect"
 import path from "path"
 import { Process } from "@/util/process"
+import { ProjectFolder } from "@/kilocode/project-folder"
 import { KiloSnapshotMaterialize } from "./materialize"
 import { KiloSnapshotPrepare } from "./prepare"
 
@@ -170,7 +171,7 @@ export namespace KiloSnapshotCleanup {
     const root = path.resolve(input.root)
     const directory = path.resolve(input.directory)
     const worktree = path.resolve(input.worktree)
-    const managed = path.resolve(directory, ".kilo", "worktrees")
+    const managed = ProjectFolder.managed(directory, worktree)
     if (!component(input.project)) return yield* Effect.fail(new Error("project must be a safe path component"))
     if (!path.isAbsolute(input.worktree) || worktree === managed || !FSUtil.contains(managed, worktree))
       return yield* Effect.fail(new Error("worktree must be an absolute path inside the managed worktrees directory"))

@@ -1,14 +1,14 @@
 /**
  * SetupScriptService - Manages worktree setup scripts
  *
- * Handles reading, creating, and checking for setup scripts stored in .kilo/.
+ * Handles reading, creating, and checking for setup scripts stored in the project's .cannonbolt/ or .kilo/.
  * Setup scripts run before an agent starts in a worktree (new sessions only).
  */
 
 import * as fs from "node:fs"
 import * as path from "node:path"
 import { SETUP_SCRIPT_TEMPLATE, SETUP_SCRIPT_TEMPLATE_POWERSHELL } from "./setup-script-template"
-import { KILO_DIR } from "./constants"
+import { scriptDirs } from "./constants"
 
 const SETUP_SCRIPT_FILENAME = "setup-script"
 const SETUP_SCRIPT_SHELL_FILENAME = "setup-script.sh"
@@ -35,22 +35,30 @@ interface SetupScriptDefaultCandidate {
 }
 
 export class SetupScriptService {
+  // kilocode_change start - a new script goes in `dir`; one in the other folder still works
   private readonly dir: string
+  private readonly dirs: string[]
 
   constructor(root: string) {
-    this.dir = path.join(root, KILO_DIR)
+    this.dirs = scriptDirs(root)
+    this.dir = this.dirs[0]
   }
+  // kilocode_change end
 
   /** Resolve the setup script path and interpreter type for the current platform. */
   resolveScript(platform: NodeJS.Platform = process.platform): SetupScriptInfo | undefined {
-    for (const candidate of this.candidates(platform)) {
-      const scriptPath = path.join(this.dir, candidate.name)
-      if (!fs.existsSync(scriptPath)) continue
-      return {
-        path: scriptPath,
-        kind: candidate.kind,
+    // kilocode_change start
+    for (const dir of this.dirs) {
+      for (const candidate of this.candidates(platform)) {
+        const scriptPath = path.join(dir, candidate.name)
+        if (!fs.existsSync(scriptPath)) continue
+        return {
+          path: scriptPath,
+          kind: candidate.kind,
+        }
       }
     }
+    // kilocode_change end
     return undefined
   }
 

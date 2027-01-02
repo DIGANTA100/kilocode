@@ -566,7 +566,7 @@ export const dict = {
   "agentManager.orphans.sizeUnknown": "غير معروف",
   "agentManager.orphans.dialogTitle": "مجلدات worktree متبقية",
   "agentManager.orphans.helpIntro":
-    "يحفظ CannonBolt كل worktree يُنشئه داخل مجلد .kilo/worktrees في هذا المستودع. المجلدات أدناه موجودة في ذلك المجلد، لكن git لا يسرد أيًا منها باعتباره worktree، لذا لم يعد أي شيء يستخدمها.",
+    "يحفظ CannonBolt كل worktree يُنشئه داخل مجلد {{folder}} في هذا المستودع. المجلدات أدناه موجودة في ذلك المجلد، لكن git لا يسرد أيًا منها باعتباره worktree، لذا لم يعد أي شيء يستخدمها.",
   "agentManager.orphans.helpCheckout":
     "المجلد المُعلَّم بأنه يحتوي على نسخة عمل git لا يزال يضم مدخل .git بداخله وقد يحتوي على عمل غير مُودَع في commit. لذلك تُترك هذه المجلدات غير محددة؛ افتح أحدها وتحقق منه قبل حذفه.",
   "agentManager.orphans.helpCauses":

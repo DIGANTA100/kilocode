@@ -35,6 +35,7 @@ import { Permission } from "@/permission"
 import { Global } from "@opencode-ai/core/global"
 // kilocode_change start - Kilo session behavior extensions
 import { BackgroundProcess } from "@/kilocode/background-process"
+import { ProjectFolder } from "@/kilocode/project-folder"
 import * as SandboxInheritance from "@/kilocode/sandbox/inheritance"
 import { KiloSession } from "@/kilocode/session"
 import { forkWriter } from "@/kilocode/session/fork"
@@ -411,10 +412,11 @@ export const Event = {
 }
 
 export function plan(input: { slug: string; time: { created: number } }, instance: InstanceContext) {
-  const base = instance.project.vcs
-    ? path.join(instance.worktree, ".kilo", "plans") // kilocode_change
-    : path.join(Global.Path.data, "plans")
-  return path.join(base, [input.time.created, input.slug].join("-") + ".md")
+  // kilocode_change start
+  const file = [input.time.created, input.slug].join("-") + ".md"
+  if (instance.project.vcs) return ProjectFolder.plan(instance.worktree, file)
+  return path.join(Global.Path.data, "plans", file)
+  // kilocode_change end
 }
 
 export const getUsage = (input: {

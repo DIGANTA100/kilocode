@@ -57,11 +57,17 @@ const link = (target: string, file: string) => Effect.promise(() => nativeFs.sym
 
 const tree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
-const item = (base: string, project = "project", name = "worktree", directory = path.join(base, "project")) => ({
+const item = (
+  base: string,
+  project = "project",
+  name = "worktree",
+  directory = path.join(base, "project"),
+  folder = ".cannonbolt",
+) => ({
   root: path.join(base, "snapshots"),
   project,
   directory,
-  worktree: path.join(directory, ".kilo", "worktrees", name),
+  worktree: path.join(directory, folder, "worktrees", name),
 })
 
 const repo = (input: ReturnType<typeof item>) =>
@@ -187,7 +193,7 @@ it.live("rejects paths outside the managed worktrees directory", () =>
   Effect.gen(function* () {
     const base = yield* tmpdirScoped()
     const input = item(base, "project", "outside")
-    const outside = path.join(input.directory, ".kilo", "worktrees-evil", "outside")
+    const outside = path.join(input.directory, ".cannonbolt", "worktrees-evil", "outside")
     yield* write(path.join(outside, "sentinel"), "keep")
 
     expect(Exit.isFailure(yield* remove({ ...input, worktree: outside }).pipe(Effect.exit))).toBe(true)
@@ -288,6 +294,18 @@ linked("rejects a symlinked cleanup quarantine during a retry", () =>
 
     expect(Exit.isFailure(yield* remove(input).pipe(Effect.exit))).toBe(true)
     expect(yield* exist(path.join(outside, "keep"))).toBe(true)
+  }),
+)
+
+it.live("removes the snapshot repository of a worktree an older version made in .kilo", () =>
+  Effect.gen(function* () {
+    const base = yield* tmpdirScoped()
+    const input = item(base, "project", "older", path.join(base, "project"), ".kilo")
+    const current = yield* repo(input)
+    yield* drop(input.worktree)
+
+    expect(yield* remove(input)).toBe(true)
+    expect(yield* exist(current.dir)).toBe(false)
   }),
 )
 

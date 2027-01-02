@@ -577,7 +577,7 @@ export const dict = {
   "agentManager.orphans.sizeUnknown": "nieznany",
   "agentManager.orphans.dialogTitle": "Pozostałe foldery worktree",
   "agentManager.orphans.helpIntro":
-    "CannonBolt przechowuje każdy tworzony worktree w folderze .kilo/worktrees tego repozytorium. Poniższe foldery znajdują się w tym folderze, ale git nie wymienia żadnego z nich jako worktree, więc nic już ich nie używa.",
+    "CannonBolt przechowuje każdy tworzony worktree w folderze {{folder}} tego repozytorium. Poniższe foldery znajdują się w tym folderze, ale git nie wymienia żadnego z nich jako worktree, więc nic już ich nie używa.",
   "agentManager.orphans.helpCheckout":
     "Folder oznaczony jako zawierający checkout git nadal ma w środku wpis .git i może zawierać zmiany bez commita. Takie foldery pozostają niezaznaczone, więc otwórz jeden z nich i sprawdź go, zanim go usuniesz.",
   "agentManager.orphans.helpCauses":

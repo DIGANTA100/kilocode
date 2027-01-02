@@ -19,6 +19,7 @@ describe("FileIgnore.globs", () => {
   test("keeps multi-segment and already-globbed patterns untouched", () => {
     const globs = FileIgnore.globs()
     expect(globs).toContain("**/*.log")
+    expect(globs).toContain("**/.cannonbolt/worktrees/**")
     expect(globs).toContain("**/.kilo/worktrees/**")
   })
 

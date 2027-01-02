@@ -593,7 +593,7 @@ export const dict = {
   "agentManager.orphans.sizeUnknown": "sconosciuta",
   "agentManager.orphans.dialogTitle": "Cartelle di worktree rimaste",
   "agentManager.orphans.helpIntro":
-    "CannonBolt tiene ogni worktree che crea nella cartella .kilo/worktrees di questa repository. Le cartelle elencate qui sotto si trovano in quella cartella, ma git non ne elenca nessuna come worktree, quindi non sono più usate da niente.",
+    "CannonBolt tiene ogni worktree che crea nella cartella {{folder}} di questa repository. Le cartelle elencate qui sotto si trovano in quella cartella, ma git non ne elenca nessuna come worktree, quindi non sono più usate da niente.",
   "agentManager.orphans.helpCheckout":
     "Una cartella segnalata come contenente un checkout git ha ancora una voce .git al suo interno e può contenere lavoro non committato. Quelle cartelle restano deselezionate, quindi aprine una e controllala prima di eliminarla.",
   "agentManager.orphans.helpCauses":

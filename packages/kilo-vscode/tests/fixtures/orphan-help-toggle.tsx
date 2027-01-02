@@ -5,13 +5,16 @@ import { harness } from "./comment-harness"
 const { node, mount, wait } = await harness<{ type: string }>()
 const { OrphanHelp } = await import("../../webview-ui/agent-manager/orphans/OrphanDialog")
 const [expanded, setExpanded] = createSignal(false)
-const release = mount(() => <OrphanHelp expanded={expanded()} onToggle={() => setExpanded((prev) => !prev)} />)
+const release = mount(() => (
+  <OrphanHelp folder=".cannonbolt/worktrees" expanded={expanded()} onToggle={() => setExpanded((prev) => !prev)} />
+))
 try {
   await wait()
   const list = () => document.querySelector(".am-orphan-help-list")
   const toggle = node<HTMLButtonElement>(".am-orphan-help-toggle")
 
   assert.equal(list(), null, "bullets are hidden while collapsed")
+  assert.match(document.body.textContent ?? "", /inside the \.cannonbolt\/worktrees folder/)
   assert.equal(toggle.textContent, "Show more")
   assert.equal(toggle.getAttribute("aria-expanded"), "false")
 

@@ -61,7 +61,7 @@ export function fleet(example: Example) {
         id: key,
         label: session.title,
         branch: session.branch ?? session.note ?? session.title,
-        path: `${fixture.name}/.kilo/worktrees/${key}`,
+        path: `${fixture.name}/.cannonbolt/worktrees/${key}`,
         parentBranch: local.branch,
         createdAt: "2026-01-01T00:00:00.000Z",
         sectionId: section,

@@ -1,5 +1,5 @@
 /**
- * Table dialog for resolving leftover folders under `.kilo/worktrees/`.
+ * Table dialog for resolving leftover folders in the project's worktrees folder.
  *
  * Opened from the `Resolve…` banner action. `leftover` rows (no `.git`, nothing tracked) are
  * pre-selected; `broken` rows (still hold a git checkout) start unchecked and flagged, since their
@@ -18,6 +18,7 @@ import {
   formatOrphanBytes,
   orphanSelectionStats,
   revealPlatform,
+  worktreesFolder,
   type OrphanSelectionStats,
 } from "./dialog-logic"
 import type { OrphanDirectory } from "../project/store"
@@ -42,11 +43,11 @@ function revealLabelKey(userAgent: string | undefined): string {
  * span laid out by CSS rather than a `<ul>`. The three bullets are the collapsible detail — the intro
  * sentence always stays visible, so collapsing never hides the point of the dialog, only the specifics.
  */
-export const OrphanHelp: Component<{ expanded: boolean; onToggle: () => void }> = (props) => {
+export const OrphanHelp: Component<{ folder: string; expanded: boolean; onToggle: () => void }> = (props) => {
   const { t } = useLanguage()
   return (
     <>
-      {t("agentManager.orphans.helpIntro")}
+      {t("agentManager.orphans.helpIntro", { folder: props.folder })}
       <Show when={props.expanded}>
         <span class="am-orphan-help-list">
           <span>{t("agentManager.orphans.helpCheckout")}</span>
@@ -103,7 +104,13 @@ export const OrphanDialog: Component<OrphanDialogProps> = (props) => {
     <Dialog
       class="am-orphan-dialog-root"
       title={t("agentManager.orphans.dialogTitle")}
-      description={<OrphanHelp expanded={helpExpanded()} onToggle={() => setHelpExpanded((prev) => !prev)} />}
+      description={
+        <OrphanHelp
+          folder={worktreesFolder(props.orphans.map((orphan) => orphan.path))}
+          expanded={helpExpanded()}
+          onToggle={() => setHelpExpanded((prev) => !prev)}
+        />
+      }
       size="large"
     >
       <div class="am-orphan-dialog">

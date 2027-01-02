@@ -103,7 +103,7 @@ export const dict = {
   "agentManager.orphans.sizeUnknown": "unknown",
   "agentManager.orphans.dialogTitle": "Leftover worktree folders",
   "agentManager.orphans.helpIntro":
-    "CannonBolt keeps every worktree it creates inside the .kilo/worktrees folder of this repository. The folders below are in that folder, but git does not list any of them as a worktree, so nothing is using them anymore.",
+    "CannonBolt keeps every worktree it creates inside the {{folder}} folder of this repository. The folders below are in that folder, but git does not list any of them as a worktree, so nothing is using them anymore.",
   "agentManager.orphans.helpCheckout":
     "A folder flagged as containing a git checkout still has a .git entry inside and may hold uncommitted work. Those are left unselected, so open one and check it before you delete it.",
   "agentManager.orphans.helpCauses":

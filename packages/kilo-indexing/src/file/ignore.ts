@@ -44,6 +44,7 @@ export namespace FileIgnore {
     "**/*.log",
     "**/coverage/**",
     "**/.nyc_output/**",
+    "**/.cannonbolt/worktrees/**", // kilocode_change
     "**/.kilo/worktrees/**",
     "**/.kilocode/worktrees/**",
   ]

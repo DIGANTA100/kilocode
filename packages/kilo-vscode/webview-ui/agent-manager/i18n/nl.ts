@@ -584,7 +584,7 @@ export const dict = {
   "agentManager.orphans.sizeUnknown": "onbekend",
   "agentManager.orphans.dialogTitle": "Achtergebleven worktree-mappen",
   "agentManager.orphans.helpIntro":
-    "CannonBolt bewaart elke worktree die het aanmaakt in de map .kilo/worktrees van deze repository. De mappen hieronder staan in die map, maar git vermeldt er geen enkele als worktree, dus niets gebruikt ze nog.",
+    "CannonBolt bewaart elke worktree die het aanmaakt in de map {{folder}} van deze repository. De mappen hieronder staan in die map, maar git vermeldt er geen enkele als worktree, dus niets gebruikt ze nog.",
   "agentManager.orphans.helpCheckout":
     "Een map die is gemarkeerd als map met een git-checkout heeft nog een .git-item erin en kan werk bevatten dat niet is gecommit. Die mappen blijven niet geselecteerd, dus open er een en controleer die voordat je hem verwijdert.",
   "agentManager.orphans.helpCauses":

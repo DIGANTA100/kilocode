@@ -6,15 +6,16 @@ import { KilocodePaths } from "@/kilocode/paths"
 export namespace ConfigProtection {
   /**
    * Config directory prefixes (relative paths, forward-slash normalized).
-   * Matches .kilo/ and legacy .kilocode/ at any depth within the project.
+   * Matches .cannonbolt/, .kilo/ and legacy .kilocode/ at any depth within the project: Agent Manager
+   * runs the setup and run scripts in them.
    */
-  const CONFIG_DIRS = [".kilo/", ".kilocode/"]
+  const CONFIG_DIRS = [".cannonbolt/", ".kilo/", ".kilocode/"]
 
   /**
-   * Subdirectories under CONFIG_DIRS that are NOT config files (e.g. plan files).
+   * Subdirectories under CONFIG_DIRS that are NOT config files (plans, and Spec mode's specs).
    * Paths under these subdirs are exempt from config protection.
    */
-  const EXCLUDED_SUBDIRS = ["plans/"]
+  const EXCLUDED_SUBDIRS = ["plans/", "specs/"]
 
   /**
    * Root-level config files that must be protected.

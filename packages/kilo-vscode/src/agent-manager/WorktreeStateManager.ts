@@ -1,7 +1,7 @@
 /**
  * WorktreeStateManager - Centralized persistent state for agent manager worktrees and sessions.
  *
- * Persists to `.kilo/agent-manager.json`. Decouples worktrees from sessions
+ * Persists to `agent-manager.json` in the project's folder (see `projectDir`). Decouples worktrees from sessions
  * (many sessions per worktree) and provides CRUD operations for both.
  *
  * Data model:
@@ -108,7 +108,7 @@ export interface StateLoadResult extends MigrationResult {
   status: StateLoadStatus
 }
 
-import { KILO_DIR, migrateAgentManagerData, type MigrationResult } from "./constants"
+import { projectDir, migrateAgentManagerData, type MigrationResult } from "./constants"
 
 const STATE_FILE = "agent-manager.json"
 const CLOSED_LIMIT = 1_000
@@ -144,7 +144,7 @@ export class WorktreeStateManager {
 
   constructor(root: string, log: (msg: string) => void) {
     this.root = root
-    this.file = path.join(root, KILO_DIR, STATE_FILE)
+    this.file = path.join(root, projectDir(root), STATE_FILE) // kilocode_change
     this.log = log
   }
 

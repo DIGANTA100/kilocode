@@ -577,7 +577,7 @@ export const dict = {
   "agentManager.orphans.sizeUnknown": "nepoznato",
   "agentManager.orphans.dialogTitle": "Zaostali worktree folderi",
   "agentManager.orphans.helpIntro":
-    "CannonBolt čuva svaki worktree koji napravi u folderu .kilo/worktrees ovog repozitorija. Folderi ispod nalaze se u tom folderu, ali git ni jedan od njih ne navodi kao worktree, pa ih više ništa ne koristi.",
+    "CannonBolt čuva svaki worktree koji napravi u folderu {{folder}} ovog repozitorija. Folderi ispod nalaze se u tom folderu, ali git ni jedan od njih ne navodi kao worktree, pa ih više ništa ne koristi.",
   "agentManager.orphans.helpCheckout":
     "Folder označen kao folder koji sadrži git checkout još ima .git zapis unutra i može sadržavati nekomitovan rad. Takvi folderi ostaju neodabrani, pa otvorite jedan i provjerite ga prije nego što ga izbrišete.",
   "agentManager.orphans.helpCauses":

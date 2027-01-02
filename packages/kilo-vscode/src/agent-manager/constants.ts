@@ -22,6 +22,31 @@ export const KILO_DIR = ".kilo"
 /** Legacy config directory name for backward compatibility reads. */
 export const LEGACY_DIR = ".kilocode"
 
+// kilocode_change start - CannonBolt: Agent Manager files live in .cannonbolt, next to rules, commands and specs
+/** CannonBolt's folder in a project. */
+export const PROJECT_DIR = ".cannonbolt"
+
+/** What a project must keep together: moving worktrees would break the ones in use. */
+const KEPT = ["agent-manager.json", "worktrees"]
+
+/**
+ * The folder that holds Agent Manager's state and worktrees in this project: `.cannonbolt`, unless an
+ * older version already keeps them in `.kilo` (or `.kilocode`, which migrates there). Those stay where
+ * they are. Keep in step with `ProjectFolder` in packages/opencode/src/kilocode/project-folder.ts.
+ */
+export function projectDir(root: string): string {
+  const has = (dir: string) => KEPT.some((item) => fs.existsSync(path.join(root, dir, item)))
+  if (has(PROJECT_DIR)) return PROJECT_DIR
+  return has(KILO_DIR) || has(LEGACY_DIR) ? KILO_DIR : PROJECT_DIR
+}
+
+/** The folders setup and run scripts are read from: the project's own first. */
+export function scriptDirs(root: string): string[] {
+  const own = projectDir(root)
+  return [own, own === PROJECT_DIR ? KILO_DIR : PROJECT_DIR].map((dir) => path.join(root, dir))
+}
+// kilocode_change end
+
 /** Agent Manager files that should be migrated from .kilocode/ to .kilo/. */
 const AGENT_MANAGER_ITEMS = [
   "agent-manager.json",

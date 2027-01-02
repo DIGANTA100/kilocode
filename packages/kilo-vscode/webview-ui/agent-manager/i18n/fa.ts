@@ -575,7 +575,7 @@ export const dict = {
   "agentManager.orphans.sizeUnknown": "نامشخص",
   "agentManager.orphans.dialogTitle": "پوشه‌های باقی‌مانده worktree",
   "agentManager.orphans.helpIntro":
-    "CannonBolt هر worktree‌ای که می‌سازد را داخل پوشه .kilo/worktrees همین مخزن نگه می‌دارد. پوشه‌های زیر در همان پوشه قرار دارند، اما git هیچ‌کدام را به عنوان worktree فهرست نمی‌کند، بنابراین دیگر چیزی از آن‌ها استفاده نمی‌کند.",
+    "CannonBolt هر worktree‌ای که می‌سازد را داخل پوشه {{folder}} همین مخزن نگه می‌دارد. پوشه‌های زیر در همان پوشه قرار دارند، اما git هیچ‌کدام را به عنوان worktree فهرست نمی‌کند، بنابراین دیگر چیزی از آن‌ها استفاده نمی‌کند.",
   "agentManager.orphans.helpCheckout":
     "پوشه‌ای که به‌عنوان دارای checkout گیت علامت خورده است، همچنان یک ورودی .git در خود دارد و ممکن است کار commit‌نشده داشته باشد. این پوشه‌ها انتخاب‌نشده باقی می‌مانند؛ پیش از حذف، یکی را باز کنید و بررسی کنید.",
   "agentManager.orphans.helpCauses":
