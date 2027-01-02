@@ -287,7 +287,7 @@
 }
 
 .am-gateway-status[data-state="checking"] .am-gateway-status-light {
-  animation: cb-cc-pulse 1.4s ease-in-out infinite;
+  animation: cb-cc-pulse var(--cannonbolt-motion-loop) ease-in-out infinite;
 }
 
 .am-gateway-status[data-state="online"] .am-gateway-status-light {
@@ -361,7 +361,7 @@
   height: 7px;
   border-radius: 50%;
   background: var(--cb-warn);
-  animation: cb-cc-pulse 1.4s ease-in-out infinite;
+  animation: cb-cc-pulse var(--cannonbolt-motion-loop) ease-in-out infinite;
 }
 
 .am-cc-status-on .am-cc-status-light {
@@ -769,7 +769,7 @@
   border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
   border-top-color: currentColor;
   border-radius: 50%;
-  animation: am-cc-spin 0.7s linear infinite;
+  animation: am-cc-spin var(--cannonbolt-motion-loop) linear infinite;
 }
 
 .am-cc-mono,
@@ -929,7 +929,7 @@
   border: 1px solid var(--cb-sep);
   border-radius: var(--radius-xl);
   background: linear-gradient(100deg, var(--cb-surface) 30%, color-mix(in srgb, var(--cb-surface) 80%, var(--cb-text-strong)) 50%, var(--cb-surface) 70%) 0 0 / 220% 100%;
-  animation: cb-cc-shimmer 1.4s ease-in-out infinite;
+  animation: cb-cc-shimmer var(--cannonbolt-motion-loop) ease-in-out infinite;
 }
 
 .am-cc-footnote {
