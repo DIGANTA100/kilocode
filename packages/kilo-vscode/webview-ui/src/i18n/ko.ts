@@ -221,6 +221,18 @@ export const dict = {
   "prompt.action.enhance": "프롬프트 개선",
   "prompt.action.more": "기타 작업",
   "prompt.paste.expand": "붙여넣은 텍스트를 확장하려면 클릭",
+  // kilocode_change start - CannonBolt: attaching files
+  "prompt.attach": "파일 첨부",
+  "prompt.attach.tooltip": "이미지, PDF, Word, Excel 또는 텍스트 파일 첨부",
+  "prompt.attach.remove": "{{file}} 제거",
+  "prompt.attach.failed": "{{file}} 파일을 첨부하지 못했습니다",
+  "prompt.attach.failed.type": "이미지, PDF, Word, Excel, 텍스트 파일만 첨부할 수 있습니다.",
+  "prompt.attach.failed.large": "최대 크기는 {{limit}}입니다.",
+  "prompt.attach.failed.large-text":
+    "텍스트 파일은 {{limit}}까지 첨부할 수 있습니다. 더 긴 파일은 프로젝트에 넣고 @로 언급하세요.",
+  "prompt.attach.failed.empty": "파일이 비어 있습니다.",
+  "prompt.attach.failed.unreadable": "파일을 읽을 수 없습니다. 폴더는 첨부할 수 없습니다.",
+  // kilocode_change end
   "prompt.images.unsupported":
     "이미지가 전송되지 않습니다. {{model}}의 이미지 지원 여부를 알 수 없습니다. 이미지를 지원하는 모델을 선택하세요.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "세션 문제",

@@ -340,6 +340,42 @@
   }
 }
 
+/* kilocode_change start - documents and text files (CannonBolt) */
+.image-attachment--file {
+  width: auto;
+  max-width: 220px;
+}
+
+.file-attachment {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 48px;
+  padding: 0 14px 0 10px;
+  border: 1px solid var(--vscode-widget-border, rgba(255, 255, 255, 0.1));
+  border-radius: var(--radius-xs);
+  background: var(--vscode-editorWidget-background);
+  color: var(--vscode-foreground);
+
+  [data-component="icon"] {
+    flex: none;
+    color: var(--vscode-descriptionForeground);
+  }
+}
+
+.file-attachment-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--kilo-font-size-12, 12px);
+}
+
+.image-attachment:focus-within .image-attachment-remove {
+  opacity: 1;
+}
+/* kilocode_change end */
+
 .image-attachment:hover .image-attachment-remove {
   opacity: 1;
 }

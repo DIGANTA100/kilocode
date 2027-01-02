@@ -1,7 +1,9 @@
 import { createSignal } from "solid-js"
-import { ACCEPTED_IMAGE_TYPES, isAcceptedImageType, isDragLeavingComponent } from "./image-attachments-utils"
+import { isDragLeavingComponent } from "./image-attachments-utils"
 import { extractDropPaths, KILO_FILE_PATH_MIME } from "../utils/path-mentions"
+import { readAttachment, type Rejection } from "../utils/read-attachment" // kilocode_change
 
+/** A picture, a document or a text file held by the composer. */
 export interface ImageAttachment {
   id: string
   filename: string
@@ -12,7 +14,8 @@ export interface ImageAttachment {
 /** Callback for handling text/URI file path drops. */
 export type FilePathDropHandler = (paths: string[]) => void
 
-export function useImageAttachments() {
+// kilocode_change - CannonBolt: takes documents and text files too, and says why a file was not taken
+export function useImageAttachments(onReject?: (filename: string, reason: Rejection) => void) {
   const [images, setImages] = createSignal<ImageAttachment[]>([])
   const [dragging, setDragging] = createSignal(false)
   const [pending, setPending] = createSignal(0)
@@ -24,20 +27,16 @@ export function useImageAttachments() {
   }
 
   const add = (file: File) => {
-    if (!isAcceptedImageType(file.type)) return
-    const reader = new FileReader()
+    // kilocode_change start
     setPending((count) => count + 1)
-    reader.onloadend = () => setPending((count) => count - 1)
-    reader.onload = () => {
-      const attachment: ImageAttachment = {
-        id: crypto.randomUUID(),
-        filename: file.name || "image",
-        mime: file.type,
-        dataUrl: reader.result as string,
-      }
-      setImages((prev) => [...prev, attachment])
-    }
-    reader.readAsDataURL(file)
+    void readAttachment(file)
+      .catch((): Rejection => "unreadable")
+      .then((read) => {
+        if (typeof read === "string") onReject?.(file.name, read)
+        else setImages((prev) => [...prev, { id: crypto.randomUUID(), ...read }])
+      })
+      .finally(() => setPending((count) => count - 1))
+    // kilocode_change end
   }
 
   const remove = (id: string) => {
@@ -50,10 +49,10 @@ export function useImageAttachments() {
 
   const handlePaste = (event: ClipboardEvent) => {
     const items = Array.from(event.clipboardData?.items ?? [])
-    const imageItems = items.filter((item) => item.kind === "file" && ACCEPTED_IMAGE_TYPES.includes(item.type))
-    if (imageItems.length === 0) return
+    const fileItems = items.filter((item) => item.kind === "file") // kilocode_change
+    if (fileItems.length === 0) return
     event.preventDefault()
-    for (const item of imageItems) {
+    for (const item of fileItems) {
       const file = item.getAsFile()
       if (file) add(file)
     }

@@ -219,6 +219,18 @@ export const dict = {
   "prompt.action.enhance": "Komutu geliştir",
   "prompt.action.more": "Diğer eylemler",
   "prompt.paste.expand": "Yapıştırılan metni genişletmek için tıklayın",
+  // kilocode_change start - CannonBolt: attaching files
+  "prompt.attach": "Dosya ekle",
+  "prompt.attach.tooltip": "Görsel, PDF, Word, Excel veya metin dosyası ekle",
+  "prompt.attach.remove": "{{file}} dosyasını kaldır",
+  "prompt.attach.failed": "{{file}} eklenmedi",
+  "prompt.attach.failed.type": "Yalnızca görseller ile PDF, Word, Excel ve metin dosyaları eklenebilir.",
+  "prompt.attach.failed.large": "Sınır {{limit}}.",
+  "prompt.attach.failed.large-text":
+    "Metin dosyaları en fazla {{limit}} olabilir. Daha uzun bir dosyayı projeye koyup @ ile belirtin.",
+  "prompt.attach.failed.empty": "Dosya boş.",
+  "prompt.attach.failed.unreadable": "Dosya okunamadı. Klasörler eklenemez.",
+  // kilocode_change end
   "prompt.images.unsupported":
     "Görseller gönderilmeyecek: {{model}} modelinin görselleri desteklediği bilinmiyor. Görselleri destekleyen bir model seçin.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "Oturum sorunları",

@@ -210,7 +210,6 @@ export const dict = {
   "agentManager.dialog.compareModels.effortDefault": "預設",
   "agentManager.dialog.creating": "建立中...",
   "agentManager.dialog.createWorktree": "建立工作樹",
-  "agentManager.dialog.removeImage": "移除圖片",
 
   "agentManager.diff.toggle": "切換差異",
   "agentManager.diff.openFile": "開啟檔案",

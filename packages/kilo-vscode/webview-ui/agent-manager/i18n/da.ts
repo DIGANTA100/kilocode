@@ -220,7 +220,6 @@ export const dict = {
   "agentManager.dialog.compareModels.effortDefault": "Standard",
   "agentManager.dialog.creating": "Opretter...",
   "agentManager.dialog.createWorktree": "Opret Worktree",
-  "agentManager.dialog.removeImage": "Fjern billede",
 
   "agentManager.diff.toggle": "Skift diff",
   "agentManager.diff.openFile": "Åbn fil",

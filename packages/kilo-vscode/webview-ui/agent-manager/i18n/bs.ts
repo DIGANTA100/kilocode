@@ -220,7 +220,6 @@ export const dict = {
   "agentManager.dialog.compareModels.effortDefault": "Zadano",
   "agentManager.dialog.creating": "Kreiranje...",
   "agentManager.dialog.createWorktree": "Kreiraj worktree",
-  "agentManager.dialog.removeImage": "Ukloni sliku",
 
   "agentManager.diff.toggle": "Prebaci diff",
   "agentManager.diff.openFile": "Otvori datoteku",

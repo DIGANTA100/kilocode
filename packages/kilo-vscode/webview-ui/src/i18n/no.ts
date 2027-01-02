@@ -221,6 +221,18 @@ export const dict = {
   "prompt.action.enhance": "Forbedre prompt",
   "prompt.action.more": "Flere handlinger",
   "prompt.paste.expand": "Klikk for å utvide den innlimte teksten",
+  // kilocode_change start - CannonBolt: attaching files
+  "prompt.attach": "Legg ved filer",
+  "prompt.attach.tooltip": "Legg ved bilder, PDF-, Word-, Excel- eller tekstfiler",
+  "prompt.attach.remove": "Fjern {{file}}",
+  "prompt.attach.failed": "{{file}} ble ikke lagt ved",
+  "prompt.attach.failed.type": "Bare bilder, PDF-, Word-, Excel- og tekstfiler kan legges ved.",
+  "prompt.attach.failed.large": "Grensen er {{limit}}.",
+  "prompt.attach.failed.large-text":
+    "Tekstfiler kan være opptil {{limit}}. Legg en lengre fil i prosjektet og nevn den med @.",
+  "prompt.attach.failed.empty": "Filen er tom.",
+  "prompt.attach.failed.unreadable": "Filen kunne ikke leses. Mapper kan ikke legges ved.",
+  // kilocode_change end
   "prompt.images.unsupported":
     "Bilder blir ikke sendt: det er ikke kjent om {{model}} støtter dem. Velg en modell som støtter bilder.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "Sesjonsproblemer",

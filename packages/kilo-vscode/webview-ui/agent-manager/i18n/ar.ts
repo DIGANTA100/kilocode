@@ -217,7 +217,6 @@ export const dict = {
   "agentManager.dialog.compareModels.effortDefault": "افتراضي",
   "agentManager.dialog.creating": "جارٍ الإنشاء...",
   "agentManager.dialog.createWorktree": "إنشاء شجرة العمل",
-  "agentManager.dialog.removeImage": "إزالة الصورة",
 
   "agentManager.diff.toggle": "تبديل الفرق",
   "agentManager.diff.openFile": "فتح الملف",

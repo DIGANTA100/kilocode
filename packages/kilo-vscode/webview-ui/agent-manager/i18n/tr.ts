@@ -228,7 +228,6 @@ export const dict = {
   "agentManager.dialog.compareModels.effortDefault": "Varsayılan",
   "agentManager.dialog.creating": "Oluşturuluyor...",
   "agentManager.dialog.createWorktree": "Worktree Oluştur",
-  "agentManager.dialog.removeImage": "Görüntüyü kaldır",
 
   "agentManager.diff.toggle": "diff'i aç/kapat",
   "agentManager.diff.openFile": "Dosyayı aç",

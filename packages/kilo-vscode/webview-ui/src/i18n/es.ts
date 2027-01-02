@@ -221,6 +221,18 @@ export const dict = {
   "prompt.action.enhance": "Mejorar prompt",
   "prompt.action.more": "Más acciones",
   "prompt.paste.expand": "Haz clic para expandir el texto pegado",
+  // kilocode_change start - CannonBolt: attaching files
+  "prompt.attach": "Adjuntar archivos",
+  "prompt.attach.tooltip": "Adjuntar imágenes o archivos PDF, Word, Excel o de texto",
+  "prompt.attach.remove": "Quitar {{file}}",
+  "prompt.attach.failed": "No se adjuntó {{file}}",
+  "prompt.attach.failed.type": "Solo se pueden adjuntar imágenes y archivos PDF, Word, Excel y de texto.",
+  "prompt.attach.failed.large": "El límite es {{limit}}.",
+  "prompt.attach.failed.large-text":
+    "Los archivos de texto pueden tener hasta {{limit}}. Pon uno más largo en el proyecto y menciónalo con @.",
+  "prompt.attach.failed.empty": "El archivo está vacío.",
+  "prompt.attach.failed.unreadable": "No se pudo leer el archivo. No se pueden adjuntar carpetas.",
+  // kilocode_change end
   "prompt.images.unsupported":
     "Las imágenes no se enviarán: no se sabe si {{model}} las admite. Elige un modelo que admita imágenes.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "Problemas de la sesión",

@@ -41,6 +41,7 @@ import {
 } from "./MultiModelSelector"
 import { useLanguage } from "../src/context/language"
 import { useImageAttachments, type ImageAttachment } from "../src/hooks/useImageAttachments"
+import { AttachButton, AttachmentList, useRejectedFiles } from "../src/components/chat/Attachments" // kilocode_change
 import { useSpeechToText } from "../src/components/speech-to-text/useSpeechToText"
 import { useSpeechToTextModels } from "../src/context/speech-to-text-models"
 import { createSpeechShortcut } from "../src/components/speech-to-text/shortcut"
@@ -314,7 +315,7 @@ export const NewWorktreeDialog: Component<{
     vscode.postMessage({ type: "setSandboxDefault", enabled: next, requestID: sandboxRequestID })
   }
 
-  const imageAttach = useImageAttachments()
+  const imageAttach = useImageAttachments(useRejectedFiles()) // kilocode_change
   imageAttach.setFilePathDropHandler((paths) => {
     const cwd = server.workspaceDirectory()
     const resolved = paths.map((p) => convertToMentionPath(p, cwd))
@@ -503,7 +504,7 @@ export const NewWorktreeDialog: Component<{
    */
   const resolveFiles = (text: string | undefined) => {
     const mentionFiles = text ? mention.parseAttachments(text) : []
-    const imgFiles = imageAttach.images().map((img) => ({ mime: img.mime, url: img.dataUrl }))
+    const imgFiles = imageAttach.images().map((img) => ({ mime: img.mime, url: img.dataUrl, filename: img.filename })) // kilocode_change
     const files = [...mentionFiles, ...imgFiles]
     return files.length > 0 ? files : undefined
   }
@@ -997,32 +998,15 @@ export const NewWorktreeDialog: Component<{
                   </Show>
                 </div>
               </Show>
-              <Show when={imageAttach.images().length > 0}>
-                <div class="image-attachments">
-                  <For each={imageAttach.images()}>
-                    {(img) => (
-                      <div class="image-attachment">
-                        <img
-                          src={img.dataUrl}
-                          alt={img.filename}
-                          title={img.filename}
-                          onClick={() =>
-                            vscode.postMessage({ type: "previewImage", dataUrl: img.dataUrl, filename: img.filename })
-                          }
-                        />
-                        <button
-                          type="button"
-                          class="image-attachment-remove"
-                          onClick={() => imageAttach.remove(img.id)}
-                          aria-label={t("agentManager.dialog.removeImage")}
-                        >
-                          ×
-                        </button>
-                      </div>
-                    )}
-                  </For>
-                </div>
-              </Show>
+              {/* kilocode_change start - CannonBolt: pictures, documents and text files */}
+              <AttachmentList
+                files={imageAttach.images()}
+                onPreview={(img) =>
+                  vscode.postMessage({ type: "previewImage", dataUrl: img.dataUrl, filename: img.filename })
+                }
+                onRemove={imageAttach.remove}
+              />
+              {/* kilocode_change end */}
               <div class="prompt-input-wrapper am-prompt-input-wrapper">
                 <div class="prompt-input-ghost-wrapper am-prompt-input-ghost-wrapper">
                   <div class="prompt-input-highlight-overlay" ref={highlightRef} aria-hidden="true" dir="auto">
@@ -1141,6 +1125,8 @@ export const NewWorktreeDialog: Component<{
                       }))}
                     />
                   </Show>
+                  {/* kilocode_change - CannonBolt */}
+                  <AttachButton disabled={starting()} onFiles={(files) => files.forEach(imageAttach.add)} />
                   <Show when={canUseSpeech()}>
                     <SpeechToTextButton speech={speech} disabled={starting()} start={startSpeech} label={t} />
                   </Show>

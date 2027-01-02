@@ -217,6 +217,18 @@ export const dict = {
   "prompt.action.enhance": "Улучшить промпт",
   "prompt.action.more": "Другие действия",
   "prompt.paste.expand": "Нажмите, чтобы развернуть вставленный текст",
+  // kilocode_change start - CannonBolt: attaching files
+  "prompt.attach": "Прикрепить файлы",
+  "prompt.attach.tooltip": "Прикрепить изображения, файлы PDF, Word, Excel или текстовые файлы",
+  "prompt.attach.remove": "Убрать {{file}}",
+  "prompt.attach.failed": "Файл {{file}} не прикреплён",
+  "prompt.attach.failed.type": "Можно прикреплять только изображения, файлы PDF, Word, Excel и текстовые файлы.",
+  "prompt.attach.failed.large": "Предел: {{limit}}.",
+  "prompt.attach.failed.large-text":
+    "Текстовые файлы могут быть до {{limit}}. Более длинный файл поместите в проект и упомяните через @.",
+  "prompt.attach.failed.empty": "Файл пуст.",
+  "prompt.attach.failed.unreadable": "Не удалось прочитать файл. Папки прикреплять нельзя.",
+  // kilocode_change end
   "prompt.images.unsupported":
     "Изображения не будут отправлены: неизвестно, поддерживает ли их {{model}}. Выберите модель, которая поддерживает изображения.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "Проблемы сессии",

@@ -215,6 +215,18 @@ export const dict = {
   "prompt.action.enhance": "Enhance prompt",
   "prompt.action.more": "More actions",
   "prompt.paste.expand": "Click to expand pasted text",
+  // kilocode_change start - CannonBolt: attaching files
+  "prompt.attach": "Attach files",
+  "prompt.attach.tooltip": "Attach images, PDF, Word, Excel or text files",
+  "prompt.attach.remove": "Remove {{file}}",
+  "prompt.attach.failed": "{{file}} was not attached",
+  "prompt.attach.failed.type": "Only images, PDF, Word, Excel and text files can be attached.",
+  "prompt.attach.failed.large": "The limit is {{limit}}.",
+  "prompt.attach.failed.large-text":
+    "Text files can be up to {{limit}}. Put a longer one in the project and mention it with @.",
+  "prompt.attach.failed.empty": "The file is empty.",
+  "prompt.attach.failed.unreadable": "The file could not be read. Folders can't be attached.",
+  // kilocode_change end
   "prompt.images.unsupported":
     "Images won't be sent: {{model}} isn't known to take them. Choose a model that takes images.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "Session issues",

@@ -220,6 +220,18 @@ export const dict = {
   "prompt.action.enhance": "Améliorer le prompt",
   "prompt.action.more": "Autres actions",
   "prompt.paste.expand": "Cliquez pour développer le texte collé",
+  // kilocode_change start - CannonBolt: attaching files
+  "prompt.attach": "Joindre des fichiers",
+  "prompt.attach.tooltip": "Joindre des images ou des fichiers PDF, Word, Excel ou texte",
+  "prompt.attach.remove": "Retirer {{file}}",
+  "prompt.attach.failed": "{{file}} n'a pas été joint",
+  "prompt.attach.failed.type": "Seuls les images et les fichiers PDF, Word, Excel et texte peuvent être joints.",
+  "prompt.attach.failed.large": "La limite est de {{limit}}.",
+  "prompt.attach.failed.large-text":
+    "Les fichiers texte peuvent faire jusqu'à {{limit}}. Placez un fichier plus long dans le projet et mentionnez-le avec @.",
+  "prompt.attach.failed.empty": "Le fichier est vide.",
+  "prompt.attach.failed.unreadable": "Le fichier n'a pas pu être lu. Les dossiers ne peuvent pas être joints.",
+  // kilocode_change end
   "prompt.images.unsupported":
     "Les images ne seront pas envoyées : on ne sait pas si {{model}} les accepte. Choisissez un modèle qui accepte les images.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "Problèmes de session",

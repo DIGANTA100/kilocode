@@ -1063,14 +1063,27 @@ describe("revertPromptState", () => {
     expect(state.text).toBe("Hello world")
   })
 
-  it("restores inline image attachments from data URLs only", () => {
+  // kilocode_change start - CannonBolt: documents and text files too
+  it("restores attached files, not mentions or hidden context", () => {
     const state = revertPromptState([
       file({ mime: "image/png", url: "data:image/png;base64,abc", filename: "shot.png" }),
       file({ mime: "image/jpeg", url: "https://example.com/x.jpg" }),
-      file({ mime: "application/pdf", url: "data:application/pdf;base64,def" }),
+      file({ mime: "application/pdf", url: "data:application/pdf;base64,def", filename: "a.pdf" }),
+      file({ mime: "text/plain", url: "data:text/plain;base64,ZGVm", filename: "notes.md" }),
+      file({ mime: "text/plain", url: "data:text/plain;charset=utf-8,terminal%20output", filename: "terminal" }),
+      file({
+        mime: "application/pdf",
+        url: "data:application/pdf;base64,def",
+        source: { type: "file", path: "b.pdf", text: { value: "@b.pdf", start: 0, end: 6 } },
+      }),
     ])
-    expect(state.images).toEqual([{ dataUrl: "data:image/png;base64,abc", mime: "image/png", filename: "shot.png" }])
+    expect(state.images).toEqual([
+      { dataUrl: "data:image/png;base64,abc", mime: "image/png", filename: "shot.png" },
+      { dataUrl: "data:application/pdf;base64,def", mime: "application/pdf", filename: "a.pdf" },
+      { dataUrl: "data:text/plain;base64,ZGVm", mime: "text/plain", filename: "notes.md" },
+    ])
   })
+  // kilocode_change end
 
   it("collects mention paths but excludes session references from paths", () => {
     const state = revertPromptState([

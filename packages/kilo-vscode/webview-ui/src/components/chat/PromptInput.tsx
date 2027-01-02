@@ -72,6 +72,8 @@ import { useSpeechToText } from "../speech-to-text/useSpeechToText"
 import { useSpeechToTextModels } from "../../context/speech-to-text-models"
 import { createSpeechShortcut } from "../speech-to-text/shortcut"
 import { useImageAttachments, type ImageAttachment } from "../../hooks/useImageAttachments"
+import { AttachButton, AttachmentList, useRejectedFiles } from "./Attachments" // kilocode_change
+import { isImage } from "../../utils/read-attachment" // kilocode_change
 import { convertToMentionPath, insertPathMentions } from "../../utils/path-mentions"
 import { promptMentionOver, registerPromptMentionDrop } from "../../utils/prompt-mention-drop"
 import { SessionMentionPicker } from "./SessionMentionPicker"
@@ -301,7 +303,7 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
   })
   const terminal = useTerminalContext(props.resolveEmbeddedTerminal)
   const git = useGitChangesContext(vscode, ctx, hasGit)
-  const imageAttach = useImageAttachments()
+  const imageAttach = useImageAttachments(useRejectedFiles()) // kilocode_change
   imageAttach.setFilePathDropHandler((paths) => {
     if (readonly()) return
     const cwd = server.workspaceDirectory()
@@ -2244,37 +2246,19 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
           </Show>
         </div>
       </Show>
-      <Show when={imageAttach.images().length > 0}>
-        <div class="image-attachments">
-          <For each={imageAttach.images()}>
-            {(img) => (
-              <div class="image-attachment">
-                <img
-                  src={img.dataUrl}
-                  alt={img.filename}
-                  title={img.filename}
-                  onClick={() =>
-                    vscode.postMessage({ type: "previewImage", dataUrl: img.dataUrl, filename: img.filename })
-                  }
-                />
-                <IconButton
-                  icon="close-small"
-                  variant="ghost"
-                  size="small"
-                  class="image-attachment-remove"
-                  disabled={readonly()}
-                  onClick={() => {
-                    if (!readonly()) imageAttach.remove(img.id)
-                  }}
-                  aria-label="Remove image"
-                />
-              </div>
-            )}
-          </For>
-        </div>
-      </Show>
+      {/* kilocode_change start - CannonBolt: pictures, documents and text files */}
+      <AttachmentList
+        files={imageAttach.images()}
+        disabled={readonly()}
+        onPreview={(img) => vscode.postMessage({ type: "previewImage", dataUrl: img.dataUrl, filename: img.filename })}
+        onRemove={imageAttach.remove}
+      />
+      {/* kilocode_change end */}
       {/* kilocode_change (CannonBolt AG-026) */}
-      <ImageSupportNote images={imageAttach.images().length} model={provider.findModel(session.selected(sid()))} />
+      <ImageSupportNote
+        images={imageAttach.images().filter((file) => isImage(file.mime)).length}
+        model={provider.findModel(session.selected(sid()))}
+      />
       <div class="prompt-input-wrapper">
         <div class="prompt-input-ghost-wrapper">
           <Show when={keycaps()} keyed>
@@ -2478,6 +2462,14 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
             </Tooltip>
           </div>
           <div class="prompt-input-hint-pinned" ref={pinnedRef}>
+            {/* kilocode_change - CannonBolt */}
+            <AttachButton
+              disabled={!server.isConnected() || readonly()}
+              onFiles={(files) => {
+                files.forEach(imageAttach.add)
+                textareaRef?.focus()
+              }}
+            />
             <Show when={SPEECH_TO_TEXT_ENABLED && canUseSpeech()}>
               <SpeechToTextButton speech={speech} disabled={isDisabled()} start={startSpeech} label={language.t} />
             </Show>

@@ -220,6 +220,18 @@ export const dict = {
   "prompt.action.enhance": "بهبود پرامپت",
   "prompt.action.more": "اقدامات بیشتر",
   "prompt.paste.expand": "برای بازکردن متن جایگذاری‌شده کلیک کنید",
+  // kilocode_change start - CannonBolt: attaching files
+  "prompt.attach": "پیوست فایل",
+  "prompt.attach.tooltip": "پیوست تصویر، فایل PDF، Word، Excel یا متنی",
+  "prompt.attach.remove": "حذف {{file}}",
+  "prompt.attach.failed": "{{file}} پیوست نشد",
+  "prompt.attach.failed.type": "فقط تصویر و فایل‌های PDF، Word، Excel و متنی را می‌توان پیوست کرد.",
+  "prompt.attach.failed.large": "حداکثر اندازه {{limit}} است.",
+  "prompt.attach.failed.large-text":
+    "فایل متنی می‌تواند تا {{limit}} باشد. فایل بلندتر را در پروژه بگذارید و با @ به آن اشاره کنید.",
+  "prompt.attach.failed.empty": "فایل خالی است.",
+  "prompt.attach.failed.unreadable": "فایل خوانده نشد. پوشه‌ها را نمی‌توان پیوست کرد.",
+  // kilocode_change end
   "prompt.images.unsupported":
     "تصاویر ارسال نمی‌شوند: مشخص نیست {{model}} از آن‌ها پشتیبانی کند. مدلی را انتخاب کنید که از تصویر پشتیبانی می‌کند.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "مشکلات نشست",

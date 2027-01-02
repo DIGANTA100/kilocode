@@ -215,6 +215,18 @@ export const dict = {
   "prompt.action.enhance": "تحسين النص",
   "prompt.action.more": "مزيد من الإجراءات",
   "prompt.paste.expand": "انقر لتوسيع النص الملصق",
+  // kilocode_change start - CannonBolt: attaching files
+  "prompt.attach": "إرفاق ملفات",
+  "prompt.attach.tooltip": "إرفاق صور أو ملفات PDF أو Word أو Excel أو ملفات نصية",
+  "prompt.attach.remove": "إزالة {{file}}",
+  "prompt.attach.failed": "لم يتم إرفاق {{file}}",
+  "prompt.attach.failed.type": "يمكن إرفاق الصور وملفات PDF وWord وExcel والملفات النصية فقط.",
+  "prompt.attach.failed.large": "الحد الأقصى {{limit}}.",
+  "prompt.attach.failed.large-text":
+    "يمكن أن يصل حجم الملف النصي إلى {{limit}}. ضع الملف الأطول في المشروع واذكره باستخدام @.",
+  "prompt.attach.failed.empty": "الملف فارغ.",
+  "prompt.attach.failed.unreadable": "تعذرت قراءة الملف. لا يمكن إرفاق المجلدات.",
+  // kilocode_change end
   "prompt.images.unsupported": "لن تُرسل الصور: لا يُعرف أن {{model}} يقبلها. اختر نموذجًا يقبل الصور.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "مشكلات الجلسة",
   "prompt.mcp.provider": "خادم MCP لـ {{name}}",

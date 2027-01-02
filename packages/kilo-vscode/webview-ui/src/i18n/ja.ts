@@ -220,6 +220,18 @@ export const dict = {
   "prompt.action.enhance": "プロンプトを改善",
   "prompt.action.more": "その他の操作",
   "prompt.paste.expand": "クリックして貼り付けたテキストを展開",
+  // kilocode_change start - CannonBolt: attaching files
+  "prompt.attach": "ファイルを添付",
+  "prompt.attach.tooltip": "画像、PDF、Word、Excel、テキストファイルを添付",
+  "prompt.attach.remove": "{{file}} を削除",
+  "prompt.attach.failed": "{{file}} を添付できませんでした",
+  "prompt.attach.failed.type": "添付できるのは画像、PDF、Word、Excel、テキストファイルだけです。",
+  "prompt.attach.failed.large": "上限は {{limit}} です。",
+  "prompt.attach.failed.large-text":
+    "テキストファイルは {{limit}} までです。長いファイルはプロジェクトに置き、@ で指定してください。",
+  "prompt.attach.failed.empty": "ファイルが空です。",
+  "prompt.attach.failed.unreadable": "ファイルを読み取れませんでした。フォルダーは添付できません。",
+  // kilocode_change end
   "prompt.images.unsupported":
     "画像は送信されません。{{model}} が画像に対応しているか確認できません。画像に対応したモデルを選択してください。", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "セッションの問題",

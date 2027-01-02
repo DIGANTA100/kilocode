@@ -823,7 +823,10 @@ export function UserMessageDisplay(props: {
   const attachments = createMemo(() =>
     files()?.filter((f) => {
       const mime = f.mime
-      return mime.startsWith("image/") || mime === "application/pdf"
+      // kilocode_change - CannonBolt: an attached document or text file shows too. An @mention has a source, and
+      // context the composer adds by itself is percent-encoded.
+      const attached = !f.source && /^data:[^,]*;base64,/.test(f.url ?? "")
+      return mime.startsWith("image/") || mime === "application/pdf" || attached
     }),
   )
 
@@ -936,8 +939,10 @@ export function UserMessageDisplay(props: {
                   <Show
                     when={file.mime.startsWith("image/") && file.url}
                     fallback={
-                      <div data-slot="user-message-attachment-icon">
-                        <Icon name="folder" />
+                      // kilocode_change - CannonBolt: a document is named, not only an icon
+                      <div data-slot="user-message-attachment-file" title={file.filename}>
+                        <Icon name="file" size="small" />
+                        <span data-slot="user-message-attachment-name">{file.filename ?? file.mime}</span>
                       </div>
                     }
                   >

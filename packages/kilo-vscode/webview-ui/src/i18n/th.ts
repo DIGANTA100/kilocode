@@ -219,6 +219,18 @@ export const dict = {
   "prompt.action.enhance": "ปรับปรุงพรอมต์",
   "prompt.action.more": "การดำเนินการเพิ่มเติม",
   "prompt.paste.expand": "คลิกเพื่อขยายข้อความที่วาง",
+  // kilocode_change start - CannonBolt: attaching files
+  "prompt.attach": "แนบไฟล์",
+  "prompt.attach.tooltip": "แนบรูปภาพ ไฟล์ PDF, Word, Excel หรือไฟล์ข้อความ",
+  "prompt.attach.remove": "นำ {{file}} ออก",
+  "prompt.attach.failed": "ไม่ได้แนบ {{file}}",
+  "prompt.attach.failed.type": "แนบได้เฉพาะรูปภาพ ไฟล์ PDF, Word, Excel และไฟล์ข้อความ",
+  "prompt.attach.failed.large": "ขีดจำกัดคือ {{limit}}",
+  "prompt.attach.failed.large-text":
+    "ไฟล์ข้อความมีขนาดได้ไม่เกิน {{limit}} ให้วางไฟล์ที่ยาวกว่านี้ในโปรเจกต์แล้วกล่าวถึงด้วย @",
+  "prompt.attach.failed.empty": "ไฟล์ว่างเปล่า",
+  "prompt.attach.failed.unreadable": "อ่านไฟล์ไม่ได้ ไม่สามารถแนบโฟลเดอร์ได้",
+  // kilocode_change end
   "prompt.images.unsupported": "จะไม่ส่งรูปภาพ: ไม่ทราบว่า {{model}} รองรับรูปภาพหรือไม่ โปรดเลือกโมเดลที่รองรับรูปภาพ", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "ปัญหาของเซสชัน",
   "prompt.mcp.provider": "MCP {{name}}",

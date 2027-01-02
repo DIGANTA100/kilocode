@@ -53,14 +53,14 @@ describe("images in the composer", () => {
 
   it("shows the note under the attached images, for the session's own model", () => {
     const source = readFileSync(path.join(webview, "src/components/chat/PromptInput.tsx"), "utf8")
-    const images = source.indexOf('<div class="image-attachments">')
+    const images = source.indexOf("<AttachmentList")
     const note = source.indexOf("<ImageSupportNote")
     const input = source.indexOf('<div class="prompt-input-wrapper">')
     expect(images).toBeGreaterThan(0)
     expect(note).toBeGreaterThan(images)
     expect(input).toBeGreaterThan(note)
     const jsx = source.slice(note, source.indexOf("/>", note))
-    expect(jsx).toContain("images={imageAttach.images().length}")
+    expect(jsx).toContain("images={imageAttach.images().filter((file) => isImage(file.mime)).length}")
     expect(jsx).toContain("model={provider.findModel(session.selected(sid()))}")
   })
 })
