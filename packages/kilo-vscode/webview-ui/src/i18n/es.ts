@@ -481,11 +481,10 @@ export const dict = {
   "settings.indexing.showButton.title": "Mostrar el botón cuando la indexación está desactivada",
   "settings.indexing.showButton.description":
     "Muestra el botón de indexación debajo del campo de entrada mientras la indexación esté desactivada. Si el botón está oculto, abre Configuración > Indexación para activar la indexación.",
-  "settings.indexing.globalEnable.title": "Habilitar globalmente",
-  "settings.indexing.globalEnable.description": "Habilitar la indexación para cada área de trabajo.",
-  "settings.indexing.projectEnable.title": "Habilitar para este proyecto",
-  "settings.indexing.projectEnable.description":
-    "Habilitar la indexación para esta área de trabajo cuando la indexación global está desactivada.",
+  "settings.indexing.scope.title": "Guardar estos ajustes para",
+  "settings.indexing.scope.global": "Los ajustes de abajo valen para todos los proyectos.",
+  "settings.indexing.scope.project":
+    "Los ajustes de abajo valen solo para este proyecto y tienen prioridad sobre los globales.",
   "settings.indexing.provider.title": "Proveedor de embeddings",
   "settings.indexing.provider.description":
     "Elige el proveedor utilizado para generar embeddings para búsqueda semántica.",

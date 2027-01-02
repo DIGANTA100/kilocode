@@ -16,9 +16,9 @@ type Scope = (typeof SCOPES)[number]
 
 /** CannonBolt AG-025: what happens to a command, strictest first. */
 const SAFETY = [
-  { id: "never", icon: "circle-ban-sign" },
-  { id: "asks", icon: "warning" },
-  { id: "rules", icon: "sliders" },
+  { id: "never", icon: "circle-ban-sign", title: "settings.autoApprove.safety.never.title" },
+  { id: "asks", icon: "warning", title: "settings.autoApprove.safety.asks.title" },
+  { id: "rules", icon: "sliders", title: "settings.autoApprove.safety.rules.title" },
 ] as const
 
 const AutoApproveTab: Component = () => {
@@ -92,10 +92,10 @@ const AutoApproveTab: Component = () => {
       <dl data-component="command-safety">
         <For each={SAFETY}>
           {(item) => (
-            <div data-slot="command-safety-item" data-kind={item.id}>
+            <div data-slot="command-safety-item" data-kind={item.id} data-search-label={language.t(item.title)}>
               <dt>
                 <Icon name={item.icon} size="small" />
-                {language.t(`settings.autoApprove.safety.${item.id}.title`)}
+                {language.t(item.title)}
               </dt>
               <dd>{language.t(`settings.autoApprove.safety.${item.id}.description`)}</dd>
             </div>

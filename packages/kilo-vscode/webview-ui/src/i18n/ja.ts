@@ -481,11 +481,9 @@ export const dict = {
   "settings.indexing.showButton.description":
     "インデックス作成がオフの間、プロンプトの下にインデックス作成ボタンを表示します。ボタンが非表示の場合は、設定 > インデックス作成を開いてインデックス作成を有効にしてください。",
   "settings.indexing.enable.title": "インデックスを有効にする",
-  "settings.indexing.globalEnable.title": "グローバルで有効にする",
-  "settings.indexing.globalEnable.description": "すべてのワークスペースでインデックス作成を有効にします。",
-  "settings.indexing.projectEnable.title": "このプロジェクトで有効にする",
-  "settings.indexing.projectEnable.description":
-    "グローバルなインデックス作成がオフの場合に、このワークスペースでのインデックス作成を有効にします。",
+  "settings.indexing.scope.title": "これらの設定の保存先",
+  "settings.indexing.scope.global": "以下の設定はすべてのプロジェクトに適用されます。",
+  "settings.indexing.scope.project": "以下の設定はこのプロジェクトにのみ適用され、グローバル設定より優先されます。",
   "settings.indexing.lancedbDirectory.description": "ローカルLanceDBストアのオプションのディレクトリ。",
   "settings.indexing.lancedbDirectory.placeholder": "デフォルトの場合は空のままにする",
   "settings.indexing.lancedbDirectory.title": "LanceDBディレクトリ",

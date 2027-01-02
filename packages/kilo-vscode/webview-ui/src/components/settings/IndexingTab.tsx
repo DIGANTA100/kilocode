@@ -28,8 +28,6 @@ import {
   indexingConfig,
   indexingConsented,
   indexingDescription,
-  indexingEnabled,
-  indexingEnabledInherited,
   indexingInheritance,
   indexingSource,
   indexingUpdate,
@@ -103,72 +101,39 @@ function providerFields(provider: ProviderId | undefined): Array<{ key: string; 
   return []
 }
 
-/** Config scope switcher plus the scope-derived enable switch. */
-const ScopeRows: Component<{
+// kilocode_change start - CannonBolt: Kilo's "Enable globally" and "Enable for this project" did nothing here. In the
+// editor only the consent above starts and stops indexing, project by project.
+/** Where the settings below are saved. */
+const ScopeRow: Component<{
   scope: IndexingScope
-  enabled: boolean
-  inherited: boolean
-  t: (key: string) => string
-  tag: () => string | undefined
+  t: ReturnType<typeof useLanguage>["t"]
   onScope: (next: IndexingScope) => void
-  onEnabled: (next: boolean) => void
-}> = (props) => {
-  const scope = () => props.scope
-  const language = { t: props.t }
-  const enabled = () => props.enabled
-  const inherited = () => props.inherited
-  const changeScope = props.onScope
-  const saveEnabled = props.onEnabled
-  const tag = props.tag
-  return (
-    <>
-      <SettingsRow
-        title="Configuration scope"
-        description={
-          scope() === "global"
-            ? language.t("settings.indexing.globalEnable.description")
-            : language.t("settings.indexing.projectEnable.description")
-        }
+}> = (props) => (
+  <SettingsRow
+    title={props.t("settings.indexing.scope.title")}
+    description={props.t(
+      props.scope === "global" ? "settings.indexing.scope.global" : "settings.indexing.scope.project",
+    )}
+  >
+    <div style={{ display: "flex", gap: "8px" }}>
+      <Button
+        variant={props.scope === "global" ? "primary" : "secondary"}
+        size="small"
+        onClick={() => props.onScope("global")}
       >
-        <div style={{ display: "flex", gap: "8px" }}>
-          <Button
-            variant={scope() === "global" ? "primary" : "secondary"}
-            size="small"
-            onClick={() => changeScope("global")}
-          >
-            {language.t("settings.config.scope.global")}
-          </Button>
-          <Button
-            variant={scope() === "project" ? "primary" : "secondary"}
-            size="small"
-            onClick={() => changeScope("project")}
-          >
-            {language.t("settings.config.scope.local")}
-          </Button>
-        </div>
-      </SettingsRow>
-      <SettingsRow
-        title={
-          scope() === "global"
-            ? language.t("settings.indexing.globalEnable.title")
-            : language.t("settings.indexing.projectEnable.title")
-        }
-        description={
-          inherited()
-            ? `Inherited from global config (${enabled() ? "on" : "off"}) until a project value is saved.`
-            : language.t("settings.indexing.enable.description")
-        }
-        tag={tag}
+        {props.t("settings.config.scope.global")}
+      </Button>
+      <Button
+        variant={props.scope === "project" ? "primary" : "secondary"}
+        size="small"
+        onClick={() => props.onScope("project")}
       >
-        <Switch checked={enabled()} onChange={saveEnabled} hideLabel>
-          {scope() === "global"
-            ? language.t("settings.indexing.globalEnable.title")
-            : language.t("settings.indexing.projectEnable.title")}
-        </Switch>
-      </SettingsRow>
-    </>
-  )
-}
+        {props.t("settings.config.scope.local")}
+      </Button>
+    </div>
+  </SettingsRow>
+)
+// kilocode_change end
 
 const IndexingTab: Component = () => {
   const { globalConfig, projectConfig, settings, updateGlobalConfig, updateProjectConfig, updateSetting } = useConfig()
@@ -189,8 +154,6 @@ const IndexingTab: Component = () => {
   const projectCfg = createMemo<IndexingConfig>(() => projectConfig().indexing ?? {})
   const raw = createMemo<IndexingConfig>(() => (scope() === "global" ? globalCfg() : projectCfg()))
   const cfg = createMemo<IndexingConfig>(() => indexingConfig(scope(), globalCfg(), projectCfg()))
-  const enabled = createMemo(() => indexingEnabled(scope(), globalCfg(), projectCfg()))
-  const inherited = createMemo(() => indexingEnabledInherited(scope(), globalCfg(), projectCfg()))
   const projects = createMemo(() => (settings()["indexing.projects"] as Project[] | undefined) ?? [])
   const projectId = createMemo(() => settings()["indexing.projectId"] as string | undefined)
   const project = createMemo(() => projects().find((item) => item.id === projectId()))
@@ -283,19 +246,6 @@ const IndexingTab: Component = () => {
     // The user agrees to the addresses on the screen, no others.
     const agree = granted ? (destinations()?.agree ?? []) : []
     vscode.postMessage({ type: "setIndexingConsent", projectId: id, enabled: granted, agree, retry })
-  }
-
-  const saveEnabled = (next: boolean) => {
-    if (next && !cfg().provider && kiloAvailable()) {
-      updateIndexing({
-        enabled: next,
-        provider: "kilo",
-        model: knownKiloModel(cfg().model) ?? (kiloDefault() || null),
-        dimension: null,
-      })
-      return
-    }
-    updateIndexing({ enabled: next })
   }
 
   const saveModel = (value: string) => {
@@ -435,15 +385,6 @@ const IndexingTab: Component = () => {
             {language.t("settings.indexing.enable.title")}
           </Switch>
         </SettingsRow>
-        <ScopeRows
-          scope={scope()}
-          enabled={enabled()}
-          inherited={inherited()}
-          t={language.t}
-          tag={() => tag(scope(), [["enabled"]])}
-          onScope={changeScope}
-          onEnabled={saveEnabled}
-        />
         <SettingsRow
           title={language.t("settings.indexing.showButton.title")}
           description={language.t("settings.indexing.showButton.description")}
@@ -460,6 +401,7 @@ const IndexingTab: Component = () => {
       </Card>
 
       <Card>
+        <ScopeRow scope={scope()} t={language.t} onScope={changeScope} />
         <SettingsRow
           title={language.t("settings.indexing.provider.title")}
           description={description(language.t("settings.indexing.provider.description"), [["provider"]])}

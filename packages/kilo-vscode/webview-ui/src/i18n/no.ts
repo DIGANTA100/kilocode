@@ -993,11 +993,10 @@ export const dict = {
   "settings.indexing.showButton.title": "Vis knappen når indeksering er slått av",
   "settings.indexing.showButton.description":
     "Vis indekseringsknappen under ledeteksten mens indeksering er slått av. Hvis knappen er skjult, åpner du Innstillinger > Indeksering for å aktivere indeksering.",
-  "settings.indexing.globalEnable.title": "Aktiver globalt",
-  "settings.indexing.globalEnable.description": "Aktiver indeksering for hvert arbeidsområde.",
-  "settings.indexing.projectEnable.title": "Aktiver for dette prosjektet",
-  "settings.indexing.projectEnable.description":
-    "Aktiver indeksering for dette arbeidsområdet når global indeksering er slått av.",
+  "settings.indexing.scope.title": "Lagre disse innstillingene for",
+  "settings.indexing.scope.global": "Innstillingene nedenfor gjelder for alle prosjekter.",
+  "settings.indexing.scope.project":
+    "Innstillingene nedenfor gjelder bare for dette prosjektet og går foran de globale.",
   "settings.indexing.provider.title": "Embedding-leverandør",
   "settings.indexing.provider.description": "Velg leverandøren som brukes til å generere embeddings for semantisk søk.",
   "settings.indexing.kiloModel.title": "CannonBolt-modellforhåndsvalg",

@@ -476,11 +476,10 @@ export const dict = {
   "settings.indexing.showButton.title": "Vis knappen, når indeksering er slået fra",
   "settings.indexing.showButton.description":
     "Vis indekseringsknappen under promptfeltet, mens indeksering er slået fra. Hvis knappen er skjult, skal du åbne Indstillinger > Indeksering for at slå indeksering til.",
-  "settings.indexing.globalEnable.title": "Aktivér globalt",
-  "settings.indexing.globalEnable.description": "Aktivér indeksering for alle arbejdsområder.",
-  "settings.indexing.projectEnable.title": "Aktivér for dette projekt",
-  "settings.indexing.projectEnable.description":
-    "Aktivér indeksering for dette arbejdsområde, når global indeksering er slået fra.",
+  "settings.indexing.scope.title": "Gem disse indstillinger for",
+  "settings.indexing.scope.global": "Indstillingerne nedenfor gælder for alle projekter.",
+  "settings.indexing.scope.project":
+    "Indstillingerne nedenfor gælder kun for dette projekt og går forud for de globale.",
   "settings.indexing.provider.title": "Embedding-udbyder",
   "settings.indexing.provider.description":
     "Vælg udbyderen, der bruges til at generere embeddings til semantisk søgning.",

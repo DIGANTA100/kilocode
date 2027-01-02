@@ -761,11 +761,10 @@ export const dict = {
   "settings.indexing.showButton.title": "Exibir o botão quando a indexação estiver desativada",
   "settings.indexing.showButton.description":
     "Exiba o botão de indexação abaixo do campo de entrada enquanto a indexação estiver desativada. Se o botão estiver oculto, abra Configurações > Indexação para ativar a indexação.",
-  "settings.indexing.globalEnable.title": "Habilitar globalmente",
-  "settings.indexing.globalEnable.description": "Habilitar indexação para todos os workspaces.",
-  "settings.indexing.projectEnable.title": "Habilitar para este projeto",
-  "settings.indexing.projectEnable.description":
-    "Habilitar indexação para este workspace quando a indexação global estiver desativada.",
+  "settings.indexing.scope.title": "Salvar estas configurações para",
+  "settings.indexing.scope.global": "As configurações abaixo valem para todos os projetos.",
+  "settings.indexing.scope.project":
+    "As configurações abaixo valem só para este projeto e têm prioridade sobre as globais.",
   "settings.indexing.provider.title": "Provedor de embedding",
   "settings.indexing.provider.description": "Escolha o provedor usado para gerar embeddings para busca semântica.",
   "settings.indexing.kiloModel.title": "Predefinição de modelo do CannonBolt",

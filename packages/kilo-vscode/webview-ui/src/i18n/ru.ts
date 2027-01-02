@@ -475,11 +475,9 @@ export const dict = {
   "settings.indexing.showButton.title": "Показывать кнопку, когда индексация отключена",
   "settings.indexing.showButton.description":
     "Показывать кнопку индексации под полем ввода, пока индексация отключена. Если кнопка скрыта, откройте «Настройки > Индексация», чтобы включить индексацию.",
-  "settings.indexing.globalEnable.title": "Включить глобально",
-  "settings.indexing.globalEnable.description": "Включить индексирование для каждого рабочего пространства.",
-  "settings.indexing.projectEnable.title": "Включить для этого проекта",
-  "settings.indexing.projectEnable.description":
-    "Включить индексирование для этого рабочего пространства, если глобальное индексирование отключено.",
+  "settings.indexing.scope.title": "Сохранять эти настройки для",
+  "settings.indexing.scope.global": "Настройки ниже действуют для всех проектов.",
+  "settings.indexing.scope.project": "Настройки ниже действуют только для этого проекта и важнее глобальных.",
   "settings.indexing.status.title": "Статус",
   "settings.indexing.provider.title": "Провайдер эмбеддингов",
   "settings.indexing.provider.description": "Выберите провайдера для генерации эмбеддингов при семантическом поиске.",

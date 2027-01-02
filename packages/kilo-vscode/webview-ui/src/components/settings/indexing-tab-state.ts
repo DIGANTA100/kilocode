@@ -131,11 +131,3 @@ export function indexingConsented(consent: boolean, agreed: readonly string[], d
   return (destinations?.agree ?? []).every((item) => agreed.includes(item))
 }
 // kilocode_change end
-
-export function indexingEnabled(scope: IndexingScope, global: IndexingConfig, project: IndexingConfig) {
-  return indexingConfig(scope, global, project).enabled === true
-}
-
-export function indexingEnabledInherited(scope: IndexingScope, global: IndexingConfig, project: IndexingConfig) {
-  return indexingInheritance(scope, global, project, [["enabled"]]) === "inherited"
-}

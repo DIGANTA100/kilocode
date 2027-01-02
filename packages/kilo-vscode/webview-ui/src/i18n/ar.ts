@@ -738,10 +738,9 @@ export const dict = {
   "settings.indexing.showButton.title": "إظهار الزر عند تعطيل الفهرسة",
   "settings.indexing.showButton.description":
     "إظهار زر الفهرسة أسفل حقل الإدخال عندما تكون الفهرسة معطلة. إذا كان الزر مخفيًا، فافتح الإعدادات > الفهرسة لتفعيل الفهرسة.",
-  "settings.indexing.globalEnable.title": "تمكين عام",
-  "settings.indexing.globalEnable.description": "تمكين الفهرسة لكل مساحة عمل.",
-  "settings.indexing.projectEnable.title": "تمكين لهذا المشروع",
-  "settings.indexing.projectEnable.description": "تمكين الفهرسة لمساحة العمل هذه عندما تكون الفهرسة العامة متوقفة.",
+  "settings.indexing.scope.title": "حفظ هذه الإعدادات لـ",
+  "settings.indexing.scope.global": "تنطبق الإعدادات أدناه على كل المشاريع.",
+  "settings.indexing.scope.project": "تنطبق الإعدادات أدناه على هذا المشروع فقط ولها الأولوية على الإعدادات العامة.",
   "settings.indexing.provider.title": "موفر التضمين",
   "settings.indexing.provider.description": "اختر الموفر المستخدم لإنشاء التضمينات للبحث الدلالي.",
   "settings.indexing.kiloModel.title": "إعداد مسبق لنموذج CannonBolt",
