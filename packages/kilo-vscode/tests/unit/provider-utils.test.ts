@@ -1,5 +1,11 @@
 import { describe, it, expect } from "bun:test"
-import { flattenModels, findModel, isModelValid } from "../../webview-ui/src/context/provider-utils"
+import {
+  flattenModels,
+  findModel,
+  isModelValid,
+  isServed,
+  directModels,
+} from "../../webview-ui/src/context/provider-utils"
 import type { Provider } from "../../webview-ui/src/types/messages"
 
 function makeProvider(id: string, name: string, modelIds: string[]): Provider {
@@ -101,3 +107,41 @@ describe("isModelValid", () => {
     expect(isModelValid(providers, ["openai"], { providerID: "openai", modelID: "missing" })).toBe(false)
   })
 })
+
+// kilocode_change start - CannonBolt: pickers list only models that can answer
+describe("models on the Gateway-Lite route", () => {
+  const model = (id: string) => ({ id, name: id })
+  const list = (...ids: string[]) => Object.fromEntries(ids.map((id) => [id, model(id)]))
+  const provider = (id: string, name: string, ...ids: string[]) => ({ id, name, models: list(...ids) })
+  const local = {
+    kilo: provider("kilo", "CannonBolt Gateway", "auto-max", "kilo-auto/small", "groq/llama", "aion-labs/aion-3.5"),
+    cannonbolt: provider("cannonbolt", "CannonBolt Gateway-Lite", "groq/llama"),
+  } as unknown as Record<string, Provider>
+
+  it("keeps the default and what Gateway-Lite serves, and drops the public catalog", () => {
+    const served = Object.keys(local.kilo!.models).filter((id) => isServed(local, "kilo", id))
+    expect(served).toEqual(["auto-max", "groq/llama"])
+    // A saved choice that another model used to answer falls back to the default.
+    expect(isModelValid(local, [], { providerID: "kilo", modelID: "aion-labs/aion-3.5" })).toBe(false)
+    expect(isModelValid(local, [], { providerID: "kilo", modelID: "auto-max" })).toBe(true)
+  })
+
+  it("leaves every other provider alone", () => {
+    const direct = { kilo: provider("kilo", "Kilo Gateway", "aion-labs/aion-3.5") } as unknown as typeof local
+    expect(isServed(direct, "kilo", "aion-labs/aion-3.5")).toBe(true)
+    expect(isServed(local, "anthropic", "claude")).toBe(true)
+  })
+
+  it("finds the models of providers the agent is connected to by itself", () => {
+    const more = { ...local, google: provider("google", "Google", "gemini-3"), groq: provider("groq", "Groq", "llama") }
+    const all = flattenModels(more as unknown as typeof local)
+    expect(directModels(all, ["kilo", "cannonbolt", "google"]).map((item) => item.id)).toEqual(["gemini-3"])
+    expect(directModels(all, ["kilo"])).toEqual([])
+    const speech = all.map((item) => ({
+      ...item,
+      capabilities: { reasoning: false, toolcall: item.id !== "gemini-3" },
+    }))
+    expect(directModels(speech, ["google", "groq"]).map((item) => item.id)).toEqual(["llama"])
+  })
+})
+// kilocode_change end

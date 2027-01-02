@@ -1,5 +1,6 @@
 import { isImageAttachment } from "@/util/media"
 import { Image } from "@/image/image"
+import * as Extract from "@/kilocode/tool/read-extract"
 
 export namespace KiloAttachment {
   /**
@@ -17,6 +18,38 @@ export namespace KiloAttachment {
   export type Kind = "raster" | "markup" | "other"
 
   const MARKUP_MIMES = new Set(["image/svg+xml"])
+
+  /** Office files whose text the read tool can take, by mime, with the extension it knows them by. */
+  const DOCUMENTS = new Map([
+    ["application/vnd.openxmlformats-officedocument.wordprocessingml.document", ".docx"],
+    ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ".xlsx"],
+    ["application/vnd.oasis.opendocument.spreadsheet", ".ods"],
+  ])
+  /** Characters of one attached document in a message: about 50,000 tokens. */
+  const MAX_DOCUMENT_CHARS = 200_000
+
+  /** A Word or Excel file: no model takes the file itself, so its text is sent in its place. */
+  export function document(mime: string) {
+    return DOCUMENTS.has(mime)
+  }
+
+  /** The text of an attached Word or Excel file. Never throws: a damaged file says so in its place. */
+  export async function documentText(part: { mime: string; url: string; filename?: string }): Promise<string> {
+    const extension = DOCUMENTS.get(part.mime) ?? ""
+    const name = part.filename ?? "document"
+    const file = name.toLowerCase().endsWith(extension) ? name : name + extension
+    const data = Buffer.from(part.url.slice(part.url.indexOf(",") + 1), "base64")
+    try {
+      const chunks: string[] = []
+      for await (const chunk of (await Extract.open(file, data)) ?? []) chunks.push(String(chunk))
+      const text = chunks.join("")
+      if (!text.trim()) return "(The file holds no text.)"
+      if (text.length <= MAX_DOCUMENT_CHARS) return text
+      return `${text.slice(0, MAX_DOCUMENT_CHARS)}\n\n(The text was cut here: the file is longer than fits in one message.)`
+    } catch (error) {
+      return `(The file could not be read: ${error instanceof Error ? error.message : String(error)})`
+    }
+  }
 
   export function classify(mime: string): Kind {
     if (MARKUP_MIMES.has(mime)) return "markup"

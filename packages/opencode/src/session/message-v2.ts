@@ -39,6 +39,8 @@ import { Snapshot } from "@/snapshot" // kilocode_change
 import { SessionNetwork } from "./network" // kilocode_change
 import { CodexAuthExpiredError } from "@/kilocode/provider/codex-refresh" // kilocode_change
 import { KiloSessionMessageOrder } from "@/kilocode/session/message-order" // kilocode_change
+import { KiloAttachment } from "@/kilocode/session/attachment" // kilocode_change
+import { KiloPdf } from "@/kilocode/session/pdf-text" // kilocode_change
 import { KiloPartLifecycle } from "@/kilocode/session/part-lifecycle" // kilocode_change
 import * as TextStream from "@/kilocode/text-stream" // kilocode_change
 import { BoardNotice } from "@/kilocode/board/notice" // kilocode_change
@@ -340,6 +342,9 @@ export const toModelMessagesEffect = Effect.fnUntraced(function* (
             text: part.text,
           })
         // text/plain and directory files are converted into text parts, ignore them
+        // kilocode_change start - CannonBolt: an attached Word or Excel file already has its text beside it
+        if (part.type === "file" && KiloAttachment.document(part.mime)) continue
+        // kilocode_change end
         if (part.type === "file" && part.mime !== "text/plain" && part.mime !== "application/x-directory") {
           if (options?.stripMedia && isMedia(part.mime)) {
             userMessage.parts.push({
@@ -347,6 +352,13 @@ export const toModelMessagesEffect = Effect.fnUntraced(function* (
               text: `[Attached ${part.mime}: ${part.filename ?? "file"}]`,
             })
           } else {
+            // kilocode_change start - CannonBolt: a model that doesn't take PDF files gets their text
+            const pdf = yield* Effect.promise(() => KiloPdf.replace(part, model))
+            if (pdf !== undefined) {
+              userMessage.parts.push({ type: "text", text: pdf })
+              continue
+            }
+            // kilocode_change end
             userMessage.parts.push({
               type: "file",
               url: part.url,
@@ -427,18 +439,22 @@ export const toModelMessagesEffect = Effect.fnUntraced(function* (
               ? "[Old tool result content cleared]"
               : truncateToolOutput(part.state.output, options?.toolOutputMaxChars)
             // kilocode_change start
-            const text = BoardNotice.output(outputText, part.state.time.compacted ? undefined : part.state.metadata)
+            const noticed = BoardNotice.output(outputText, part.state.time.compacted ? undefined : part.state.metadata)
             // kilocode_change end
             // kilocode_change start — do not replay send_file delivery attachments to the model;
             // they are mobile delivery artifacts (up to 4 MiB base64), not model context.
             // generate_image attachments are display copies of the saved file, not model context.
-            const attachments =
+            const delivered =
               part.state.time.compacted ||
               options?.stripMedia ||
               part.tool === "send_file" ||
               part.tool === "generate_image"
                 ? []
                 : (part.state.attachments ?? [])
+            // CannonBolt: a model that doesn't take PDF files gets their text in the tool's answer
+            const pdfs = yield* Effect.promise(() => Promise.all(delivered.map((file) => KiloPdf.replace(file, model))))
+            const attachments = delivered.filter((_, i) => pdfs[i] === undefined)
+            const text = [noticed, ...pdfs.filter((pdf) => pdf !== undefined)].join("\n\n")
             // kilocode_change end
 
             // For providers that don't support media in tool results, extract media files

@@ -215,6 +215,27 @@ export const dict = {
   "prompt.action.enhance": "Enhance prompt",
   "prompt.action.more": "More actions",
   "prompt.paste.expand": "Click to expand pasted text",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "What should we work on?",
+  "welcome.heading.project": "What should we work on in {{project}}?",
+  "prompt.suggest.label": "Ways to start",
+  "prompt.suggest.explain": "Explain how this project works",
+  "prompt.suggest.fix": "Find a bug and fix it",
+  "prompt.suggest.tests": "Write tests for the code I changed",
+  "prompt.suggest.review": "Review my changes",
+  // kilocode_change end
+  // kilocode_change start - CannonBolt: attaching files
+  "prompt.attach": "Attach files",
+  "prompt.attach.tooltip": "Attach images, PDF, Word, Excel or text files",
+  "prompt.attach.remove": "Remove {{file}}",
+  "prompt.attach.failed": "{{file}} was not attached",
+  "prompt.attach.failed.type": "Only images, PDF, Word, Excel and text files can be attached.",
+  "prompt.attach.failed.large": "The limit is {{limit}}.",
+  "prompt.attach.failed.large-text":
+    "Text files can be up to {{limit}}. Put a longer one in the project and mention it with @.",
+  "prompt.attach.failed.empty": "The file is empty.",
+  "prompt.attach.failed.unreadable": "The file could not be read. Folders can't be attached.",
+  // kilocode_change end
   "prompt.images.unsupported":
     "Images won't be sent: {{model}} isn't known to take them. Choose a model that takes images.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "Session issues",
@@ -821,7 +842,7 @@ export const dict = {
 
   "prompt.placeholder.connecting": "Connecting to server...",
   "prompt.placeholder.default": "Ask to make changes, @mention files, or run /commands...",
-  "prompt.placeholder.hint": "Ask to make changes, @mention files, or run /commands...",
+  "prompt.placeholder.hint": "Ask to make changes, @mention files, or run /commands... ({{key}} {{action}})",
   "prompt.placeholder.error": "Connection failed. Check the output panel or restart the extension.",
 
   "context.usage.sessionCost": "Session cost",

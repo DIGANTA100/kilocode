@@ -2,6 +2,8 @@ import { type Component, type JSX, For, Show } from "solid-js"
 import { Icon } from "@kilocode/kilo-ui/icon"
 import { useSession } from "../../context/session"
 import { useLanguage } from "../../context/language"
+import { useServer } from "../../context/server" // kilocode_change
+import { PromptSuggestions } from "./PromptSuggestions" // kilocode_change
 import { recentSessions } from "../../context/session-utils"
 import type { SessionInfo } from "../../types/messages"
 import { formatRelativeDate } from "../../utils/date"
@@ -34,17 +36,22 @@ export const KiloLogo = () => {
 export const WelcomeEmptyState: Component<WelcomeEmptyStateProps> = (props) => {
   const session = useSession()
   const language = useLanguage()
+  const server = useServer() // kilocode_change
   const recent = () => recentSessions(props.sessions?.() ?? session.sessions())
 
   const heading = () => {
-    const name = props.projectName?.()
-    return name ? `What should we work on in ${name}?` : "What should we work on?"
+    // kilocode_change start - CannonBolt: translated, and it names the project on its own
+    const name = props.projectName?.() ?? server.workspaceDirectory().split(/[\\/]/).filter(Boolean).pop()
+    return name ? language.t("welcome.heading.project", { project: name }) : language.t("welcome.heading")
+    // kilocode_change end
   }
 
   return (
     <div class="message-list-empty">
       <KiloLogo />
       <h2 class="cb-welcome-heading">{heading()}</h2>
+      {/* kilocode_change - CannonBolt */}
+      <PromptSuggestions />
       <Show when={recent().length > 0 && props.onSelectSession}>
         <div class="recent-sessions">
           <span class="recent-sessions-label">{language.t("session.recent")}</span>

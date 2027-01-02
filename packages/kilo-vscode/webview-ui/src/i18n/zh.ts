@@ -218,6 +218,26 @@ export const dict = {
   "prompt.action.enhance": "优化提示词",
   "prompt.action.more": "更多操作",
   "prompt.paste.expand": "点击展开粘贴的文本",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "我们要做什么？",
+  "welcome.heading.project": "我们要在 {{project}} 中做什么？",
+  "prompt.suggest.label": "开始的方式",
+  "prompt.suggest.explain": "解释这个项目是如何工作的",
+  "prompt.suggest.fix": "找出一个 bug 并修复它",
+  "prompt.suggest.tests": "为我修改的代码编写测试",
+  "prompt.suggest.review": "审查我的更改",
+  // kilocode_change end
+  // kilocode_change start - CannonBolt: attaching files
+  "prompt.attach": "附加文件",
+  "prompt.attach.tooltip": "附加图片、PDF、Word、Excel 或文本文件",
+  "prompt.attach.remove": "移除 {{file}}",
+  "prompt.attach.failed": "未能附加 {{file}}",
+  "prompt.attach.failed.type": "只能附加图片、PDF、Word、Excel 和文本文件。",
+  "prompt.attach.failed.large": "上限为 {{limit}}。",
+  "prompt.attach.failed.large-text": "文本文件最大为 {{limit}}。请将更长的文件放入项目并用 @ 提及。",
+  "prompt.attach.failed.empty": "文件为空。",
+  "prompt.attach.failed.unreadable": "无法读取该文件。不能附加文件夹。",
+  // kilocode_change end
   "prompt.images.unsupported": "图像不会发送：尚不确定 {{model}} 是否支持图像。请选择支持图像的模型。", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "会话问题",
   "prompt.mcp.provider": "{{name}} MCP",

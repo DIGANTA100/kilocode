@@ -1,3 +1,4 @@
+import { relativizeProjectPath } from "./project-path" // kilocode_change
 import {
   Component,
   createEffect,
@@ -210,22 +211,7 @@ export type PartComponent = Component<MessagePartProps>
 
 export const PART_MAPPING: Record<string, PartComponent | undefined> = {}
 
-export function relativizeProjectPath(path: string, directory?: string) {
-  if (!path) return ""
-  if (!directory) return path
-  if (directory === "/") return path
-  if (directory === "\\") return path
-
-  // Windows workspaces arrive with mixed separators (e.g. `C:\Sources/`), so compare with `/` only
-  const target = path.replaceAll("\\", "/")
-  const root = directory.replaceAll("\\", "/")
-  const trim = (value: string) => value.replace(/\/+$/, "")
-  if (trim(target) === trim(root)) return ""
-
-  const prefix = root.endsWith("/") ? root : root + "/"
-  if (!target.startsWith(prefix)) return path
-  return path.slice(directory.length)
-}
+export { relativizeProjectPath }
 
 function getDirectory(path: string | undefined) {
   const data = useData()
@@ -823,7 +809,10 @@ export function UserMessageDisplay(props: {
   const attachments = createMemo(() =>
     files()?.filter((f) => {
       const mime = f.mime
-      return mime.startsWith("image/") || mime === "application/pdf"
+      // kilocode_change - CannonBolt: an attached document or text file shows too. An @mention has a source, and
+      // context the composer adds by itself is percent-encoded.
+      const attached = !f.source && /^data:[^,]*;base64,/.test(f.url ?? "")
+      return mime.startsWith("image/") || mime === "application/pdf" || attached
     }),
   )
 
@@ -936,8 +925,10 @@ export function UserMessageDisplay(props: {
                   <Show
                     when={file.mime.startsWith("image/") && file.url}
                     fallback={
-                      <div data-slot="user-message-attachment-icon">
-                        <Icon name="folder" />
+                      // kilocode_change - CannonBolt: a document is named, not only an icon
+                      <div data-slot="user-message-attachment-file" title={file.filename}>
+                        <Icon name="file" size="small" />
+                        <span data-slot="user-message-attachment-name">{file.filename ?? file.mime}</span>
                       </div>
                     }
                   >

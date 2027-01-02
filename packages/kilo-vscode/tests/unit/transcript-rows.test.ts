@@ -99,6 +99,19 @@ describe("transcriptRows", () => {
     }
   })
 
+  // kilocode_change - CannonBolt
+  it("shows a queued message that is only an attached file", () => {
+    const file: Part = {
+      id: "f",
+      messageID: "u1",
+      type: "file",
+      mime: "text/plain",
+      url: "data:text/plain;base64,eA==",
+    }
+    const rows = transcriptRows(messageTurns([user("u1")]), lookup({ u1: [file] }), { queued: new Set(["u1"]) })
+    expect(rows).toHaveLength(1)
+  })
+
   it("shows a queued message when its visible text arrives after metadata and context", () => {
     const turns = messageTurns([user("u1")])
     const opts = { queued: new Set(["u1"]) }

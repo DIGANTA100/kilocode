@@ -126,6 +126,7 @@ import { LanguageBridge } from "../src/context/language-bridge"
 import { useLanguage } from "../src/context/language"
 import { createTabFocus } from "../src/utils/tab-navigation"
 import { label, strongest } from "../src/utils/session-activity"
+import { post } from "../src/utils/webview-message" // kilocode_change
 import { canOpenRootSession, isKnownRootSession, adjacentHint, focusChatSearch, LOCAL } from "./navigate"
 import { buildProjectNavEntries, createProjectNav } from "./project-nav"
 import {
@@ -1478,6 +1479,7 @@ const AgentManagerContent: Component = () => {
         vscode.postMessage({ type: "refreshProfile" })
       }
 
+      if (msg.type === "agentManager.homeRequest") setHomeRequest(msg.text) // kilocode_change
       if (msg.type === "agentManager.focusContextRequested") focusCtl.report()
       if (msg.type === "agentManager.revealSession") {
         if (currentProjectId() !== msg.projectId) return
@@ -1828,6 +1830,24 @@ const AgentManagerContent: Component = () => {
       vscode.postMessage({ type: "agentManager.addSessionToWorktree", worktreeId: sel })
     }
   }
+  // kilocode_change start - CannonBolt: a request from the Home page gets a session of its own; an open empty one is reused.
+  // It waits until the page has put back the tabs of the last time, which would take its place.
+  const [homeRequest, setHomeRequest] = createSignal<string | undefined>()
+  createEffect(() => {
+    const text = homeRequest()
+    if (text === undefined || !loaded()) return
+    setHomeRequest(undefined)
+    untrack(() => {
+      closeHistory()
+      setReviewActive(false)
+      if (selection() !== LOCAL) selectLocal()
+      terms.setActiveId(undefined)
+      if (!activePendingId()) addPendingTab()
+      queueMicrotask(() => post({ type: "appendChatBoxMessage", text }))
+      requestChatFocus()
+    })
+  })
+  // kilocode_change end
   const selectChatSession = (id: string) => {
     if (addSessionToCurrentWorktree(id)) return
     if (localSessionIDs().includes(id)) {

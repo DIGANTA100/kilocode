@@ -196,6 +196,27 @@ export const dict = {
   "prompt.action.enhance": "Migliora prompt",
   "prompt.action.more": "Altre azioni",
   "prompt.paste.expand": "Fai clic per espandere il testo incollato",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "Su cosa lavoriamo?",
+  "welcome.heading.project": "Su cosa lavoriamo in {{project}}?",
+  "prompt.suggest.label": "Modi per iniziare",
+  "prompt.suggest.explain": "Spiega come funziona questo progetto",
+  "prompt.suggest.fix": "Trova un bug e correggilo",
+  "prompt.suggest.tests": "Scrivi i test per il codice che ho modificato",
+  "prompt.suggest.review": "Rivedi le mie modifiche",
+  // kilocode_change end
+  // kilocode_change start - CannonBolt: attaching files
+  "prompt.attach": "Allega file",
+  "prompt.attach.tooltip": "Allega immagini o file PDF, Word, Excel o di testo",
+  "prompt.attach.remove": "Rimuovi {{file}}",
+  "prompt.attach.failed": "{{file}} non è stato allegato",
+  "prompt.attach.failed.type": "Si possono allegare solo immagini e file PDF, Word, Excel e di testo.",
+  "prompt.attach.failed.large": "Il limite è {{limit}}.",
+  "prompt.attach.failed.large-text":
+    "I file di testo possono arrivare a {{limit}}. Metti un file più lungo nel progetto e menzionalo con @.",
+  "prompt.attach.failed.empty": "Il file è vuoto.",
+  "prompt.attach.failed.unreadable": "Impossibile leggere il file. Le cartelle non si possono allegare.",
+  // kilocode_change end
   "prompt.images.unsupported":
     "Le immagini non verranno inviate: non è noto se {{model}} le accetti. Scegli un modello che accetti immagini.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "Problemi della sessione",

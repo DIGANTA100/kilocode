@@ -218,6 +218,27 @@ export const dict = {
   "prompt.action.enhance": "Forbedr prompt",
   "prompt.action.more": "Flere handlinger",
   "prompt.paste.expand": "Klik for at udvide den indsatte tekst",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "Hvad skal vi arbejde på?",
+  "welcome.heading.project": "Hvad skal vi arbejde på i {{project}}?",
+  "prompt.suggest.label": "Måder at starte på",
+  "prompt.suggest.explain": "Forklar, hvordan dette projekt fungerer",
+  "prompt.suggest.fix": "Find en fejl, og ret den",
+  "prompt.suggest.tests": "Skriv tests til den kode, jeg har ændret",
+  "prompt.suggest.review": "Gennemgå mine ændringer",
+  // kilocode_change end
+  // kilocode_change start - CannonBolt: attaching files
+  "prompt.attach": "Vedhæft filer",
+  "prompt.attach.tooltip": "Vedhæft billeder, PDF-, Word-, Excel- eller tekstfiler",
+  "prompt.attach.remove": "Fjern {{file}}",
+  "prompt.attach.failed": "{{file}} blev ikke vedhæftet",
+  "prompt.attach.failed.type": "Kun billeder, PDF-, Word-, Excel- og tekstfiler kan vedhæftes.",
+  "prompt.attach.failed.large": "Grænsen er {{limit}}.",
+  "prompt.attach.failed.large-text":
+    "Tekstfiler kan være op til {{limit}}. Læg en længere fil i projektet, og nævn den med @.",
+  "prompt.attach.failed.empty": "Filen er tom.",
+  "prompt.attach.failed.unreadable": "Filen kunne ikke læses. Mapper kan ikke vedhæftes.",
+  // kilocode_change end
   "prompt.images.unsupported":
     "Billeder sendes ikke: det vides ikke, om {{model}} understøtter dem. Vælg en model, der understøtter billeder.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "Sessionsproblemer",

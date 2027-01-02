@@ -1,6 +1,32 @@
+import { GATEWAY_ROUTE_NAME, KILO_AUTO, KILO_PROVIDER_ID } from "../../../src/shared/provider-model" // kilocode_change
 import type { Provider, ProviderModel, ModelSelection } from "../types/messages"
 
 export type EnrichedModel = ProviderModel & { providerID: string; providerName: string }
+
+// kilocode_change start - CannonBolt: only models that can answer
+/**
+ * Whether a model of the "kilo" provider is one Gateway-Lite serves. The provider also carries a public catalog of
+ * hundreds of models; on the Gateway-Lite route, asking for one of those quietly got an answer from another model.
+ */
+export function isServed(providers: Record<string, Provider>, providerID: string, modelID: string): boolean {
+  if (providerID !== KILO_PROVIDER_ID || providers[KILO_PROVIDER_ID]?.name !== GATEWAY_ROUTE_NAME) return true
+  return modelID === KILO_AUTO.modelID || !!providers.cannonbolt?.models[modelID]
+}
+
+/**
+ * Models of a provider the agent is connected to by itself, such as a key in the environment: not through Gateway-Lite.
+ * One known to call no tools (embeddings, speech, pictures) can't do an agent's work.
+ */
+export function directModels(models: EnrichedModel[], connected: string[]): EnrichedModel[] {
+  return models.filter(
+    (model) =>
+      model.providerID !== KILO_PROVIDER_ID &&
+      model.providerID !== "cannonbolt" &&
+      connected.includes(model.providerID) &&
+      model.capabilities?.toolcall !== false,
+  )
+}
+// kilocode_change end
 
 /**
  * Flatten a provider map into a list of models enriched with provider info.
@@ -46,5 +72,5 @@ export function isModelValid(
   const provider = providers[selection.providerID]
   if (!provider) return false
   if (selection.providerID !== "kilo" && !connected.includes(selection.providerID)) return false
-  return !!provider.models[selection.modelID]
+  return !!provider.models[selection.modelID] && isServed(providers, selection.providerID, selection.modelID) // kilocode_change
 }

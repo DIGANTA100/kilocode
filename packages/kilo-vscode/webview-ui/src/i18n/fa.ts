@@ -220,6 +220,27 @@ export const dict = {
   "prompt.action.enhance": "بهبود پرامپت",
   "prompt.action.more": "اقدامات بیشتر",
   "prompt.paste.expand": "برای بازکردن متن جایگذاری‌شده کلیک کنید",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "روی چه چیزی کار کنیم؟",
+  "welcome.heading.project": "در {{project}} روی چه چیزی کار کنیم؟",
+  "prompt.suggest.label": "راه‌های شروع",
+  "prompt.suggest.explain": "توضیح بده این پروژه چطور کار می‌کند",
+  "prompt.suggest.fix": "یک باگ پیدا کن و رفعش کن",
+  "prompt.suggest.tests": "برای کدی که تغییر دادم تست بنویس",
+  "prompt.suggest.review": "تغییرات من را بررسی کن",
+  // kilocode_change end
+  // kilocode_change start - CannonBolt: attaching files
+  "prompt.attach": "پیوست فایل",
+  "prompt.attach.tooltip": "پیوست تصویر، فایل PDF، Word، Excel یا متنی",
+  "prompt.attach.remove": "حذف {{file}}",
+  "prompt.attach.failed": "{{file}} پیوست نشد",
+  "prompt.attach.failed.type": "فقط تصویر و فایل‌های PDF، Word، Excel و متنی را می‌توان پیوست کرد.",
+  "prompt.attach.failed.large": "حداکثر اندازه {{limit}} است.",
+  "prompt.attach.failed.large-text":
+    "فایل متنی می‌تواند تا {{limit}} باشد. فایل بلندتر را در پروژه بگذارید و با @ به آن اشاره کنید.",
+  "prompt.attach.failed.empty": "فایل خالی است.",
+  "prompt.attach.failed.unreadable": "فایل خوانده نشد. پوشه‌ها را نمی‌توان پیوست کرد.",
+  // kilocode_change end
   "prompt.images.unsupported":
     "تصاویر ارسال نمی‌شوند: مشخص نیست {{model}} از آن‌ها پشتیبانی کند. مدلی را انتخاب کنید که از تصویر پشتیبانی می‌کند.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "مشکلات نشست",

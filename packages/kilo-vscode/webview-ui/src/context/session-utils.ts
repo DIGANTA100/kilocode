@@ -1,3 +1,4 @@
+import { isAttachedFile } from "../utils/read-attachment" // kilocode_change
 import { reconcile } from "solid-js/store"
 import type {
   FileAttachment,
@@ -97,7 +98,7 @@ export interface RevertPromptState {
 
 /**
  * Extract the prompt content of a user message for restoration into the input
- * box after a revert. Inline images are returned as data URLs so PromptInput
+ * box after a revert. Inline files are returned as data URLs so PromptInput
  * can re-attach them without re-uploading.
  */
 export function revertPromptState(parts: readonly Part[]): RevertPromptState {
@@ -125,7 +126,8 @@ export function revertPromptState(parts: readonly Part[]): RevertPromptState {
         updated: 0,
       })),
     images: files
-      .filter((p) => p.mime.startsWith("image/") && p.url.startsWith("data:"))
+      // kilocode_change - CannonBolt: attached documents and text files come back too
+      .filter((p) => (p.mime.startsWith("image/") && p.url.startsWith("data:")) || isAttachedFile(p))
       .map((p) => ({ dataUrl: p.url, mime: p.mime, filename: p.filename })),
     review: feedback.flatMap((p) => p.review?.comments ?? []),
     browser: feedback.flatMap((p) => p.browserFeedback?.references ?? []),

@@ -219,6 +219,27 @@ export const dict = {
   "prompt.action.enhance": "Ulepsz prompt",
   "prompt.action.more": "Więcej akcji",
   "prompt.paste.expand": "Kliknij, aby rozwinąć wklejony tekst",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "Nad czym pracujemy?",
+  "welcome.heading.project": "Nad czym pracujemy w {{project}}?",
+  "prompt.suggest.label": "Od czego zacząć",
+  "prompt.suggest.explain": "Wyjaśnij, jak działa ten projekt",
+  "prompt.suggest.fix": "Znajdź błąd i go napraw",
+  "prompt.suggest.tests": "Napisz testy do zmienionego przeze mnie kodu",
+  "prompt.suggest.review": "Przejrzyj moje zmiany",
+  // kilocode_change end
+  // kilocode_change start - CannonBolt: attaching files
+  "prompt.attach": "Załącz pliki",
+  "prompt.attach.tooltip": "Załącz obrazy lub pliki PDF, Word, Excel albo tekstowe",
+  "prompt.attach.remove": "Usuń {{file}}",
+  "prompt.attach.failed": "Nie załączono pliku {{file}}",
+  "prompt.attach.failed.type": "Można załączać tylko obrazy oraz pliki PDF, Word, Excel i tekstowe.",
+  "prompt.attach.failed.large": "Limit wynosi {{limit}}.",
+  "prompt.attach.failed.large-text":
+    "Pliki tekstowe mogą mieć do {{limit}}. Dłuższy plik umieść w projekcie i wspomnij go przez @.",
+  "prompt.attach.failed.empty": "Plik jest pusty.",
+  "prompt.attach.failed.unreadable": "Nie udało się odczytać pliku. Nie można załączać folderów.",
+  // kilocode_change end
   "prompt.images.unsupported":
     "Obrazy nie zostaną wysłane: nie wiadomo, czy {{model}} je obsługuje. Wybierz model, który obsługuje obrazy.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "Problemy sesji",

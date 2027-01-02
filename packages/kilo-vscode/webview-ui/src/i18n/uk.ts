@@ -219,6 +219,27 @@ export const dict = {
   "prompt.action.enhance": "Покращити запит",
   "prompt.action.more": "Інші дії",
   "prompt.paste.expand": "Натисніть, щоб розгорнути вставлений текст",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "Над чим попрацюємо?",
+  "welcome.heading.project": "Над чим попрацюємо в {{project}}?",
+  "prompt.suggest.label": "З чого почати",
+  "prompt.suggest.explain": "Поясни, як працює цей проєкт",
+  "prompt.suggest.fix": "Знайди помилку і виправ її",
+  "prompt.suggest.tests": "Напиши тести для коду, який я змінив",
+  "prompt.suggest.review": "Перевір мої зміни",
+  // kilocode_change end
+  // kilocode_change start - CannonBolt: attaching files
+  "prompt.attach": "Прикріпити файли",
+  "prompt.attach.tooltip": "Прикріпити зображення, файли PDF, Word, Excel або текстові файли",
+  "prompt.attach.remove": "Прибрати {{file}}",
+  "prompt.attach.failed": "Файл {{file}} не прикріплено",
+  "prompt.attach.failed.type": "Можна прикріплювати лише зображення, файли PDF, Word, Excel і текстові файли.",
+  "prompt.attach.failed.large": "Обмеження: {{limit}}.",
+  "prompt.attach.failed.large-text":
+    "Текстові файли можуть бути до {{limit}}. Довший файл покладіть у проєкт і згадайте через @.",
+  "prompt.attach.failed.empty": "Файл порожній.",
+  "prompt.attach.failed.unreadable": "Не вдалося прочитати файл. Папки прикріплювати не можна.",
+  // kilocode_change end
   "prompt.images.unsupported":
     "Зображення не буде надіслано: невідомо, чи підтримує їх {{model}}. Виберіть модель, яка підтримує зображення.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "Проблеми сесії",

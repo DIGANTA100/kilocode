@@ -1056,6 +1056,21 @@ export const layer = Layer.effect(
                   { ...part, messageID: info.id, sessionID: input.sessionID },
                 ]
               }
+              // kilocode_change start - CannonBolt: an attached Word or Excel file is sent as its text
+              if (KiloAttachment.document(part.mime)) {
+                const text = yield* Effect.promise(() => KiloAttachment.documentText(part))
+                return [
+                  {
+                    messageID: info.id,
+                    sessionID: input.sessionID,
+                    type: "text",
+                    synthetic: true,
+                    text: `Text of the attached file ${JSON.stringify(part.filename ?? "document")}:\n${text}`,
+                  },
+                  { ...part, messageID: info.id, sessionID: input.sessionID },
+                ]
+              }
+              // kilocode_change end
               // kilocode_change start - normalize user image data before persistence
               if (KiloAttachment.classify(part.mime) === "raster") {
                 const file: MessageV2.FilePart = {

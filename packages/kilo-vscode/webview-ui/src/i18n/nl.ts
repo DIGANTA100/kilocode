@@ -221,6 +221,27 @@ export const dict = {
   "prompt.action.enhance": "Prompt verbeteren",
   "prompt.action.more": "Meer acties",
   "prompt.paste.expand": "Klik om geplakte tekst uit te vouwen",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "Waar gaan we aan werken?",
+  "welcome.heading.project": "Waar gaan we aan werken in {{project}}?",
+  "prompt.suggest.label": "Manieren om te beginnen",
+  "prompt.suggest.explain": "Leg uit hoe dit project werkt",
+  "prompt.suggest.fix": "Zoek een bug en los die op",
+  "prompt.suggest.tests": "Schrijf tests voor de code die ik heb gewijzigd",
+  "prompt.suggest.review": "Bekijk mijn wijzigingen",
+  // kilocode_change end
+  // kilocode_change start - CannonBolt: attaching files
+  "prompt.attach": "Bestanden bijvoegen",
+  "prompt.attach.tooltip": "Afbeeldingen, PDF-, Word-, Excel- of tekstbestanden bijvoegen",
+  "prompt.attach.remove": "{{file}} verwijderen",
+  "prompt.attach.failed": "{{file}} is niet bijgevoegd",
+  "prompt.attach.failed.type": "Alleen afbeeldingen, PDF-, Word-, Excel- en tekstbestanden kunnen worden bijgevoegd.",
+  "prompt.attach.failed.large": "De limiet is {{limit}}.",
+  "prompt.attach.failed.large-text":
+    "Tekstbestanden mogen maximaal {{limit}} zijn. Zet een langer bestand in het project en noem het met @.",
+  "prompt.attach.failed.empty": "Het bestand is leeg.",
+  "prompt.attach.failed.unreadable": "Het bestand kon niet worden gelezen. Mappen kunnen niet worden bijgevoegd.",
+  // kilocode_change end
   "prompt.images.unsupported":
     "Afbeeldingen worden niet verzonden: het is niet bekend of {{model}} ze ondersteunt. Kies een model dat afbeeldingen ondersteunt.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "Sessieproblemen",

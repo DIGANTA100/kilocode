@@ -14,6 +14,7 @@ export interface ProviderModel {
   capabilities?: {
     reasoning: boolean
     input?: { text: boolean; image: boolean; audio: boolean; video: boolean; pdf: boolean }
+    toolcall?: boolean // kilocode_change
   }
   options?: { description?: string }
   autoRouting?: { models: string[] }

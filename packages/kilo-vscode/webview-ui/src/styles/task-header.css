@@ -72,6 +72,11 @@
   [data-component="task-header"] {
     padding-inline: 8px;
   }
+
+  /* kilocode_change - CannonBolt: the arrows say it, and the word pushed the output count off the panel */
+  .task-header-usage-trigger .task-header-tokens-label {
+    display: none;
+  }
 }
 
 /* Subagent model and reasoning effort. The title and the model share the

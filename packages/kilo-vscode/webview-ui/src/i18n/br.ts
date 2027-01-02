@@ -220,6 +220,27 @@ export const dict = {
   "prompt.action.enhance": "Melhorar prompt",
   "prompt.action.more": "Mais ações",
   "prompt.paste.expand": "Clique para expandir o texto colado",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "Em que vamos trabalhar?",
+  "welcome.heading.project": "Em que vamos trabalhar em {{project}}?",
+  "prompt.suggest.label": "Formas de começar",
+  "prompt.suggest.explain": "Explique como este projeto funciona",
+  "prompt.suggest.fix": "Encontre um bug e corrija",
+  "prompt.suggest.tests": "Escreva testes para o código que alterei",
+  "prompt.suggest.review": "Revise minhas alterações",
+  // kilocode_change end
+  // kilocode_change start - CannonBolt: attaching files
+  "prompt.attach": "Anexar arquivos",
+  "prompt.attach.tooltip": "Anexar imagens ou arquivos PDF, Word, Excel ou de texto",
+  "prompt.attach.remove": "Remover {{file}}",
+  "prompt.attach.failed": "{{file}} não foi anexado",
+  "prompt.attach.failed.type": "Só é possível anexar imagens e arquivos PDF, Word, Excel e de texto.",
+  "prompt.attach.failed.large": "O limite é {{limit}}.",
+  "prompt.attach.failed.large-text":
+    "Arquivos de texto podem ter até {{limit}}. Coloque um arquivo maior no projeto e mencione-o com @.",
+  "prompt.attach.failed.empty": "O arquivo está vazio.",
+  "prompt.attach.failed.unreadable": "Não foi possível ler o arquivo. Pastas não podem ser anexadas.",
+  // kilocode_change end
   "prompt.images.unsupported":
     "As imagens não serão enviadas: não se sabe se {{model}} as aceita. Escolha um modelo que aceite imagens.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "Problemas da sessão",

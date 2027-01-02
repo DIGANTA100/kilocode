@@ -3,6 +3,7 @@
  * combos, then the tested provider models agents may use, then tested models that one choice
  * adds to Agent. Pure, so the picker's contents and search are unit tested.
  */
+import { KILO_AUTO } from "./provider-model"
 import type { GatewayAgentModelOption, GatewayModelForAgent, GatewayProviderForAgent } from "./provider-models"
 
 export interface PickerCombo {
@@ -23,8 +24,8 @@ export interface PickerAuto {
 }
 
 export interface PickerOption {
-  /** auto: Gateway-Lite picks the model. combo: a Gateway-Lite combo. model: in Agent already. add: tested, added to Agent when chosen. */
-  kind: "auto" | "combo" | "model" | "add"
+  /** default: the agent's own start, CannonBolt's provider order. auto: Gateway-Lite picks the model. combo: a Gateway-Lite combo. model: in Agent already. direct: at a provider the agent is connected to by itself. add: tested, added to Agent when chosen. */
+  kind: "default" | "auto" | "combo" | "model" | "direct" | "add"
   /** The Agent model id: `cannonbolt/auto...`, `cannonbolt/<combo>` or `<provider>/<model>`. */
   modelID: string
   /** The gateway provider the model is registered under: `cannonbolt` for a combo. */
@@ -41,6 +42,25 @@ export interface PickerOption {
 }
 
 export const ADD_GROUP = "Add to Agent"
+
+/** A model of a provider the agent reaches by itself, not through Gateway-Lite. */
+export interface PickerDirect {
+  id: string
+  name?: string
+  providerID: string
+  providerName: string
+}
+
+/** What an agent uses until something else is picked. It is always there, so it needs no adding. */
+export const DEFAULT_OPTION: PickerOption = {
+  kind: "default",
+  modelID: KILO_AUTO.modelID,
+  gatewayProviderID: KILO_AUTO.providerID,
+  name: "Auto · default",
+  detail: "Tries your connected providers in CannonBolt's order",
+  group: "Auto",
+  note: "CannonBolt picks the model",
+}
 
 const strategyNames: Record<string, string> = {
   priority: "Priority",
@@ -82,6 +102,8 @@ export function gatewayPickerOptions(
   query: string,
   addable: GatewayAgentModelOption[] = [],
   autos: PickerAuto[] = [],
+  start = false,
+  direct: PickerDirect[] = [],
 ): PickerOption[] {
   const autoOptions: PickerOption[] = autos
     .filter((auto) => auto.id.startsWith("cannonbolt/auto"))
@@ -92,7 +114,7 @@ export function gatewayPickerOptions(
       name: auto.name,
       detail: auto.description,
       group: "Auto",
-      note: "Picks among your Agent models",
+      note: DEFAULT_OPTION.note,
     }))
   const comboOptions: PickerOption[] = combos
     .filter((combo) => combo.enabled !== false && combo.steps.length > 0)
@@ -115,6 +137,15 @@ export function gatewayPickerOptions(
     note: option.local ? "On this PC" : `${option.connectedAccounts} connected`,
     providerModel: option.model.id,
   }))
+  const directOptions: PickerOption[] = direct.map((model) => ({
+    kind: "direct",
+    modelID: model.id,
+    gatewayProviderID: model.providerID,
+    name: modelName(model),
+    detail: model.id,
+    group: `${model.providerName} (direct)`,
+    note: "Not through Gateway-Lite",
+  }))
   const addOptions: PickerOption[] = addable.map((option) => ({
     kind: "add",
     modelID: option.selection.modelID,
@@ -125,7 +156,14 @@ export function gatewayPickerOptions(
     note: option.local ? "Tested on this PC" : "Tested on your accounts",
     providerModel: option.model.id,
   }))
-  const all = [...autoOptions, ...comboOptions, ...modelOptions, ...addOptions]
+  const all = [
+    ...(start ? [DEFAULT_OPTION] : []),
+    ...autoOptions,
+    ...comboOptions,
+    ...modelOptions,
+    ...directOptions,
+    ...addOptions,
+  ]
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
   if (!terms.length) return all
   return all.filter((option) => {

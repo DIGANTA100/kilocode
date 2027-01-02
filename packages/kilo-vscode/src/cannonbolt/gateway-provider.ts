@@ -7,13 +7,15 @@
 // the settings and commands, which keeps it testable with bun.
 import type { KiloClient } from "@kilocode/sdk/v2/client"
 import { fetchSnapshot } from "../kilo-provider/config-snapshot"
+import { DEFAULT_OPTION } from "../shared/gateway-picker"
+import { GATEWAY_ROUTE_NAME } from "../shared/provider-model"
 import { fetchGatewayKey, gatewayAuthHeaders, GATEWAY_KEY_REF } from "./gateway-key"
 
 export const DEFAULT_GATEWAY_BASE_URL = "http://127.0.0.1:20128/v1"
 export const GATEWAY_PROVIDER_ID = "cannonbolt"
 const GATEWAY_PROVIDER_NAME = "CannonBolt Gateway-Lite"
 /** The name of the old anonymous fallback that pointed the "kilo" provider at Gateway-Lite. */
-const LEGACY_KILO_ROUTE_NAME = "CannonBolt Gateway"
+const LEGACY_KILO_ROUTE_NAME = GATEWAY_ROUTE_NAME
 const PROVIDER_SDK = "@ai-sdk/openai-compatible"
 /** The core extension's command that answers Control Center requests. */
 export const PROVIDERS_REQUEST_COMMAND = "cannonbolt.providers.request"
@@ -154,7 +156,7 @@ async function fetchGatewayList(
   const { limit: _, ...auto } = routeFields({ vision: list.auto_max?.vision })
   return {
     models,
-    auto: { name: "auto-max", ...(list.data ? auto : {}) },
+    auto: { name: DEFAULT_OPTION.name, ...(list.data ? auto : {}) },
     ...(typeof list.strict === "boolean" ? { strict: list.strict } : {}),
   }
 }

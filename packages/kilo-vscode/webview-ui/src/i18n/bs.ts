@@ -219,6 +219,27 @@ export const dict = {
   "prompt.action.enhance": "Poboljšaj prompt",
   "prompt.action.more": "Više akcija",
   "prompt.paste.expand": "Kliknite da proširite zalijepljeni tekst",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "Na čemu ćemo raditi?",
+  "welcome.heading.project": "Na čemu ćemo raditi u {{project}}?",
+  "prompt.suggest.label": "Načini za početak",
+  "prompt.suggest.explain": "Objasni kako ovaj projekat radi",
+  "prompt.suggest.fix": "Pronađi grešku i popravi je",
+  "prompt.suggest.tests": "Napiši testove za kod koji sam izmijenio",
+  "prompt.suggest.review": "Pregledaj moje izmjene",
+  // kilocode_change end
+  // kilocode_change start - CannonBolt: attaching files
+  "prompt.attach": "Priloži datoteke",
+  "prompt.attach.tooltip": "Priloži slike, PDF, Word, Excel ili tekstualne datoteke",
+  "prompt.attach.remove": "Ukloni {{file}}",
+  "prompt.attach.failed": "{{file}} nije priloženo",
+  "prompt.attach.failed.type": "Mogu se priložiti samo slike te PDF, Word, Excel i tekstualne datoteke.",
+  "prompt.attach.failed.large": "Ograničenje je {{limit}}.",
+  "prompt.attach.failed.large-text":
+    "Tekstualne datoteke mogu imati do {{limit}}. Dužu datoteku stavi u projekat i spomeni je sa @.",
+  "prompt.attach.failed.empty": "Datoteka je prazna.",
+  "prompt.attach.failed.unreadable": "Datoteku nije moguće pročitati. Fascikle se ne mogu priložiti.",
+  // kilocode_change end
   "prompt.images.unsupported":
     "Slike neće biti poslane: nije poznato da ih {{model}} prihvata. Odaberite model koji prihvata slike.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "Problemi sesije",

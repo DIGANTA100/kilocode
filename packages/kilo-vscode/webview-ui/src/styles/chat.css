@@ -25,6 +25,7 @@
 @import "./history.css";
 @import "./notifications.css";
 @import "./tool-overrides.css";
+@import "./tool-cards.css"; /* kilocode_change */
 @import "./question-dock.css";
 @import "./plan-exit.css";
 @import "./suggest-bar.css";

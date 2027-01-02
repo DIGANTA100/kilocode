@@ -1,3 +1,4 @@
+import { isAttachedFile } from "../utils/read-attachment" // kilocode_change
 import type { Message, Part } from "../types/messages"
 import { visibleParts, type MessageTurn, type RevertBoundary } from "./session-queue"
 
@@ -172,7 +173,10 @@ function content(parts: Part[]) {
   const text = parts.find((part) => part.type === "text" && !part.synthetic)
   if (text?.type === "text" && text.text.trim()) return true
   return parts.some(
-    (part) => part.type === "file" && (part.mime.startsWith("image/") || part.mime === "application/pdf"),
+    (part) =>
+      part.type === "file" &&
+      // kilocode_change - CannonBolt: an attached document or text file is content too
+      (part.mime.startsWith("image/") || part.mime === "application/pdf" || isAttachedFile(part)),
   )
 }
 

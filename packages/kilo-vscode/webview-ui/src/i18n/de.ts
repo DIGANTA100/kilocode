@@ -226,6 +226,27 @@ export const dict = {
   "prompt.action.enhance": "Prompt verbessern",
   "prompt.action.more": "Weitere Aktionen",
   "prompt.paste.expand": "Klicken, um eingefügten Text zu erweitern",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "Woran sollen wir arbeiten?",
+  "welcome.heading.project": "Woran sollen wir in {{project}} arbeiten?",
+  "prompt.suggest.label": "Einstiege",
+  "prompt.suggest.explain": "Erkläre, wie dieses Projekt funktioniert",
+  "prompt.suggest.fix": "Finde einen Fehler und behebe ihn",
+  "prompt.suggest.tests": "Schreibe Tests für den Code, den ich geändert habe",
+  "prompt.suggest.review": "Prüfe meine Änderungen",
+  // kilocode_change end
+  // kilocode_change start - CannonBolt: attaching files
+  "prompt.attach": "Dateien anhängen",
+  "prompt.attach.tooltip": "Bilder, PDF-, Word-, Excel- oder Textdateien anhängen",
+  "prompt.attach.remove": "{{file}} entfernen",
+  "prompt.attach.failed": "{{file}} wurde nicht angehängt",
+  "prompt.attach.failed.type": "Nur Bilder, PDF-, Word-, Excel- und Textdateien können angehängt werden.",
+  "prompt.attach.failed.large": "Das Limit ist {{limit}}.",
+  "prompt.attach.failed.large-text":
+    "Textdateien dürfen bis zu {{limit}} groß sein. Lege eine längere Datei im Projekt ab und erwähne sie mit @.",
+  "prompt.attach.failed.empty": "Die Datei ist leer.",
+  "prompt.attach.failed.unreadable": "Die Datei konnte nicht gelesen werden. Ordner können nicht angehängt werden.",
+  // kilocode_change end
   "prompt.images.unsupported":
     "Bilder werden nicht gesendet: Es ist nicht bekannt, ob {{model}} sie unterstützt. Wähle ein Modell, das Bilder unterstützt.", // kilocode_change (CannonBolt AG-026)
   "prompt.issues.title": "Sitzungsprobleme",
