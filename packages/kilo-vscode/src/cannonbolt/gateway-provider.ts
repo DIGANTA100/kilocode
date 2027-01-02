@@ -98,12 +98,17 @@ function capabilityFields(model: ListedModel): Pick<GatewayModel, "limit" | "att
 }
 
 /**
- * AG-026: whether a combo or auto model takes images depends on its steps, which change. The agent's
- * config is merged, not replaced, so a route that no longer takes images has to say so, or the old
- * answer would stay.
+ * AG-026: what a combo or auto model takes depends on its steps, which change. The agent's config is
+ * merged, not replaced, so a route that no longer takes images, or whose context is no longer known
+ * (0 to the agent), has to say so, or the old answer would stay.
  */
-function routeImages(model: ListedModel): Pick<GatewayModel, "attachment" | "modalities"> {
-  return model.vision === true ? {} : { attachment: false, modalities: { input: ["text"] } }
+function routeFields(model: ListedModel): Pick<GatewayModel, "limit" | "attachment" | "modalities"> {
+  const known = capabilityFields(model)
+  return {
+    ...known,
+    limit: known.limit ?? { context: 0, output: 0 },
+    ...(model.vision === true ? {} : { attachment: false, modalities: { input: ["text"] } }),
+  }
 }
 
 /** The models Gateway-Lite serves to the agent, or none when it cannot be reached in time. */
@@ -137,8 +142,7 @@ async function fetchGatewayList(
                 name: model.name || model.id,
                 ...(options.toolCall ? { tool_call: true } : {}),
                 ...reasoningFields(model.reasoning_efforts),
-                ...capabilityFields(model), // kilocode_change (CannonBolt IQ-017)
-                ...(model.id.startsWith(`${GATEWAY_PROVIDER_ID}/`) ? routeImages(model) : {}),
+                ...(model.id.startsWith(`${GATEWAY_PROVIDER_ID}/`) ? routeFields(model) : capabilityFields(model)),
               },
             ],
           ]
@@ -146,10 +150,11 @@ async function fetchGatewayList(
     ),
   )
   // Without an answer nothing is known, so what an earlier run wrote stays.
-  const auto = { vision: list.auto_max?.vision }
+  // auto-max says only whether it takes images: its context stays the agent's own affair.
+  const { limit: _, ...auto } = routeFields({ vision: list.auto_max?.vision })
   return {
     models,
-    auto: { name: "auto-max", ...(list.data ? { ...capabilityFields(auto), ...routeImages(auto) } : {}) },
+    auto: { name: "auto-max", ...(list.data ? auto : {}) },
     ...(typeof list.strict === "boolean" ? { strict: list.strict } : {}),
   }
 }
@@ -376,12 +381,19 @@ async function applyStrict(client: GatewayClient | null, strict: boolean): Promi
   )
 }
 
-/** Relays a Control Center "gateway.request" to the core extension and posts its answer. */
+/** What changes the models a combo or auto model can use, and so whether it takes images and how much it reads. */
+const ROUTE_ACTIONS = new Set<unknown>(["combos.save", "combos.patch", "combos.remove", "models.patch"])
+
+/**
+ * Relays a Control Center "gateway.request" to the core extension and posts its answer. `refresh` reads the models
+ * again after a change to them: a combo that is in use would keep what it took before (images, context).
+ */
 export async function relayGatewayRequest(
   host: GatewayHost,
   message: { id?: unknown; action?: unknown },
   post: Post,
   client: GatewayClient | null = null,
+  refresh?: () => Promise<void>,
 ): Promise<void> {
   try {
     const result = await host.runCommand<GatewayResult | undefined>(PROVIDERS_REQUEST_COMMAND, message)
@@ -391,6 +403,10 @@ export async function relayGatewayRequest(
         console.warn("[CannonBolt] The agent's config did not take the strict mode switch:", String(error)),
       )
     if (result) post(result)
+    if (result?.ok && ROUTE_ACTIONS.has(message.action))
+      void refresh?.().catch((error) =>
+        console.warn("[CannonBolt] The agent's models weren't refreshed:", String(error)),
+      )
   } catch (error) {
     post({ type: "gateway.result", id: message.id, ok: false, error: String(error) })
   }
@@ -405,6 +421,7 @@ export async function handleCannonBoltMessage(
   host: GatewayHost,
   message: { type?: unknown; id?: unknown },
   post: Post,
+  refresh?: () => Promise<void>,
 ): Promise<boolean> {
   if (message.type === "registerProviderModel") {
     // Every field is checked inside, so the loose message type is safe here.
@@ -412,7 +429,7 @@ export async function handleCannonBoltMessage(
     return true
   }
   if (message.type === "gateway.request") {
-    await relayGatewayRequest(host, message, post, client)
+    await relayGatewayRequest(host, message, post, client, refresh)
     return true
   }
   return false
