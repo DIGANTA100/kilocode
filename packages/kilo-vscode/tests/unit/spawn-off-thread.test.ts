@@ -11,7 +11,7 @@ import { simpleGitSpawn } from "../../script/simple-git-spawn.js"
 
 const state = { dir: "" }
 beforeAll(() => {
-  state.dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "cb-spawn-")))
+  state.dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "cb-spawn-")))
   Bun.spawnSync(["git", "init", "-q", "-b", "main"], { cwd: state.dir })
   fs.writeFileSync(path.join(state.dir, "ü 1.txt"), "one\n")
 })
