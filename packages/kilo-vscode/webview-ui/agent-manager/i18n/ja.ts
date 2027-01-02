@@ -577,7 +577,7 @@ export const dict = {
   "agentManager.orphans.sizeUnknown": "不明",
   "agentManager.orphans.dialogTitle": "残された worktree フォルダー",
   "agentManager.orphans.helpIntro":
-    "CannonBolt は作成した worktree をすべて、このリポジトリの .kilo/worktrees フォルダー内に保存します。以下のフォルダーはそのフォルダー内にありますが、git はいずれも worktree として認識していないため、どこからも使用されていません。",
+    "CannonBolt は作成した worktree をすべて、このリポジトリの {{folder}} フォルダー内に保存します。以下のフォルダーはそのフォルダー内にありますが、git はいずれも worktree として認識していないため、どこからも使用されていません。",
   "agentManager.orphans.helpCheckout":
     "git チェックアウトが残っていると表示されているフォルダーには、まだ .git エントリがあり、コミットされていない作業が含まれている可能性があります。これらは選択されていないため、削除する前に開いて内容を確認してください。",
   "agentManager.orphans.helpCauses":

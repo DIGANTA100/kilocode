@@ -577,7 +577,7 @@ export const dict = {
   "agentManager.orphans.sizeUnknown": "ukendt",
   "agentManager.orphans.dialogTitle": "Efterladte worktree-mapper",
   "agentManager.orphans.helpIntro":
-    "CannonBolt gemmer alle worktrees, den opretter, i mappen .kilo/worktrees i dette repository. Mapperne nedenfor ligger i den mappe, men git viser ingen af dem som et worktree, så der er ikke længere noget, der bruger dem.",
+    "CannonBolt gemmer alle worktrees, den opretter, i mappen {{folder}} i dette repository. Mapperne nedenfor ligger i den mappe, men git viser ingen af dem som et worktree, så der er ikke længere noget, der bruger dem.",
   "agentManager.orphans.helpCheckout":
     "En mappe, der er markeret som indeholdende et git-checkout, har stadig en .git-post indeni og kan indeholde arbejde, der ikke er committet. Sådanne mapper er ikke valgt, så åbn en af dem og tjek den, før du sletter den.",
   "agentManager.orphans.helpCauses":

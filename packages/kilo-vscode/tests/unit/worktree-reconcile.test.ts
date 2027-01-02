@@ -33,9 +33,9 @@ async function repo(): Promise<string> {
   return dir
 }
 
-/** Add a real worktree under `.kilo/worktrees/<name>` on its own branch. */
+/** Add a real worktree under `.cannonbolt/worktrees/<name>` on its own branch. */
 async function worktree(root: string, name: string): Promise<string> {
-  const target = path.join(root, ".kilo", "worktrees", name)
+  const target = path.join(root, ".cannonbolt", "worktrees", name)
   await fs.mkdir(path.dirname(target), { recursive: true })
   git(["git", "-C", root, "worktree", "add", "-b", name, target])
   return target
@@ -318,7 +318,7 @@ describe("reconcileWorktrees", () => {
   it("resolves rows stored as relative paths", async () => {
     const h = await harness()
     await worktree(h.root, "relative")
-    h.state.addWorktree({ branch: "relative", path: ".kilo/worktrees/relative", parentBranch: "main" })
+    h.state.addWorktree({ branch: "relative", path: ".cannonbolt/worktrees/relative", parentBranch: "main" })
 
     const report = await h.run()
 

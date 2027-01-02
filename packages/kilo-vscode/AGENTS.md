@@ -171,9 +171,9 @@ The Agent Manager is a feature within this extension (not a separate product). I
 | Location | Activity bar sidebar panel | Editor tab (full panel) |
 | Sessions | Single session at a time | Multiple parallel sessions with tabbed UI |
 | Git isolation | Uses workspace root | Each session can get its own worktree branch |
-| State | No dedicated state file | `.kilo/agent-manager.json` |
+| State | No dedicated state file | `.cannonbolt/agent-manager.json` (`.kilo/` in older projects) |
 | Terminals | None | Dedicated VS Code terminal per session |
-| Setup scripts | None | Configurable `.kilo/setup-script` runs per worktree |
+| Setup scripts | None | Configurable `.cannonbolt/setup-script` runs per worktree |
 | Multi-version | Not supported | Up to 4 parallel worktrees with the same prompt |
 
 ### Architecture

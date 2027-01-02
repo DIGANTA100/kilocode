@@ -563,7 +563,7 @@ export const dict = {
   "agentManager.orphans.sizeUnknown": "ไม่ทราบ",
   "agentManager.orphans.dialogTitle": "โฟลเดอร์ worktree ที่ตกค้าง",
   "agentManager.orphans.helpIntro":
-    "CannonBolt จะเก็บ worktree ทุกรายการที่สร้างขึ้นไว้ในโฟลเดอร์ .kilo/worktrees ของที่เก็บนี้ โฟลเดอร์ด้านล่างอยู่ในโฟลเดอร์นั้น แต่ git ไม่ได้แสดงรายการใดเป็น worktree จึงไม่มีสิ่งใดใช้งานโฟลเดอร์เหล่านี้อีกต่อไป",
+    "CannonBolt จะเก็บ worktree ทุกรายการที่สร้างขึ้นไว้ในโฟลเดอร์ {{folder}} ของที่เก็บนี้ โฟลเดอร์ด้านล่างอยู่ในโฟลเดอร์นั้น แต่ git ไม่ได้แสดงรายการใดเป็น worktree จึงไม่มีสิ่งใดใช้งานโฟลเดอร์เหล่านี้อีกต่อไป",
   "agentManager.orphans.helpCheckout":
     "โฟลเดอร์ที่ถูกทำเครื่องหมายว่ามี git checkout อยู่ยังมีรายการ .git อยู่ข้างในและอาจมีงานที่ยังไม่ได้ commit จึงไม่ได้ถูกเลือกไว้ ให้เปิดขึ้นมาตรวจสอบก่อนลบ",
   "agentManager.orphans.helpCauses":

@@ -1,6 +1,6 @@
 import * as fs from "node:fs"
 import * as path from "node:path"
-import { KILO_DIR } from "../constants"
+import { scriptDirs } from "../constants"
 
 const RUN_SCRIPT_FILENAME = "run-script"
 const RUN_SCRIPT_SHELL_FILENAME = "run-script.sh"
@@ -105,19 +105,27 @@ export function buildRunTaskCommand(script: RunScriptInfo): { command: string; a
 }
 
 export class RunScriptService {
+  // kilocode_change start - a new script goes in `dir`; one in the other folder still works
   private readonly dir: string
+  private readonly dirs: string[]
 
   constructor(root: string) {
-    this.dir = path.join(root, KILO_DIR)
+    this.dirs = scriptDirs(root)
+    this.dir = this.dirs[0]
   }
+  // kilocode_change end
 
   resolveScript(platform: NodeJS.Platform = process.platform): RunScriptInfo | undefined {
-    for (const candidate of this.candidates(platform)) {
-      if (!ALLOWED.has(candidate.name)) continue
-      const file = path.join(this.dir, candidate.name)
-      if (!validated(file, this.dir)) continue
-      return { path: file, kind: candidate.kind }
+    // kilocode_change start
+    for (const dir of this.dirs) {
+      for (const candidate of this.candidates(platform)) {
+        if (!ALLOWED.has(candidate.name)) continue
+        const file = path.join(dir, candidate.name)
+        if (!validated(file, dir)) continue
+        return { path: file, kind: candidate.kind }
+      }
     }
+    // kilocode_change end
     return undefined
   }
 

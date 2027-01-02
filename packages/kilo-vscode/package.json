@@ -61,6 +61,7 @@
   "contributes": {
     "configurationDefaults": {
       "files.watcherExclude": {
+        "**/.cannonbolt/worktrees/**": true,
         "**/.kilo/worktrees/**": true,
         "**/.kilocode/worktrees/**": true
       }

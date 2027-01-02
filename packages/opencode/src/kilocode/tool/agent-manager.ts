@@ -202,7 +202,7 @@ const WireParams = Schema.Struct({
   worktreeID: Schema.NullOr(StartParams.fields.worktreeID),
   action: Schema.NullOr(Schema.Literals(["list", "prompt", "stop", "move", "answer"])).annotate({
     description:
-      "Use list first to discover IDs and assignments. Use move only after list, once per worktree. Never edit .kilo/agent-manager.json for these operations. Send null when starting sessions with mode and tasks, otherwise the action is used instead of the start request.",
+      "Use list first to discover IDs and assignments. Use move only after list, once per worktree. Never edit agent-manager.json for these operations. Send null when starting sessions with mode and tasks, otherwise the action is used instead of the start request.",
   }),
   filter: Schema.NullOr(ListParams.fields.filter),
   sessionID: Schema.NullOr(Schema.String).annotate({
@@ -311,7 +311,7 @@ export const AgentManagerTool = Tool.define<
                 output: JSON.stringify(
                   {
                     instructions:
-                      "This overview is the source of truth. Use sections[].id as sectionID and sessions[].id/session.id as sessionID for action=move. Do not edit .kilo/agent-manager.json.",
+                      "This overview is the source of truth. Use sections[].id as sectionID and sessions[].id/session.id as sessionID for action=move. Do not edit agent-manager.json.",
                     ...result.overview,
                   },
                   null,

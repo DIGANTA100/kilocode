@@ -131,12 +131,12 @@ describe("WorktreeManager pool warm-up", () => {
 
     expect(await pooledSlots(root)).toEqual([slot])
     expect(slot.startsWith(home + path.sep)).toBe(true)
-    expect(existsSync(path.join(root, ".kilo"))).toBe(false)
+    expect(existsSync(path.join(root, ".cannonbolt"))).toBe(false)
     expect(await clean(root)).toBe("")
     expect(await manager.discoverWorktrees()).toEqual([])
   })
 
-  it("creates no slot and no .kilo/worktrees when the pool home is unusable", async () => {
+  it("creates no slot and no .cannonbolt/worktrees when the pool home is unusable", async () => {
     const root = await createTempRepo()
     await fs.writeFile(home, "not a directory")
     const logs: string[] = []
@@ -147,17 +147,17 @@ describe("WorktreeManager pool warm-up", () => {
     await new Promise((resolve) => setTimeout(resolve, 500))
 
     expect(await pooledSlots(root)).toEqual([])
-    expect(existsSync(path.join(root, ".kilo"))).toBe(false)
+    expect(existsSync(path.join(root, ".cannonbolt"))).toBe(false)
     expect(logs.some((line) => line.includes("not pre-warming worktrees"))).toBe(true)
 
     // Worktrees are still created on demand.
     const result = await manager.createWorktree({ branchName: "cold" })
-    expect(result.path).toBe(path.join(root, ".kilo", "worktrees", "cold"))
+    expect(result.path).toBe(path.join(root, ".cannonbolt", "worktrees", "cold"))
   })
 })
 
 describe("WorktreeManager pool claim", () => {
-  it("moves an exact-match slot into .kilo/worktrees for a generated name", async () => {
+  it("moves an exact-match slot into .cannonbolt/worktrees for a generated name", async () => {
     const root = await createTempRepo()
     const manager = createManager(root)
 
@@ -167,7 +167,7 @@ describe("WorktreeManager pool claim", () => {
     const result = await manager.createWorktree({})
 
     expect(result.branch).toBe(path.basename(slot))
-    expect(result.path).toBe(path.join(root, ".kilo", "worktrees", result.branch))
+    expect(result.path).toBe(path.join(root, ".cannonbolt", "worktrees", result.branch))
     expect(existsSync(slot)).toBe(false)
     expect((await simpleGit(result.path).raw(["symbolic-ref", "--short", "HEAD"])).trim()).toBe(result.branch)
     expect((await simpleGit(result.path).raw(["status", "--porcelain"])).trim()).toBe("")
@@ -206,7 +206,7 @@ describe("WorktreeManager pool claim", () => {
 
     const result = await manager.createWorktree({ branchName: "feature" })
 
-    expect(result.path).toBe(path.join(root, ".kilo", "worktrees", "feature"))
+    expect(result.path).toBe(path.join(root, ".cannonbolt", "worktrees", "feature"))
     expect(existsSync(slot)).toBe(false)
     expect((await simpleGit(result.path).raw(["symbolic-ref", "--short", "HEAD"])).trim()).toBe("feature")
     expect((await simpleGit(result.path).raw(["status", "--porcelain"])).trim()).toBe("")
@@ -251,7 +251,7 @@ describe("WorktreeManager pool claim", () => {
 
     const result = await manager.createWorktree({ branchName: "delta" })
 
-    expect(result.path).toBe(path.join(root, ".kilo", "worktrees", "delta"))
+    expect(result.path).toBe(path.join(root, ".cannonbolt", "worktrees", "delta"))
     expect(existsSync(slot)).toBe(false)
     expect((await simpleGit(result.path).revparse(["HEAD"])).trim()).toBe(head)
     expect((await simpleGit(result.path).raw(["symbolic-ref", "--short", "HEAD"])).trim()).toBe("delta")
@@ -349,7 +349,7 @@ describe("WorktreeManager pool disabled", () => {
 
     const result = await manager.createWorktree({ branchName: "plain" })
 
-    expect(result.path).toBe(path.join(root, ".kilo", "worktrees", "plain"))
+    expect(result.path).toBe(path.join(root, ".cannonbolt", "worktrees", "plain"))
     expect((await simpleGit(result.path).raw(["symbolic-ref", "--short", "HEAD"])).trim()).toBe("plain")
   })
 
@@ -359,7 +359,7 @@ describe("WorktreeManager pool disabled", () => {
 
     await manager.reconcilePool()
 
-    expect(existsSync(path.join(root, ".kilo", "worktrees"))).toBe(false)
+    expect(existsSync(path.join(root, ".cannonbolt", "worktrees"))).toBe(false)
   })
 
   it("still removes leftover pooled slots when reconciling with poolSize 0", async () => {
@@ -383,12 +383,12 @@ describe("WorktreeManager pool home", () => {
     manager.warmPool()
     const slot = await waitForPooledSlot(root)
     const name = path.basename(slot)
-    const blocked = path.join(root, ".kilo", "worktrees", name)
+    const blocked = path.join(root, ".cannonbolt", "worktrees", name)
     await fs.mkdir(blocked, { recursive: true })
 
     const result = await manager.createWorktree({})
 
-    expect(result.path).toBe(path.join(root, ".kilo", "worktrees", result.branch))
+    expect(result.path).toBe(path.join(root, ".cannonbolt", "worktrees", result.branch))
     expect(result.branch).not.toBe(name)
     expect(existsSync(slot)).toBe(false)
     expect(await pooledSlots(root)).toEqual([])
@@ -439,7 +439,7 @@ describe("WorktreeManager pool home", () => {
 
     expect(existsSync(slot)).toBe(false)
     expect(await pooledSlots(root)).toEqual([])
-    expect(existsSync(path.join(root, ".kilo"))).toBe(false)
+    expect(existsSync(path.join(root, ".cannonbolt"))).toBe(false)
   })
 })
 

@@ -585,7 +585,7 @@ export const dict = {
   "agentManager.orphans.sizeUnknown": "desconocido",
   "agentManager.orphans.dialogTitle": "Carpetas de worktree sobrantes",
   "agentManager.orphans.helpIntro":
-    "CannonBolt guarda cada worktree que crea dentro de la carpeta .kilo/worktrees de este repositorio. Las carpetas siguientes están en esa carpeta, pero git no incluye ninguna de ellas como worktree, así que ya no se usan.",
+    "CannonBolt guarda cada worktree que crea dentro de la carpeta {{folder}} de este repositorio. Las carpetas siguientes están en esa carpeta, pero git no incluye ninguna de ellas como worktree, así que ya no se usan.",
   "agentManager.orphans.helpCheckout":
     "Una carpeta marcada como que contiene un checkout de git todavía tiene una entrada .git en su interior y puede guardar trabajo sin confirmar. Esas carpetas quedan sin seleccionar, así que abre una y revísala antes de eliminarla.",
   "agentManager.orphans.helpCauses":

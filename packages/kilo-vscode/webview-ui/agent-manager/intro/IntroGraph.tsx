@@ -43,7 +43,7 @@ export function IntroGraph(props: { base: string }) {
                       worktree={{
                         id: `intro-${example.label}`,
                         branch: example.branch,
-                        path: `.kilo/worktrees/${example.branch}`,
+                        path: `.cannonbolt/worktrees/${example.branch}`,
                         parentBranch: props.base,
                         createdAt: "2026-01-01T00:00:00.000Z",
                       }}

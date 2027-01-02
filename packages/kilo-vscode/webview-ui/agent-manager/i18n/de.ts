@@ -590,7 +590,7 @@ export const dict = {
   "agentManager.orphans.sizeUnknown": "unbekannt",
   "agentManager.orphans.dialogTitle": "Übrig gebliebene Worktree-Ordner",
   "agentManager.orphans.helpIntro":
-    "CannonBolt legt jeden Worktree, den es erstellt, im Ordner .kilo/worktrees dieses Repositorys ab. Die folgenden Ordner liegen in diesem Ordner, aber git führt keinen davon als Worktree, sodass sie von nichts mehr verwendet werden.",
+    "CannonBolt legt jeden Worktree, den es erstellt, im Ordner {{folder}} dieses Repositorys ab. Die folgenden Ordner liegen in diesem Ordner, aber git führt keinen davon als Worktree, sodass sie von nichts mehr verwendet werden.",
   "agentManager.orphans.helpCheckout":
     "Ein Ordner, der als git-Checkout markiert ist, enthält noch einen .git-Eintrag und möglicherweise nicht committete Arbeit. Diese Ordner bleiben nicht ausgewählt; öffnen Sie einen davon und prüfen Sie ihn, bevor Sie ihn löschen.",
   "agentManager.orphans.helpCauses":

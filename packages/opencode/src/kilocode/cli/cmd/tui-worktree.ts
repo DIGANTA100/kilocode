@@ -1,6 +1,6 @@
 // kilocode_change - new file
 // Supports `kilo --worktree <name>` (create/reuse a git worktree before the TUI
-// starts, placed at `.kilo/worktrees/<name>` to match Agent Manager's own
+// starts, placed at `.cannonbolt/worktrees/<name>` (`.kilo/` in older projects) to match Agent Manager's own
 // worktrees) and resuming an explicit `--session <id>` in the worktree it was
 // created in.
 import path from "path"
@@ -8,21 +8,23 @@ import type { Effect } from "effect"
 import * as Log from "@opencode-ai/core/util/log"
 import { UI } from "@/cli/ui"
 import { Filesystem } from "@/util/filesystem"
+import { ProjectFolder } from "@/kilocode/project-folder"
 import { errorMessage } from "@/util/error"
 
 const log = Log.create({ service: "kilocode.tui-worktree" })
 
 // Matches packages/kilo-vscode/src/agent-manager/WorktreeManager.ts's placement
-// and its ensureGitExclude(), keeping `.kilo/worktrees/` out of `git status`.
-const KILO_WORKTREE_DIR = ".kilo/worktrees"
+// and its ensureGitExclude(), keeping the worktrees out of `git status`.
+const worktrees = (root: string) => `${ProjectFolder.name(root)}/worktrees`
 
 // Exported for tests.
 export async function ensureGitExclude(root: string) {
+  const dir = worktrees(root)
   const excludePath = path.join(root, ".git", "info", "exclude")
   const current = (await Filesystem.readText(excludePath).catch(() => "")).replace(/\s+$/, "")
-  if (current.includes(`${KILO_WORKTREE_DIR}/`)) return
+  if (current.includes(`${dir}/`)) return
   const prefix = current ? `${current}\n\n` : ""
-  await Filesystem.write(excludePath, `${prefix}# Kilo Code agent worktrees\n${KILO_WORKTREE_DIR}/\n`).catch((err) =>
+  await Filesystem.write(excludePath, `${prefix}# CannonBolt agent worktrees\n${dir}/\n`).catch((err) =>
     log.error("failed to update .git/info/exclude", { excludePath, err }),
   )
 }
@@ -107,7 +109,7 @@ export async function resolveWorktree(name: string, root: string, timeoutMs = 10
   return withInstance(root, async (run) => {
     const ctx = await run(InstanceState.context)
     // ctx.worktree is whichever checkout the command runs in. Creating under
-    // it unconditionally would nest `.kilo/worktrees/<name>` inside another
+    // it unconditionally would nest the worktrees folder inside another
     // worktree and branch off that worktree's HEAD instead of the primary
     // checkout's — refuse rather than get this wrong.
     const primary = await run(primaryWorktree(ctx.worktree))
@@ -116,7 +118,7 @@ export async function resolveWorktree(name: string, root: string, timeoutMs = 10
         `Cannot create worktree "${slug}" from inside another worktree (${ctx.worktree}). Run this from the primary checkout at ${primary} instead.`,
       )
 
-    const directory = path.join(ctx.worktree, KILO_WORKTREE_DIR, slug)
+    const directory = path.join(ctx.worktree, worktrees(ctx.worktree), slug)
     // Trust neither signal alone: a directory can exist without a live git
     // registration (orphaned), and a registration can outlive its directory
     // (deleted out-of-band, or pruned).

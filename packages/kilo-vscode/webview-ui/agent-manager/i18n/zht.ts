@@ -549,7 +549,7 @@ export const dict = {
   "agentManager.orphans.sizeUnknown": "未知",
   "agentManager.orphans.dialogTitle": "殘留的 worktree 資料夾",
   "agentManager.orphans.helpIntro":
-    "CannonBolt 會將建立的每個 worktree 都保存在本儲存庫的 .kilo/worktrees 資料夾中。下列資料夾位於該資料夾內，但 git 並未將它們列為 worktree，因此已經沒有任何項目在使用它們。",
+    "CannonBolt 會將建立的每個 worktree 都保存在本儲存庫的 {{folder}} 資料夾中。下列資料夾位於該資料夾內，但 git 並未將它們列為 worktree，因此已經沒有任何項目在使用它們。",
   "agentManager.orphans.helpCheckout":
     "被標記為仍包含 git 檢出的資料夾內仍有 .git 項目，可能存在尚未提交的變更。這類資料夾預設不會被選取，請在刪除前先開啟檢查。",
   "agentManager.orphans.helpCauses":

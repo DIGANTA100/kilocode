@@ -585,7 +585,7 @@ export const dict = {
   "agentManager.orphans.sizeUnknown": "bilinmiyor",
   "agentManager.orphans.dialogTitle": "Artakalan worktree klasörleri",
   "agentManager.orphans.helpIntro":
-    "CannonBolt, oluşturduğu her worktree'yi bu deponun .kilo/worktrees klasöründe tutar. Aşağıdaki klasörler bu klasörün içindedir, ancak git bunların hiçbirini worktree olarak listelemez; dolayısıyla artık hiçbir şey onları kullanmıyor.",
+    "CannonBolt, oluşturduğu her worktree'yi bu deponun {{folder}} klasöründe tutar. Aşağıdaki klasörler bu klasörün içindedir, ancak git bunların hiçbirini worktree olarak listelemez; dolayısıyla artık hiçbir şey onları kullanmıyor.",
   "agentManager.orphans.helpCheckout":
     "İçinde git checkout bulunduğu belirtilen bir klasörde hâlâ bir .git girdisi vardır ve commit edilmemiş çalışma barındırabilir. Bu klasörler seçili bırakılmaz; silmeden önce birini açıp inceleyin.",
   "agentManager.orphans.helpCauses":

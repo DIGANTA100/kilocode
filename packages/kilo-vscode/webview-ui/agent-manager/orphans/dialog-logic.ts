@@ -66,3 +66,10 @@ export function revealPlatform(userAgent: string): RevealPlatform {
   if (/Win/.test(userAgent)) return "windows"
   return "linux"
 }
+
+// kilocode_change start - CannonBolt
+/** The worktrees folder the leftovers are in, as the help names it: older projects keep theirs in `.kilo`. */
+export function worktreesFolder(paths: readonly string[]): string {
+  return paths.some((item) => /[\\/]\.kilo[\\/]worktrees[\\/]/.test(item)) ? ".kilo/worktrees" : ".cannonbolt/worktrees"
+}
+// kilocode_change end
