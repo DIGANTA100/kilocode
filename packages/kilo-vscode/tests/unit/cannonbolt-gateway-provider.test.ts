@@ -166,8 +166,10 @@ describe("GatewayProviderSync", () => {
   it("gives combos, auto models and auto-max image input when their route takes images, and takes it back", async () => {
     const sees = { attachment: true, modalities: { input: ["text", "image"] } }
     const blind = { attachment: false, modalities: { input: ["text"] } }
+    const limit = { context: 0, output: 0 }
     const written = async (list: Array<Record<string, unknown> & { id: string }>, auto?: Record<string, unknown>) => {
       const c = client()
+      // A route says its context too, 0 when it isn't known ("an edited combo" below)
       await new GatewayProviderSync(host(list, true, auto).host).ensure(c.client, "/work", settings)
       return (c.updates[0] as { provider: Record<string, any> }).provider.kilo.models
     }
@@ -176,14 +178,14 @@ describe("GatewayProviderSync", () => {
     })
     expect(on).toEqual({
       "auto-max": { name: "auto-max", ...sees },
-      "cannonbolt/auto": { name: "Auto", ...sees },
-      "cannonbolt/mine": { name: "cannonbolt/mine", ...blind },
+      "cannonbolt/auto": { name: "Auto", limit, ...sees },
+      "cannonbolt/mine": { name: "cannonbolt/mine", limit, ...blind },
     })
     // The config is merged: a route that lost its image model has to say so.
     const off = await written([{ id: "cannonbolt/auto", name: "Auto" }], {})
     expect(off).toEqual({
       "auto-max": { name: "auto-max", ...blind },
-      "cannonbolt/auto": { name: "Auto", ...blind },
+      "cannonbolt/auto": { name: "Auto", limit, ...blind },
     })
   })
 
@@ -382,6 +384,69 @@ describe("strict mode", () => {
       posted.push(m),
     )
     expect(posted).toEqual([result])
+  })
+})
+
+// A combo in use must not keep what it took before it was edited.
+describe("an edited combo", () => {
+  const request = (action: string) => ({ type: "gateway.request", id: "c1", action })
+
+  it("has the agent's models read again after a change to it, once the change is answered", async () => {
+    for (const action of ["combos.save", "combos.patch", "combos.remove", "models.patch"]) {
+      const steps: string[] = []
+      await handleCannonBoltMessage(
+        client().client,
+        host().host,
+        request(action),
+        () => steps.push("answered"),
+        async () => void steps.push("read again"),
+      )
+      expect(steps).toEqual(["answered", "read again"])
+    }
+  })
+
+  it("leaves the models alone after reading combos and after a change that failed", async () => {
+    const failed: GatewayHost = {
+      ...host().host,
+      runCommand: async <T>() => ({ type: "gateway.result", id: "c1", ok: false, error: "no" }) as T,
+    }
+    for (const [action, target] of [
+      ["combos.list", host().host],
+      ["combos.test", host().host],
+      ["combos.save", failed],
+    ] as const) {
+      let reads = 0
+      await handleCannonBoltMessage(
+        client().client,
+        target,
+        request(action),
+        () => {},
+        async () => void reads++,
+      )
+      expect([action, reads]).toEqual([action, 0])
+    }
+  })
+
+  it("answers the change even when the models can't be read", async () => {
+    const posted: unknown[] = []
+    const broken = async () => Promise.reject(new Error("offline"))
+    await handleCannonBoltMessage(client().client, host().host, request("combos.save"), (m) => posted.push(m), broken)
+    expect(posted).toEqual([{ type: "gateway.result", id: "c1", ok: true, data: 1 }])
+  })
+
+  it("loses the context it no longer has: the config is merged, so a missing value would leave the old one", async () => {
+    const written = async (models: Array<Record<string, unknown> & { id: string }>) => {
+      const c = client()
+      await new GatewayProviderSync(host(models).host).ensure(c.client, "/work", settings)
+      return (c.updates.at(-1) as { provider: Record<string, { models: Record<string, any> }> }).provider
+    }
+    const known = await written([{ id: "cannonbolt/mine", context_length: 200000, max_output_tokens: 8000 }])
+    expect(known.cannonbolt!.models["cannonbolt/mine"].limit).toEqual({ context: 200000, output: 8000 })
+    const unknown = await written([{ id: "cannonbolt/mine" }, { id: "groq/llama" }])
+    expect(unknown.cannonbolt!.models["cannonbolt/mine"].limit).toEqual({ context: 0, output: 0 })
+    // A single model's own answer doesn't change with a combo, and auto-max has never said a context.
+    expect(unknown.cannonbolt!.models["groq/llama"]).not.toHaveProperty("limit")
+    expect(unknown.kilo!.models["auto-max"]).not.toHaveProperty("limit")
   })
 })
 

@@ -1397,7 +1397,7 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       if (await this.handleProfileDataMessage(message)) return
       if (this.handleMigrationMessage(message)) return
       if (this.handleNotificationSettingsMessage(message)) return
-      if (await handleCannonBoltMessage(this.client, vscodeGatewayHost, message, (msg) => this.postMessage(msg))) return // kilocode_change - CannonBolt
+      if (await handleCannonBoltMessage(this.client, vscodeGatewayHost, message, (msg) => this.postMessage(msg), () => this.fetchAndSendProviders())) return // kilocode_change - CannonBolt
       switch (message.type) {
         case "requestWorkspaceScope":
           this.sendWorkspaceScope()
