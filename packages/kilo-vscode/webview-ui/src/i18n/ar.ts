@@ -215,6 +215,15 @@ export const dict = {
   "prompt.action.enhance": "تحسين النص",
   "prompt.action.more": "مزيد من الإجراءات",
   "prompt.paste.expand": "انقر لتوسيع النص الملصق",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "على ماذا سنعمل؟",
+  "welcome.heading.project": "على ماذا سنعمل في {{project}}؟",
+  "prompt.suggest.label": "طرق للبدء",
+  "prompt.suggest.explain": "اشرح كيف يعمل هذا المشروع",
+  "prompt.suggest.fix": "ابحث عن خطأ وأصلحه",
+  "prompt.suggest.tests": "اكتب اختبارات للكود الذي غيّرته",
+  "prompt.suggest.review": "راجع تغييراتي",
+  // kilocode_change end
   // kilocode_change start - CannonBolt: attaching files
   "prompt.attach": "إرفاق ملفات",
   "prompt.attach.tooltip": "إرفاق صور أو ملفات PDF أو Word أو Excel أو ملفات نصية",

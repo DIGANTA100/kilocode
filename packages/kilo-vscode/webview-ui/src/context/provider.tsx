@@ -10,7 +10,7 @@ import { useVSCode } from "./vscode"
 import type { Provider, ProviderModel, ModelSelection, ExtensionMessage, ProviderAuthState } from "../types/messages"
 import type { ProviderAuthMethod, ProviderFailure } from "@kilocode/sdk/v2/client"
 import { useDialog } from "@kilocode/kilo-ui/context/dialog"
-import { flattenModels, findModel as _findModel, isModelValid as isValid } from "./provider-utils"
+import { flattenModels, findModel as _findModel, isModelValid as isValid, isServed } from "./provider-utils"
 import { KILO_AUTO } from "../../../src/shared/provider-model"
 
 export type EnrichedModel = ProviderModel & { providerID: string; providerName: string }
@@ -71,10 +71,13 @@ export const ProviderProvider: ParentComponent = (props) => {
     })
   }
 
-  const models = createMemo<EnrichedModel[]>(() => flattenModels(providers()))
+  // kilocode_change start - CannonBolt: pickers list only models that can answer; old sessions keep their names
+  const catalog = createMemo<EnrichedModel[]>(() => flattenModels(providers()))
+  const models = createMemo(() => catalog().filter((model) => isServed(providers(), model.providerID, model.id)))
+  // kilocode_change end
 
   function findModel(selection: ModelSelection | null): EnrichedModel | undefined {
-    return _findModel(models(), selection)
+    return _findModel(catalog(), selection)
   }
 
   function isModelValid(selection: ModelSelection | null): boolean {

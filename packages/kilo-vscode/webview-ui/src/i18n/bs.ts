@@ -219,6 +219,15 @@ export const dict = {
   "prompt.action.enhance": "Poboljšaj prompt",
   "prompt.action.more": "Više akcija",
   "prompt.paste.expand": "Kliknite da proširite zalijepljeni tekst",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "Na čemu ćemo raditi?",
+  "welcome.heading.project": "Na čemu ćemo raditi u {{project}}?",
+  "prompt.suggest.label": "Načini za početak",
+  "prompt.suggest.explain": "Objasni kako ovaj projekat radi",
+  "prompt.suggest.fix": "Pronađi grešku i popravi je",
+  "prompt.suggest.tests": "Napiši testove za kod koji sam izmijenio",
+  "prompt.suggest.review": "Pregledaj moje izmjene",
+  // kilocode_change end
   // kilocode_change start - CannonBolt: attaching files
   "prompt.attach": "Priloži datoteke",
   "prompt.attach.tooltip": "Priloži slike, PDF, Word, Excel ili tekstualne datoteke",

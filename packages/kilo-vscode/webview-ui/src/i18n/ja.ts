@@ -220,6 +220,15 @@ export const dict = {
   "prompt.action.enhance": "プロンプトを改善",
   "prompt.action.more": "その他の操作",
   "prompt.paste.expand": "クリックして貼り付けたテキストを展開",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "何に取り組みますか？",
+  "welcome.heading.project": "{{project}} で何に取り組みますか？",
+  "prompt.suggest.label": "始め方",
+  "prompt.suggest.explain": "このプロジェクトの仕組みを説明して",
+  "prompt.suggest.fix": "バグを見つけて修正して",
+  "prompt.suggest.tests": "変更したコードのテストを書いて",
+  "prompt.suggest.review": "私の変更をレビューして",
+  // kilocode_change end
   // kilocode_change start - CannonBolt: attaching files
   "prompt.attach": "ファイルを添付",
   "prompt.attach.tooltip": "画像、PDF、Word、Excel、テキストファイルを添付",

@@ -219,6 +219,15 @@ export const dict = {
   "prompt.action.enhance": "Komutu geliştir",
   "prompt.action.more": "Diğer eylemler",
   "prompt.paste.expand": "Yapıştırılan metni genişletmek için tıklayın",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "Ne üzerinde çalışalım?",
+  "welcome.heading.project": "{{project}} içinde ne üzerinde çalışalım?",
+  "prompt.suggest.label": "Başlama yolları",
+  "prompt.suggest.explain": "Bu projenin nasıl çalıştığını açıkla",
+  "prompt.suggest.fix": "Bir hata bul ve düzelt",
+  "prompt.suggest.tests": "Değiştirdiğim kod için testler yaz",
+  "prompt.suggest.review": "Değişikliklerimi incele",
+  // kilocode_change end
   // kilocode_change start - CannonBolt: attaching files
   "prompt.attach": "Dosya ekle",
   "prompt.attach.tooltip": "Görsel, PDF, Word, Excel veya metin dosyası ekle",

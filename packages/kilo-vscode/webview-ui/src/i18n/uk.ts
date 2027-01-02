@@ -219,6 +219,15 @@ export const dict = {
   "prompt.action.enhance": "Покращити запит",
   "prompt.action.more": "Інші дії",
   "prompt.paste.expand": "Натисніть, щоб розгорнути вставлений текст",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "Над чим попрацюємо?",
+  "welcome.heading.project": "Над чим попрацюємо в {{project}}?",
+  "prompt.suggest.label": "З чого почати",
+  "prompt.suggest.explain": "Поясни, як працює цей проєкт",
+  "prompt.suggest.fix": "Знайди помилку і виправ її",
+  "prompt.suggest.tests": "Напиши тести для коду, який я змінив",
+  "prompt.suggest.review": "Перевір мої зміни",
+  // kilocode_change end
   // kilocode_change start - CannonBolt: attaching files
   "prompt.attach": "Прикріпити файли",
   "prompt.attach.tooltip": "Прикріпити зображення, файли PDF, Word, Excel або текстові файли",

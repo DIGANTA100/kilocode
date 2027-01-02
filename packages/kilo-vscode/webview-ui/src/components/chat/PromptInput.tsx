@@ -45,7 +45,7 @@ import { recommend, type ManagerContext } from "../../utils/shortcut-hint"
 import { PromptHint } from "./PromptHint"
 import { useProvider } from "../../context/provider"
 import { ImageSupportNote } from "./ImageSupportNote" // kilocode_change (CannonBolt AG-026)
-import { ModelSelector, ModelSelectorBase } from "../shared/ModelSelector"
+import { ModelSelectorBase } from "../shared/ModelSelector"
 import { ModeSwitcher } from "../shared/ModeSwitcher"
 import { ThinkingSelector } from "../shared/ThinkingSelector"
 import { SandboxButtonBase, SandboxTooltipContent } from "../shared/SandboxButton"
@@ -72,6 +72,7 @@ import { useSpeechToText } from "../speech-to-text/useSpeechToText"
 import { useSpeechToTextModels } from "../../context/speech-to-text-models"
 import { createSpeechShortcut } from "../speech-to-text/shortcut"
 import { useImageAttachments, type ImageAttachment } from "../../hooks/useImageAttachments"
+import { FILL_PROMPT, filled } from "../../utils/prompt-suggestions" // kilocode_change
 import { AttachButton, AttachmentList, useRejectedFiles } from "./Attachments" // kilocode_change
 import { isImage } from "../../utils/read-attachment" // kilocode_change
 import { convertToMentionPath, insertPathMentions } from "../../utils/path-mentions"
@@ -748,6 +749,24 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
       setTimeout(restore, 50)
     })
   }
+  // kilocode_change start - CannonBolt: a suggestion from the start screen
+  let suggestion: string | undefined
+  const onFillPrompt = (event: Event) => {
+    const next = (event as CustomEvent<{ text: string }>).detail.text
+    if (readonly()) return
+    const value = filled(text(), suggestion, next)
+    suggestion = next
+    setText(value)
+    if (!textareaRef) return
+    textareaRef.value = value
+    adjustHeight()
+    textareaRef.focus()
+    textareaRef.setSelectionRange(value.length, value.length)
+    syncHighlightScroll()
+  }
+  window.addEventListener(FILL_PROMPT, onFillPrompt)
+  onCleanup(() => window.removeEventListener(FILL_PROMPT, onFillPrompt))
+  // kilocode_change end
   window.addEventListener("focusPrompt", onFocusPrompt)
   onCleanup(() => window.removeEventListener("focusPrompt", onFocusPrompt))
 
@@ -2390,7 +2409,7 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
       <div class="prompt-input-hint" ref={hintRef}>
         <PromptSelectors
           agent={<ModeSwitcher sessionID={sid} blocked={props.blocked?.() ?? false} hint={modeHint()} />}
-          model={<ModelSelector sessionID={sid} blocked={props.blocked?.() ?? false} />}
+          // kilocode_change - CannonBolt: one picker lists every model, so the native one is not beside it
           provider={<ProviderModelsSelector sessionID={sid()} blocked={props.blocked?.() ?? false} />}
           variant={<ThinkingSelector sessionID={sid} blocked={props.blocked?.() ?? false} />}
         />

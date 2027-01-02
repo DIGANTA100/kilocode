@@ -96,7 +96,7 @@ describe("GatewayProviderSync", () => {
     })
     expect(provider.kilo.name).toBe("CannonBolt Gateway")
     expect(provider.kilo.models).toEqual({
-      "auto-max": { name: "auto-max", attachment: false, modalities: { input: ["text"] } },
+      "auto-max": { name: "Auto · default", attachment: false, modalities: { input: ["text"] } },
       "groq/llama": { name: "Llama" },
     })
     expect(JSON.stringify(c.updates)).not.toContain(KEY)
@@ -177,14 +177,14 @@ describe("GatewayProviderSync", () => {
       vision: true,
     })
     expect(on).toEqual({
-      "auto-max": { name: "auto-max", ...sees },
+      "auto-max": { name: "Auto · default", ...sees },
       "cannonbolt/auto": { name: "Auto", limit, ...sees },
       "cannonbolt/mine": { name: "cannonbolt/mine", limit, ...blind },
     })
     // The config is merged: a route that lost its image model has to say so.
     const off = await written([{ id: "cannonbolt/auto", name: "Auto" }], {})
     expect(off).toEqual({
-      "auto-max": { name: "auto-max", ...blind },
+      "auto-max": { name: "Auto · default", ...blind },
       "cannonbolt/auto": { name: "Auto", limit, ...blind },
     })
   })
@@ -195,7 +195,7 @@ describe("GatewayProviderSync", () => {
     const silent = { ...h.host, fetch: (async () => Promise.reject(new Error("down"))) as unknown as typeof fetch }
     await new GatewayProviderSync(silent).ensure(c.client, "/work", settings)
     expect((c.updates[0] as { provider: Record<string, any> }).provider.kilo.models).toEqual({
-      "auto-max": { name: "auto-max" },
+      "auto-max": { name: "Auto · default" },
     })
   })
 

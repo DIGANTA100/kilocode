@@ -220,6 +220,15 @@ export const dict = {
   "prompt.action.enhance": "بهبود پرامپت",
   "prompt.action.more": "اقدامات بیشتر",
   "prompt.paste.expand": "برای بازکردن متن جایگذاری‌شده کلیک کنید",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "روی چه چیزی کار کنیم؟",
+  "welcome.heading.project": "در {{project}} روی چه چیزی کار کنیم؟",
+  "prompt.suggest.label": "راه‌های شروع",
+  "prompt.suggest.explain": "توضیح بده این پروژه چطور کار می‌کند",
+  "prompt.suggest.fix": "یک باگ پیدا کن و رفعش کن",
+  "prompt.suggest.tests": "برای کدی که تغییر دادم تست بنویس",
+  "prompt.suggest.review": "تغییرات من را بررسی کن",
+  // kilocode_change end
   // kilocode_change start - CannonBolt: attaching files
   "prompt.attach": "پیوست فایل",
   "prompt.attach.tooltip": "پیوست تصویر، فایل PDF، Word، Excel یا متنی",

@@ -637,8 +637,14 @@
   margin-inline: auto;
 }
 
+/* kilocode_change - CannonBolt: a code block that is still arriving is plain text, not the accent of inline code */
+.chat-view pre > code {
+  color: inherit;
+}
+
 .chat-view .prompt-input-container {
   margin-block: var(--prompt-gutter) var(--prompt-min-gutter);
+  border-radius: var(--radius-lg); /* kilocode_change */
 }
 
 .chat-view .chat-input > .startup-error-banner,

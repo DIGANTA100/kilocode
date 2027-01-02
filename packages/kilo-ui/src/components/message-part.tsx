@@ -1,3 +1,4 @@
+import { relativizeProjectPath } from "./project-path" // kilocode_change
 import {
   Component,
   createEffect,
@@ -210,22 +211,7 @@ export type PartComponent = Component<MessagePartProps>
 
 export const PART_MAPPING: Record<string, PartComponent | undefined> = {}
 
-export function relativizeProjectPath(path: string, directory?: string) {
-  if (!path) return ""
-  if (!directory) return path
-  if (directory === "/") return path
-  if (directory === "\\") return path
-
-  // Windows workspaces arrive with mixed separators (e.g. `C:\Sources/`), so compare with `/` only
-  const target = path.replaceAll("\\", "/")
-  const root = directory.replaceAll("\\", "/")
-  const trim = (value: string) => value.replace(/\/+$/, "")
-  if (trim(target) === trim(root)) return ""
-
-  const prefix = root.endsWith("/") ? root : root + "/"
-  if (!target.startsWith(prefix)) return path
-  return path.slice(directory.length)
-}
+export { relativizeProjectPath }
 
 function getDirectory(path: string | undefined) {
   const data = useData()

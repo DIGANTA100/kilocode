@@ -13,7 +13,7 @@
 body {
   --cb-steel: var(--vscode-button-background, var(--cannonbolt-accent-strong));
   --cb-steel-hover: var(--vscode-button-hoverBackground, var(--cannonbolt-accent-hover));
-  --cb-gold: var(--vscode-tab-activeBorderTop, var(--cannonbolt-accent));
+  --cb-gold: var(--vscode-focusBorder, var(--cannonbolt-accent));
   --cb-gold-ink: var(--cannonbolt-on-accent);
   --cb-focus: var(--vscode-focusBorder, var(--cannonbolt-accent));
   --cb-text: var(--vscode-foreground, var(--cannonbolt-text-2));
@@ -53,6 +53,11 @@ body {
   --border-focus: var(--cb-focus);
 }
 
+/* kilocode_change - CannonBolt */
+body.vscode-light .am-layout {
+  --cb-shadow: 0 6px 20px rgb(0 0 0 / 9%);
+}
+
 .am-layout .am-detail {
   position: relative;
   background: var(--cb-canvas-bg);
@@ -83,10 +88,10 @@ body {
 .am-layout .kilo-logo {
   position: relative;
   z-index: 1;
-  width: 88px;
-  height: 88px;
-  margin-bottom: 24px;
-  padding: 15px;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 4px;
+  padding: 12px;
   box-sizing: border-box;
   border: 1px solid var(--cb-border);
   border-radius: var(--radius-2xl);
@@ -119,9 +124,9 @@ body {
   height: auto;
   margin-left: auto;
   padding: 8px 14px;
-  border: 1px solid color-mix(in srgb, var(--cb-steel) 55%, transparent);
+  border: 1px solid var(--cb-border);
   border-radius: var(--radius-2xl) var(--radius-2xl) var(--radius-xs) var(--radius-2xl);
-  background: color-mix(in srgb, var(--cb-canvas-bg) 66%, var(--cb-steel));
+  background: color-mix(in srgb, var(--cb-canvas-bg) 89%, var(--cb-text-strong));
   color: var(--cb-text-strong);
   font-size: var(--kilo-font-size-14); /* kilocode_change */
   line-height: 1.55;
@@ -322,9 +327,9 @@ body {
   transform: scale(1.03);
 }
 
-/* Welcome heading — hidden: watermark + composer command the center cleanly */
 .am-layout .cb-welcome-heading {
-  display: none !important;
+  font-size: var(--kilo-font-size-22);
+  letter-spacing: -0.01em;
 }
 
 /* Legacy about-text: hidden */
@@ -459,6 +464,11 @@ body {
   color: var(--cb-gold-ink);
 }
 
+/* kilocode_change - CannonBolt: the arrow kept a ghost button's grey, hard to see on the accent */
+.am-layout .prompt-input-hint-pinned [data-component="icon-button"][data-icon="send"]:not(:disabled) [data-component="icon"] {
+  color: inherit;
+}
+
 .am-layout .prompt-input-hint-pinned [data-component="icon-button"][data-icon="send"]:hover:not(:disabled) {
   background: color-mix(in srgb, var(--cb-gold) 88%, white);
 }
@@ -542,6 +552,11 @@ html[data-theme="kilo-vscode"]
   box-shadow: 2px 0 16px rgba(0, 0, 0, 0.4);
   padding: 8px 10px;
   gap: 4px;
+}
+
+/* kilocode_change - CannonBolt: on white, the border separates it; that shadow was a grey smear */
+body.vscode-light .am-sidebar {
+  box-shadow: none;
 }
 
 .am-sidebar-topbar {
@@ -923,7 +938,7 @@ html[data-theme="kilo-vscode"]
   font-size: var(--kilo-font-size-13); /* kilocode_change */
 }
 
-.am-layout .chat-view:not(.chat-view--empty) .session-actions-row .session-new-button,
+.am-layout .session-actions-row .session-new-button,
 .am-layout .chat-view:not(.chat-view--empty) .session-actions-row .session-fork-button {
   display: none;
 }

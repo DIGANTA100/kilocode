@@ -1,0 +1,120 @@
+/* kilocode_change - new file (CannonBolt): each tool in a conversation is one card, in Agent mode and in the AI chat.
+   Tool headers and bodies reach 6px past their container, so 6px of padding puts both exactly at the card's edge. */
+.chat-view {
+  /* Agent mode sets its own colours; the AI chat takes the editor's. */
+  --card-line: var(--cb-sep, color-mix(in srgb, var(--vscode-foreground) 9%, transparent));
+  --card-line-strong: var(--cb-border, color-mix(in srgb, var(--vscode-foreground) 16%, transparent));
+  --card-head: var(--cb-surface, color-mix(in srgb, var(--vscode-sideBar-background) 95%, var(--vscode-foreground)));
+  --card-body: var(--cb-canvas-bg, var(--vscode-editor-background));
+}
+
+html[data-theme="kilo-vscode"]
+  .chat-view
+  [data-component="tool-part-wrapper"][data-part-type="tool"]:has([data-component="collapsible"].tool-collapsible):not(
+    :has([data-component="tool-part-wrapper"])
+  ) {
+  --card-radius: calc(var(--radius-lg) - 1px);
+  padding-inline: 6px;
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-lg);
+  background: var(--card-head);
+
+  [data-component="collapsible"].tool-collapsible > [data-slot="collapsible-trigger"] {
+    min-height: 34px;
+    padding: 5px 12px;
+    border-radius: var(--card-radius);
+  }
+
+  [data-component="collapsible"].tool-collapsible > [data-slot="collapsible-trigger"][aria-expanded="true"] {
+    border-radius: var(--card-radius) var(--card-radius) 0 0;
+  }
+
+  [data-slot="basic-tool-details"]::before {
+    display: none;
+  }
+
+  :is(
+    [data-component="bash-output"],
+    [data-component="todos"],
+    [data-component="background-process-details"],
+    [data-component="tool-output"][data-variant="preview"]
+  ) {
+    border-top: 1px solid var(--card-line);
+    border-radius: 0 0 var(--card-radius) var(--card-radius);
+    background: var(--card-body);
+    overflow: hidden;
+  }
+
+  [data-component="bash-output"] {
+    gap: 0;
+  }
+
+  [data-component="bash-output"] [data-slot="bash-terminal"] {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  [data-component="bash-output"] [data-slot="bash-terminal"] + [data-slot="bash-terminal"] {
+    border-top: 1px solid var(--card-line);
+  }
+
+  [data-component="bash-output"] :is([data-slot="bash-section"], pre) {
+    background: transparent !important;
+  }
+
+  [data-slot="collapsible-content"] [data-slot="tool-approval-line"] {
+    padding: 6px;
+  }
+
+  [data-slot="collapsible-content"]
+    :is(
+      :has(+ [data-slot="tool-approval-line"]),
+      :has(+ [data-slot="tool-approval-line"]) :is([data-slot="accordion-content"], [data-component="edit-content"])
+    ) {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  /* The open header of a diff stays on top while the diff scrolls: below it, the file's own header. */
+  :is([data-component="edit-tool"], [data-component="write-tool"], [data-component="apply-patch-tool"])
+    > [data-component="collapsible"]
+    > [data-slot="collapsible-trigger"][aria-expanded="true"] {
+    background-color: var(--card-head) !important;
+  }
+
+  [data-component="accordion"][data-scope="apply-patch"] {
+    --sticky-accordion-offset: 34px !important;
+    width: calc(100% + 12px);
+    max-width: none;
+    margin-inline: -6px;
+  }
+}
+
+/* Some tools are wrapped twice: only the inner one is the card. */
+html[data-theme="kilo-vscode"]
+  .chat-view
+  [data-component="tool-part-wrapper"]:has([data-component="tool-part-wrapper"]) {
+  border: 0;
+  background: transparent;
+}
+
+.chat-view .vscode-session-turn-diffs-trigger {
+  padding: 5px 10px;
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-lg);
+  background: var(--card-head);
+}
+
+.chat-view .vscode-session-turn-diffs-trigger:hover {
+  border-color: var(--card-line-strong);
+  background: color-mix(in srgb, var(--card-head) 90%, var(--vscode-foreground));
+}
+
+.chat-view .vscode-session-turn-diffs-trigger [data-slot="session-turn-diffs-chevron"] {
+  opacity: 1;
+}
+
+.chat-view [data-component="dock-prompt"][data-kind="permission"] {
+  border-radius: var(--radius-lg);
+}

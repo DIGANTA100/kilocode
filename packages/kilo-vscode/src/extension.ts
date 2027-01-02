@@ -663,6 +663,15 @@ export async function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand("cannonbolt.agent.agentManagerOpen", () => {
       agentManagerProvider.openPanel()
     }),
+    // kilocode_change start - CannonBolt: the Home page hands over a request. It lands in a new session's composer, never sent.
+    vscode.commands.registerCommand("cannonbolt.agent.compose", async (text?: unknown) => {
+      agentManagerProvider.openPanel()
+      if (!(await agentManagerProvider.waitForReady())) return
+      if (typeof text === "string" && text.trim())
+        agentManagerProvider.postMessage({ type: "agentManager.homeRequest", text: text.trim() })
+      else agentManagerProvider.postMessage({ type: "action", action: "focusInput" })
+    }),
+    // kilocode_change end
     vscode.commands.registerCommand("cannonbolt.agent.marketplaceButtonClicked", (directory?: string | null) => {
       marketplacePanelProvider.openPanel(directory)
     }),

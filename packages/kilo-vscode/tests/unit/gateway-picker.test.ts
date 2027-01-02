@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test"
 import {
   ADD_GROUP,
   capabilityNote,
+  DEFAULT_OPTION,
   gatewayPickerOptions,
   selectionLabel,
   tokenCount,
@@ -200,7 +201,7 @@ describe("gateway model picker options", () => {
       name: "Auto · fast",
       detail: "The Agent model that answers fastest",
       group: "Auto",
-      note: "Picks among your Agent models",
+      note: "CannonBolt picks the model",
     })
     // Choosing one sends its id as is; the extension registers it under the cannonbolt provider.
     for (const option of options) expect(option.modelID.startsWith(`${option.gatewayProviderID}/`)).toBe(true)
@@ -211,6 +212,32 @@ describe("gateway model picker options", () => {
     expect(gatewayPickerOptions(models, [], "", [], [])[0]!.kind).toBe("model")
     const odd = [{ id: "groq/llama-3.3-70b", name: "Odd", description: "x" }]
     expect(gatewayPickerOptions(models, [], "", [], odd).some((option) => option.kind === "auto")).toBe(false)
+  })
+
+  it("starts with the agent's default, which a search finds too, unless strict mode leaves it out", () => {
+    const options = gatewayPickerOptions(models, combos, "", [], autos, true)
+    expect(options[0]).toEqual(DEFAULT_OPTION)
+    expect(options[0]).toMatchObject({ kind: "default", modelID: "auto-max", gatewayProviderID: "kilo", group: "Auto" })
+    // One heading for both: the picker groups by it.
+    expect(options[1]).toMatchObject({ group: DEFAULT_OPTION.group, note: DEFAULT_OPTION.note })
+    expect(gatewayPickerOptions(models, combos, "default", [], autos, true)).toEqual([DEFAULT_OPTION])
+    expect(gatewayPickerOptions(models, [], "").some((option) => option.kind === "default")).toBe(false)
+  })
+
+  it("lists models the agent reaches by itself apart from Gateway-Lite's, before those to add", () => {
+    const direct = [{ id: "gemini-3", name: "Gemini 3", providerID: "google", providerName: "Google" }]
+    const options = gatewayPickerOptions(models, [], "", [], [], false, direct)
+    expect(options.at(-1)).toEqual({
+      kind: "direct",
+      modelID: "gemini-3",
+      gatewayProviderID: "google",
+      name: "Gemini 3",
+      detail: "gemini-3",
+      group: "Google (direct)",
+      note: "Not through Gateway-Lite",
+    })
+    const add = gatewayPickerOptions([], [], "", models, [], false, direct).map((option) => option.kind)
+    expect(add.indexOf("direct")).toBe(0)
   })
 
   it("names an auto selection by its name, and by its id when Gateway-Lite no longer lists it", () => {

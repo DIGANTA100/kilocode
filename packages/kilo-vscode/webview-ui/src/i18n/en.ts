@@ -215,6 +215,15 @@ export const dict = {
   "prompt.action.enhance": "Enhance prompt",
   "prompt.action.more": "More actions",
   "prompt.paste.expand": "Click to expand pasted text",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "What should we work on?",
+  "welcome.heading.project": "What should we work on in {{project}}?",
+  "prompt.suggest.label": "Ways to start",
+  "prompt.suggest.explain": "Explain how this project works",
+  "prompt.suggest.fix": "Find a bug and fix it",
+  "prompt.suggest.tests": "Write tests for the code I changed",
+  "prompt.suggest.review": "Review my changes",
+  // kilocode_change end
   // kilocode_change start - CannonBolt: attaching files
   "prompt.attach": "Attach files",
   "prompt.attach.tooltip": "Attach images, PDF, Word, Excel or text files",
@@ -833,7 +842,7 @@ export const dict = {
 
   "prompt.placeholder.connecting": "Connecting to server...",
   "prompt.placeholder.default": "Ask to make changes, @mention files, or run /commands...",
-  "prompt.placeholder.hint": "Ask to make changes, @mention files, or run /commands...",
+  "prompt.placeholder.hint": "Ask to make changes, @mention files, or run /commands... ({{key}} {{action}})",
   "prompt.placeholder.error": "Connection failed. Check the output panel or restart the extension.",
 
   "context.usage.sessionCost": "Session cost",

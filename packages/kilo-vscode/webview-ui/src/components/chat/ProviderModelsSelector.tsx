@@ -7,6 +7,8 @@
 import { For, Show, createMemo, createSignal, onCleanup, onMount, type Component } from "solid-js"
 import { Icon } from "@kilocode/kilo-ui/icon"
 import { useSession } from "../../context/session"
+import { useProvider } from "../../context/provider"
+import { directModels } from "../../context/provider-utils"
 import { useVSCode } from "../../context/vscode"
 import {
   gatewayAddableModelOptions,
@@ -48,6 +50,7 @@ const friendly = (error: unknown) => {
 
 export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: boolean }> = (props) => {
   const session = useSession()
+  const provider = useProvider()
   const vscode = useVSCode()
   const [providers, setProviders] = createSignal<ProviderEntry[]>([])
   const [combos, setCombos] = createSignal<PickerCombo[]>([])
@@ -163,28 +166,34 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
       text,
       gatewayAddableModelOptions(providers()),
       strict() ? [] : autos(),
+      !strict(),
+      directModels(provider.models(), provider.connected()),
     )
   const options = createMemo(() => listed(""))
   const visible = createMemo(() => listed(query()))
   // A model waiting under "Add to Agent" is not usable yet, so it never counts as the choice.
-  const chosen = () =>
-    options().find((item) => item.kind !== "add" && isGatewayAgentSelection(selected(), item.modelID))
+  const isDefault = () => selected()?.providerID === KILO_AUTO.providerID && selected()?.modelID === KILO_AUTO.modelID
+  const isPicked = (item: PickerOption) => {
+    // These two are the engine's own models: no Gateway-Lite registration stands between.
+    if (item.kind === "default" || item.kind === "direct")
+      return selected()?.providerID === item.gatewayProviderID && selected()?.modelID === item.modelID
+    return item.kind !== "add" && isGatewayAgentSelection(selected(), item.modelID)
+  }
+  const chosen = () => options().find(isPicked)
   // The agent's own default is Gateway-Lite's automatic route, which strict mode refuses too.
-  const automatic = () =>
-    active()
-      ? (selected()?.modelID.startsWith("cannonbolt/") ?? false)
-      : selected()?.providerID === KILO_AUTO.providerID && selected()?.modelID === KILO_AUTO.modelID
+  const automatic = () => (active() ? (selected()?.modelID.startsWith("cannonbolt/") ?? false) : isDefault())
   const mustPick = () => strict() && loaded() && !loadError() && automatic()
   const stale = () => mustPick() || (active() && loaded() && !loadError() && !chosen())
   const staleLabel = () => selectionLabel(selected()?.modelID ?? "", providers(), combos(), autos())
   const staleCombo = () => selected()?.modelID.startsWith("cannonbolt/") ?? false
   const triggerLabel = () => {
     const item = chosen()
-    if (item) return item.kind === "combo" || item.kind === "auto" ? item.name : `${item.group} · ${item.name}`
+    if (item) return item.kind === "model" || item.kind === "direct" ? `${item.group} · ${item.name}` : item.name
     if (mustPick()) return "Pick a model"
     // Active but not listed (a combo switched off, an account removed): say what the session holds.
     if (active()) return staleLabel()
-    return strict() ? "Models" : "Combos & models"
+    if (!provider.ready()) return "Loading models…"
+    return provider.findModel(selected())?.name ?? "Choose a model"
   }
   const triggerTitle = () => {
     if (mustPick()) return "Strict mode is on. Pick one model before you send."
@@ -195,12 +204,17 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
   }
   const triggerIcon = () => {
     if (stale()) return "warning" as const
-    if (chosen()?.kind === "auto") return "star" as const
+    if (chosen()?.kind === "auto" || chosen()?.kind === "default") return "star" as const
     return chosen()?.kind === "model" || (active() && !staleCombo()) ? ("providers" as const) : ("layers" as const)
   }
 
   const choose = (item: PickerOption) => {
     if (registering() || props.blocked) return
+    if (item.kind === "default" || item.kind === "direct") {
+      session.selectModel(item.gatewayProviderID, item.modelID, props.sessionID)
+      setRegisterError("")
+      return hide()
+    }
     pendingSelection = item
     setRegisterError("")
     setRegistering(item.modelID)
@@ -220,7 +234,7 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
     load()
     setQuery("")
     setRegisterError("")
-    const current = visible().findIndex((item) => isGatewayAgentSelection(selected(), item.modelID))
+    const current = visible().findIndex(isPicked)
     setActiveIndex(Math.max(0, current))
     setOpen(true)
     queueMicrotask(() => search?.focus())
@@ -255,8 +269,14 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
   const onPointerDown = (event: PointerEvent) => {
     if (open() && root && !root.contains(event.target as Node)) hide()
   }
+  // CannonBolt: "/models" opens this picker. A source names another one, such as the "@" model list.
+  const onOpenPicker = (event: Event) => {
+    if ((event as CustomEvent<{ source?: string }>).detail?.source || !root?.getClientRects().length) return
+    show()
+  }
   onMount(() => {
     load()
+    window.addEventListener("openModelPicker", onOpenPicker)
     window.addEventListener("focus", load)
     window.addEventListener(STRICT_EVENT, load)
     document.addEventListener("pointerdown", onPointerDown, true)
@@ -264,6 +284,7 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
   onCleanup(() => {
     unsubscribe()
     clearTimeout(retry)
+    window.removeEventListener("openModelPicker", onOpenPicker)
     window.removeEventListener("focus", load)
     window.removeEventListener(STRICT_EVENT, load)
     document.removeEventListener("pointerdown", onPointerDown, true)
@@ -390,8 +411,7 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
                     </h4>
                     <For each={group.items}>
                       {({ item, index }) => {
-                        const isSelected = () =>
-                          item.kind !== "add" && isGatewayAgentSelection(selected(), item.modelID)
+                        const isSelected = () => isPicked(item)
                         return (
                           <button
                             type="button"
@@ -410,13 +430,26 @@ export const ProviderModelsSelector: Component<{ sessionID?: string; blocked?: b
                           >
                             <span class="provider-model-option-icon">
                               <Icon
-                                name={item.kind === "auto" ? "star" : item.kind === "combo" ? "layers" : "models"}
+                                name={
+                                  item.kind === "auto" || item.kind === "default"
+                                    ? "star"
+                                    : item.kind === "combo"
+                                      ? "layers"
+                                      : "models"
+                                }
                                 size="small"
                               />
                             </span>
                             <span class="provider-model-option-text">
                               <span class="provider-model-option-name">{item.name}</span>
-                              <small>{item.detail}</small>
+                              <small
+                                classList={{
+                                  "provider-model-option-id":
+                                    item.kind === "model" || item.kind === "direct" || item.kind === "add",
+                                }}
+                              >
+                                {item.detail}
+                              </small>
                             </span>
                             <Show
                               when={registering() === item.modelID}

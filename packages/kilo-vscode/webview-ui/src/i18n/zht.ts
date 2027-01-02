@@ -212,6 +212,15 @@ export const dict = {
   "prompt.action.enhance": "改善提示詞",
   "prompt.action.more": "更多動作",
   "prompt.paste.expand": "點擊展開貼上的文字",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "我們要做什麼？",
+  "welcome.heading.project": "我們要在 {{project}} 中做什麼？",
+  "prompt.suggest.label": "開始的方式",
+  "prompt.suggest.explain": "解釋這個專案如何運作",
+  "prompt.suggest.fix": "找出一個錯誤並修正它",
+  "prompt.suggest.tests": "為我修改的程式碼撰寫測試",
+  "prompt.suggest.review": "審查我的變更",
+  // kilocode_change end
   // kilocode_change start - CannonBolt: attaching files
   "prompt.attach": "附加檔案",
   "prompt.attach.tooltip": "附加圖片、PDF、Word、Excel 或文字檔",

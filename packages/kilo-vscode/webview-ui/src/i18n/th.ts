@@ -219,6 +219,15 @@ export const dict = {
   "prompt.action.enhance": "ปรับปรุงพรอมต์",
   "prompt.action.more": "การดำเนินการเพิ่มเติม",
   "prompt.paste.expand": "คลิกเพื่อขยายข้อความที่วาง",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "เราจะทำอะไรกันดี",
+  "welcome.heading.project": "เราจะทำอะไรใน {{project}} กันดี",
+  "prompt.suggest.label": "วิธีเริ่มต้น",
+  "prompt.suggest.explain": "อธิบายว่าโปรเจกต์นี้ทำงานอย่างไร",
+  "prompt.suggest.fix": "หาบั๊กแล้วแก้ไข",
+  "prompt.suggest.tests": "เขียนเทสต์สำหรับโค้ดที่ฉันแก้ไข",
+  "prompt.suggest.review": "ตรวจการเปลี่ยนแปลงของฉัน",
+  // kilocode_change end
   // kilocode_change start - CannonBolt: attaching files
   "prompt.attach": "แนบไฟล์",
   "prompt.attach.tooltip": "แนบรูปภาพ ไฟล์ PDF, Word, Excel หรือไฟล์ข้อความ",

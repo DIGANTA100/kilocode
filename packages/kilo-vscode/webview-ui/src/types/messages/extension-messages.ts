@@ -1810,6 +1810,13 @@ export interface AgentManagerFocusContextRequestedMessage {
   type: "agentManager.focusContextRequested"
 }
 
+// kilocode_change start - CannonBolt: a request typed on the Home page
+export interface AgentManagerHomeRequestMessage {
+  type: "agentManager.homeRequest"
+  text: string
+}
+// kilocode_change end
+
 export interface AgentManagerBrowserStateMessage {
   type: "agentManager.browserState"
   browserId: string
@@ -1916,6 +1923,7 @@ export type ExtensionMessage =
   | DocumentResultMessage
   | DocumentOpenMessage
   | AgentManagerFocusContextRequestedMessage
+  | AgentManagerHomeRequestMessage // kilocode_change
   | AgentManagerBrowserStateMessage
   | AgentManagerBrowserInspectionMessage
   | AgentManagerBrowserDevtoolsMessage

@@ -221,6 +221,15 @@ export const dict = {
   "prompt.action.enhance": "Prompt verbeteren",
   "prompt.action.more": "Meer acties",
   "prompt.paste.expand": "Klik om geplakte tekst uit te vouwen",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "Waar gaan we aan werken?",
+  "welcome.heading.project": "Waar gaan we aan werken in {{project}}?",
+  "prompt.suggest.label": "Manieren om te beginnen",
+  "prompt.suggest.explain": "Leg uit hoe dit project werkt",
+  "prompt.suggest.fix": "Zoek een bug en los die op",
+  "prompt.suggest.tests": "Schrijf tests voor de code die ik heb gewijzigd",
+  "prompt.suggest.review": "Bekijk mijn wijzigingen",
+  // kilocode_change end
   // kilocode_change start - CannonBolt: attaching files
   "prompt.attach": "Bestanden bijvoegen",
   "prompt.attach.tooltip": "Afbeeldingen, PDF-, Word-, Excel- of tekstbestanden bijvoegen",

@@ -218,6 +218,15 @@ export const dict = {
   "prompt.action.enhance": "Forbedr prompt",
   "prompt.action.more": "Flere handlinger",
   "prompt.paste.expand": "Klik for at udvide den indsatte tekst",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "Hvad skal vi arbejde på?",
+  "welcome.heading.project": "Hvad skal vi arbejde på i {{project}}?",
+  "prompt.suggest.label": "Måder at starte på",
+  "prompt.suggest.explain": "Forklar, hvordan dette projekt fungerer",
+  "prompt.suggest.fix": "Find en fejl, og ret den",
+  "prompt.suggest.tests": "Skriv tests til den kode, jeg har ændret",
+  "prompt.suggest.review": "Gennemgå mine ændringer",
+  // kilocode_change end
   // kilocode_change start - CannonBolt: attaching files
   "prompt.attach": "Vedhæft filer",
   "prompt.attach.tooltip": "Vedhæft billeder, PDF-, Word-, Excel- eller tekstfiler",

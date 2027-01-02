@@ -221,6 +221,15 @@ export const dict = {
   "prompt.action.enhance": "프롬프트 개선",
   "prompt.action.more": "기타 작업",
   "prompt.paste.expand": "붙여넣은 텍스트를 확장하려면 클릭",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "무엇을 작업할까요?",
+  "welcome.heading.project": "{{project}}에서 무엇을 작업할까요?",
+  "prompt.suggest.label": "시작하는 방법",
+  "prompt.suggest.explain": "이 프로젝트가 어떻게 작동하는지 설명해 줘",
+  "prompt.suggest.fix": "버그를 찾아서 고쳐 줘",
+  "prompt.suggest.tests": "내가 변경한 코드의 테스트를 작성해 줘",
+  "prompt.suggest.review": "내 변경 사항을 검토해 줘",
+  // kilocode_change end
   // kilocode_change start - CannonBolt: attaching files
   "prompt.attach": "파일 첨부",
   "prompt.attach.tooltip": "이미지, PDF, Word, Excel 또는 텍스트 파일 첨부",

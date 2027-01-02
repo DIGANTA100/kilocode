@@ -220,6 +220,15 @@ export const dict = {
   "prompt.action.enhance": "Melhorar prompt",
   "prompt.action.more": "Mais ações",
   "prompt.paste.expand": "Clique para expandir o texto colado",
+  // kilocode_change start - CannonBolt: the start screen
+  "welcome.heading": "Em que vamos trabalhar?",
+  "welcome.heading.project": "Em que vamos trabalhar em {{project}}?",
+  "prompt.suggest.label": "Formas de começar",
+  "prompt.suggest.explain": "Explique como este projeto funciona",
+  "prompt.suggest.fix": "Encontre um bug e corrija",
+  "prompt.suggest.tests": "Escreva testes para o código que alterei",
+  "prompt.suggest.review": "Revise minhas alterações",
+  // kilocode_change end
   // kilocode_change start - CannonBolt: attaching files
   "prompt.attach": "Anexar arquivos",
   "prompt.attach.tooltip": "Anexar imagens ou arquivos PDF, Word, Excel ou de texto",

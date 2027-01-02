@@ -201,7 +201,7 @@ describe("Agent Manager CSS Prefix", () => {
     //   only restyles shared chat components or element states inside the Agent
     //   Manager, so it cannot leak into other UI in the same webview. CannonBolt's
     //   theme uses this to restyle the shared chat view in the Agent Manager.
-    const host = new Set(["vscode-high-contrast", "vscode-high-contrast-light", "kilo-diff-theme"])
+    const host = new Set(["vscode-high-contrast", "vscode-high-contrast-light", "vscode-light", "kilo-diff-theme"])
     const invalid = [
       ...new Set(classes.filter((c) => !c.scoped && !c.name.startsWith("am-") && !host.has(c.name)).map((c) => c.name)),
     ]

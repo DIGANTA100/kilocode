@@ -2,6 +2,8 @@ import type { ProviderFailure } from "@kilocode/sdk/v2/client"
 
 export const KILO_PROVIDER_ID = "kilo"
 export const KILO_AUTO = { providerID: KILO_PROVIDER_ID, modelID: "auto-max" } as const
+/** kilocode_change - CannonBolt: the "kilo" provider's name while it goes to Gateway-Lite on this PC. */
+export const GATEWAY_ROUTE_NAME = "CannonBolt Gateway"
 export const CANNONBOLT_GATEWAY_BASE_URL = "http://127.0.0.1:20128/v1"
 export const CUSTOM_PROVIDER_PACKAGES = ["@ai-sdk/openai-compatible", "@ai-sdk/openai", "@ai-sdk/anthropic"] as const
 export type CustomProviderPackage = (typeof CUSTOM_PROVIDER_PACKAGES)[number]
