@@ -34,8 +34,8 @@ export const dict = {
   "agentManager.local": "локальний",
   "agentManager.sidebar.collapse": "Згорнути бічну панель",
   "agentManager.sidebar.expand": "Показати бічну панель",
-  "agentManager.section.sessions": "СЕСІЇ",
-  "agentManager.projects": "ПРОЄКТИ",
+  "agentManager.section.sessions": "Сесії",
+  "agentManager.projects": "Проєкти",
   "agentManager.settings.title": "Agent Manager",
   "agentManager.settings.autoBranchNaming.title": "Автоматичне іменування гілок",
   "agentManager.settings.autoBranchNaming.description":
@@ -108,7 +108,7 @@ export const dict = {
   "agentManager.section.moveUp": "Перемістити вгору",
   "agentManager.section.moveDown": "Перемістити вниз",
 
-  "agentManager.hoverCard.branch": "ГІЛКА",
+  "agentManager.hoverCard.branch": "Гілка",
   "agentManager.hoverCard.worktree": "Worktree",
   "agentManager.hoverCard.base": "База",
   "agentManager.hoverCard.sessions": "Сесії",
@@ -139,7 +139,7 @@ export const dict = {
   "agentManager.sidebarSearch.label": "Пошук робочих дерев і сесій",
   "agentManager.sidebarSearch.scope":
     "Пошук локального робочого простору, локальних сесій, робочих дерев і призначених їм сесій",
-  "agentManager.sidebarSearch.contexts": "ЛОКАЛЬНИЙ & РОБОЧІ ДЕРЕВА",
+  "agentManager.sidebarSearch.contexts": "Локальний & робочі дерева",
 
   "agentManager.terminal.new": "Нова вкладка термінала",
   "agentManager.terminal.addCentral": "Нова центральна вкладка термінала",
@@ -519,7 +519,7 @@ export const dict = {
   "agentManager.intro.dismiss": "Пропустити вступ",
   "agentManager.intro.reopen": "Як працює Agent Manager",
   "agentManager.splash.preview.label": "Попередній перегляд бічної панелі Agent Manager",
-  "agentManager.splash.eyebrow": "AGENT MANAGER",
+  "agentManager.splash.eyebrow": "Agent Manager",
   "agentManager.splash.compact.subtitle":
     "Запускайте завдання паралельно за допомогою worktree, делегуйте роботу та стежте за кожним агентом з одного місця.",
   "agentManager.splash.hide": "Сховати",

@@ -35,8 +35,8 @@ export const dict = {
   "agentManager.local": "local",
   "agentManager.sidebar.collapse": "Réduire la barre latérale",
   "agentManager.sidebar.expand": "Afficher la barre latérale",
-  "agentManager.section.sessions": "SESSIONS",
-  "agentManager.projects": "PROJETS",
+  "agentManager.section.sessions": "Sessions",
+  "agentManager.projects": "Projets",
   "agentManager.settings.title": "Agent Manager",
   "agentManager.settings.autoBranchNaming.title": "Nommage automatique des branches",
   "agentManager.settings.autoBranchNaming.description":
@@ -109,7 +109,7 @@ export const dict = {
   "agentManager.section.defaultName": "Nouvelle section",
   "agentManager.section.moveUp": "Déplacer vers le haut",
   "agentManager.section.moveDown": "Déplacer vers le bas",
-  "agentManager.hoverCard.branch": "BRANCHE",
+  "agentManager.hoverCard.branch": "Branche",
   "agentManager.hoverCard.worktree": "Worktree",
   "agentManager.hoverCard.base": "Base",
   "agentManager.hoverCard.sessions": "Sessions",
@@ -138,7 +138,7 @@ export const dict = {
   "agentManager.sidebarSearch.label": "Rechercher des Worktrees et des sessions",
   "agentManager.sidebarSearch.scope":
     "Recherche dans l'espace de travail local, les sessions locales, les Worktrees et leurs sessions",
-  "agentManager.sidebarSearch.contexts": "LOCAL ET WORKTREES",
+  "agentManager.sidebarSearch.contexts": "Local et worktrees",
 
   "agentManager.terminal.new": "Nouvel onglet de terminal",
   "agentManager.terminal.addCentral": "Nouvel onglet de terminal central",
@@ -517,7 +517,7 @@ export const dict = {
   "agentManager.intro.dismiss": "Ignorer l'introduction",
   "agentManager.intro.reopen": "Fonctionnement d'Agent Manager",
   "agentManager.splash.preview.label": "Aperçu de la barre latérale d’Agent Manager",
-  "agentManager.splash.eyebrow": "AGENT MANAGER",
+  "agentManager.splash.eyebrow": "Agent Manager",
   "agentManager.splash.compact.subtitle":
     "Exécutez des tâches en parallèle avec des worktrees, déléguez le travail et suivez chaque agent depuis un seul endroit.",
   "agentManager.splash.hide": "Masquer",

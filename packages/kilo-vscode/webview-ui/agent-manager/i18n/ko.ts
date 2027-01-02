@@ -131,7 +131,7 @@ export const dict = {
   "agentManager.tab.newOptions": "더 많은 새 탭 옵션",
   "agentManager.sidebarSearch.label": "Worktree 및 세션 검색",
   "agentManager.sidebarSearch.scope": "로컬 워크스페이스, 로컬 세션, Worktree 및 각 Worktree의 세션 검색",
-  "agentManager.sidebarSearch.contexts": "로컬 & WORKTREES",
+  "agentManager.sidebarSearch.contexts": "로컬 & worktrees",
 
   "agentManager.terminal.new": "새 터미널 탭",
   "agentManager.terminal.addCentral": "새 중앙 터미널 탭",
@@ -502,7 +502,7 @@ export const dict = {
   "agentManager.intro.dismiss": "소개 건너뛰기",
   "agentManager.intro.reopen": "Agent Manager 작동 방식",
   "agentManager.splash.preview.label": "Agent Manager 사이드바 미리보기",
-  "agentManager.splash.eyebrow": "AGENT MANAGER",
+  "agentManager.splash.eyebrow": "Agent Manager",
   "agentManager.splash.compact.subtitle":
     "worktree를 사용해 작업을 병렬로 실행하고, 업무를 위임하고, 모든 에이전트의 진행 상황을 한곳에서 확인하세요.",
   "agentManager.splash.hide": "숨기기",

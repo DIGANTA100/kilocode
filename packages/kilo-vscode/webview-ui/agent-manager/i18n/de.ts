@@ -35,8 +35,8 @@ export const dict = {
   "agentManager.local": "lokal",
   "agentManager.sidebar.collapse": "Seitenleiste einklappen",
   "agentManager.sidebar.expand": "Seitenleiste anzeigen",
-  "agentManager.section.sessions": "SITZUNGEN",
-  "agentManager.projects": "PROJEKTE",
+  "agentManager.section.sessions": "Sitzungen",
+  "agentManager.projects": "Projekte",
   "agentManager.settings.title": "Agent Manager",
   "agentManager.settings.autoBranchNaming.title": "Automatische Branch-Benennung",
   "agentManager.settings.autoBranchNaming.description":
@@ -110,7 +110,7 @@ export const dict = {
   "agentManager.section.defaultName": "Neuer Bereich",
   "agentManager.section.moveUp": "Nach oben verschieben",
   "agentManager.section.moveDown": "Nach unten verschieben",
-  "agentManager.hoverCard.branch": "BRANCH",
+  "agentManager.hoverCard.branch": "Branch",
   "agentManager.hoverCard.worktree": "Worktree",
   "agentManager.hoverCard.base": "Basis",
   "agentManager.hoverCard.sessions": "Sitzungen",
@@ -139,7 +139,7 @@ export const dict = {
   "agentManager.sidebarSearch.label": "Worktrees und Sitzungen durchsuchen",
   "agentManager.sidebarSearch.scope":
     "Durchsucht den lokalen Arbeitsbereich, lokale Sitzungen, Worktrees und deren Sitzungen",
-  "agentManager.sidebarSearch.contexts": "LOKAL & WORKTREES",
+  "agentManager.sidebarSearch.contexts": "Lokal & worktrees",
 
   "agentManager.terminal.new": "Neuer Terminal-Tab",
   "agentManager.terminal.addCentral": "Neuer zentraler Terminal-Tab",
@@ -518,7 +518,7 @@ export const dict = {
   "agentManager.intro.dismiss": "Einführung überspringen",
   "agentManager.intro.reopen": "So funktioniert Agent Manager",
   "agentManager.splash.preview.label": "Agent Manager Seitenleisten-Vorschau",
-  "agentManager.splash.eyebrow": "AGENT MANAGER",
+  "agentManager.splash.eyebrow": "Agent Manager",
   "agentManager.splash.compact.subtitle":
     "Führe Aufgaben parallel mit Worktrees aus, delegiere Arbeit und behalte jeden Agenten von einem Ort aus im Blick.",
   "agentManager.splash.hide": "Ausblenden",

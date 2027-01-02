@@ -129,7 +129,7 @@ export const dict = {
   "agentManager.tab.newOptions": "更多新建标签页选项",
   "agentManager.sidebarSearch.label": "搜索 Worktree 和会话",
   "agentManager.sidebarSearch.scope": "搜索本地工作区、本地会话、Worktree 及其会话",
-  "agentManager.sidebarSearch.contexts": "本地 & WORKTREES",
+  "agentManager.sidebarSearch.contexts": "本地 & worktrees",
 
   "agentManager.terminal.new": "新建终端标签页",
   "agentManager.terminal.addCentral": "新建中央终端标签页",
@@ -489,7 +489,7 @@ export const dict = {
   "agentManager.intro.dismiss": "跳过介绍",
   "agentManager.intro.reopen": "Agent Manager 的工作原理",
   "agentManager.splash.preview.label": "Agent Manager 侧边栏预览",
-  "agentManager.splash.eyebrow": "AGENT MANAGER",
+  "agentManager.splash.eyebrow": "Agent Manager",
   "agentManager.splash.compact.subtitle": "使用 worktree 并行运行任务、委派工作，并在同一处跟踪每个智能体的进展。",
   "agentManager.splash.hide": "隐藏",
   "agentManager.splash.hideLabel": "隐藏 Agent Manager 简介",

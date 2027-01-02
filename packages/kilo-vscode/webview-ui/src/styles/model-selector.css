@@ -378,8 +378,6 @@
   font-size: var(--kilo-font-size-11); /* kilocode_change */
   font-weight: 600;
   line-height: 1.5;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--text-weak); /* kilocode_change */
   user-select: none;
   background: transparent;

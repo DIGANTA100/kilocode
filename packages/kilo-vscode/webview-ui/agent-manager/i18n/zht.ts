@@ -129,7 +129,7 @@ export const dict = {
   "agentManager.tab.newOptions": "更多新增分頁選項",
   "agentManager.sidebarSearch.label": "搜尋 Worktree 與工作階段",
   "agentManager.sidebarSearch.scope": "搜尋本機工作區、本機工作階段、Worktree 及其工作階段",
-  "agentManager.sidebarSearch.contexts": "本機 & WORKTREES",
+  "agentManager.sidebarSearch.contexts": "本機 & worktrees",
 
   "agentManager.terminal.new": "新增終端分頁",
   "agentManager.terminal.addCentral": "新增中央終端機分頁",
@@ -488,7 +488,7 @@ export const dict = {
   "agentManager.intro.dismiss": "略過介紹",
   "agentManager.intro.reopen": "Agent Manager 的運作方式",
   "agentManager.splash.preview.label": "Agent Manager 側邊欄預覽",
-  "agentManager.splash.eyebrow": "AGENT MANAGER",
+  "agentManager.splash.eyebrow": "Agent Manager",
   "agentManager.splash.compact.subtitle": "使用 worktree 平行執行任務、委派工作，並在同一處追蹤每個智慧體的進度。",
   "agentManager.splash.hide": "隱藏",
   "agentManager.splash.hideLabel": "隱藏 Agent Manager 簡介",

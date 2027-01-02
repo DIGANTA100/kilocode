@@ -32,8 +32,8 @@ export const dict = {
   "agentManager.local": "yerel",
   "agentManager.sidebar.collapse": "Kenar çubuğunu daralt",
   "agentManager.sidebar.expand": "Kenar çubuğunu göster",
-  "agentManager.section.sessions": "OTURUMLAR",
-  "agentManager.projects": "PROJELER",
+  "agentManager.section.sessions": "Oturumlar",
+  "agentManager.projects": "Projeler",
   "agentManager.settings.title": "Agent Manager",
   "agentManager.settings.autoBranchNaming.title": "Otomatik dal adlandırma",
   "agentManager.settings.autoBranchNaming.description":
@@ -106,7 +106,7 @@ export const dict = {
   "agentManager.section.moveUp": "Yukarı Taşı",
   "agentManager.section.moveDown": "Aşağı Taşı",
 
-  "agentManager.hoverCard.branch": "DAL",
+  "agentManager.hoverCard.branch": "Dal",
   "agentManager.hoverCard.worktree": "Worktree",
   "agentManager.hoverCard.base": "Temel",
   "agentManager.hoverCard.sessions": "Oturumlar",
@@ -137,7 +137,7 @@ export const dict = {
   "agentManager.sidebarSearch.label": "Worktree'leri ve oturumları ara",
   "agentManager.sidebarSearch.scope":
     "Yerel çalışma alanını, yerel oturumları, Worktree'leri ve bunların oturumlarını arar",
-  "agentManager.sidebarSearch.contexts": "YEREL & WORKTREE'LER",
+  "agentManager.sidebarSearch.contexts": "Yerel & worktree'ler",
 
   "agentManager.terminal.new": "Yeni Terminal Sekmesi",
   "agentManager.terminal.addCentral": "Yeni merkezi terminal sekmesi",
@@ -516,7 +516,7 @@ export const dict = {
   "agentManager.intro.dismiss": "Tanıtımı atla",
   "agentManager.intro.reopen": "Agent Manager nasıl çalışır",
   "agentManager.splash.preview.label": "Agent Manager kenar çubuğu önizlemesi",
-  "agentManager.splash.eyebrow": "AGENT MANAGER",
+  "agentManager.splash.eyebrow": "Agent Manager",
   "agentManager.splash.compact.subtitle":
     "Worktree'lerle görevleri paralel çalıştırın, işleri devredin ve tüm ajanları tek bir yerden takip edin.",
   "agentManager.splash.hide": "Gizle",

@@ -32,8 +32,8 @@ export const dict = {
   "agentManager.local": "local",
   "agentManager.sidebar.collapse": "Recolher barra lateral",
   "agentManager.sidebar.expand": "Mostrar barra lateral",
-  "agentManager.section.sessions": "SESSÕES",
-  "agentManager.projects": "PROJETOS",
+  "agentManager.section.sessions": "Sessões",
+  "agentManager.projects": "Projetos",
   "agentManager.settings.title": "Agent Manager",
   "agentManager.settings.autoBranchNaming.title": "Nomeação automática de branches",
   "agentManager.settings.autoBranchNaming.description":
@@ -105,7 +105,7 @@ export const dict = {
   "agentManager.section.defaultName": "Nova Seção",
   "agentManager.section.moveUp": "Mover para Cima",
   "agentManager.section.moveDown": "Mover para Baixo",
-  "agentManager.hoverCard.branch": "BRANCH",
+  "agentManager.hoverCard.branch": "Branch",
   "agentManager.hoverCard.worktree": "Worktree",
   "agentManager.hoverCard.base": "Base",
   "agentManager.hoverCard.sessions": "Sessões",
@@ -134,7 +134,7 @@ export const dict = {
   "agentManager.sidebarSearch.label": "Pesquisar Worktrees e sessões",
   "agentManager.sidebarSearch.scope":
     "Pesquisa o espaço de trabalho local, as sessões locais, os Worktrees e suas sessões",
-  "agentManager.sidebarSearch.contexts": "LOCAL & WORKTREES",
+  "agentManager.sidebarSearch.contexts": "Local & worktrees",
 
   "agentManager.terminal.new": "Nova aba de terminal",
   "agentManager.terminal.addCentral": "Nova aba de terminal central",
@@ -511,7 +511,7 @@ export const dict = {
   "agentManager.intro.dismiss": "Pular introdução",
   "agentManager.intro.reopen": "Como o Agent Manager funciona",
   "agentManager.splash.preview.label": "Prévia da barra lateral do Agent Manager",
-  "agentManager.splash.eyebrow": "AGENT MANAGER",
+  "agentManager.splash.eyebrow": "Agent Manager",
   "agentManager.splash.compact.subtitle":
     "Execute tarefas em paralelo com worktrees, delegue trabalho e acompanhe cada agente a partir de um só lugar.",
   "agentManager.splash.hide": "Ocultar",

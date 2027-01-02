@@ -8,7 +8,6 @@
   font-weight: 600;
   padding: 2px 4px;
   border: 1px solid transparent;
-  text-transform: uppercase;
 
   &[data-variant="neutral"] {
     background-color: var(--surface-raised-base);

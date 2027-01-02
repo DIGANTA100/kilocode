@@ -50,7 +50,6 @@
   font-size: var(--kilo-font-size-11);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-spacing-normal);
-  text-transform: uppercase;
   color: var(--text-weak);
 }
 
@@ -142,7 +141,6 @@
   font-size: var(--kilo-font-size-10);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-spacing-normal);
-  text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 

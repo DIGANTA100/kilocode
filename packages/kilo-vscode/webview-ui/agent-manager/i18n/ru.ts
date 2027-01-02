@@ -33,8 +33,8 @@ export const dict = {
   "agentManager.local": "локальный",
   "agentManager.sidebar.collapse": "Свернуть боковую панель",
   "agentManager.sidebar.expand": "Показать боковую панель",
-  "agentManager.section.sessions": "СЕССИИ",
-  "agentManager.projects": "ПРОЕКТЫ",
+  "agentManager.section.sessions": "Сессии",
+  "agentManager.projects": "Проекты",
   "agentManager.settings.title": "Agent Manager",
   "agentManager.settings.autoBranchNaming.title": "Автоматическое именование веток",
   "agentManager.settings.autoBranchNaming.description":
@@ -106,7 +106,7 @@ export const dict = {
   "agentManager.section.defaultName": "Новый раздел",
   "agentManager.section.moveUp": "Переместить вверх",
   "agentManager.section.moveDown": "Переместить вниз",
-  "agentManager.hoverCard.branch": "ВЕТКА",
+  "agentManager.hoverCard.branch": "Ветка",
   "agentManager.hoverCard.worktree": "Worktree",
   "agentManager.hoverCard.base": "Основа",
   "agentManager.hoverCard.sessions": "Сессии",
@@ -135,7 +135,7 @@ export const dict = {
   "agentManager.sidebarSearch.label": "Поиск по Worktree и сессиям",
   "agentManager.sidebarSearch.scope":
     "Поиск локального рабочего пространства, локальных сессий, Worktree и связанных с ними сессий",
-  "agentManager.sidebarSearch.contexts": "ЛОКАЛЬНЫЙ & WORKTREES",
+  "agentManager.sidebarSearch.contexts": "Локальный & worktrees",
 
   "agentManager.terminal.new": "Новая вкладка терминала",
   "agentManager.terminal.addCentral": "Новая центральная вкладка терминала",
@@ -511,7 +511,7 @@ export const dict = {
   "agentManager.intro.dismiss": "Пропустить введение",
   "agentManager.intro.reopen": "Как работает Agent Manager",
   "agentManager.splash.preview.label": "Предпросмотр боковой панели Agent Manager",
-  "agentManager.splash.eyebrow": "AGENT MANAGER",
+  "agentManager.splash.eyebrow": "Agent Manager",
   "agentManager.splash.compact.subtitle":
     "Запускайте задачи параллельно с помощью worktree, делегируйте работу и следите за каждым агентом из одного места.",
   "agentManager.splash.hide": "Скрыть",

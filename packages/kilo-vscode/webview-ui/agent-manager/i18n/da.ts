@@ -31,8 +31,8 @@ export const dict = {
   "agentManager.local": "lokal",
   "agentManager.sidebar.collapse": "Skjul sidebjælke",
   "agentManager.sidebar.expand": "Vis sidebjælke",
-  "agentManager.section.sessions": "SESSIONER",
-  "agentManager.projects": "PROJEKTER",
+  "agentManager.section.sessions": "Sessioner",
+  "agentManager.projects": "Projekter",
   "agentManager.settings.title": "Agent Manager",
   "agentManager.settings.autoBranchNaming.title": "Automatisk navngivning af grene",
   "agentManager.settings.autoBranchNaming.description":
@@ -103,7 +103,7 @@ export const dict = {
   "agentManager.section.defaultName": "Ny sektion",
   "agentManager.section.moveUp": "Flyt op",
   "agentManager.section.moveDown": "Flyt ned",
-  "agentManager.hoverCard.branch": "BRANCH",
+  "agentManager.hoverCard.branch": "Branch",
   "agentManager.hoverCard.worktree": "Worktree",
   "agentManager.hoverCard.base": "Base",
   "agentManager.hoverCard.sessions": "Sessioner",
@@ -133,7 +133,7 @@ export const dict = {
   "agentManager.sidebarSearch.label": "Søg i Worktrees og sessioner",
   "agentManager.sidebarSearch.scope":
     "Søger i det lokale arbejdsområde, lokale sessioner, Worktrees og deres sessioner",
-  "agentManager.sidebarSearch.contexts": "LOKAL & WORKTREES",
+  "agentManager.sidebarSearch.contexts": "Lokal & worktrees",
 
   "agentManager.terminal.new": "Ny terminalfane",
   "agentManager.terminal.addCentral": "Ny central terminalfane",
@@ -510,7 +510,7 @@ export const dict = {
   "agentManager.intro.dismiss": "Spring introduktion over",
   "agentManager.intro.reopen": "Sådan fungerer Agent Manager",
   "agentManager.splash.preview.label": "Forhåndsvisning af Agent Manager-sidepanelet",
-  "agentManager.splash.eyebrow": "AGENT MANAGER",
+  "agentManager.splash.eyebrow": "Agent Manager",
   "agentManager.splash.compact.subtitle":
     "Kør opgaver parallelt med worktrees, uddelegér arbejde og følg hver agent fra ét sted.",
   "agentManager.splash.hide": "Skjul",
