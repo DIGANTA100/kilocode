@@ -66,7 +66,10 @@ function message(providerID: ProviderV2.ID, e: APICallError) {
     // provide a human-readable message instead of dumping raw markup
     if (/^\s*<!doctype|^\s*<html/i.test(e.responseBody)) {
       if (e.statusCode === 401) {
-        return "Unauthorized: request was blocked by a gateway or proxy. Your authentication token may be missing or expired — try running `kilo auth login <your provider URL>` to re-authenticate." // kilocode_change
+        // kilocode_change start
+        const fix = KiloError.credentials("kilo auth login <your provider URL>")
+        return `Unauthorized: request was blocked by a gateway or proxy. The provider's authentication token may be missing or expired: ${fix}.`
+        // kilocode_change end
       }
       if (e.statusCode === 403) {
         return "Forbidden: request was blocked by a gateway or proxy. You may not have permission to access this resource — check your account and provider settings."

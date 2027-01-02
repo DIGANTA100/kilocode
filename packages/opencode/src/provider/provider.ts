@@ -12,6 +12,7 @@ import { serviceUse } from "@opencode-ai/core/effect/service-use"
 import { type LanguageModelV3 } from "@ai-sdk/provider"
 import * as ModelsDev from "./models" // kilocode_change - assemble dynamic Kilo models around upstream core catalog
 import { failure } from "@/kilocode/provider/catalog-recovery" // kilocode_change
+import * as KiloError from "@/kilocode/provider/error" // kilocode_change
 import { Auth } from "../auth"
 import { Env } from "../env"
 import { InstallationVersion } from "@opencode-ai/core/installation/version"
@@ -836,10 +837,17 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         env["CLOUDFLARE_API_TOKEN"] || env["CF_AIG_TOKEN"] || (auth?.type === "api" ? auth.key : undefined)
 
       if (!apiToken) {
-        throw new Error(
-          "CLOUDFLARE_API_TOKEN (or CF_AIG_TOKEN) is required for Cloudflare AI Gateway. " +
-            "Set it via environment variable or run `kilo auth cloudflare-ai-gateway`.",
-        )
+        // kilocode_change start - said when one of its models is used: thrown here, it takes every provider down
+        return {
+          autoload: false,
+          async getModel() {
+            throw new Error(
+              "CLOUDFLARE_API_TOKEN (or CF_AIG_TOKEN) is required for Cloudflare AI Gateway. " +
+                `Set it as an environment variable, or ${KiloError.credentials("kilo auth cloudflare-ai-gateway")}.`,
+            )
+          },
+        }
+        // kilocode_change end
       }
 
       const { createAiGateway } = yield* Effect.promise(() => import("ai-gateway-provider"))

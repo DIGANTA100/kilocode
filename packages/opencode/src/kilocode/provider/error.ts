@@ -1,4 +1,5 @@
 import type { APICallError } from "ai"
+import { Flag } from "@opencode-ai/core/flag/flag"
 import { ProviderV2 } from "@opencode-ai/core/provider"
 import { isRecord } from "@/util/record"
 import { z } from "zod"
@@ -49,7 +50,8 @@ export function frame(body: unknown): Frame {
   return { ...body, error: isRecord(body.error) ? body.error : undefined }
 }
 
-const RETRYABLE = /rate.?limit|too.?many.?requests|rate increased too quickly|exhausted|overload|server|unavailable|timeout/i
+const RETRYABLE =
+  /rate.?limit|too.?many.?requests|rate increased too quickly|exhausted|overload|server|unavailable|timeout/i
 // Keep free-form message matching narrow: Session.retryable only applied
 // rate-limit phrases to prose; the wider pattern above is for structured
 // code/type fields only
@@ -83,6 +85,10 @@ export function fallback(body: Frame, responseBody: string) {
   if (typeof message !== "string" || !message.trim()) return
   return { type: "api_error" as const, message, isRetryable: retryable(body.error, message), responseBody }
 }
+
+/** Where to fix a provider's key. CannonBolt ships no `kilo` command, so only the terminal names one. */
+export const credentials = (command: string) =>
+  Flag.KILO_CLIENT === "vscode" ? "check its key or sign-in under Providers" : `run \`${command}\``
 
 const AUTH_ERROR =
   "Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project."
