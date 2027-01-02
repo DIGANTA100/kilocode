@@ -32,8 +32,8 @@ export const dict = {
   "agentManager.local": "lokal",
   "agentManager.sidebar.collapse": "Skjul sidefelt",
   "agentManager.sidebar.expand": "Vis sidefelt",
-  "agentManager.section.sessions": "ØKTER",
-  "agentManager.projects": "PROSJEKTER",
+  "agentManager.section.sessions": "Økter",
+  "agentManager.projects": "Prosjekter",
   "agentManager.settings.title": "Agent Manager",
   "agentManager.settings.autoBranchNaming.title": "Automatisk navngivning av grener",
   "agentManager.settings.autoBranchNaming.description":
@@ -104,7 +104,7 @@ export const dict = {
   "agentManager.section.defaultName": "Ny seksjon",
   "agentManager.section.moveUp": "Flytt opp",
   "agentManager.section.moveDown": "Flytt ned",
-  "agentManager.hoverCard.branch": "BRANCH",
+  "agentManager.hoverCard.branch": "Branch",
   "agentManager.hoverCard.worktree": "Worktree",
   "agentManager.hoverCard.base": "Base",
   "agentManager.hoverCard.sessions": "Økter",
@@ -132,7 +132,7 @@ export const dict = {
   "agentManager.tab.newOptions": "Flere alternativer for ny fane",
   "agentManager.sidebarSearch.label": "Søk i Worktrees og økter",
   "agentManager.sidebarSearch.scope": "Søker i det lokale arbeidsområdet, lokale økter, Worktrees og øktene deres",
-  "agentManager.sidebarSearch.contexts": "LOKAL & WORKTREES",
+  "agentManager.sidebarSearch.contexts": "Lokal & worktrees",
 
   "agentManager.terminal.new": "Ny terminalfane",
   "agentManager.terminal.addCentral": "Ny sentral terminalfane",
@@ -507,7 +507,7 @@ export const dict = {
   "agentManager.intro.dismiss": "Hopp over introduksjonen",
   "agentManager.intro.reopen": "Slik fungerer Agent Manager",
   "agentManager.splash.preview.label": "Forhåndsvisning av Agent Manager-sidepanelet",
-  "agentManager.splash.eyebrow": "AGENT MANAGER",
+  "agentManager.splash.eyebrow": "Agent Manager",
   "agentManager.splash.compact.subtitle":
     "Kjør oppgaver parallelt med worktrees, deleger arbeid og følg hver agent fra ett sted.",
   "agentManager.splash.hide": "Skjul",

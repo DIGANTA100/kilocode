@@ -132,7 +132,7 @@ export const dict = {
   "agentManager.sidebarSearch.label": "Worktreeとセッションを検索",
   "agentManager.sidebarSearch.scope":
     "ローカルワークスペース、ローカルセッション、Worktree、および各Worktreeのセッションを検索",
-  "agentManager.sidebarSearch.contexts": "ローカル & WORKTREES",
+  "agentManager.sidebarSearch.contexts": "ローカル & worktrees",
 
   "agentManager.terminal.new": "新しいターミナルタブ",
   "agentManager.terminal.addCentral": "新しい中央ターミナルタブ",
@@ -511,7 +511,7 @@ export const dict = {
   "agentManager.intro.dismiss": "イントロダクションをスキップ",
   "agentManager.intro.reopen": "Agent Manager の仕組み",
   "agentManager.splash.preview.label": "Agent Manager サイドバーのプレビュー",
-  "agentManager.splash.eyebrow": "AGENT MANAGER",
+  "agentManager.splash.eyebrow": "Agent Manager",
   "agentManager.splash.compact.subtitle":
     "worktree を使ってタスクを並行して実行し、作業を委任し、すべてのエージェントの状況を1か所から確認しましょう。",
   "agentManager.splash.hide": "非表示",

@@ -183,7 +183,7 @@ test.describe("webview accessibility ratchet", () => {
     const input = page.getByPlaceholder("Search worktrees and sessions", { exact: true })
     const prompt = page.getByRole("textbox", { name: "Story prompt" })
     await expect(input).toBeFocused()
-    await expect(page.locator('[data-slot="list-header"]')).toHaveText(["SESSIONS", "LOCAL & WORKTREES"])
+    await expect(page.locator('[data-slot="list-header"]')).toHaveText(["Sessions", "Local & worktrees"])
 
     await input.fill("Render")
     await expect(page.locator('[data-slot="sidebar-search-result"]').first()).toContainText(

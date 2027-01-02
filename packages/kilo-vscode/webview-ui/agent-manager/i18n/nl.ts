@@ -33,8 +33,8 @@ export const dict = {
   "agentManager.local": "lokaal",
   "agentManager.sidebar.collapse": "Zijbalk inklappen",
   "agentManager.sidebar.expand": "Zijbalk tonen",
-  "agentManager.section.sessions": "SESSIES",
-  "agentManager.projects": "PROJECTEN",
+  "agentManager.section.sessions": "Sessies",
+  "agentManager.projects": "Projecten",
   "agentManager.settings.title": "Agent Manager",
   "agentManager.settings.autoBranchNaming.title": "Automatische branchnamen",
   "agentManager.settings.autoBranchNaming.description":
@@ -107,7 +107,7 @@ export const dict = {
   "agentManager.section.moveUp": "Omhoog verplaatsen",
   "agentManager.section.moveDown": "Omlaag verplaatsen",
 
-  "agentManager.hoverCard.branch": "BRANCH",
+  "agentManager.hoverCard.branch": "Branch",
   "agentManager.hoverCard.worktree": "Worktree",
   "agentManager.hoverCard.base": "Basis",
   "agentManager.hoverCard.sessions": "Sessies",
@@ -137,7 +137,7 @@ export const dict = {
   "agentManager.tab.newOptions": "Meer opties voor nieuwe tabblad",
   "agentManager.sidebarSearch.label": "Worktrees en sessies doorzoeken",
   "agentManager.sidebarSearch.scope": "Doorzoekt de lokale werkruimte, lokale sessies, Worktrees en hun sessies",
-  "agentManager.sidebarSearch.contexts": "LOKAAL & WORKTREES",
+  "agentManager.sidebarSearch.contexts": "Lokaal & worktrees",
 
   "agentManager.terminal.new": "Nieuw terminaltabblad",
   "agentManager.terminal.addCentral": "Nieuw centraal terminaltabblad",
@@ -516,7 +516,7 @@ export const dict = {
   "agentManager.intro.dismiss": "Introductie overslaan",
   "agentManager.intro.reopen": "Hoe Agent Manager werkt",
   "agentManager.splash.preview.label": "Voorbeeld van Agent Manager-zijbalk",
-  "agentManager.splash.eyebrow": "AGENT MANAGER",
+  "agentManager.splash.eyebrow": "Agent Manager",
   "agentManager.splash.compact.subtitle":
     "Voer taken parallel uit met worktrees, delegeer werk en volg elke agent vanuit één plek.",
   "agentManager.splash.hide": "Verbergen",

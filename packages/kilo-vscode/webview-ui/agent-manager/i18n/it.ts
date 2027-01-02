@@ -33,8 +33,8 @@ export const dict = {
   "agentManager.local": "locale",
   "agentManager.sidebar.collapse": "Comprimi barra laterale",
   "agentManager.sidebar.expand": "Mostra barra laterale",
-  "agentManager.section.sessions": "SESSIONI",
-  "agentManager.projects": "PROGETTI",
+  "agentManager.section.sessions": "Sessioni",
+  "agentManager.projects": "Progetti",
   "agentManager.settings.title": "Agent Manager",
   "agentManager.settings.autoBranchNaming.title": "Denominazione automatica dei branch",
   "agentManager.settings.autoBranchNaming.description":
@@ -139,7 +139,7 @@ export const dict = {
   "agentManager.sidebarSearch.label": "Cerca Worktree e sessioni",
   "agentManager.sidebarSearch.scope":
     "Cerca nell'area di lavoro locale, nelle sessioni locali, nei Worktree e nelle relative sessioni",
-  "agentManager.sidebarSearch.contexts": "LOCALE & WORKTREE",
+  "agentManager.sidebarSearch.contexts": "Locale & worktree",
 
   "agentManager.terminal.new": "Nuova scheda terminale",
   "agentManager.terminal.addCentral": "Nuova scheda terminale centrale",
@@ -523,7 +523,7 @@ export const dict = {
   "agentManager.intro.dismiss": "Salta introduzione",
   "agentManager.intro.reopen": "Come funziona Agent Manager",
   "agentManager.splash.preview.label": "Anteprima della barra laterale di Agent Manager",
-  "agentManager.splash.eyebrow": "AGENT MANAGER",
+  "agentManager.splash.eyebrow": "Agent Manager",
   "agentManager.splash.compact.subtitle":
     "Esegui attività in parallelo con i worktree, delega il lavoro e segui ogni agente da un unico posto.",
   "agentManager.splash.hide": "Nascondi",

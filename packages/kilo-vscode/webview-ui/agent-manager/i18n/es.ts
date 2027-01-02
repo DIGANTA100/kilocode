@@ -34,8 +34,8 @@ export const dict = {
   "agentManager.local": "local",
   "agentManager.sidebar.collapse": "Contraer barra lateral",
   "agentManager.sidebar.expand": "Mostrar barra lateral",
-  "agentManager.section.sessions": "SESIONES",
-  "agentManager.projects": "PROYECTOS",
+  "agentManager.section.sessions": "Sesiones",
+  "agentManager.projects": "Proyectos",
   "agentManager.settings.title": "Agent Manager",
   "agentManager.settings.autoBranchNaming.title": "Nombres automáticos de ramas",
   "agentManager.settings.autoBranchNaming.description":
@@ -107,7 +107,7 @@ export const dict = {
   "agentManager.section.defaultName": "Nueva sección",
   "agentManager.section.moveUp": "Mover hacia arriba",
   "agentManager.section.moveDown": "Mover hacia abajo",
-  "agentManager.hoverCard.branch": "BRANCH",
+  "agentManager.hoverCard.branch": "Branch",
   "agentManager.hoverCard.worktree": "Worktree",
   "agentManager.hoverCard.base": "Base",
   "agentManager.hoverCard.sessions": "Sesiones",
@@ -136,7 +136,7 @@ export const dict = {
   "agentManager.sidebarSearch.label": "Buscar Worktrees y sesiones",
   "agentManager.sidebarSearch.scope":
     "Busca en el espacio de trabajo local, las sesiones locales, los Worktrees y sus sesiones",
-  "agentManager.sidebarSearch.contexts": "LOCAL & WORKTREES",
+  "agentManager.sidebarSearch.contexts": "Local & worktrees",
 
   "agentManager.terminal.new": "Nueva pestaña de terminal",
   "agentManager.terminal.addCentral": "Nueva pestaña de terminal central",
@@ -516,7 +516,7 @@ export const dict = {
   "agentManager.intro.dismiss": "Omitir introducción",
   "agentManager.intro.reopen": "Cómo funciona Agent Manager",
   "agentManager.splash.preview.label": "Vista previa de la barra lateral de Agent Manager",
-  "agentManager.splash.eyebrow": "AGENT MANAGER",
+  "agentManager.splash.eyebrow": "Agent Manager",
   "agentManager.splash.compact.subtitle":
     "Ejecuta tareas en paralelo con worktrees, delega trabajo y sigue a cada agente desde un solo lugar.",
   "agentManager.splash.hide": "Ocultar",

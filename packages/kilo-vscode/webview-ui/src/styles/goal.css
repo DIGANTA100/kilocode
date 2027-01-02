@@ -83,8 +83,6 @@
 .session-goal-menu .session-goal-menu-state {
   padding: 4px 8px 2px;
   font-size: var(--kilo-font-size-10);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .session-goal-menu-title {

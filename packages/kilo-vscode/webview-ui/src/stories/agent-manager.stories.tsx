@@ -1896,8 +1896,8 @@ export const SidebarSearchOpen: Story = {
                 labels={{
                   search: "Search worktrees and sessions",
                   scope: "Searches the local workspace, local sessions, worktrees, and their sessions",
-                  contexts: "LOCAL & WORKTREES",
-                  sessions: "SESSIONS",
+                  contexts: "Local & worktrees",
+                  sessions: "Sessions",
                   state: (value) => value,
                 }}
                 onSelect={(item) => setSelected(item.key)}

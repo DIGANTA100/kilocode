@@ -607,8 +607,6 @@
 .am-layout [data-component="task-header"] .task-header-tokens-label {
   font-size: var(--kilo-font-size-10); /* kilocode_change */
   font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
 }
 
 .am-layout [data-component="task-header"] .task-header-tokens-value {
@@ -646,8 +644,6 @@
 .am-layout [data-component="task-header"] .task-header-usage-provider h4 {
   color: var(--cb-text-muted);
   font-size: var(--kilo-font-size-10); /* kilocode_change */
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .am-layout [data-component="task-header"] .task-header-usage-model-name {

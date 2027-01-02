@@ -31,8 +31,8 @@ export const dict = {
   "agentManager.local": "lokalno",
   "agentManager.sidebar.collapse": "Skupi bočnu traku",
   "agentManager.sidebar.expand": "Prikaži bočnu traku",
-  "agentManager.section.sessions": "SESIJE",
-  "agentManager.projects": "PROJEKTI",
+  "agentManager.section.sessions": "Sesije",
+  "agentManager.projects": "Projekti",
   "agentManager.settings.title": "Agent Manager",
   "agentManager.settings.autoBranchNaming.title": "Automatsko imenovanje grana",
   "agentManager.settings.autoBranchNaming.description":
@@ -103,7 +103,7 @@ export const dict = {
   "agentManager.section.defaultName": "Nova sekcija",
   "agentManager.section.moveUp": "Pomjeri gore",
   "agentManager.section.moveDown": "Pomjeri dolje",
-  "agentManager.hoverCard.branch": "BRANCH",
+  "agentManager.hoverCard.branch": "Branch",
   "agentManager.hoverCard.worktree": "Worktree",
   "agentManager.hoverCard.base": "Baza",
   "agentManager.hoverCard.sessions": "Sesije",
@@ -131,7 +131,7 @@ export const dict = {
   "agentManager.tab.newOptions": "Više opcija nove kartice",
   "agentManager.sidebarSearch.label": "Pretraži Worktree-ove i sesije",
   "agentManager.sidebarSearch.scope": "Pretražuje lokalni radni prostor, lokalne sesije, Worktree-ove i njihove sesije",
-  "agentManager.sidebarSearch.contexts": "LOKALNO & WORKTREES",
+  "agentManager.sidebarSearch.contexts": "Lokalno & worktrees",
 
   "agentManager.terminal.new": "Nova kartica terminala",
   "agentManager.terminal.addCentral": "Nova centralna kartica terminala",
@@ -507,7 +507,7 @@ export const dict = {
   "agentManager.intro.dismiss": "Preskoči uvod",
   "agentManager.intro.reopen": "Kako radi Agent Manager",
   "agentManager.splash.preview.label": "Pregled bočne trake Agent Manager",
-  "agentManager.splash.eyebrow": "AGENT MANAGER",
+  "agentManager.splash.eyebrow": "Agent Manager",
   "agentManager.splash.compact.subtitle":
     "Pokreći zadatke paralelno uz worktree radna stabla, delegiraj posao i prati svakog agenta s jednog mjesta.",
   "agentManager.splash.hide": "Sakrij",

@@ -1161,8 +1161,6 @@
   color: var(--cb-text-muted);
   font-size: var(--kilo-font-size-10); /* kilocode_change */
   font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .am-cc-combo-stats dd {
@@ -1482,8 +1480,6 @@
   color: var(--cb-text-muted);
   font-size: var(--kilo-font-size-11); /* kilocode_change */
   font-weight: 650;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
 .am-cc-field > span:first-child em {
@@ -1997,8 +1993,6 @@
   color: var(--cb-text-muted);
   font-size: var(--kilo-font-size-11); /* kilocode_change */
   font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .am-cc-order-list {
@@ -2215,8 +2209,6 @@
   color: var(--cb-text-muted);
   font-size: var(--kilo-font-size-11); /* kilocode_change */
   font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .am-cc-kpi-value {
@@ -2434,9 +2426,7 @@
   color: var(--cb-text-muted);
   font-size: var(--kilo-font-size-10); /* kilocode_change */
   font-weight: 650;
-  letter-spacing: 0.06em;
   text-align: left;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 

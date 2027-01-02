@@ -30,8 +30,8 @@ export const dict = {
   "agentManager.local": "local",
   "agentManager.sidebar.collapse": "Collapse sidebar",
   "agentManager.sidebar.expand": "Show sidebar",
-  "agentManager.section.sessions": "SESSIONS",
-  "agentManager.projects": "PROJECTS",
+  "agentManager.section.sessions": "Sessions",
+  "agentManager.projects": "Projects",
   "agentManager.settings.title": "Agent Manager",
   "agentManager.settings.autoBranchNaming.title": "Automatic branch naming",
   "agentManager.settings.autoBranchNaming.description":
@@ -146,7 +146,7 @@ export const dict = {
   "agentManager.section.moveUp": "Move Up",
   "agentManager.section.moveDown": "Move Down",
 
-  "agentManager.hoverCard.branch": "BRANCH",
+  "agentManager.hoverCard.branch": "Branch",
   "agentManager.hoverCard.worktree": "Worktree",
   "agentManager.hoverCard.base": "Base",
   "agentManager.hoverCard.sessions": "Sessions",
@@ -176,7 +176,7 @@ export const dict = {
   "agentManager.tab.newOptions": "More new-tab options",
   "agentManager.sidebarSearch.label": "Search worktrees and sessions",
   "agentManager.sidebarSearch.scope": "Searches the local workspace, local sessions, worktrees, and their sessions",
-  "agentManager.sidebarSearch.contexts": "LOCAL & WORKTREES",
+  "agentManager.sidebarSearch.contexts": "Local & worktrees",
 
   "agentManager.terminal.new": "New Terminal Tab",
   "agentManager.terminal.add": "New terminal",
@@ -552,7 +552,7 @@ export const dict = {
   "agentManager.intro.dismiss": "Skip introduction",
   "agentManager.intro.reopen": "How Agent Manager works",
   "agentManager.splash.preview.label": "Agent Manager sidebar preview",
-  "agentManager.splash.eyebrow": "AGENT MANAGER",
+  "agentManager.splash.eyebrow": "Agent Manager",
   "agentManager.splash.compact.subtitle":
     "Run tasks in parallel with worktrees, delegate work and follow every agent from one place.",
   "agentManager.splash.hide": "Hide",

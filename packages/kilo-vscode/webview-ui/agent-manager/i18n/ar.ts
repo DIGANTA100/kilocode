@@ -130,7 +130,7 @@ export const dict = {
   "agentManager.tab.newOptions": "المزيد من خيارات علامات التبويب الجديدة",
   "agentManager.sidebarSearch.label": "البحث في Worktrees والجلسات",
   "agentManager.sidebarSearch.scope": "يبحث في مساحة العمل المحلية والجلسات المحلية وWorktrees وجلساتها",
-  "agentManager.sidebarSearch.contexts": "محلي & WORKTREES",
+  "agentManager.sidebarSearch.contexts": "محلي & worktrees",
 
   "agentManager.terminal.new": "علامة تبويب جديدة للمحطة الطرفية",
   "agentManager.terminal.addCentral": "علامة تبويب طرفية مركزية جديدة",
@@ -501,7 +501,7 @@ export const dict = {
   "agentManager.intro.dismiss": "تخطي المقدمة",
   "agentManager.intro.reopen": "كيف يعمل Agent Manager",
   "agentManager.splash.preview.label": "معاينة الشريط الجانبي لـ Agent Manager",
-  "agentManager.splash.eyebrow": "AGENT MANAGER",
+  "agentManager.splash.eyebrow": "Agent Manager",
   "agentManager.splash.compact.subtitle":
     "شغّل المهام بالتوازي باستخدام worktrees، وفوّض العمل وتابع كل وكيل من مكان واحد.",
   "agentManager.splash.hide": "إخفاء",

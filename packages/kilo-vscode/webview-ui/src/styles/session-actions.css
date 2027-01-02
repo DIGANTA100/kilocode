@@ -586,8 +586,6 @@
 [data-slot="agent-panel-title"] {
   color: var(--text-weak);
   font-size: var(--kilo-font-size-10);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 [data-slot="agent-panel-attention"] {
@@ -822,8 +820,6 @@
 [data-slot="board-panel-title"] {
   color: var(--text-weak);
   font-size: var(--kilo-font-size-10);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 /* Recent posts only, so each body stays short. The full board shows all. */

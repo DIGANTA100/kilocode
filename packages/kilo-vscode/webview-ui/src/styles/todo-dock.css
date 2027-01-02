@@ -332,8 +332,6 @@
 [data-slot="todo-panel-title"] {
   color: var(--text-weak);
   font-size: var(--kilo-font-size-10);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 [data-slot="todo-panel-count"] {

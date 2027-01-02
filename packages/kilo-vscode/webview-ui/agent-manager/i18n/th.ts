@@ -103,7 +103,7 @@ export const dict = {
   "agentManager.section.defaultName": "ส่วนใหม่",
   "agentManager.section.moveUp": "เลื่อนขึ้น",
   "agentManager.section.moveDown": "เลื่อนลง",
-  "agentManager.hoverCard.branch": "BRANCH",
+  "agentManager.hoverCard.branch": "Branch",
   "agentManager.hoverCard.worktree": "Worktree",
   "agentManager.hoverCard.base": "ฐาน",
   "agentManager.hoverCard.sessions": "เซสชัน",
@@ -131,7 +131,7 @@ export const dict = {
   "agentManager.tab.newOptions": "ตัวเลือกแท็บใหม่เพิ่มเติม",
   "agentManager.sidebarSearch.label": "ค้นหา Worktree และเซสชัน",
   "agentManager.sidebarSearch.scope": "ค้นหาพื้นที่ทำงานในเครื่อง เซสชันในเครื่อง Worktree และเซสชันของ Worktree",
-  "agentManager.sidebarSearch.contexts": "ในเครื่อง & WORKTREES",
+  "agentManager.sidebarSearch.contexts": "ในเครื่อง & worktrees",
 
   "agentManager.terminal.new": "แท็บเทอร์มินัลใหม่",
   "agentManager.terminal.addCentral": "แท็บเทอร์มินัลกลางใหม่",
@@ -499,7 +499,7 @@ export const dict = {
   "agentManager.intro.dismiss": "ข้ามบทนำ",
   "agentManager.intro.reopen": "Agent Manager ทำงานอย่างไร",
   "agentManager.splash.preview.label": "ตัวอย่างแถบด้านข้างของ Agent Manager",
-  "agentManager.splash.eyebrow": "AGENT MANAGER",
+  "agentManager.splash.eyebrow": "Agent Manager",
   "agentManager.splash.compact.subtitle":
     "ทำงานหลายอย่างพร้อมกันด้วย worktrees มอบหมายงาน และติดตามเอเจนต์ทุกตัวได้จากที่เดียว",
   "agentManager.splash.hide": "ซ่อน",

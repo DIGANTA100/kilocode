@@ -10,7 +10,7 @@
   min-width: 0;
   overflow: hidden;
   border-bottom: 1px solid var(--border-weak-base);
-  background: var(--surface-base);
+  background: var(--vscode-editorGroupHeader-tabsBackground, var(--surface-base));
 }
 
 .am-tab-scroll-area,
@@ -49,7 +49,10 @@
   --am-tab-width: clamp(72px, calc(100% / var(--tab-count, 1)), var(--am-tab-max-width));
   display: flex;
   align-items: stretch;
-  flex: 0 1 calc(var(--tab-count, 1) * var(--am-tab-max-width));
+  /* kilocode_change - a width, not a flex-basis: the strip around the list sizes itself from its content, and a
+     basis does not count there, so the tabs kept the width of their cut-off titles */
+  flex: 0 1 auto;
+  width: calc(var(--tab-count, 1) * var(--am-tab-max-width));
   min-width: 0;
   height: 100%;
   overflow-x: auto;
@@ -79,12 +82,20 @@
 
 .session-tab-bar .am-tab-fade-left {
   left: 0;
-  background: linear-gradient(to right, var(--surface-base) 0%, transparent 100%);
+  background: linear-gradient(
+    to right,
+    var(--vscode-editorGroupHeader-tabsBackground, var(--surface-base)) 0%,
+    transparent 100%
+  );
 }
 
 .session-tab-bar .am-tab-fade-right {
   right: 0;
-  background: linear-gradient(to left, var(--surface-base) 0%, transparent 100%);
+  background: linear-gradient(
+    to left,
+    var(--vscode-editorGroupHeader-tabsBackground, var(--surface-base)) 0%,
+    transparent 100%
+  );
 }
 
 .am-tab-sortable,
@@ -93,7 +104,9 @@
   width: var(--am-tab-width);
   min-width: var(--am-tab-width);
   max-width: var(--am-tab-width);
+  box-sizing: border-box;
   height: 100%;
+  padding: 4px 2px; /* kilocode_change - the space around a rounded tab */
   flex: 0 0 var(--am-tab-width);
   touch-action: none;
   transition:
@@ -126,6 +139,7 @@
   white-space: nowrap;
 }
 
+/* kilocode_change - CannonBolt: rounded tabs on a quiet strip, the open one filled, like the editor's */
 .session-tab-bar .am-tab {
   position: relative;
   display: flex;
@@ -136,8 +150,7 @@
   height: 100%;
   padding: 0 8px;
   border: 1px solid transparent;
-  border-bottom-width: 2px;
-  border-radius: 0;
+  border-radius: var(--cannonbolt-radius-md);
   background: none;
   color: var(--text-weak);
   font-size: var(--kilo-font-size-12);
@@ -151,14 +164,15 @@
 
 .session-tab-bar .am-tab:hover,
 .session-tab-bar .am-tab:focus-visible {
-  background: var(--button-ghost-hover, var(--surface-base-hover, rgba(128, 128, 128, 0.2)));
+  background: var(--vscode-tab-hoverBackground, var(--surface-base-hover));
   color: var(--text-base);
 }
 
-.session-tab-bar .am-tab-active {
-  color: var(--text-base);
-  border-bottom-color: var(--surface-interactive-base);
-  background: color-mix(in srgb, var(--surface-interactive-base) 10%, transparent);
+.session-tab-bar .am-tab-active,
+.session-tab-bar .am-tab-active:hover {
+  color: var(--vscode-tab-activeForeground, var(--text-strong));
+  border-color: var(--border-weak-base);
+  background: var(--vscode-tab-activeBackground, var(--surface-base-active));
 }
 
 .session-tab-bar .am-tab-target {
@@ -316,7 +330,6 @@
   color: var(--text-base);
   font-weight: 500;
   line-height: 1;
-  text-transform: uppercase;
 }
 
 .session-tab-switcher-close[data-component="icon-button"] {
