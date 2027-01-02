@@ -23,7 +23,7 @@ import { isRecord } from "@/util/record"
 import type { ConsoleState } from "@opencode-ai/core/v1/config/console-state"
 import { FSUtil } from "@opencode-ai/core/fs-util"
 import { InstanceState } from "@/effect/instance-state"
-import { Context, Duration, Effect, Fiber, Layer, Option, Schema } from "effect"
+import { Context, Duration, Effect, Fiber, Layer, Option, Schema, Semaphore } from "effect" // kilocode_change - Semaphore
 import { HttpClient, HttpClientRequest } from "effect/unstable/http"
 import { EffectFlock } from "@opencode-ai/core/util/effect-flock"
 import { containsPath, type InstanceContext } from "../project/instance-context"
@@ -57,6 +57,8 @@ import { ExternalMarkdown } from "@/kilocode/config/external-markdown"
 import { KiloCannonboltCommands } from "@/kilocode/config/cannonbolt-commands" // kilocode_change - AG-024
 import { ClaudeMigration } from "@/kilocode/config/claude-migration" // kilocode_change
 import { ProviderModels } from "@/kilocode/config/provider-models"
+import { ModelLists } from "@/kilocode/config/model-lists" // kilocode_change
+import * as ModelsRefresh from "@opencode-ai/core/kilocode/models-refresh" // kilocode_change
 import * as ReservedCommand from "@/kilocode/command/reserved" // kilocode_change
 import type { KilocodeMarkdown } from "@/kilocode/config/markdown"
 import {
@@ -195,7 +197,8 @@ export interface Interface {
   readonly updateGlobal: (
     config: Info,
     options?: { dispose?: boolean },
-  ) => Effect.Effect<{ info: Info; changed: boolean }>
+    // `live`: the change is already in use everywhere, so no instance needs disposing
+  ) => Effect.Effect<{ info: Info; changed: boolean; live?: boolean }>
   // kilocode_change end
   readonly invalidate: () => Effect.Effect<void>
   readonly directories: () => Effect.Effect<string[]>
@@ -515,9 +518,12 @@ const layer = Layer.effect(
     })
 
     // kilocode_change start - cache global diagnostics with the parsed config so every instance can surface them
+    let loadedGlobal: Info | undefined // what the running projects were loaded with
     const loadGlobalState = Effect.fnUntraced(function* (env?: Record<string, string>) {
       const warnings: Warning[] = []
+      loadedGlobal = undefined
       const config = yield* loadGlobal(env, warnings)
+      loadedGlobal = config
       return { config, warnings }
     })
     // kilocode_change end
@@ -1194,15 +1200,19 @@ const layer = Layer.effect(
     })
 
     // kilocode_change start - add dispose option to skip Instance.disposeAll for permission-only changes
+    // One save at a time: each compares the loaded config with what it wrote
+    const saves = yield* Semaphore.make(1)
     const updateGlobal = Effect.fn("Config.updateGlobal")(function* (config: Info, options?: { dispose?: boolean }) {
       const dispose = options?.dispose ?? true
+      // Loading has effects of its own (old files are upgraded), so a save never loads the config just to compare.
+      const before = Object.keys(config).join() === "provider" ? loadedGlobal : undefined
       // kilocode_change end
       const file = globalConfigFile()
       // kilocode_change start - serialize read-merge-write so concurrent approvals cannot lose rules
       const result = yield* flock
         .withLock(
           Effect.gen(function* () {
-            const before = (yield* readConfigFile(file)) ?? "{}"
+            const text = (yield* readConfigFile(file)) ?? "{}"
             const patch = writableGlobal(config)
             // Reads merge every global config file, so delete sentinels must be
             // removed from all of them, not just the primary write target.
@@ -1215,19 +1225,19 @@ const layer = Layer.effect(
 
             if (!file.endsWith(".jsonc")) {
               // Lower V2 native settings while keeping Kilo read-merge-write behavior.
-              const existing = normalizeLoadedConfig(ConfigParse.jsonc(before, file), file)
+              const existing = normalizeLoadedConfig(ConfigParse.jsonc(text, file), file)
               const merged = KilocodeConfig.preserve(existing, patch, file)
               const next = yield* decodeConfig(merged, file)
               const serialized = JSON.stringify(merged, null, 2)
-              const changed = serialized !== before || propagated
-              if (serialized !== before) yield* fs.writeFileString(file, serialized).pipe(Effect.orDie)
+              const changed = serialized !== text || propagated
+              if (serialized !== text) yield* fs.writeFileString(file, serialized).pipe(Effect.orDie)
               return { next, changed }
             }
 
-            const updated = patchJsonc(before, patch)
+            const updated = patchJsonc(text, patch)
             const next = yield* decodeConfig(ConfigParse.jsonc(updated, file), file) // Lower V2 native settings for the returned info.
-            const changed = updated !== before || propagated
-            if (updated !== before) yield* fs.writeFileString(file, updated).pipe(Effect.orDie)
+            const changed = updated !== text || propagated
+            if (updated !== text) yield* fs.writeFileString(file, updated).pipe(Effect.orDie)
             return { next, changed }
           }),
           `config:global:${path.resolve(Global.Path.config)}`,
@@ -1255,6 +1265,24 @@ const layer = Layer.effect(
       }
       // kilocode_change end
 
+      // kilocode_change start - only model lists changed: take them in place, or every running agent would stop
+      if (changed && before) {
+        yield* invalidateGlobal
+        const after = yield* getGlobal()
+        if (ModelLists.only(before, after)) {
+          yield* ModelLists.refresh(state, before, after)
+          yield* ModelsRefresh.notify()
+          yield* Effect.sync(() =>
+            GlobalBus.emit("event", {
+              directory: "global",
+              payload: { type: Event.ConfigUpdated.type, properties: { sandbox: false } },
+            }),
+          ).pipe(Effect.catchCause(() => Effect.void))
+          return { info: next, changed, live: true }
+        }
+      }
+      // kilocode_change end
+
       if (changed) yield* invalidate()
       // kilocode_change start - hot-reload global config changes in the active instance
       if (changed) {
@@ -1271,7 +1299,7 @@ const layer = Layer.effect(
       }
       // kilocode_change end
       return { info: next, changed }
-    })
+    }, saves.withPermits(1)) // kilocode_change
 
     return Service.of({
       get,
